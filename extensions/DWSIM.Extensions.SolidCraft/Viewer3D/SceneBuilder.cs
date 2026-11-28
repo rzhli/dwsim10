@@ -133,6 +133,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var terrain = SiteLayout.LoadTerrain(fs);
                 scene["terrain"] = terrain == null ? null : JObject.FromObject(terrain);
                 scene["model"] = PlantModelInfo(fs);
+                scene["field"] = FieldOperations.SceneInfo(fs);
             }
             if (model.Rack != null)
                 scene["rack"] = new JObject
@@ -210,7 +211,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 ["islands"] = IslandsPath(m.Model),
                 ["equipment"] = m.Groups.Count(g => g.Role == "equipment"),
                 ["proposed"] = m.Groups.Count(g => g.Suggested != null),
-                ["chosen"] = m.Groups.Count(g => g.Object != null)
+                ["chosen"] = m.Groups.Count(g => g.Object != null),
+                // the field operator walks around the model's equipment (the items of the scene give
+                // the boxes of the groups with an object); racks and pipes overhead do not stop anyone
+                ["solids"] = new JArray(m.Groups.Where(g => g.Role == "equipment" && g.Object == null && g.Min != null && g.Max != null)
+                    .Select(g => new JArray(g.Min.Concat(g.Max).Select(x => Math.Round(x * 1000)))))
             };
         }
 
@@ -276,6 +281,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             message["lines"] = lines;
             message["alarms"] = new JArray(Alarms(fs));
             message["errors"] = new JArray(fs.SimulationObjects.Values.Where(o => !string.IsNullOrEmpty(o.ErrorMessage)).Select(o => o.Name));
+            message["field"] = FieldOperations.Readings(fs);
             return message;
         }
 

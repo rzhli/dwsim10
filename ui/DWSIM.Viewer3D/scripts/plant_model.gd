@@ -38,6 +38,10 @@ func has_model() -> bool:
 ## The model the scene names (or null): loads it when it is another file, takes it away when there is none.
 func set_info(i) -> void:
 	info = i if i is Dictionary else {}
+	# a cut of the model makes another file of islands: the open review takes it
+	if main != null and main.model_review != null and main.model_review.active:
+		var isl = info.get("islands")
+		main.model_review.reload(str(isl) if isl != null else "")
 	var g = info.get("glb")
 	var want: String = str(g) if g != null else ""
 	_wanted = want
@@ -56,15 +60,17 @@ func set_info(i) -> void:
 
 func _start(path: String) -> void:
 	loading = true
-	_thread = Thread.new()
-	_thread.start(_read.bind(path))
+	# a field station reads a copy fetched from DWSIM's computer
+	main.local_file(path, func(local: String):
+		_thread = Thread.new()
+		_thread.start(_read.bind(path, local)))
 
 
-func _read(path: String) -> void:
+func _read(path: String, local: String) -> void:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var node: Node = null
-	if doc.append_from_file(path, state) == OK:
+	if local != "" and doc.append_from_file(local, state) == OK:
 		node = doc.generate_scene(state)
 	call_deferred("_done", path, node)
 
@@ -124,7 +130,7 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	var imp := Button.new()
 	imp.text = "Import..."
 	imp.focus_mode = Control.FOCUS_NONE
-	imp.tooltip_text = "Imports a 3D model of the plant (3D DWF, glTF, FBX, OBJ, STL, PLY) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
+	imp.tooltip_text = "Imports a 3D model of the plant (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, and STEP, IGES, Rhino and FreeCAD through SolidCraft) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
 	imp.pressed.connect(_ask_file)
 	row.add_child(imp)
 	_remove_button = Button.new()

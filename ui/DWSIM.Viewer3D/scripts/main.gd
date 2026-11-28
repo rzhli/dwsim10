@@ -10,6 +10,10 @@ extends Node3D
 
 const _ModelConvert = preload("res://scripts/model_convert.gd")
 const _PlantModel = preload("res://scripts/plant_model.gd")
+const _FieldFiles = preload("res://scripts/field_files.gd")
+const _FieldStation = preload("res://scripts/field_station.gd")
+const _FieldConnect = preload("res://scripts/field_connect.gd")
+const _FieldMode = preload("res://scripts/field_mode.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 
 ## The width of the panels at the sides; the Rounds panel at the bottom is wider.
@@ -39,6 +43,7 @@ const SHORTCUTS := [
 	["A", "Animation on / off"],
 	["V", "Values on the plant"],
 	["B", "Flyby of the plant (Esc stops)"],
+	["F2", "Walk the plant (field operator)"],
 	["O", "The site around the plant"],
 	["U", "Build bar of the site"],
 	["K", "Rounds and maintenance log"],
@@ -89,6 +94,21 @@ var world_env: Environment
 var world: Node3D
 ## The 3D model of the plant DWSIM imported, drawn under the equipment (plant_model.gd).
 var plant_model: Node3D
+## The files a field station fetches from DWSIM's computer (field_files.gd).
+var files: Node
+## The row of the environment panel that starts the field station (field_station.gd).
+var field_station: Node
+## The connect panel of a field station (field_connect.gd), or null.
+var field_connect: PanelContainer
+## The readings of the field from DWSIM: valves, bypass, fieldValves and gauges.
+var field_readings := {}
+## What the scene says of the field: valves, fieldValves and gauges, with their scales.
+var field_info := {}
+## The field operator walking the plant (field_mode.gd).
+var field_mode: Node3D
+## The panel of the layout editor (select, connect, delete), hidden in a field station.
+var edit_panel: PanelContainer
+var _field_on_scene := false
 ## The review of the plant model's groups (model_review.gd).
 var model_review: Node3D
 var _model_fitted := ""
@@ -149,7 +169,7 @@ func _ready() -> void:
 	_build_hud()
 	editor = LayoutEditor.new(self)
 	add_child(editor)
-	var edit_panel := editor.build_panel(_panel_style())
+	edit_panel = editor.build_panel(_panel_style())
 	_glass(edit_panel)
 	hud.add_child(edit_panel)
 	flyby = Flyby.new(self)
@@ -176,6 +196,10 @@ func _ready() -> void:
 	_glass(env_panel)
 	env_panel.name = "environment_panel"
 	plant_model.add_rows(env_panel.get_child(0) as GridContainer, self)
+	field_station = _FieldStation.new()
+	field_station.name = "field_station"
+	add_child(field_station)
+	field_station.add_rows(env_panel.get_child(0) as GridContainer, self)
 	hud.add_child(env_panel)
 	var review_panel: PanelContainer = model_review.build_panel(_panel_style())
 	_glass(review_panel, 0.0)
@@ -206,10 +230,26 @@ func _ready() -> void:
 	hud.add_child(site_builder.budget_panel)
 	rig = CameraRig.new()
 	add_child(rig)
+	field_mode = _FieldMode.new(self)
+	field_mode.name = "field_mode"
+	world.add_child(field_mode)
+	field_mode.build_hint(hud)
 	link = DwsimLink.new()
 	add_child(link)
 	link.message_received.connect(_on_message)
 	link.state_changed.connect(_on_state)
+	files = _FieldFiles.new()
+	files.main = self
+	files.name = "field_files"
+	add_child(files)
+	SiteObjects.resolve = _resolve_prop
+	# a field station: the panel to connect to DWSIM's computer, when the command line does not do it
+	if OS.get_cmdline_user_args().has("--field") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
+		field_connect = _FieldConnect.new()
+		field_connect.build(self, _panel_style())
+		hud.add_child(field_connect)
+		field_connect.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		field_connect.visible = true
 	_highlight = StandardMaterial3D.new()
 	_highlight.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_highlight.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -432,12 +472,28 @@ func _bounds() -> AABB:
 func _on_message(m: Dictionary) -> void:
 	match str(m.get("type", "")):
 		"welcome":
+			link.role = str(m.get("role", "window"))
+			field_station.set_role(link.role)
+			if field_connect != null and link.is_field():
+				field_connect.visible = false
+			if link.is_field():
+				# the field operator walks; building and editing are the board's
+				if tools != null and tools.palette_panel != null:
+					tools.palette_panel.visible = false
+				if edit_panel != null:
+					edit_panel.visible = false
+				# the keys of the layout editor do not apply here (F1 still shows the card)
+				card.visible = false
+				_field_on_scene = true
 			scene_name = str(m.get("name", ""))
 			tools.set_palette(m.get("palette", []))
 			site_builder.set_catalog(m.get("site", []))
 			_update_title()
 		"scene.full":
 			_load_scene(m.get("scene", {}))
+			if _field_on_scene:
+				_field_on_scene = false
+				field_mode.call_deferred("enter")
 		"scene.delta":
 			_apply_delta(m)
 		"select":
@@ -446,6 +502,8 @@ func _on_message(m: Dictionary) -> void:
 			_start_flyby(m.get("ids", []))
 		"values":
 			_apply_values(m)
+			if m.has("field"):
+				field_readings = m["field"]
 		"capture":
 			_capture_for_link(m)
 		"added":
@@ -453,11 +511,41 @@ func _on_message(m: Dictionary) -> void:
 			if str(m.get("for", "")) != "site.add":
 				_pending_select = str(m.get("id", ""))
 		"error":
+			var about := str(m.get("for", ""))
+			if about == "file.info" or about == "file.get":
+				files.on_error(m)
+				return
+			if about == "hello" and field_connect != null:
+				field_connect.fail(str(m.get("message", "")))
+				return
 			_show_toast("DWSIM: " + str(m.get("message", "")))
+		"file.info":
+			files.on_info(m)
+		"file.part":
+			files.on_part(m)
+		"station.status":
+			field_station.on_status(m)
+		"field.readings":
+			field_readings = m.get("field", {})
+		"field.radio":
+			if field_mode != null:
+				field_mode.radio.receive(m)
+		"field.safety":
+			if field_mode != null:
+				field_mode.ppe.receive_safety(m)
 		"model.status":
 			plant_model.on_status(m)
+		"site.catalog":
+			site_builder.set_catalog(m.get("site", []))
+			_rebuild_user_props()
+		"prop.status":
+			_show_toast(str(m.get("message", "")))
 		"model.groups":
 			model_review.on_groups(m)
+		"site.bar":
+			# window-only, from a messages file of the offline mode: the build bar open on a category
+			site_builder.open()
+			site_builder._open_category(str(m.get("category", "Buildings")))
 		"review.open":
 			# window-only, from a messages file of the offline mode: open the review on some groups
 			model_review.enter()
@@ -469,9 +557,155 @@ func _on_message(m: Dictionary) -> void:
 
 func _on_state(state: String) -> void:
 	_update_title()
+	if field_connect != null and (state == "closed" or state == "failed"):
+		# a field station stays open and asks again
+		field_connect.fail("The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there.")
+		return
 	if state == "closed":
 		# DWSIM went away: nothing left to show
 		get_tree().quit()
+
+
+## Calls done with the path of a file the scene names, as this computer can open it: the path
+## itself in the window of DWSIM's computer, a copy fetched over the network in a field station.
+func local_file(path: String, done: Callable) -> void:
+	if link != null and link.is_field() and path != "":
+		files.fetch(path, done)
+	else:
+		done.call(path)
+
+
+## The model of a prop for SiteObjects: its copy here, or "" while it comes (the props are drawn
+## again when it is here).
+func _resolve_prop(path: String) -> String:
+	if link == null or not link.is_field() or path == "":
+		return path
+	var have: String = files.cached(path)
+	if have != "":
+		return have
+	files.fetch(path, func(_local): _rebuild_user_props())
+	return ""
+
+
+var _declutter_clock := 0.0
+## How many times a label may step aside (its own height each step) before it fades out.
+const LABEL_STEPS := 3
+
+
+## Labels that would cover each other on the screen step aside: the tags upward and the values
+## downward, by their own height, up to a few times; one that still finds no room fades out (its
+## transparency, so the choice of which labels show stays as the user set it). The selection's
+## labels claim their place first, then the equipment's, then the rest, so a crowd of objects
+## keeps the tags that matter readable. Looked at a few times a second.
+func _declutter_labels(delta: float) -> void:
+	_declutter_clock -= delta
+	if _declutter_clock > 0.0:
+		return
+	_declutter_clock = 0.2
+	var cam: Camera3D = rig.camera if rig != null else null
+	if cam == null:
+		return
+	# a label of fixed size: one of its units is half the height of the view in pixels (orthographic)
+	var per_unit := float(get_viewport().get_visible_rect().size.y) / 2.0
+	var owner_of := {}
+	for id in entries.keys():
+		var lab = entries[id].get("label")
+		if lab != null and is_instance_valid(lab):
+			owner_of[lab] = id
+	var all := []
+	for root in [labels_root, values_root]:
+		if root == null or not root.is_visible_in_tree():
+			continue
+		for l in root.get_children():
+			if l is Label3D and (l as Label3D).visible and (l as Label3D).fixed_size:
+				all.append(l)
+	var rank := func(l: Label3D) -> int:
+		if l.get_parent() == values_root:
+			return 3
+		var id: String = owner_of.get(l, "")
+		if selected.has(id):
+			return 0
+		if id != "" and not entries[id]["data"].has("site"):
+			return 1
+		return 2
+	all.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
+	var taken: Array[Rect2] = []
+	for l in all:
+		var lab := l as Label3D
+		if cam.is_position_behind(lab.global_position):
+			continue
+		var font: Font = lab.font if lab.font != null else ThemeDB.fallback_font
+		var px := lab.pixel_size * per_unit
+		var size := font.get_multiline_string_size(lab.text, HORIZONTAL_ALIGNMENT_CENTER, -1, lab.font_size) * px
+		size += Vector2(lab.outline_size, lab.outline_size) * px
+		var at := cam.unproject_position(lab.global_position)
+		var top := at.y - size.y / 2.0 if lab.vertical_alignment == VERTICAL_ALIGNMENT_CENTER else at.y
+		var down := lab.vertical_alignment == VERTICAL_ALIGNMENT_TOP
+		var placed := false
+		for k in LABEL_STEPS + 1:
+			var shift := size.y * k * (1.0 if down else -1.0)
+			var r := Rect2(at.x - size.x / 2.0, top + shift, size.x, size.y).grow(3.0)
+			if taken.any(func(t): return (t as Rect2).intersects(r)):
+				continue
+			taken.append(r)
+			lab.offset = Vector2(0.0, -shift / maxf(px, 1e-6))
+			lab.transparency = 0.0
+			placed = true
+			break
+		if not placed:
+			lab.offset = Vector2.ZERO
+			lab.transparency = 1.0
+
+
+const IMPOSTOR_PIXELS := 48.0
+var _impostor_clock := 0.0
+
+
+## The user's props small on the screen show as their pictures, the larger ones as their models;
+## looked at a few times a second.
+func _prop_impostors(delta: float) -> void:
+	_impostor_clock -= delta
+	if _impostor_clock > 0.0:
+		return
+	_impostor_clock = 0.25
+	var cam: Camera3D = rig.camera if rig != null else null
+	if cam == null:
+		return
+	var per_m := float(get_viewport().get_visible_rect().size.y) / maxf(cam.size, 0.01)
+	for node in get_tree().get_nodes_in_group("user_props"):
+		var body := node as Node3D
+		# the stage of the bar's pictures is a world of its own
+		if not body.is_inside_tree() or body.get_viewport() != get_viewport():
+			continue
+		var model := body.get_node_or_null("prop_model") as Node3D
+		var sprite := body.get_node_or_null("prop_impostor") as Sprite3D
+		if model == null or sprite == null:
+			continue
+		var h := float(body.get_meta("prop_height", 1.0)) * body.global_transform.basis.get_scale().y
+		var small := h * per_m < IMPOSTOR_PIXELS
+		if small and sprite.texture == null:
+			var k := str(body.get_meta("prop_kind", ""))
+			var tex = site_builder.picture(k)
+			if tex == null or not site_builder.picture_frames.has(k):
+				continue
+			var frame: Array = site_builder.picture_frames[k]
+			sprite.texture = tex
+			sprite.pixel_size = float(frame[0]) / float(tex.get_height())
+			sprite.position = frame[1]
+		model.visible = not small
+		sprite.visible = small
+
+
+## The user's props of the site drawn again, after the catalog changed (a prop brought in, resized
+## or taken out of the library).
+func _rebuild_user_props() -> void:
+	for id in entries.keys():
+		var e: Dictionary = entries[id]
+		var data: Dictionary = e.get("data", {})
+		if e.get("kind", "") == "item" and str(data.get("site", "")).begins_with("user:"):
+			_remove_entry(id)
+			entries.erase(id)
+			_add_item(data)
 
 
 func _load_scene(scene: Dictionary) -> void:
@@ -489,6 +723,7 @@ func _load_scene(scene: Dictionary) -> void:
 	_set_lines(scene.get("lines", []))
 	_set_rack(scene.get("rack", null))
 	plant_model.set_info(scene.get("model"))
+	field_info = scene.get("field") if scene.get("field") is Dictionary else {}
 	warnings = scene.get("warnings", [])
 	terrain.rebuild_all()
 	_after_change()
@@ -951,6 +1186,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B and not event.ctrl_pressed:
 		_ask_flyby()
 		return
+	if field_mode != null and field_mode.handle(event):
+		return
 	if event is InputEventMouseMotion:
 		_mouse = (event as InputEventMouseMotion).position
 		_mouse_dirty = true
@@ -1039,6 +1276,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_R: rack_root.visible = not rack_root.visible
 				KEY_G: grid.visible = not grid.visible
 				KEY_F1: card.visible = not card.visible
+				KEY_F2:
+					if field_mode.active:
+						field_mode.leave()
+					else:
+						field_mode.enter()
 				KEY_ESCAPE: _set_selection([], true)
 				KEY_EQUAL, KEY_KP_ADD: rig.zoom_at(0.8, _viewport_size() / 2.0, _viewport_size())
 				KEY_MINUS, KEY_KP_SUBTRACT: rig.zoom_at(1.25, _viewport_size() / 2.0, _viewport_size())
@@ -1348,6 +1590,8 @@ func _build_hud() -> void:
 
 
 func _process(delta: float) -> void:
+	_prop_impostors(delta)
+	_declutter_labels(delta)
 	var size := _viewport_size()
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
@@ -1400,6 +1644,8 @@ func _update_title() -> void:
 	if title_label == null:
 		return
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"
+	if link != null and link.is_field():
+		title_label.text = "Field station: %s  (%s)" % [link.station_name, title_label.text]
 	var n_items := 0
 	var n_lines := 0
 	for e in entries.values():
@@ -1562,6 +1808,13 @@ func _run_offline() -> void:
 		if arg == "--hide-equipment":
 			set_equipment_visible(false)
 			rig.fit_points(_corners(), _aspect())
+		elif arg == "--hide-keys":
+			# the card of the keys (F1) off, for a picture of the whole plant
+			card.visible = false
+		elif arg.begins_with("--zoom="):
+			# the view this many times wider (a check of the plant seen from far)
+			rig.view_size *= float(arg.get_slice("=", 1))
+			rig.apply()
 	# more messages, as DWSIM would send them (values, a selection), from "--dwsim-messages=file"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--dwsim-messages="):

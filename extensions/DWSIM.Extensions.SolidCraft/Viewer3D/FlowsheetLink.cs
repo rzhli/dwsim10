@@ -83,7 +83,34 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             Token = NewToken();
             // a flowsheet saved before the summary existed gets one for the TEA and the LCA
             SiteLayout.UpdateSummary(fs);
+            FieldStationHost.Changed += OnStationChanged;
         }
+
+        /// <summary>
+        /// A link for a window on another computer: it listens on every network address of this
+        /// computer at a set port, and the window must say hello with the password. A field station
+        /// (role "field") only turns valves in the field, selects and looks; nothing it sends edits the
+        /// flowsheet.
+        /// </summary>
+        public FlowsheetLink(IFlowsheet flowsheet, string password, string role, int port) : this(flowsheet)
+        {
+            Token = password ?? throw new ArgumentNullException(nameof(password));
+            Role = role ?? RoleWindow;
+            ListenAddress = IPAddress.Any;
+            ListenPort = port;
+        }
+
+        public const string RoleWindow = "window", RoleField = "field";
+
+        /// <summary>"window" for the 3D window of this computer, "field" for a field station on the network.</summary>
+        public string Role { get; } = RoleWindow;
+
+        /// <summary>The name the field station gave when it said hello, or null.</summary>
+        public string StationName { get; private set; }
+
+        /// <summary>Where the link listens (this computer only, unless it is a station) and on which port (0: any free one).</summary>
+        public IPAddress ListenAddress { get; } = IPAddress.Loopback;
+        public int ListenPort { get; }
 
         public IFlowsheet Flowsheet => fs;
 
@@ -108,7 +135,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public void Start()
         {
             if (running) return;
-            listener = new TcpListener(IPAddress.Loopback, 0);
+            listener = new TcpListener(ListenAddress, ListenPort);
             listener.Start();
             Port = ((IPEndPoint)listener.LocalEndpoint).Port;
             running = true;
@@ -120,6 +147,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         public void Stop()
         {
+            FieldStationHost.Changed -= OnStationChanged;
             if (!running) return;
             running = false;
             try { Send(SceneProtocol.Message(SceneProtocol.Bye)); } catch (Exception) { }
@@ -167,9 +195,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
                 c.ReceiveTimeout = 10000;
                 var hello = SceneProtocol.Decode(reader.ReadLine());
-                if (hello == null || SceneProtocol.TypeOf(hello) != SceneProtocol.Hello || (string)hello["token"] != Token)
+                if (hello == null || SceneProtocol.TypeOf(hello) != SceneProtocol.Hello || !SameSecret((string)hello["token"], Token))
                 {
-                    Write(w, Error("the window did not say hello with the right token", SceneProtocol.Hello));
+                    // a guess at the password of a station waits a second, so guessing is slow
+                    if (Role != RoleWindow) Thread.Sleep(1000);
+                    Write(w, Error(Role == RoleWindow ? "the window did not say hello with the right token" : "the password is not right", SceneProtocol.Hello));
                     c.Close();
                     return;
                 }
@@ -186,11 +216,21 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     client = c;
                     writer = w;
                 }
+                if (Role != RoleWindow)
+                {
+                    var given = ((string)hello["name"] ?? "").Trim();
+                    StationName = given.Length == 0 ? "Field" : given.Length > 40 ? given.Substring(0, 40) : given;
+                }
                 var welcome = SceneProtocol.Message(SceneProtocol.Welcome);
                 welcome["version"] = SceneProtocol.Version;
+                welcome["role"] = Role;
+                if (StationName != null) welcome["station"] = StationName;
                 welcome["name"] = PlantModelExtender.ModelName(fs);
                 welcome["palette"] = PaletteWithExtensions();
-                welcome["site"] = SiteCatalog.ToJson();
+                SiteLayout.Site loaded = null;
+                try { OnUi(() => loaded = SiteLayout.LoadSite(fs)); }
+                catch (Exception) { }
+                welcome["site"] = SiteCatalog.ToJson(loaded);
                 Send(welcome);
                 Refresh();
                 Connected?.Invoke(this, EventArgs.Empty);
@@ -307,7 +347,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (delta != null) Send(delta);
             if (values != null) Send(values);
             if (select != null) Send(select);
-            if (delta != null) RebuildModelCache();
+            if (delta != null || ModelCheckEverySync || (DateTime.UtcNow - lastModelCheck).TotalSeconds >= 5) CheckModelFile();
         }
 
         /// <summary>
@@ -584,6 +624,205 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         /// <summary>
+        /// Cuts islands of the plant model by a plane: the cut goes with the model's reference (one
+        /// step of the window's undo), the model is read again with it, off the interface thread,
+        /// and the groups are found again keeping the user's.
+        /// </summary>
+        JObject StartCut(JObject m)
+        {
+            var type = SceneProtocol.ModelCut;
+            var cut = new ModelImport.SurfaceCut
+            {
+                Islands = (m["islands"] as JArray ?? new JArray()).Select(t => (int)t).Distinct().ToList(),
+                Point = (m["point"] as JArray)?.Select(t => (double)t).ToArray(),
+                Normal = (m["normal"] as JArray)?.Select(t => (double)t).ToArray()
+            };
+            if (cut.Islands.Count == 0) return Error("pick the islands to cut", type);
+            if (cut.Point == null || cut.Point.Length != 3 || cut.Normal == null || cut.Normal.Length != 3 || cut.Normal.All(x => x == 0))
+                return Error("the cut needs a point and a normal of the plane", type);
+            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error("the plant model is busy", type);
+            ModelImport.PlantModelImport stored = null;
+            string flowsheetPath = null;
+            try
+            {
+                OnUi(() =>
+                {
+                    stored = ModelImport.ModelStore.Load(fs);
+                    flowsheetPath = fs.FilePath;
+                });
+            }
+            catch (Exception) { }
+            var index = stored == null ? null : ModelImport.ModelImporter.Cached(stored.Model);
+            var file = stored == null ? null : ModelImport.ModelImporter.Locate(stored.Model, flowsheetPath);
+            string problem = null;
+            if (stored == null) problem = "the flowsheet does not have a plant model";
+            else if (index == null) problem = "the plant model is not ready yet";
+            else if (file == null) problem = "the model file is not found, so it cannot be cut";
+            else if (cut.Islands.Any(i => i < 0 || i >= index.Islands.Count)) problem = "the model does not have those islands";
+            if (problem != null)
+            {
+                Interlocked.Exchange(ref importing, 0);
+                return Error(problem, type);
+            }
+            // the box of the islands cut, where the cut is made again if the model file changes
+            cut.Min = new[] { double.MaxValue, double.MaxValue, double.MaxValue };
+            cut.Max = new[] { double.MinValue, double.MinValue, double.MinValue };
+            foreach (var i in cut.Islands)
+                for (var d = 0; d < 3; d++)
+                {
+                    cut.Min[d] = Math.Min(cut.Min[d], Math.Round(index.Islands[i].Min[d], 3));
+                    cut.Max[d] = Math.Max(cut.Max[d], Math.Round(index.Islands[i].Max[d], 3));
+                }
+            Action work = () =>
+            {
+                try
+                {
+                    ModelStatus("importing", "Cutting the plant model...");
+                    var reference = Newtonsoft.Json.JsonConvert.DeserializeObject<ModelImport.ModelReference>(Newtonsoft.Json.JsonConvert.SerializeObject(stored.Model));
+                    reference.Cuts = (reference.Cuts ?? new List<ModelImport.SurfaceCut>()).Concat(new[] { cut }).ToList();
+                    var r = ModelImport.ModelImporter.Import(file, reference, flowsheetPath);
+                    if (r.Reference.Sha256 != stored.Model.Sha256) throw new InvalidOperationException("the model file changed; import it again");
+                    var made = r.Islands.Count - index.Islands.Count;
+                    if (made <= 0) throw new InvalidOperationException("the plane does not cross those islands");
+                    stored.Model = r.Reference;
+                    var units = FlowsheetUnits();
+                    List<ModelImport.SegmentGroup> segments;
+                    var groups = ModelImport.ModelAnalysis.Analyze(stored, ModelImport.ModelImporter.Cached(r.Reference) ?? r, units, out segments);
+                    OnUi(() =>
+                    {
+                        lock (gate)
+                        {
+                            Remember();
+                            stored.Groups = groups;
+                            ModelImport.ModelStore.Save(fs, stored);
+                            PlaceFromModel(stored);
+                        }
+                    });
+                    wake.Set();
+                    ModelStatus("done", "The plane cut " + made + (made == 1 ? " new island" : " new islands") + " off the model.");
+                    Send(ModelImport.ModelAnalysis.Payload(segments, groups, units));
+                }
+                catch (Exception ex)
+                {
+                    ModelStatus("failed", "DWSIM could not cut the plant model: " + (ex.InnerException?.Message ?? ex.Message));
+                    Send(Error("the plant model could not be cut: " + (ex.InnerException?.Message ?? ex.Message), type));
+                }
+                finally { Interlocked.Exchange(ref importing, 0); }
+            };
+            if (ModelEditsInline) work();
+            else Task.Run(work);
+            return null;
+        }
+
+        int propBusy;
+
+        /// <summary>The triangles above which a prop is heavy enough to say so when it comes in.</summary>
+        public const int HeavyProp = 300000;
+
+        /// <summary>True while a prop is read in the background.</summary>
+        public bool ImportingProp => Volatile.Read(ref propBusy) != 0;
+
+        void PropStatus(string state, string message, string kind = null)
+        {
+            var m = SceneProtocol.Message(SceneProtocol.PropStatus);
+            m["state"] = state;
+            m["message"] = message;
+            if (kind != null) m["kind"] = kind;
+            Send(m);
+        }
+
+        /// <summary>The catalog again, with the library as it is now and the site's own props, and the scene again so the site's props are drawn anew.</summary>
+        void SendCatalog()
+        {
+            SiteLayout.Site site = null;
+            try
+            {
+                OnUi(() =>
+                {
+                    lock (gate)
+                    {
+                        site = SiteLayout.LoadSite(fs);
+                        // the flowsheet keeps the props it uses as the library has them now
+                        if (site.Items.Any(b => PropLibrary.IsUser(b.Kind))) SiteLayout.SaveSite(fs, site);
+                    }
+                });
+            }
+            catch (Exception) { }
+            var m = SceneProtocol.Message(SceneProtocol.SiteCatalogMessage);
+            m["site"] = SiteCatalog.ToJson(site);
+            Send(m);
+            Refresh();
+        }
+
+        /// <summary>
+        /// A change of the user's library of props: a model brought in (read off the interface
+        /// thread, as a plant model is), a prop changed, or one taken out. The library is the user's
+        /// and not the flowsheet's, so the change is not a step of the window's undo.
+        /// </summary>
+        JObject StartProp(string type, JObject m)
+        {
+            if (type == SceneProtocol.PropImport)
+            {
+                var path = (string)m["path"];
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error("the file '" + path + "' was not found", type);
+            }
+            else if (PropLibrary.Find((string)m["kind"]) == null) return Error("there is no prop '" + m["kind"] + "' in the library", type);
+            double? cost = null, height = null;
+            double v;
+            if (m["cost"] != null && m["cost"].Type != JTokenType.Null)
+            {
+                if (!Finite(m["cost"], out v) || v < 0) return Error("a cost must be a number of 0 or more", type);
+                cost = v;
+            }
+            if (m["height"] != null && m["height"].Type != JTokenType.Null)
+            {
+                if (!Finite(m["height"], out v) || v <= 0 || v > 500) return Error("a height must lie between 0 and 500 m", type);
+                height = v;
+            }
+            if (type == SceneProtocol.PropRemove)
+            {
+                var name = PropLibrary.Find((string)m["kind"]).Name;
+                if (!PropLibrary.Remove((string)m["kind"])) return Error("the prop could not be taken out of the library", type);
+                PropStatus("done", name + " was taken out of the library.");
+                SendCatalog();
+                return null;
+            }
+            if (Interlocked.CompareExchange(ref propBusy, 1, 0) != 0) return Error("a prop is being read already", type);
+            Action work = () =>
+            {
+                try
+                {
+                    PropInfo p;
+                    if (type == SceneProtocol.PropImport)
+                    {
+                        var path = (string)m["path"];
+                        PropStatus("importing", "Reading " + Path.GetFileName(path) + "...");
+                        p = PropLibrary.Import(path, (string)m["name"], (string)m["cat"], cost, height);
+                        var text = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                            "{0} is in My objects: {1:0.##} m by {2:0.##} m, {3:0.##} m high, {4:N0} triangles.", p.Name, p.W, p.D, p.H, p.Triangles);
+                        if (p.Triangles > HeavyProp)
+                            text += " It is a heavy model: close up, many copies of it slow the 3D window down (far away they show as pictures).";
+                        PropStatus("done", text, p.Kind);
+                    }
+                    else
+                    {
+                        p = PropLibrary.Edit((string)m["kind"], (string)m["name"], (string)m["cat"], cost, height);
+                        PropStatus("done", p.Name + " was changed.", p.Kind);
+                    }
+                    SendCatalog();
+                }
+                catch (Exception ex)
+                {
+                    PropStatus("failed", "DWSIM could not " + (type == SceneProtocol.PropImport ? "read the prop" : "change the prop") + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally { Interlocked.Exchange(ref propBusy, 0); }
+            };
+            if (ModelEditsInline) work();
+            else Task.Run(work);
+            return null;
+        }
+
+        /// <summary>
         /// Puts the objects the plant model's groups stand for where their groups are (the 3D layout):
         /// the middle of the group's plan and its bottom. Their turn stays.
         /// </summary>
@@ -610,16 +849,31 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return text;
         }
 
+        /// <summary>When the model file was last looked at, and the file and time not to look at again: found unchanged by their hash, or already read (so an undo of the update holds until the window opens again).</summary>
+        DateTime lastModelCheck = DateTime.MinValue;
+        string sameModelStamp;
+
+        /// <summary>Set by a test: the model file is looked at on every sync.</summary>
+        public bool ModelCheckEverySync;
+
         /// <summary>
-        /// Makes the cache of the flowsheet's plant model again when it is missing (another
-        /// computer, a cleaned folder, a newer DWSIM) and the model file is found; the window gets
-        /// the model when it is ready.
+        /// Keeps the flowsheet's plant model in step with its file. When the cache is missing
+        /// (another computer, a cleaned folder, a newer DWSIM) and the file is found, the cache is
+        /// made again. When the file changed (a new revision saved over it), the model is read again
+        /// and its groups, choices and cuts are carried over (one step of the window's undo), and
+        /// the status line says what was kept. The file is looked at every few seconds at most: its
+        /// size and time first, and its hash only when they changed.
         /// </summary>
-        void RebuildModelCache()
+        void CheckModelFile()
         {
+            // the window of this computer looks after the model file; a field station only draws
+            if (Role != RoleWindow) return;
             JObject info;
             lock (gate) info = scene?["model"] as JObject;
-            if (info == null || info["glb"]?.Type == JTokenType.String || (bool?)info["found"] != true) return;
+            if (info == null || (bool?)info["found"] != true) return;
+            var missing = info["glb"]?.Type != JTokenType.String;
+            if (!missing && !ModelCheckEverySync && (DateTime.UtcNow - lastModelCheck).TotalSeconds < 5) return;
+            lastModelCheck = DateTime.UtcNow;
             if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return;
             ModelImport.PlantModelImport stored = null;
             string flowsheetPath = null;
@@ -633,31 +887,62 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             catch (Exception) { }
             var file = stored == null ? null : ModelImport.ModelImporter.Locate(stored.Model, flowsheetPath);
-            if (file == null) { Interlocked.Exchange(ref importing, 0); return; }
-            ModelStatus("importing", "Preparing " + Path.GetFileName(file) + "...");
-            Task.Run(() =>
+            string stamp = null;
+            var looksChanged = false;
+            if (file != null)
+            {
+                var fi = new FileInfo(file);
+                stamp = fi.FullName + "|" + fi.Length + "|" + fi.LastWriteTimeUtc.Ticks;
+                looksChanged = stamp != sameModelStamp && ModelImport.ModelImporter.LooksChanged(stored.Model, file);
+            }
+            if (file == null || !missing && !looksChanged) { Interlocked.Exchange(ref importing, 0); return; }
+            Action work = () =>
             {
                 try
                 {
-                    var r = ModelImport.ModelImporter.Import(file, stored.Model, flowsheetPath);
-                    if (r.Reference.Sha256 != stored.Model.Sha256)
+                    var changed = looksChanged && ModelImport.ModelImporter.Hash(file) != stored.Model.Sha256;
+                    if (looksChanged && !changed) sameModelStamp = stamp;
+                    if (changed)
+                    {
+                        ModelStatus("importing", "The plant model " + Path.GetFileName(file) + " changed; reading it again...");
+                        ModelImport.RevisionReport report;
+                        var r = ModelImport.ModelRevision.Update(file, stored, flowsheetPath, out report);
+                        var units = FlowsheetUnits();
+                        List<ModelImport.SegmentGroup> segments;
+                        var index = ModelImport.ModelImporter.Cached(r.Reference) ?? r;
+                        var groups = ModelImport.ModelAnalysis.Analyze(stored, index, units, out segments);
                         OnUi(() =>
                         {
                             lock (gate)
                             {
-                                stored.Model = r.Reference;
+                                Remember();
+                                stored.Groups = groups;
                                 ModelImport.ModelStore.Save(fs, stored);
+                                PlaceFromModel(stored);
                             }
                         });
-                    Refresh();
-                    ModelStatus("done", Summary(r));
+                        // this file is done with for the session: an undo of the update holds
+                        sameModelStamp = stamp;
+                        wake.Set();
+                        ModelStatus("done", report.Text(Path.GetFileName(file)));
+                        Send(ModelImport.ModelAnalysis.Payload(segments, groups, units));
+                    }
+                    else if (missing)
+                    {
+                        ModelStatus("importing", "Preparing " + Path.GetFileName(file) + "...");
+                        var r = ModelImport.ModelImporter.Import(file, stored.Model, flowsheetPath);
+                        Refresh();
+                        ModelStatus("done", Summary(r));
+                    }
                 }
                 catch (Exception ex)
                 {
                     ModelStatus("failed", "DWSIM could not read the plant model " + Path.GetFileName(file) + ": " + (ex.InnerException?.Message ?? ex.Message));
                 }
                 finally { Interlocked.Exchange(ref importing, 0); }
-            });
+            };
+            if (ModelEditsInline) work();
+            else Task.Run(work);
         }
 
         #endregion
@@ -701,10 +986,44 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Captured(message);
                 return null;
             }
-            if (type == SceneProtocol.ModelImport || type == SceneProtocol.ModelSuggest || ModelEdits.Contains(type))
+            if (type == SceneProtocol.FileInfo || type == SceneProtocol.FileGet)
+            {
+                answer = ServeFile(type, message);
+                if (answer != null) Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.StationStart || type == SceneProtocol.StationStop || type == SceneProtocol.StationStatus)
+            {
+                answer = Role == RoleWindow ? Station(type, message) : Error("a field station cannot start another one", type);
+                Send(answer);
+                return answer;
+            }
+            if (Role == RoleField)
+            {
+                if (!FieldAllowed.Contains(type))
+                {
+                    answer = Error("a field station turns valves in the field, selects and looks; it cannot " + type, type);
+                    Send(answer);
+                    return answer;
+                }
+                // the station's name goes into the journal, whatever the message says
+                if (type == SceneProtocol.FieldOperate || type == SceneProtocol.FieldRead || type == SceneProtocol.FieldRadio || type == SceneProtocol.FieldPosition
+                    || type == SceneProtocol.FieldPpe || type == SceneProtocol.FieldTouch)
+                    message["who"] = StationName;
+            }
+            if (type == SceneProtocol.PropImport || type == SceneProtocol.PropEdit || type == SceneProtocol.PropRemove)
+            {
+                answer = StartProp(type, message) ?? SceneProtocol.Message(SceneProtocol.Ack);
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
+                if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.ModelImport || type == SceneProtocol.ModelSuggest || type == SceneProtocol.ModelCut || ModelEdits.Contains(type))
             {
                 // reading a plant model takes seconds: it runs apart, and the window hears of it
-                answer = (type == SceneProtocol.ModelImport ? StartImport(message) : type == SceneProtocol.ModelSuggest ? StartSuggest() : StartModelEdit(type, message))
+                answer = (type == SceneProtocol.ModelImport ? StartImport(message) : type == SceneProtocol.ModelSuggest ? StartSuggest()
+                    : type == SceneProtocol.ModelCut ? StartCut(message) : StartModelEdit(type, message))
                     ?? SceneProtocol.Message(SceneProtocol.Ack);
                 if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
                 if (answer["for"] == null) answer["for"] = type;
@@ -748,6 +1067,55 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.Edit: return Edit(m);
                 case SceneProtocol.Flyby: return FlybyPlan();
                 case SceneProtocol.SiteAdd: return SiteAdd(m);
+                case SceneProtocol.FieldOperate:
+                    {
+                        double target;
+                        if (!Finite(m["target"], out target)) return Error("the opening is not a number", type);
+                        var problem = FieldOperations.Operate(fs, (string)m["id"], (string)m["kind"] ?? FieldOperations.Valve, target, (string)m["who"]);
+                        if (problem != null) return Error(problem, type);
+                        // the window sees the new opening at once, without waiting for the next values
+                        var readings = SceneProtocol.Message(SceneProtocol.FieldReadings);
+                        readings["field"] = FieldOperations.Readings(fs);
+                        Send(readings);
+                        return null;
+                    }
+                case SceneProtocol.FieldRead:
+                    {
+                        double value;
+                        if (!Finite(m["value"], out value)) return Error("the reading is not a number", type);
+                        var problem = FieldOperations.Report(fs, (string)m["gauge"], value, (string)m["who"]);
+                        return problem != null ? Error(problem, type) : null;
+                    }
+                case SceneProtocol.FieldRadio:
+                    {
+                        var problem = FieldOperations.Radio(fs, (string)m["text"], (string)m["who"]);
+                        return problem != null ? Error(problem, type) : null;
+                    }
+                case SceneProtocol.FieldPosition:
+                    {
+                        double x, y, z;
+                        if (!Finite(m["x"], out x) || !Finite(m["y"], out y)) return Error("the position is not a number", type);
+                        if (!Finite(m["z"], out z)) z = 0;
+                        JObject current;
+                        lock (gate) current = scene;
+                        FieldOperations.Position(fs, x, y, z, (string)m["who"], current?["items"] as JArray);
+                        return null;
+                    }
+                case SceneProtocol.FieldPpe:
+                    FieldOperations.Ppe(fs, (m["items"] as JArray ?? new JArray()).Select(t => (string)t).ToList(), (string)m["who"]);
+                    return null;
+                case SceneProtocol.FieldTouch:
+                    {
+                        var warning = FieldOperations.Touch(fs, (string)m["id"], (string)m["who"]);
+                        if (warning != null)
+                        {
+                            var safety = SceneProtocol.Message(SceneProtocol.FieldSafety);
+                            safety["text"] = warning;
+                            safety["level"] = "hot";
+                            Send(safety);
+                        }
+                        return null;
+                    }
                 case SceneProtocol.SiteRemove: return SiteRemove(m);
                 case SceneProtocol.SiteAdopt: return SiteAdopt(m);
                 case SceneProtocol.Terrain: return SetTerrain(m);
@@ -1482,6 +1850,118 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         static string Shorten(string s) => s.Length > 80 ? s.Substring(0, 80) + "..." : s;
+
+        /// <summary>What a field station may send: field operations, selection, the scene again and pictures.</summary>
+        static readonly HashSet<string> FieldAllowed = new HashSet<string>
+        {
+            SceneProtocol.FieldOperate, SceneProtocol.FieldRead, SceneProtocol.FieldRadio, SceneProtocol.FieldPosition,
+            SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby
+        };
+
+        /// <summary>Two secrets compared in a time that does not depend on where they differ.</summary>
+        static bool SameSecret(string a, string b)
+        {
+            if (a == null || b == null) return false;
+            var x = Encoding.UTF8.GetBytes(a);
+            var y = Encoding.UTF8.GetBytes(b);
+            var diff = x.Length ^ y.Length;
+            for (var i = 0; i < Math.Max(x.Length, y.Length); i++)
+                diff |= (i < x.Length ? x[i] : 0) ^ (i < y.Length ? y[i] : 0);
+            return diff == 0;
+        }
+
+        /// <summary>The size of a part of a file, bytes, before base 64.</summary>
+        public const int FilePartBytes = 512 * 1024;
+
+        /// <summary>
+        /// The files a window may ask for: those the scene and the catalog name (the plant model's
+        /// view and islands, the models of the props in the library), and no other.
+        /// </summary>
+        bool MayServe(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            Func<string, string> norm = p => p == null ? null : Path.GetFullPath(p.Replace('/', Path.DirectorySeparatorChar)).ToLowerInvariant();
+            string wanted;
+            try { wanted = norm(path); }
+            catch (Exception) { return false; }
+            var allowed = new List<string>();
+            JObject info;
+            lock (gate) info = scene?["model"] as JObject;
+            if (info != null)
+            {
+                if (info["glb"]?.Type == JTokenType.String) allowed.Add((string)info["glb"]);
+                if (info["islands"]?.Type == JTokenType.String) allowed.Add((string)info["islands"]);
+            }
+            allowed.AddRange(PropLibrary.All().Select(PropLibrary.GlbPath));
+            return allowed.Any(a => { try { return norm(a) == wanted; } catch (Exception) { return false; } });
+        }
+
+        /// <summary>A file the scene names, for a window on another computer: its size and hash, or its parts.</summary>
+        JObject ServeFile(string type, JObject m)
+        {
+            var path = (string)m["path"];
+            if (!MayServe(path) || !File.Exists(path))
+            {
+                var no = Error("DWSIM does not give the file '" + path + "'", type);
+                no["path"] = path;
+                return no;
+            }
+            if (type == SceneProtocol.FileInfo)
+            {
+                var info = SceneProtocol.Message(SceneProtocol.FileInfo);
+                info["path"] = path;
+                info["size"] = new FileInfo(path).Length;
+                info["sha"] = ModelImport.ModelImporter.Hash(path);
+                return info;
+            }
+            Task.Run(() =>
+            {
+                try
+                {
+                    var bytes = File.ReadAllBytes(path);
+                    var n = Math.Max(1, (bytes.Length + FilePartBytes - 1) / FilePartBytes);
+                    for (var i = 0; i < n && running; i++)
+                    {
+                        var part = SceneProtocol.Message(SceneProtocol.FilePart);
+                        part["path"] = path;
+                        part["i"] = i;
+                        part["n"] = n;
+                        var len = Math.Min(FilePartBytes, bytes.Length - i * FilePartBytes);
+                        part["data"] = Convert.ToBase64String(bytes, i * FilePartBytes, Math.Max(0, len));
+                        Send(part);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    var no = Error("the file '" + path + "' could not be sent: " + ex.Message, SceneProtocol.FileGet);
+                    no["path"] = path;
+                    Send(no);
+                }
+            });
+            return null;
+        }
+
+        /// <summary>The field station: started, stopped or asked about by the window of this computer.</summary>
+        JObject Station(string type, JObject m)
+        {
+            if (type == SceneProtocol.StationStart)
+            {
+                double port;
+                var password = ((string)m["password"] ?? "").Trim();
+                if (!Finite(m["port"] ?? FieldStationHost.DefaultPort, out port) || port < 1024 || port > 65535 || port != Math.Floor(port))
+                    return Error("a port must be a whole number from 1024 to 65535", type);
+                if (password.Length < 4) return Error("the password of the station must have at least 4 characters", type);
+                try { FieldStationHost.Start(fs, (int)port, password); }
+                catch (Exception ex) { return Error("the field station could not start: " + ex.Message, type); }
+            }
+            else if (type == SceneProtocol.StationStop) FieldStationHost.Stop(fs);
+            return FieldStationHost.Status(fs);
+        }
+
+        void OnStationChanged(IFlowsheet changed)
+        {
+            if (changed == fs && Role == RoleWindow) Send(FieldStationHost.Status(fs));
+        }
 
         static string NewToken()
         {

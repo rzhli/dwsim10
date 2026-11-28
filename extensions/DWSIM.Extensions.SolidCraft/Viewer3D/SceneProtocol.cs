@@ -90,6 +90,96 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string SiteAdd = "site.add";
 
         /// <summary>
+        /// {path, name, cat, cost, height}: brings a 3D model file in as a prop of the user's library
+        /// (name, category, cost and height optional), off the interface thread; DWSIM answers with
+        /// <see cref="PropStatus"/> and sends the catalog again.
+        /// </summary>
+        public const string PropImport = "prop.import";
+
+        /// <summary>
+        /// {id, kind, target, who}: the field operator turns a valve to an opening, %: a valve of the
+        /// flowsheet without a controller (kind "valve"), the hand bypass of a control valve ("bypass")
+        /// or a valve that exists only in the field ("field"). With an operator training session on
+        /// the flowsheet it goes to the session's journal; otherwise DWSIM writes it itself. It is not
+        /// a step of the window's undo.
+        /// </summary>
+        public const string FieldOperate = "field.operate";
+
+        /// <summary>
+        /// {field: {valves, bypass, fieldValves, gauges}}: the readings of the field (DWSIM to the
+        /// window) right after a field operation; the "values" message carries them too.
+        /// </summary>
+        public const string FieldReadings = "field.readings";
+
+        /// <summary>
+        /// {gauge, value, who}: the field operator wrote down what a dial shows, in the units of the
+        /// dial. With an operator training session on the flowsheet it goes to the session's journal,
+        /// next to what the dial showed; otherwise DWSIM only checks it.
+        /// </summary>
+        public const string FieldRead = "field.read";
+
+        /// <summary>
+        /// {text, who}: a radio message. From the window, the field operator speaks to the board (it goes
+        /// to the training session's journal); from DWSIM, the board or the instructor speaks to the field.
+        /// </summary>
+        public const string FieldRadio = "field.radio";
+
+        /// <summary>
+        /// {x, y, z}: where the field operator stands, mm (DWSIM's frame), sent by the window as the
+        /// operator walks; the training session judges the arrival at a place by it.
+        /// </summary>
+        public const string FieldPosition = "field.position";
+
+        /// <summary>{items, who}: the protective equipment the field operator takes from the control room (helmet, glasses, vest, gloves, h2s, ears).</summary>
+        public const string FieldPpe = "field.ppe";
+
+        /// <summary>
+        /// {id, who}: the field operator bumped into a piece of equipment. DWSIM answers with a
+        /// field.safety message when its surface is hot, and the training session judges the gloves.
+        /// </summary>
+        public const string FieldTouch = "field.touch";
+
+        /// <summary>{text, level}: a safety warning for the field operator (DWSIM to the window).</summary>
+        public const string FieldSafety = "field.safety";
+
+        /// <summary>
+        /// {port, password}: the 3D window of this computer starts the field station, a second link
+        /// that listens on the network for the 3D window of the field operator (role "field"); DWSIM
+        /// answers <see cref="StationStatus"/>, and sends it again when the station connects or goes.
+        /// </summary>
+        public const string StationStart = "station.start";
+
+        /// <summary>Stops the field station.</summary>
+        public const string StationStop = "station.stop";
+
+        /// <summary>
+        /// {running, port, addresses, connected, name}: the state of the field station (asked with no
+        /// fields, or sent by DWSIM); "addresses" are this computer's network addresses to type in the field.
+        /// </summary>
+        public const string StationStatus = "station.status";
+
+        /// <summary>{path}: the window on another computer asks for a file the scene names (the plant model, a prop); DWSIM answers {path, size, sha}.</summary>
+        public const string FileInfo = "file.info";
+
+        /// <summary>{path}: sends the file in parts (<see cref="FilePart"/>).</summary>
+        public const string FileGet = "file.get";
+
+        /// <summary>{path, i, n, data}: part i of n of a file, in base 64 (DWSIM to the window).</summary>
+        public const string FilePart = "file.part";
+
+        /// <summary>{kind, name, cat, cost, height}: changes a prop of the library (the fields given).</summary>
+        public const string PropEdit = "prop.edit";
+
+        /// <summary>{kind}: takes a prop out of the library; the sites that use it draw a box in its place.</summary>
+        public const string PropRemove = "prop.remove";
+
+        /// <summary>{state: importing, done or failed, message, kind}: how a change of the library goes (DWSIM to the window).</summary>
+        public const string PropStatus = "prop.status";
+
+        /// <summary>{site: [as in welcome]}: the catalog of the site again, after the library changed (DWSIM to the window).</summary>
+        public const string SiteCatalogMessage = "site.catalog";
+
+        /// <summary>
         /// {ids} and/or {rect: [x0, y0, x1, y1]}: the bulldozer takes away objects of the site, by id
         /// or all those that touch the rectangle; the answer lists them in "removed". Equipment stays.
         /// </summary>
@@ -136,6 +226,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>{group, islands}: those islands of the group become a group of their own.</summary>
         public const string ModelSplit = "model.split";
+
+        /// <summary>
+        /// {islands, point, normal} (metres, Z up): the faces of those islands in front of the plane
+        /// become new islands. DWSIM keeps the cut with the model, reads the model again with it
+        /// and sends the scene and the groups again.
+        /// </summary>
+        public const string ModelCut = "model.cut";
 
         /// <summary>{group, objectType}: DWSIM adds a flowsheet object for the group (by default of the group's kind), where the group stands, and the group stands for it.</summary>
         public const string ModelCreate = "model.create";

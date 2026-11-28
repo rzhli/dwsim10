@@ -821,25 +821,37 @@ END-ISO-10303-21;
             m.Parts.Add(Cylinder("shell", new[] { 0.0, 0, 0 }, new[] { 0.0, 0, 6 }, 1.0, 0));
             m.Parts.Add(Box("casing", new[] { 5.0, 0, 0 }, new[] { 6.0, 1, 1 }, 0));
             m.Parts.Add(Box("beam", new[] { -5.0, -5, 5 }, new[] { 5.0, -4.8, 5.2 }, 0));
+            WriteTree(glb, m, add =>
+            {
+                var vessel = add("V-101:1", new[] { 0 });
+                var area = add("Area 100:1", new[] { vessel });
+                var pump = add("P-201:1", new[] { 1 });
+                var rack = add("Pipe rack:1", new[] { 2 });
+                var file = add("plant:1", new[] { area, pump, rack });
+                return add("plant", new[] { file });
+            });
+        }
+
+        /// <summary>
+        /// Writes the parts of a model as a GLB whose tree is that of a SolidCraft design: the
+        /// parts are the first nodes (one each, in order), and the builder adds the products and
+        /// the occurrences over them (name, children) and returns the root.
+        /// </summary>
+        static void WriteTree(string glb, ImportedModel m, Func<Func<string, int[], int>, int> build)
+        {
             GlbWriter.WriteParts(m, glb);
-            // the parts again, under the products and the occurrences of a SolidCraft design
             var bytes = File.ReadAllBytes(glb);
             var jsonLength = BitConverter.ToInt32(bytes, 12);
             var doc = JObject.Parse(Encoding.UTF8.GetString(bytes, 20, jsonLength));
             var nodes = (JArray)doc["nodes"];
-            var meshNodes = nodes.Count;
+            Assert.That(nodes.Count, Is.EqualTo(m.Parts.Count));
             Func<string, int[], int> add = (name, children) =>
             {
                 nodes.Add(new JObject { ["name"] = name, ["children"] = new JArray(children) });
                 return nodes.Count - 1;
             };
-            var vessel = add("V-101:1", new[] { 0 });
-            var area = add("Area 100:1", new[] { vessel });
-            var pump = add("P-201:1", new[] { 1 });
-            var rack = add("Pipe rack:1", new[] { 2 });
-            var file = add("plant:1", new[] { area, pump, rack });
-            var design = add("plant", new[] { file });
-            doc["scenes"] = new JArray(new JObject { ["nodes"] = new JArray(design) });
+            var root = build(add);
+            doc["scenes"] = new JArray(new JObject { ["nodes"] = new JArray(root) });
             doc["scene"] = 0;
             var json = Encoding.UTF8.GetBytes(doc.ToString(Newtonsoft.Json.Formatting.None));
             var pad = (4 - json.Length % 4) % 4;
@@ -852,7 +864,56 @@ END-ISO-10303-21;
                 w.Write(json.Length + pad); w.Write(0x4E4F534A); w.Write(json); for (var k = 0; k < pad; k++) w.Write((byte)0x20);
                 w.Write(bin);
             }
-            Assert.That(meshNodes, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void GroupsNamedAfterFlowsheetTagsStandForThoseObjects()
+        {
+            // DWSIM's own 3D plant model names each item by its tag, which need not look like a
+            // tag (DEBUTANIZER), and its platforms after the item
+            var converter = ModelImporter.CadConverter;
+            try
+            {
+                ModelImporter.CadConverter = (cad, glb) =>
+                {
+                    var m = new ImportedModel { Format = "test", Up = UpAxis.Z, Units = ModelUnits.Meters };
+                    m.Materials.Add(new ModelMaterial());
+                    // SolidCraft names the bodies as their products
+                    m.Parts.Add(Cylinder("DEBUTANIZER", new[] { 0.0, 0, 0 }, new[] { 0.0, 0, 12 }, 1.0, 0));
+                    m.Parts.Add(Box("DEBUTANIZER platform 1", new[] { -1.8, -1.8, 8 }, new[] { 1.8, 1.8, 8.05 }, 0));
+                    m.Parts.Add(Box("COMP-000", new[] { 5.0, 0, 0 }, new[] { 7.0, 1.5, 1.5 }, 0));
+                    WriteTree(glb, m, add =>
+                    {
+                        var column = add("DEBUTANIZER:1", new[] { 0 });
+                        var platform = add("DEBUTANIZER platform 1:1", new[] { 1 });
+                        var compressor = add("COMP-000:1", new[] { 2 });
+                        return add("plant", new[] { add("plant:1", new[] { column, platform, compressor }) });
+                    });
+                    return true;
+                };
+                var step = Path.Combine(_dir, "exported.step");
+                File.WriteAllText(step, "ISO-10303-21;");
+                var result = ModelImporter.Import(step);
+                var units = new List<FlowsheetUnit>
+                {
+                    new FlowsheetUnit { Name = "obj-column", Tag = "DEBUTANIZER", Category = "column" },
+                    new FlowsheetUnit { Name = "obj-compressor", Tag = "COMP-000", Category = "compressor" }
+                };
+                List<SegmentGroup> segments;
+                var groups = ModelAnalysis.Analyze(null, result, units, out segments);
+                var column = groups.Single(g => g.Name == "DEBUTANIZER");
+                Assert.That(column.Role, Is.EqualTo("equipment"));
+                Assert.That(column.Tag, Is.EqualTo("DEBUTANIZER"));
+                Assert.That(column.Class, Is.EqualTo("column"));
+                Assert.That(column.Suggested, Is.EqualTo("obj-column"));
+                Assert.That(column.Islands, Has.Count.EqualTo(2), "the platform goes with its column");
+                Assert.That(segments.Any(g => g.Name == "DEBUTANIZER platform 1"), Is.False);
+                var compressor = groups.Single(g => g.Name == "COMP-000");
+                Assert.That(compressor.Role, Is.EqualTo("equipment"), "a box is a structure by its shape, but its name is the compressor's tag");
+                Assert.That(compressor.Class, Is.EqualTo("compressor"), "the kind is the flowsheet object's");
+                Assert.That(compressor.Suggested, Is.EqualTo("obj-compressor"));
+            }
+            finally { ModelImporter.CadConverter = converter; }
         }
 
         [Test]
@@ -1432,6 +1493,97 @@ END-ISO-10303-21;
         static JObject GroupOf(JObject payload, Func<JObject, bool> where) => payload["groups"].OfType<JObject>().FirstOrDefault(where);
 
         [Test]
+        public void ANewRevisionOfTheModelFileKeepsTheGroupsTheChoicesAndTheCuts()
+        {
+            var fs = Flowsheet.Create("revision").WithCompound("Water").WithPropertyPackage(PropertyPackages.SteamTables);
+            var feed = fs.AddMaterialStream("1").At(300.Kelvin(), 101325.0.Pascal()).WithMassFlow(1.KgPerSecond());
+            var s2 = fs.AddMaterialStream("2");
+            var s3 = fs.AddMaterialStream("3");
+            var s4 = fs.AddMaterialStream("4");
+            fs.AddSeparator("D-102").ConnectFeed(feed, 0).ConnectProduct(s2, 0).ConnectProduct(s3, 1);
+            fs.AddPump("P-103").ConnectFeed(s3, 0).ConnectProduct(s4, 0);
+            var glb = Path.Combine(_dir, "plant.glb");
+            GlbWriter.WriteParts(Plant(), glb);
+
+            var link = new FlowsheetLink(fs.Inner);
+            var sent = new List<JObject>();
+            link.MessageSent += m => { lock (sent) sent.Add(m); };
+            link.Handle(new JObject { ["type"] = SceneProtocol.ModelImport, ["path"] = glb });
+            Assert.That((string)Wait(sent, SceneProtocol.ModelStatus)["state"], Is.EqualTo("done"));
+            link.ModelEditsInline = true;
+            Func<string, JObject, JObject> edit = (type, fields) =>
+            {
+                fields["type"] = type;
+                link.Handle(fields);
+                var err = LastOf(sent, SceneProtocol.Error);
+                Assert.That(err, Is.Null, type + ": " + err?["message"]);
+                return LastOf(sent, SceneProtocol.ModelGroups);
+            };
+            var payload = edit(SceneProtocol.ModelGroups, new JObject());
+            var drum = GroupOf(payload, g => (string)g["kind"] == "vessel");
+            var column = GroupOf(payload, g => (string)g["kind"] == "column");
+            var line = payload["groups"].OfType<JObject>().Where(g => (string)g["role"] == "piping").OrderByDescending(g => (double)g["c"][0]).First();
+
+            // the user's work on the first revision: an object for the drum, a hidden line, a cut of the column
+            edit(SceneProtocol.ModelAssign, new JObject { ["group"] = drum["id"], ["accept"] = true });
+            edit(SceneProtocol.ModelRole, new JObject { ["group"] = line["id"], ["role"] = "hidden" });
+            var body = column["islands"].Select(t => (int)t).First();
+            edit(SceneProtocol.ModelCut, new JObject { ["islands"] = new JArray(body), ["point"] = new JArray((double)column["c"][0], (double)column["c"][1], (double)column["c"][2]), ["normal"] = new JArray(0.0, 0.0, 1.0) });
+            link.Sync();
+            var before = ModelStore.Load(fs.Inner);
+            var oldCount = ModelImporter.Cached(before.Model).Islands.Count;
+            var oldDrum = before.Groups.Single(g => g.Object == fs.Inner.GetFlowsheetSimulationObject("D-102").Name);
+            var oldHidden = before.Groups.Single(g => g.Role == "hidden");
+            Assert.That(before.Model.Cuts, Has.Count.EqualTo(1));
+            Assert.That(before.Model.Cuts[0].Min, Is.Not.Null, "a cut keeps the box of what it cut");
+
+            // the designers save a new revision: a tank added at the start of the file (every island
+            // and group changes its number) and the last line moved by 3 cm
+            var revised = Plant();
+            revised.Parts.Insert(0, Cylinder("T-104", new[] { -10.0, 0, 0 }, new[] { -10.0, 0, 5 }, 2.0, 0));
+            var l2 = revised.Parts.Single(p => p.Name == "L-2");
+            for (var i = 1; i < l2.Positions.Length; i += 3) l2.Positions[i] += 0.03f;
+            GlbWriter.WriteParts(revised, glb);
+            File.SetLastWriteTimeUtc(glb, DateTime.UtcNow.AddMinutes(1));
+            link.ModelCheckEverySync = true;
+            link.Sync();
+
+            var after = ModelStore.Load(fs.Inner);
+            Assert.That(after.Model.Sha256, Is.Not.EqualTo(before.Model.Sha256), "the new revision is read");
+            Assert.That(after.Model.Place.Offset, Is.EqualTo(before.Model.Place.Offset), "where the old one stood");
+            Assert.That(after.Model.Cuts, Has.Count.EqualTo(1), "the cut is made again");
+            var index = ModelImporter.Cached(after.Model);
+            Assert.That(index.Islands.Count, Is.EqualTo(oldCount + 1), "the tank is the one island more");
+            var newDrum = after.Groups.Single(g => g.Object == oldDrum.Object);
+            Assert.That(newDrum.Islands, Is.Not.EquivalentTo(oldDrum.Islands), "the numbers moved");
+            for (var d = 0; d < 3; d++)
+                Assert.That((newDrum.Min[d] + newDrum.Max[d]) / 2, Is.EqualTo((oldDrum.Min[d] + oldDrum.Max[d]) / 2).Within(0.01), "the drum keeps its object");
+            var newHidden = after.Groups.Single(g => g.Role == "hidden");
+            Assert.That(newHidden.User, Is.True);
+            Assert.That(newHidden.Islands, Has.Count.EqualTo(oldHidden.Islands.Count), "the hidden line keeps its islands, moved 3 cm");
+            var status = LastOf(sent, SceneProtocol.ModelStatus);
+            Assert.That((string)status["message"], Does.Contain("1 of 1 object kept its group").And.Contain("1 of 1 groups made by hand kept").And.Contain("1 of 1 cut made again"));
+
+            // an unchanged file is not read again, and the window's undo takes the revision back
+            var statuses = sent.Count(m => (string)m["type"] == SceneProtocol.ModelStatus);
+            link.Sync();
+            Assert.That(sent.Count(m => (string)m["type"] == SceneProtocol.ModelStatus), Is.EqualTo(statuses));
+            link.Handle(new JObject { ["type"] = SceneProtocol.Undo });
+            Assert.That(ModelStore.Load(fs.Inner).Model.Sha256, Is.EqualTo(before.Model.Sha256));
+            link.Sync();
+            Assert.That(ModelStore.Load(fs.Inner).Model.Sha256, Is.EqualTo(before.Model.Sha256), "the undo holds while the window stays open");
+
+            // the window opened again, with the cache of the old revision gone: the groups are found by their boxes
+            Directory.Delete(ModelImporter.CacheFolder(before.Model), true);
+            var link2 = new FlowsheetLink(fs.Inner) { ModelEditsInline = true, ModelCheckEverySync = true };
+            link2.Sync();
+            var moved = ModelStore.Load(fs.Inner);
+            Assert.That(moved.Model.Sha256, Is.EqualTo(after.Model.Sha256));
+            Assert.That(moved.Groups.Count(g => g.Object == oldDrum.Object), Is.EqualTo(1), "the drum is found by its box");
+            Assert.That(moved.Groups.Single(g => g.Role == "hidden").Islands, Is.Not.Empty);
+        }
+
+        [Test]
         public void TheReviewAssignsJoinsSplitsCreatesAndUndoes()
         {
             var fs = Flowsheet.Create("review").WithCompound("Water").WithPropertyPackage(PropertyPackages.SteamTables);
@@ -1488,6 +1640,9 @@ END-ISO-10303-21;
             Assert.That(placed.Z, Is.EqualTo(Math.Round(drumGroup.Min[2] * 1000)).Within(1), "on the bottom of the drum");
             var item = link.Scene["items"].OfType<JObject>().Single(i => (string)i["id"] == id("D-102"));
             Assert.That(item["model"], Is.Not.Null, "the window shows the model's drum for the separator");
+            var solids = (JArray)link.Scene["model"]["solids"];
+            Assert.That(solids.Count, Is.EqualTo(2), "the column and the pump, without objects, stand in the field operator's way");
+            Assert.That(solids.All(s => s.Count() == 6), Is.True);
             var refused = link.Handle(new JObject { ["type"] = SceneProtocol.Place, ["id"] = id("D-102"), ["x"] = 0, ["y"] = 0 });
             Assert.That((string)refused["type"], Is.EqualTo(SceneProtocol.Error));
             Assert.That((string)refused["message"], Does.Contain("plant model"));

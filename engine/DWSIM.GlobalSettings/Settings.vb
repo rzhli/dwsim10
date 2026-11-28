@@ -120,6 +120,29 @@ Public Class Settings
     ''' </summary>
     Public Shared Property ImportPipeIsometric As Action(Of Object, String, Action(Of Boolean))
 
+    ''' <summary>
+    ''' Set by the Operator Training extension: runs an operation of the field operator of the 3D window
+    ''' (a valve turned by hand, a bypass, a valve only in the field) in the training session of a
+    ''' flowsheet, so that it goes into the session's journal. The arguments are the flowsheet and the
+    ''' operation as JSON (kind, target, value, writes, text, who); it returns True when it took the
+    ''' operation, and False when the flowsheet does not have a session, and DWSIM then applies it itself.
+    ''' </summary>
+    Public Shared Property FieldOperationHandler As Func(Of Object, String, Boolean)
+
+    ''' <summary>
+    ''' Set by the 3D window extension: whether a field operator is connected to the field station of a
+    ''' flowsheet. An operator training session then runs its clock in real time, since walking and turning
+    ''' a valve take the time they take.
+    ''' </summary>
+    Public Shared Property FieldStationActive As Func(Of Object, Boolean)
+
+    ''' <summary>
+    ''' Set by the 3D window extension: sends a radio message (flowsheet, text, who says it) from the board
+    ''' to the field operator connected to the field station of a flowsheet. The Operator Training
+    ''' extension calls it when the board operator or the instructor speaks on the radio.
+    ''' </summary>
+    Public Shared Property FieldRadioToField As Action(Of Object, String, String)
+
     Public Shared DefaultEditFormLocation As Integer = 8
 
     Public Shared SolverBreakOnException As Boolean = False

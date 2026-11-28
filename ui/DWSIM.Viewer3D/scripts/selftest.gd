@@ -23,6 +23,12 @@ func _ready() -> void:
 		_run_build()
 	elif item_id == "site":
 		_run_site()
+	elif item_id == "props":
+		_run_props()
+	elif item_id == "walk":
+		_run_walk()
+	elif item_id == "field":
+		_run_field()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -454,6 +460,427 @@ func _run_site() -> void:
 	await _wait(1.0)
 	await _shot("site_11_overview", false)
 	main.hud.visible = true
+
+
+## The props self-test ("--selftest-item=props"): in the Mine tab of the build bar, builds the first
+## prop of the library twice (the second turned with R), opens its panel with a right click on its
+## tile, renames it, sets its height and saves, and writes what it found to selftest_props.json.
+func _run_props() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	_key(KEY_ESCAPE)
+	_key(KEY_F1)
+	var sb: SiteBuilder = main.site_builder
+	_key(KEY_U)
+	for i in 100:
+		if main.site_adopted:
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
+	await _wait(3.0)
+	var kind := ""
+	for e in sb._catalog:
+		if bool(e.get("user", false)) and not bool(e.get("missing", false)):
+			kind = str(e["kind"])
+			break
+	var tile_name := "site_" + kind.replace(":", "_")
+	var tile := sb._grid.get_node_or_null(tile_name) as Button
+	var had_picture := tile != null and tile.icon != null
+	await _shot("props_1_bar", false)
+	await _click(tile.get_global_rect().get_center())
+	await _wait(0.3)
+	# the grid of the bar out of the way (the tool stays in hand), as a user would close it
+	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
+	await _wait(0.3)
+	var tool_kept: bool = sb.kind == kind
+	# two places on the screen where the ground is free for it, away from the panels
+	var spots := _free_spots(sb, kind, 2)
+	var built_at := []
+	for k in spots.size():
+		if k == 1:
+			_key(KEY_R)
+		_mouse_move(spots[k], 0)
+		await _wait(0.5)
+		built_at.append(sb._ok)
+		await _click(spots[k])
+		await _wait(1.5)
+	_key(KEY_ESCAPE)
+	await _wait(0.5)
+	await _shot("props_2_built", false)
+
+	# the panel of the prop: a right click on its tile, with the grid open again
+	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
+	await _wait(1.0)
+	tile = sb._grid.get_node_or_null(tile_name) as Button
+	var at := tile.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var r := InputEventMouseButton.new()
+		r.button_index = MOUSE_BUTTON_RIGHT
+		r.pressed = pressed
+		r.position = at
+		r.global_position = at
+		Input.parse_input_event(r)
+		await get_tree().process_frame
+	await _wait(0.5)
+	var panel_open: bool = sb._prop_panel != null and sb._prop_panel.visible
+	await _shot("props_3_panel", false)
+	var saved_by_click := false
+	if panel_open:
+		sb._prop_name.text = "Renamed tree"
+		sb._prop_height.value = 5.0
+		var save: Button = null
+		for b in sb._prop_panel.find_children("*", "Button", true, false):
+			if (b as Button).text == "Save":
+				save = b
+		await _click(save.get_global_rect().get_center() + Vector2(sb._prop_panel.position))
+		for i in 60:
+			if str(SiteObjects.entry(kind).get("name", "")) == "Renamed tree":
+				saved_by_click = true
+				break
+			await _wait(0.1)
+		if not saved_by_click:
+			save.pressed.emit()
+	for i in 100:
+		if str(SiteObjects.entry(kind).get("name", "")) == "Renamed tree":
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	var count := 0
+	var rots := []
+	for id in main.entries.keys():
+		if str(main.entries[id]["data"].get("site", "")) == kind:
+			count += 1
+			rots.append(int(main.entries[id]["data"].get("rot", 0)))
+	var e2 := SiteObjects.entry(kind)
+	var f := FileAccess.open(out_dir.path_join("selftest_props.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"kind": kind, "picture": had_picture, "tool_kept": tool_kept, "green": built_at, "panel": panel_open, "saved_by_click": saved_by_click,
+		"count": count, "rots": rots, "name": e2.get("name", ""), "h": e2.get("h", 0.0), "cash": sb._cash.text}))
+	f.close()
+	await _shot("props_4_after", false)
+
+
+## Points of the screen where an object of a kind fits on the ground, clear of the panels and two
+## footprints apart: a grid over the middle of the window, the first ones that fit.
+func _free_spots(sb: SiteBuilder, kind: String, count: int) -> Array:
+	var found := []
+	var where := []
+	var e := SiteObjects.entry(kind)
+	var apart := 2.0 * maxf(float(e.get("w", 2.0)), float(e.get("d", 2.0))) + 1.0
+	var size := main.get_viewport().get_visible_rect().size
+	for yy in range(int(size.y * 0.12), int(size.y * 0.62), 30):
+		for xx in range(int(size.x * 0.3), int(size.x * 0.75), 30):
+			var pt := Vector2(xx, yy)
+			var g = sb._ground(pt)
+			if g == null or not sb.fits(kind, sb._snap(g), 0):
+				continue
+			if where.any(func(q): return (q as Vector3).distance_to(g) < apart):
+				continue
+			found.append(pt)
+			where.append(g)
+			if found.size() >= count:
+				return found
+	return found
+
+
+## The field operator self-test ("--selftest-item=walk"): F2 enters the mode; W held 3 s walks;
+## turned to the nearest equipment, W held 10 s stops at its side; turned back, Shift and W run;
+## Esc leaves. What it found goes to selftest_walk.json, with pictures of the view.
+func _run_walk() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	_key(KEY_F2)
+	await _wait(0.5)
+	var fm = main.field_mode
+	var entered: bool = fm.active
+	var kit_shown: bool = fm.ppe.is_open()
+	fm.ppe.go()
+	await _wait(0.2)
+	var cam_reach: float = (fm.cam.global_position - (fm.position_now() + Vector3(0, 1.6, 0))).length()
+	await _grab("walk_0_start")
+	var p0: Vector3 = fm.position_now()
+	var yaw0: float = fm.yaw
+	_key_hold(KEY_W, true)
+	await _wait(3.0)
+	_key_hold(KEY_W, false)
+	await _wait(0.3)
+	var p1: Vector3 = fm.position_now()
+	await _grab("walk_1_walked")
+
+	# the nearest equipment in the operator's way
+	var target := ""
+	var best := INF
+	for id in fm.obstacles.keys():
+		var b: AABB = fm.obstacles[id]
+		var d := Vector2(b.get_center().x - p1.x, b.get_center().z - p1.z).length()
+		if d < best:
+			best = d
+			target = id
+	var box: AABB = fm.obstacles.get(target, AABB())
+	var c := box.get_center()
+	fm.yaw = atan2(-(c.x - p1.x), -(c.z - p1.z))
+	_key_hold(KEY_W, true)
+	await _wait(10.0)
+	_key_hold(KEY_W, false)
+	await _wait(0.3)
+	var p2: Vector3 = fm.position_now()
+	await _grab("walk_2_blocked")
+	# how far the operator stands from the box (0 inside it)
+	var dx := maxf(0.0, maxf(box.position.x - p2.x, p2.x - box.end.x))
+	var dz := maxf(0.0, maxf(box.position.z - p2.z, p2.z - box.end.z))
+	var gap := Vector2(dx, dz).length()
+
+	# back the way it came, where the way is clear
+	fm.yaw = yaw0 + PI
+	_key_hold(KEY_SHIFT, true)
+	_key_hold(KEY_W, true)
+	await _wait(2.0)
+	_key_hold(KEY_W, false)
+	_key_hold(KEY_SHIFT, false)
+	await _wait(0.3)
+	var p3: Vector3 = fm.position_now()
+
+	# the nearest fence: the operator runs at it and stays on this side
+	var wall: Node3D = null
+	var wall_d := INF
+	for c2 in fm._colliders.get_children():
+		if c2.has_meta("wall"):
+			var d2 := Vector2(c2.global_position.x - p3.x, c2.global_position.z - p3.z).length()
+			if d2 < wall_d:
+				wall_d = d2
+				wall = c2
+	var side0 := 0.0
+	var side1 := 0.0
+	if wall != null:
+		var n: Vector3 = wall.global_transform.basis.z
+		side0 = (p3 - wall.global_position).dot(n)
+		var w := wall.global_position
+		fm.yaw = atan2(-(w.x - p3.x), -(w.z - p3.z))
+		_key_hold(KEY_SHIFT, true)
+		_key_hold(KEY_W, true)
+		await _wait(minf(wall_d / 3.6 + 3.0, 40.0))
+		_key_hold(KEY_W, false)
+		_key_hold(KEY_SHIFT, false)
+		await _wait(0.3)
+		side1 = (fm.position_now() - wall.global_position).dot(n)
+		await _grab("walk_3_fence")
+	_key(KEY_ESCAPE)
+	await _wait(0.3)
+	var f := FileAccess.open(out_dir.path_join("selftest_walk.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"entered": entered, "walked": Vector2(p1.x - p0.x, p1.z - p0.z).length(),
+		"target": target, "start_to_target": best, "gap": gap, "obstacles": fm.obstacles.size(), "walls": fm.walls,
+		"camera_reach": cam_reach, "kit_shown": kit_shown, "touches": fm.touches.duplicate(), "fence_start": side0, "fence_end": side1,
+		"ran": Vector2(p3.x - p2.x, p3.z - p2.z).length(), "left": not fm.active,
+		"camera_back": main.get_viewport().get_camera_3d() == main.rig.camera}))
+	f.close()
+	get_tree().quit()
+
+
+## The valves and dials self-test ("--selftest-item=field", on a scene with a field valve XV-T and
+## a field dial PI-T): E on the valve, W held 3 s, E lets go; E on the dial, the value typed and
+## Enter. What it found goes to selftest_field.json, with pictures.
+func _run_field() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	main.field_readings = {"gauges": {"PI-T": 6.3}}
+	_key(KEY_F2)
+	await _wait(1.0)
+	var fm = main.field_mode
+	var ops = fm.ops
+	fm.ppe.go()
+	var kinds := {}
+	var by_id := {}
+	for t in ops.targets:
+		kinds[str(t["kind"])] = int(kinds.get(str(t["kind"]), 0)) + 1
+		by_id[str(t["id"]) + ":" + str(t["kind"])] = t
+	var result := {"targets": ops.targets.size(), "kinds": kinds}
+	# a picture of the bypass beside a control valve
+	for t in ops.targets:
+		if str(t["kind"]) == "bypass":
+			var bp: Vector3 = t["pos"]
+			fm.body.global_position = Vector3(bp.x - 2.5, SiteObjects.ground_at(bp.x - 2.5, bp.z), bp.z + 1.0)
+			fm.yaw = atan2(-(bp.x - fm.body.global_position.x), -(bp.z - fm.body.global_position.z))
+			await _wait(0.6)
+			result["bypass_at"] = [bp.x, bp.y, bp.z]
+			await _grab("field_0_bypass")
+	# a manual valve of the flowsheet, turned a little
+	for t in ops.targets:
+		if str(t["kind"]) == "valve":
+			var mp: Vector3 = t["pos"]
+			fm.body.global_position = Vector3(mp.x - 1.0, SiteObjects.ground_at(mp.x - 1.0, mp.z), mp.z + 0.5)
+			await _wait(0.4)
+			result["near_manual"] = str(ops.near.get("id", "")) == str(t["id"])
+			_key(KEY_E)
+			_key_hold(KEY_W, true)
+			await _wait(1.5)
+			_key_hold(KEY_W, false)
+			await _wait(0.3)
+			await _grab("field_0_manual")
+			_key(KEY_E)
+			await _wait(0.2)
+			result["manual_sent"] = ops.sent.duplicate()
+			ops.sent.clear()
+			break
+	# the field valve
+	var xv: Dictionary = by_id.get("XV-T:field", {})
+	if not xv.is_empty():
+		var p: Vector3 = xv["pos"]
+		fm.body.global_position = Vector3(p.x - 1.2, SiteObjects.ground_at(p.x - 1.2, p.z), p.z)
+		await _wait(0.4)
+		result["near_valve"] = str(ops.near.get("id", ""))
+		_key(KEY_E)
+		await _wait(0.2)
+		result["turning"] = not ops.turning.is_empty()
+		_key_hold(KEY_W, true)
+		await _wait(3.0)
+		_key_hold(KEY_W, false)
+		await _wait(0.4)
+		result["opening"] = ops.opening
+		result["stroke"] = xv["stroke"]
+		result["did_not_walk"] = Vector2(fm.position_now().x - (p.x - 1.2), fm.position_now().z - p.z).length() < 0.05
+		await _grab("field_1_valve")
+		_key(KEY_E)
+		await _wait(0.2)
+		result["let_go"] = ops.turning.is_empty()
+		result["sent_valve"] = ops.sent.duplicate()
+		result["wheel_turn"] = (xv["wheel"] as Node3D).rotation.y
+	# the dial
+	var pi: Dictionary = by_id.get("PI-T:gauge", {})
+	if not pi.is_empty():
+		var p: Vector3 = pi["pos"]
+		fm.body.global_position = Vector3(p.x - 1.0, SiteObjects.ground_at(p.x - 1.0, p.z), p.z + 0.6)
+		await _wait(0.4)
+		result["near_dial"] = str(ops.near.get("id", ""))
+		_key(KEY_E)
+		await _wait(1.5)
+		result["reading"] = not ops.reading.is_empty()
+		result["camera_to_dial"] = fm.cam.global_position.distance_to(p)
+		var needle: Node3D = pi["needle"]
+		result["needle_deg"] = rad_to_deg(needle.rotation.z)
+		result["needle_expected_deg"] = 135.0 - 270.0 * 0.63
+		await _grab("field_2_dial")
+		for ch in "6.3":
+			for pressed in [true, false]:
+				var e := InputEventKey.new()
+				e.unicode = ch.unicode_at(0)
+				e.keycode = KEY_PERIOD if ch == "." else (KEY_0 + int(ch)) as Key
+				e.pressed = pressed
+				Input.parse_input_event(e)
+			await _wait(0.05)
+		_key(KEY_ENTER)
+		await _wait(0.3)
+		result["closed"] = ops.reading.is_empty()
+		result["round_log"] = ops.round_log.duplicate()
+		result["sent_last"] = ops.sent.back() if not ops.sent.is_empty() else {}
+		_key(KEY_E)
+		await _wait(0.6)
+		await _grab("field_3_log")
+		_key(KEY_ESCAPE)
+		await _wait(0.2)
+	# the radio: T, a typed message and Enter; then the board answers
+	_key(KEY_T)
+	await _wait(0.3)
+	result["radio_open"] = fm.radio.is_open()
+	for ch in "Need a hand":
+		for pressed in [true, false]:
+			var e := InputEventKey.new()
+			e.unicode = ch.unicode_at(0)
+			e.keycode = KEY_SPACE if ch == " " else OS.find_keycode_from_string(ch.to_upper())
+			e.pressed = pressed
+			Input.parse_input_event(e)
+		await _wait(0.03)
+	_key(KEY_ENTER)
+	await _wait(0.3)
+	result["radio_closed"] = not fm.radio.is_open()
+	result["radio_sent"] = fm.radio.sent.duplicate()
+	main._on_message({"type": "field.radio", "text": "Open the bypass of FV-2", "who": "Board"})
+	await _wait(0.5)
+	result["radio_messages"] = fm.radio.messages.size()
+	result["positions_sent"] = fm.positions_sent
+	await _grab("field_4_radio")
+	# safety: an H2S area without a detector, the kit changed at the door, a bump into equipment
+	result["areas"] = fm.ppe.areas.size()
+	if not fm.ppe.areas.is_empty():
+		var c: Vector3 = fm.ppe.areas[0]["centre"]
+		fm.body.global_position = Vector3(c.x + 0.5, SiteObjects.ground_at(c.x + 0.5, c.z), c.z)
+		await _wait(0.5)
+		result["area_warning"] = fm.ppe.warning_text
+		await _grab("field_5_area")
+		_key(KEY_P)
+		await _wait(0.2)
+		result["kit_away_from_door"] = fm.ppe.is_open()
+		result["away_warning"] = fm.ppe.warning_text
+		var door: Vector3 = fm._door
+		fm.body.global_position = Vector3(door.x, SiteObjects.ground_at(door.x, door.z), door.z)
+		await _wait(0.3)
+		_key(KEY_P)
+		await _wait(0.3)
+		result["kit_at_door"] = fm.ppe.is_open()
+		await _grab("field_6_kit")
+		(fm.ppe._boxes["h2s"] as CheckBox).button_pressed = true
+		fm.ppe.go()
+		result["ppe_sent"] = fm.ppe.sent.back() if not fm.ppe.sent.is_empty() else {}
+		fm.body.global_position = Vector3(c.x + 0.5, SiteObjects.ground_at(c.x + 0.5, c.z), c.z)
+		await _wait(0.5)
+		result["area_with_detector"] = fm.ppe.warning_text
+	# a bump into a piece of the process
+	var item := ""
+	for k in fm.obstacles.keys():
+		if not str(k).begins_with("site:") and not str(k).begins_with("model:"):
+			item = str(k)
+			break
+	if item != "":
+		var bx: AABB = fm.obstacles[item]
+		var start := Vector3(bx.position.x - 1.0, 0.0, bx.get_center().z)
+		fm.body.global_position = Vector3(start.x, SiteObjects.ground_at(start.x, start.z), start.z)
+		fm.yaw = -PI / 2.0
+		await _wait(0.3)
+		_key_hold(KEY_W, true)
+		await _wait(1.5)
+		_key_hold(KEY_W, false)
+		await _wait(0.3)
+		result["bumped"] = item
+		result["touches"] = fm.touches.duplicate()
+	main._on_message({"type": "field.safety", "text": "V-100 is hot (85 C): keep your hands off without gloves", "level": "hot"})
+	await _wait(0.2)
+	result["hot_warning"] = fm.ppe.warning_text
+	await _grab("field_7_hot")
+	_key(KEY_ESCAPE)
+	await _wait(0.3)
+	result["left"] = not fm.active
+	var f := FileAccess.open(out_dir.path_join("selftest_field.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(result, "  "))
+	f.close()
+	get_tree().quit()
+
+
+## A key held down (pressed) or let go, as the keyboard would send it.
+func _key_hold(code: Key, pressed: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = pressed
+	Input.parse_input_event(e)
+
+
+## A picture of what the window shows now, whatever the camera.
+func _grab(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := main.get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(out_dir.path_join("selftest_" + name + ".png"))
 
 
 func _port(id: String, kind: String) -> Node3D:
