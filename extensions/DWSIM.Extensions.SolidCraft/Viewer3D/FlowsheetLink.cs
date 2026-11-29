@@ -345,6 +345,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
             });
             if (delta != null) Send(delta);
+            if (delta != null && (string)delta["type"] == SceneProtocol.SceneFull)
+            {
+                var mark = CurrentHighlight;
+                if (mark != null) Send(mark);
+                var pins = CurrentMarkers;
+                if (pins != null) Send(pins);
+            }
             if (values != null) Send(values);
             if (select != null) Send(select);
             if (delta != null || ModelCheckEverySync || (DateTime.UtcNow - lastModelCheck).TotalSeconds >= 5) CheckModelFile();
@@ -363,6 +370,79 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 selection = null;
             }
             wake.Set();
+        }
+
+        /// <summary>The mark of each flowsheet, kept apart from the links so that a window opened later shows it too.</summary>
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, JObject[]> highlights =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, JObject[]>();
+
+        /// <summary>
+        /// Marks objects in the window in a colour of their own ("#rrggbb") until the next call;
+        /// with no ids the mark is cleared. The window gets the mark again whenever it loads the
+        /// whole scene, so the mark stays when the window is opened again, also when it was set
+        /// before any window was open.
+        /// </summary>
+        public void Highlight(IEnumerable<string> ids, string color = "#e8590c") => Send(Keep(fs, ids, color));
+
+        /// <summary>
+        /// Marks objects of a flowsheet in the 3D window, as <see cref="Highlight"/> does, whether a
+        /// window is open or not: an open window shows the mark now, and one opened later shows it
+        /// when it loads the scene.
+        /// </summary>
+        public static void HighlightFor(IFlowsheet flowsheet, IEnumerable<string> ids, string color = "#e8590c")
+        {
+            var m = Keep(flowsheet, ids, color);
+            Viewer3DSession.Of(flowsheet)?.Link?.Send(m);
+        }
+
+        static JObject Keep(IFlowsheet flowsheet, IEnumerable<string> ids, string color)
+        {
+            var m = SceneProtocol.Message(SceneProtocol.Highlight);
+            var list = new JArray((ids ?? Enumerable.Empty<string>()).Where(i => !string.IsNullOrEmpty(i)).Distinct());
+            m["ids"] = list;
+            m["color"] = string.IsNullOrWhiteSpace(color) ? "#e8590c" : color;
+            var slot = highlights.GetValue(flowsheet, _ => new JObject[1]);
+            lock (slot) slot[0] = list.Count == 0 ? null : m;
+            return m;
+        }
+
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, JObject[]> markers =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, JObject[]>();
+
+        /// <summary>
+        /// Puts labelled pins over objects of a flowsheet in the 3D window ({id, text, color}), now
+        /// when a window is open and when one loads the scene later; an empty list clears them.
+        /// </summary>
+        public static void MarkersFor(IFlowsheet flowsheet, IEnumerable<JObject> items)
+        {
+            var m = SceneProtocol.Message(SceneProtocol.Markers);
+            var list = new JArray((items ?? Enumerable.Empty<JObject>()).Where(i => !string.IsNullOrEmpty((string)i?["id"])));
+            m["items"] = list;
+            var slot = markers.GetValue(flowsheet, _ => new JObject[1]);
+            lock (slot) slot[0] = list.Count == 0 ? null : m;
+            Viewer3DSession.Of(flowsheet)?.Link?.Send(m);
+        }
+
+        /// <summary>The pins the window shows now (see <see cref="MarkersFor"/>), or null.</summary>
+        public JObject CurrentMarkers
+        {
+            get
+            {
+                JObject[] slot;
+                if (!markers.TryGetValue(fs, out slot)) return null;
+                lock (slot) return slot[0] == null ? null : (JObject)slot[0].DeepClone();
+            }
+        }
+
+        /// <summary>The mark the window shows now (see <see cref="Highlight"/>), or null.</summary>
+        public JObject CurrentHighlight
+        {
+            get
+            {
+                JObject[] slot;
+                if (!highlights.TryGetValue(fs, out slot)) return null;
+                lock (slot) return slot[0] == null ? null : (JObject)slot[0].DeepClone();
+            }
         }
 
         static JObject Full(JObject s)
@@ -1073,6 +1153,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         if (!Finite(m["target"], out target)) return Error("the opening is not a number", type);
                         var problem = FieldOperations.Operate(fs, (string)m["id"], (string)m["kind"] ?? FieldOperations.Valve, target, (string)m["who"]);
                         if (problem != null) return Error(problem, type);
+                        // the walk from the control-room door to the valve, when the operator came from there
+                        double walkS, walkM;
+                        if (Finite(m["walk_s"], out walkS) && walkS > 0)
+                            FieldOperations.RecordWalk(fs, (string)m["id"], walkS, Finite(m["walk_m"], out walkM) ? walkM : 0.0, (string)m["who"]);
                         // the window sees the new opening at once, without waiting for the next values
                         var readings = SceneProtocol.Message(SceneProtocol.FieldReadings);
                         readings["field"] = FieldOperations.Readings(fs);
@@ -1090,6 +1174,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     {
                         var problem = FieldOperations.Radio(fs, (string)m["text"], (string)m["who"]);
                         return problem != null ? Error(problem, type) : null;
+                    }
+                case SceneProtocol.SiteDoors:
+                    {
+                        var doors = (m["doors"] as JArray ?? new JArray()).OfType<JArray>()
+                            .Where(d => d.Count >= 3).Select(d => new[] { (double)d[0], (double)d[1], (double)d[2] }).ToList();
+                        FieldOperations.SaveDoors(fs, doors);
+                        return null;
                     }
                 case SceneProtocol.FieldPosition:
                     {
@@ -1855,7 +1946,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         static readonly HashSet<string> FieldAllowed = new HashSet<string>
         {
             SceneProtocol.FieldOperate, SceneProtocol.FieldRead, SceneProtocol.FieldRadio, SceneProtocol.FieldPosition,
-            SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby
+            SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby, SceneProtocol.SiteDoors
         };
 
         /// <summary>Two secrets compared in a time that does not depend on where they differ.</summary>

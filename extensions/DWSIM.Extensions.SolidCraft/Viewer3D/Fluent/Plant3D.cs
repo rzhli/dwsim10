@@ -166,10 +166,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             return scene == null ? new JObject() : (JObject)scene.DeepClone();
         }
 
-        /// <summary>Writes the scene to a file the window draws on its own (<c>DWSIM3D --dwsim-scene=file</c>).</summary>
+        /// <summary>
+        /// Writes the scene to a file the window draws on its own (<c>DWSIM3D --dwsim-scene=file</c>),
+        /// with the objects marked by <see cref="Highlight"/>.
+        /// </summary>
         public Plant3D SaveScene(string path)
         {
-            File.WriteAllText(path, Scene().ToString(Formatting.Indented));
+            var scene = Scene();
+            var mark = Link.CurrentHighlight;
+            if (mark != null) scene["highlight"] = new JObject { ["ids"] = mark["ids"], ["color"] = mark["color"] };
+            var pins = Link.CurrentMarkers;
+            if (pins != null) scene["markers"] = pins["items"];
+            File.WriteAllText(path, scene.ToString(Formatting.Indented));
             return this;
         }
 
@@ -386,6 +394,43 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
                 Link.Send(m);
             }
             return this;
+        }
+
+        /// <summary>
+        /// Marks objects, by tag, in a colour of their own ("#rrggbb") in the window, now or when it
+        /// opens, until the next call; with no tags the mark is cleared.
+        /// </summary>
+        public Plant3D Highlight(string color, params string[] tags)
+        {
+            Link.Highlight((tags ?? new string[0]).Select(IdOf), color);
+            return this;
+        }
+
+        /// <summary>Puts a labelled pin over an object, by tag (with the pins already there); a null text takes the object's pin away.</summary>
+        public Plant3D Pin(string tag, string text, string color = "#c92a2a")
+        {
+            var id = IdOf(tag);
+            var now = (Link.CurrentMarkers?["items"] as JArray ?? new JArray()).OfType<JObject>().Where(i => (string)i["id"] != id).ToList();
+            if (text != null) now.Add(new JObject { ["id"] = id, ["text"] = text, ["color"] = color });
+            FlowsheetLink.MarkersFor(fs, now);
+            return this;
+        }
+
+        /// <summary>Takes every pin away.</summary>
+        public Plant3D ClearPins()
+        {
+            FlowsheetLink.MarkersFor(fs, null);
+            return this;
+        }
+
+        /// <summary>The walks measured in the field from the control-room door to each item (see the field operator).</summary>
+        public List<FieldOperations.WalkRecord> Walks() => FieldOperations.Walks(fs);
+
+        /// <summary>The ids of the objects the window marks now (see <see cref="Highlight"/>).</summary>
+        public List<string> Highlighted()
+        {
+            var m = Link.CurrentHighlight;
+            return m == null ? new List<string>() : (m["ids"] as JArray ?? new JArray()).Select(t => (string)t).ToList();
         }
 
         /// <summary>
