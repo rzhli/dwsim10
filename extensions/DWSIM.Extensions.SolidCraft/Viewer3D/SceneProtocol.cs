@@ -235,6 +235,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string SiteAdopt = "site.adopt";
 
+        /// <summary>
+        /// DWSIM to the window, no fields: the site is about to change by other means than the build
+        /// bar, so the window sends the site it drew by itself as <see cref="SiteAdopt"/>, if it has not yet.
+        /// </summary>
+        public const string SiteAdoptAsk = "site.adopt.ask";
+
+        /// <summary>
+        /// The window to DWSIM, no answer: what the user does in it, sent when it changes
+        /// {focused, view, mode (view, field, build, flyby), selected (ids), hour, weather, effect, builder_tool}.
+        /// </summary>
+        public const string UiState = "ui.state";
+
         /// <summary>{terrain: {x0, y0, cell, nx, ny, h, w}} or {terrain: null}: the relief of the ground (see <see cref="SiteLayout.Terrain"/>).</summary>
         public const string Terrain = "terrain";
 
@@ -319,8 +331,23 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string Highlight = "highlight";
 
-        /// <summary>{view, width, height}: asks the window for a picture of a view.</summary>
+        /// <summary>
+        /// {view, width, height, fit}: asks the window for a picture of a view. With fit false the
+        /// window takes what the user sees now, at its own size, without moving the camera.
+        /// </summary>
         public const string Capture = "capture";
+
+        /// <summary>
+        /// {view, focus, fit, zoom}: moves the camera of the open window, to a fixed view, then onto
+        /// the whole plant (fit) or one object (focus, its id), then zooms (above 1 shows more).
+        /// </summary>
+        public const string Camera = "camera";
+
+        /// <summary>
+        /// {hour, weather, quality, labels}: the hour of the day (0 to 24), the weather (Clear, Cloudy,
+        /// Rain, Storm, Snow, Fog), the quality (Low, Medium, High) and the tags of every item.
+        /// </summary>
+        public const string Env = "env";
 
         /// <summary>{id}: the object a <see cref="Add"/> or <see cref="Connect"/> made.</summary>
         public const string Added = "added";

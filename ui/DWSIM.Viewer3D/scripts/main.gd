@@ -528,6 +528,10 @@ func _on_message(m: Dictionary) -> void:
 				field_readings = m["field"]
 		"capture":
 			_capture_for_link(m)
+		"camera":
+			_camera_from_link(m)
+		"env":
+			_env_from_link(m)
 		"added":
 			# what the build bar builds is not selected: the tool stays for the next one
 			if str(m.get("for", "")) != "site.add":
@@ -564,6 +568,12 @@ func _on_message(m: Dictionary) -> void:
 			_show_toast(str(m.get("message", "")))
 		"model.groups":
 			model_review.on_groups(m)
+		"site.adopt.ask":
+			# DWSIM (the assistant, say) is about to change the site: the site the window drew by itself
+			# becomes objects first, as when the user opens the build bar
+			if not site_adopted and not site_builder._adopt_sent and link != null:
+				site_builder._adopt_sent = true
+				link.send({"type": "site.adopt", "items": props.auto_items()})
 		"site.bar":
 			# window-only, from a messages file of the offline mode: the build bar open on a category
 			site_builder.open()
@@ -1705,6 +1715,7 @@ func _build_hud() -> void:
 
 
 func _process(delta: float) -> void:
+	_report_ui_state(delta)
 	_prop_impostors(delta)
 	_declutter_labels(delta)
 	var size := _viewport_size()
@@ -1864,8 +1875,140 @@ func _capture(view: String, width: int, height: int, fit := true) -> PackedByteA
 
 func _capture_for_link(m: Dictionary) -> void:
 	var view := str(m.get("view", ""))
-	var png: PackedByteArray = await _capture(view, int(m.get("width", 0)), int(m.get("height", 0)))
+	var png: PackedByteArray
+	if bool(m.get("fit", true)):
+		png = await capture_keeping_view(view, int(m.get("width", 0)), int(m.get("height", 0)))
+	else:
+		# what the user sees now: the camera as it is, at the window's size
+		png = await _capture("", 0, 0, false)
 	link.send({"type": "capture.result", "ref": m.get("ref"), "view": view, "png": Marshalls.raw_to_base64(png)})
+
+
+# --- what the user does in the window, for the assistant's suggestions ---------------------------
+
+var _ui_state_sig := ""
+var _ui_state_t := 0.0
+
+
+## Sends "ui.state" when what the window shows changes, at most twice a second: whether it has the
+## focus, the view, the mode (view, field, build, flyby), the selected ids, the hour, the weather,
+## the effect drawn over the plant and the tool of the build bar.
+func _report_ui_state(delta: float) -> void:
+	_ui_state_t += delta
+	if _ui_state_t < 0.5:
+		return
+	_ui_state_t = 0.0
+	if link == null or link.state != "connected":
+		return
+	var st := ui_state()
+	var sig := JSON.stringify(st)
+	if sig == _ui_state_sig:
+		return
+	_ui_state_sig = sig
+	var m: Dictionary = st.duplicate()
+	m["type"] = "ui.state"
+	link.send(m)
+
+
+func ui_state() -> Dictionary:
+	var mode := "view"
+	if field_mode != null and field_mode.active:
+		mode = "field"
+	elif flyby != null and flyby.active:
+		mode = "flyby"
+	elif site_builder != null and site_builder.bar != null and site_builder.bar.visible:
+		mode = "build"
+	var tool := ""
+	if mode == "build":
+		tool = "demolish" if site_builder.demolishing else site_builder.kind
+	var effect := ""
+	if hazard != null and hazard.kinds.size() > 0:
+		effect = hazard.title if hazard.title != "" else str(hazard.kinds[0])
+	return {
+		"focused": get_window().has_focus(),
+		"view": view_name(),
+		"mode": mode,
+		"selected": selected.duplicate(),
+		"hour": snappedf(surroundings.hour, 0.25) if surroundings != null else 12.0,
+		"weather": PlantEnvironment.WEATHER_NAMES[surroundings.weather] if surroundings != null else "Clear",
+		"effect": effect,
+		"builder_tool": tool,
+	}
+
+
+## The fixed view the camera shows, or "custom" when the user turned it elsewhere.
+func view_name() -> String:
+	if rig.elevation >= 89.0:
+		return "Plan"
+	for v in CameraRig.VIEWS.keys():
+		var want: Array = CameraRig.VIEWS[v]
+		if v == "Plan":
+			continue
+		var daz := fposmod(rig.azimuth - float(want[0]) + 180.0, 360.0) - 180.0
+		if absf(daz) < 1.0 and absf(rig.elevation - float(want[1])) < 1.0:
+			return v
+	return "custom"
+
+
+## "camera" {view, zoom, focus, fit}: moves the camera of the open window the way the user would,
+## to a fixed view, then frames the whole plant (fit) or one item (focus, an object id), then zooms
+## (above 1 shows more, below 1 comes closer).
+func _camera_from_link(m: Dictionary) -> void:
+	var view := str(m.get("view", ""))
+	if view != "":
+		rig.set_view(view, false)
+	var focus := str(m.get("focus", ""))
+	if focus != "" and entries.has(focus):
+		_focus(focus)
+	elif bool(m.get("fit", view != "")):
+		rig.fit_points(_corners(), _aspect())
+	var zoom := float(m.get("zoom", 1.0))
+	if zoom > 0.0 and absf(zoom - 1.0) > 1e-6:
+		rig.view_size = clampf(rig.view_size * zoom, 0.5, 100000.0)
+		rig.apply()
+
+
+## "env" {hour, weather, quality, labels}: the hour of the day, the weather ("Clear", "Cloudy",
+## "Rain", "Storm", "Snow", "Fog"), the quality ("Low", "Medium", "High") and the tags of every item.
+func _env_from_link(m: Dictionary) -> void:
+	var s = surroundings
+	if m.has("hour"):
+		s.set_hour(float(m["hour"]))
+	if m.has("weather"):
+		var w: int = PlantEnvironment.WEATHER_NAMES.find(str(m["weather"]).capitalize())
+		if w >= 0:
+			s.set_weather(w)
+	if m.has("quality"):
+		var q: int = PlantEnvironment.QUALITY_NAMES.find(str(m["quality"]).capitalize())
+		if q >= 0:
+			s.set_quality(q)
+	if m.has("labels"):
+		s.set_all_labels(bool(m["labels"]))
+
+
+## A picture of a view that leaves the user's window as it was: the camera, the window's size and
+## state, and the panels (the pictures the link asks for while someone works in the window).
+func capture_keeping_view(view: String, width: int, height: int) -> PackedByteArray:
+	var win := get_window()
+	var keep := {
+		"azimuth": rig.azimuth, "elevation": rig.elevation, "target": rig.target,
+		"view_size": rig.view_size, "distance": rig.distance,
+		"mode": win.mode, "size": win.size, "hud": hud.visible,
+	}
+	# a picture of a fixed view shows the plant, without the panels
+	hud.visible = false
+	var png: PackedByteArray = await _capture(view, width, height)
+	if win.mode != keep["mode"]:
+		win.mode = keep["mode"]
+	if keep["mode"] == Window.MODE_WINDOWED and win.size != keep["size"]:
+		win.size = keep["size"]
+	hud.visible = keep["hud"]
+	rig.animate_to(keep["azimuth"], keep["elevation"], false)
+	rig.target = keep["target"]
+	rig.view_size = keep["view_size"]
+	rig.distance = keep["distance"]
+	rig.apply()
+	return png
 
 
 ## Without DWSIM: draws a saved scene and, when asked, saves pictures of it and quits.
