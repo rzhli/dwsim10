@@ -17,6 +17,9 @@ const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
+const _LiveView = preload("res://scripts/live.gd")
+## The border of the equipment tags: a slate grey, so the study labels keep their colours.
+const TAG_ACCENT := Color(0.36, 0.43, 0.52)
 
 ## The width of the panels at the sides; the Rounds panel at the bottom is wider.
 const PANEL_W := 280.0
@@ -44,6 +47,7 @@ const SHORTCUTS := [
 	["Shift+F", "Frame the selection"],
 	["A", "Animation on / off"],
 	["V", "Values on the plant"],
+	["H", "Live gauges, twin labels and trends"],
 	["B", "Flyby of the plant (Esc stops)"],
 	["F2", "Walk the plant (field operator)"],
 	["O", "The site around the plant"],
@@ -77,6 +81,8 @@ var _pending_select := ""
 var animate := true
 var surroundings: PlantEnvironment
 var life: PlantLife
+## the gauges, machines and twin labels that follow the running plant (live.gd)
+var live
 ## The physical effect of a release a process safety study shows (hazard.gd).
 var hazard: Node3D
 var alarms := {}
@@ -279,6 +285,8 @@ func _ready() -> void:
 	_error_mat.albedo_color = Color(1.0, 0.55, 0.05, 0.3)
 	life = PlantLife.new(self)
 	add_child(life)
+	live = _LiveView.new(self)
+	add_child(live)
 	hazard = _Hazard.new(self)
 	add_child(hazard)
 	props = PlantProps.new(self)
@@ -524,8 +532,13 @@ func _on_message(m: Dictionary) -> void:
 			_start_flyby(m.get("ids", []))
 		"values":
 			_apply_values(m)
+			if live != null:
+				live.apply(m)
 			if m.has("field"):
 				field_readings = m["field"]
+		"trend":
+			if live != null:
+				live.on_trend(m)
 		"capture":
 			_capture_for_link(m)
 		"camera":
@@ -649,9 +662,9 @@ func _declutter_labels(delta: float) -> void:
 		if root == null or not root.is_visible_in_tree():
 			continue
 		for l in root.get_children():
-			if l is Label3D and (l as Label3D).visible and (l as Label3D).fixed_size:
+			if (l is Label3D and (l as Label3D).fixed_size or l is Sprite3D and (l as Sprite3D).fixed_size) and (l as Node3D).visible:
 				all.append(l)
-	var rank := func(l: Label3D) -> int:
+	var rank := func(l: Node3D) -> int:
 		if l.get_parent() == values_root:
 			return 3
 		var id: String = owner_of.get(l, "")
@@ -663,16 +676,29 @@ func _declutter_labels(delta: float) -> void:
 	all.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
 	var taken: Array[Rect2] = []
 	for l in all:
-		var lab := l as Label3D
-		if cam.is_position_behind(lab.global_position):
+		var node3d := l as Node3D
+		if cam.is_position_behind(node3d.global_position):
 			continue
-		var font: Font = lab.font if lab.font != null else ThemeDB.fallback_font
-		var px := lab.pixel_size * per_unit
-		var size := font.get_multiline_string_size(lab.text, HORIZONTAL_ALIGNMENT_CENTER, -1, lab.font_size) * px
-		size += Vector2(lab.outline_size, lab.outline_size) * px
-		var at := cam.unproject_position(lab.global_position)
-		var top := at.y - size.y / 2.0 if lab.vertical_alignment == VERTICAL_ALIGNMENT_CENTER else at.y
-		var down := lab.vertical_alignment == VERTICAL_ALIGNMENT_TOP
+		var px: float
+		var size: Vector2
+		var centred := true
+		var down := false
+		if l is Label3D:
+			var l3 := l as Label3D
+			var font: Font = l3.font if l3.font != null else ThemeDB.fallback_font
+			px = l3.pixel_size * per_unit
+			size = font.get_multiline_string_size(l3.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l3.font_size) * px
+			size += Vector2(l3.outline_size, l3.outline_size) * px
+			centred = l3.vertical_alignment == VERTICAL_ALIGNMENT_CENTER
+			down = l3.vertical_alignment == VERTICAL_ALIGNMENT_TOP
+		else:
+			# a tag on a panel: the picture of the panel, at its pixel size
+			var spr := l as Sprite3D
+			px = spr.pixel_size * per_unit
+			size = (spr.texture.get_size() if spr.texture != null else Vector2.ZERO) * px
+		var lab = l
+		var at := cam.unproject_position(node3d.global_position)
+		var top := at.y - size.y / 2.0 if centred else at.y
 		var placed := false
 		for k in LABEL_STEPS + 1:
 			var shift := size.y * k * (1.0 if down else -1.0)
@@ -892,6 +918,8 @@ func _after_change() -> void:
 		tools.refresh_ports()
 	if life != null:
 		life.refresh()
+	if live != null:
+		live.refresh()
 	if props != null:
 		props.refresh()
 	if surroundings != null:
@@ -913,20 +941,9 @@ func _add_item(it: Dictionary) -> void:
 		# a tree, a road or a car has no label
 		entries[id] = {"node": node, "data": it, "kind": "item", "label": null}
 		return
-	var label := Label3D.new()
-	label.text = str(it.get("tag", ""))
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.fixed_size = true
-	# dark text with a white border; below 32 px the letters of the distance-field font go thin and
-	# the border swallows them
-	label.pixel_size = 0.0011
-	label.font_size = 32
-	label.outline_size = 6
-	label.modulate = Color(0.08, 0.1, 0.13)
-	label.outline_modulate = Color(1, 1, 1, 0.9)
-	label.no_depth_test = true
-	label.render_priority = 10
-	label.outline_render_priority = 9
+	# the tag on a light panel with a border, like the labels of the studies, so it reads over the
+	# gravel, the pipe rack and the night
+	var label := _LabelBox.make(str(it.get("tag", "")), TAG_ACCENT, 28, 0.0011, true)
 	var b := _node_bounds(node)
 	label.position = Vector3(b.get_center().x, b.end.y + 0.6, b.get_center().z)
 	labels_root.add_child(label)
@@ -979,7 +996,7 @@ func _apply_model_item(id: String) -> void:
 	(proxy.mesh as BoxMesh).size = box.size.max(Vector3(0.05, 0.05, 0.05))
 	proxy.global_transform = Transform3D(Basis(), box.get_center())
 	proxy.visible = replace
-	var label: Label3D = e.get("label")
+	var label: Node3D = e.get("label")
 	if label != null:
 		if replace:
 			# the objects of one group (the two sides of an exchanger) stack their labels
@@ -1387,6 +1404,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					animate = not animate
 				KEY_V:
 					values_root.visible = not values_root.visible
+				KEY_H:
+					if live != null:
+						live.set_shown(not live.shown)
 				KEY_O:
 					props.visible = not props.visible
 					crew.visible = props.visible
@@ -1412,7 +1432,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## New values from DWSIM while a dynamic simulation runs: the properties merge into what the window
-## has, the dashes take the new velocities, and the alarms and errors tint their objects.
+## has, the flow waves take the new velocities, and the alarms and errors tint their objects.
 func _apply_values(m: Dictionary) -> void:
 	for group in ["items", "lines"]:
 		var got = m.get(group, {})
@@ -1430,8 +1450,10 @@ func _apply_values(m: Dictionary) -> void:
 					props[k] = fresh[k]
 			e["data"]["props"] = props
 			if v.has("v"):
-				e["data"]["v"] = v["v"]
-				SceneBuilder.set_flow(e["node"], float(v["v"]))
+				for k in ["v", "phase", "pf", "pv"]:
+					if v.has(k):
+						e["data"][k] = v[k]
+				SceneBuilder.set_flow(e["node"], e["data"])
 	var before := alarms.keys() + errors.keys()
 	alarms.clear()
 	for id in m.get("alarms", []):
@@ -1588,6 +1610,26 @@ func _panel_style(alpha := 1.0) -> StyleBoxFlat:
 	return s
 
 
+## The background of a text that tells what the keys do, over the plant: a dark translucent
+## rectangle without a border, so the white text reads over the sky, the gravel and the night.
+func hint_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.05, 0.07, 0.1, 0.62)
+	s.set_border_width_all(0)
+	s.set_corner_radius_all(6)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
+	return s
+
+
+## Puts the hint background on a label and takes off the outline its text had without it.
+func as_hint(label: Label) -> void:
+	label.add_theme_stylebox_override("normal", hint_style())
+	label.add_theme_constant_override("outline_size", 0)
+
+
 var _glass_material: ShaderMaterial
 var _theme: Theme
 
@@ -1725,7 +1767,7 @@ func _process(delta: float) -> void:
 	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y + 12 if card.visible else 0))
 	toast.position = Vector2(14, size.y - 34)
 	_update_hover()
-	# the dashes of the flow are drawn by a shader, which the low-power mode does not redraw
+	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
 	OS.low_processor_usage_mode = not animate
 	get_tree().call_group("flow", "set_visible", animate)
 	for id in alarms.keys():
