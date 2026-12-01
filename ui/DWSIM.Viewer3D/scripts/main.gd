@@ -146,6 +146,12 @@ var info_panel: PanelContainer
 var info_text: RichTextLabel
 var card: PanelContainer
 var toast: Label
+## The view cube and the button that hides and shows the panels, in the bottom right corner.
+var view_cube: ViewCube
+var panels_button: Button
+var panels_hidden := false
+## The panels the button hid, to show again: those that were showing, and those shown while they were hidden.
+var _panels_held := {}
 var _toast_time := 0.0
 
 var _highlight: StandardMaterial3D
@@ -162,6 +168,27 @@ var _drag_button := MOUSE_BUTTON_NONE
 var _drag_from := Vector2.ZERO
 var _press_at := Vector2.ZERO
 var _fitted := false
+
+
+## The scale of the panels, cards and labels: the screen's DPI over 96 on Windows and Linux X11, the
+## scale the system gives on macOS and Wayland, in steps of 0.25 between 1 and 4, so that they read at
+## the size the other programs have. --ui-scale=<x> sets it by hand. The 3D view keeps the full
+## resolution of the screen. Offline pictures and the self-tests keep the scale 1, so they come out the same everywhere.
+func _apply_ui_scale() -> void:
+	var f := 0.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ui-scale="):
+			f = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--capture-dir=") or arg.begins_with("--selftest-item="):
+			# offline pictures and the self-tests, which click at panel positions, keep the scale 1
+			return
+	if f <= 0.0:
+		var screen := get_window().current_screen
+		f = DisplayServer.screen_get_scale(screen)
+		if f <= 1.0:
+			f = float(DisplayServer.screen_get_dpi(screen)) / 96.0
+		f = roundf(f * 4.0) / 4.0
+	get_window().content_scale_factor = clampf(f, 1.0, 4.0)
 
 
 func _ready() -> void:
@@ -198,11 +225,14 @@ func _ready() -> void:
 		get_window().title = "DWSIM 3D - recording a flyby"
 	else:
 		# the project starts at 1920 x 1080, the size of the flyby videos (Movie Maker records at the
-		# size the window starts with); the window people work in opens smaller
+		# size the window starts with); the window people work in opens smaller, in points of the screen
+		_apply_ui_scale()
+		var f := get_window().content_scale_factor
 		var screen := DisplayServer.screen_get_usable_rect(get_window().current_screen)
-		var size := Vector2i(mini(1400, screen.size.x - 80), mini(900, screen.size.y - 80))
+		var size := Vector2i(mini(int(1400 * f), screen.size.x - 80), mini(int(900 * f), screen.size.y - 80))
 		get_window().size = size
 		get_window().position = screen.position + (screen.size - size) / 2
+		get_window().dpi_changed.connect(_apply_ui_scale)
 	surroundings = PlantEnvironment.new(self, world_env, sun)
 	add_child(surroundings)
 	var env_panel := surroundings.build_panel(_panel_style())
@@ -257,7 +287,7 @@ func _ready() -> void:
 	add_child(files)
 	SiteObjects.resolve = _resolve_prop
 	# a field station: the panel to connect to DWSIM's computer, when the command line does not do it
-	if OS.get_cmdline_user_args().has("--field") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
+	if OS.get_cmdline_user_args().has("--field") or OS.get_cmdline_user_args().has("--view") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
 		field_connect = _FieldConnect.new()
 		field_connect.build(self, _panel_style())
 		hud.add_child(field_connect)
@@ -494,9 +524,9 @@ func _on_message(m: Dictionary) -> void:
 		"welcome":
 			link.role = str(m.get("role", "window"))
 			field_station.set_role(link.role)
-			if field_connect != null and link.is_field():
+			if field_connect != null and (link.is_field() or link.is_view()):
 				field_connect.visible = false
-			if link.is_field():
+			if link.is_field() or link.is_view():
 				# the field operator walks; building and editing are the board's
 				if tools != null and tools.palette_panel != null:
 					tools.palette_panel.visible = false
@@ -505,6 +535,10 @@ func _on_message(m: Dictionary) -> void:
 				# the keys of the layout editor do not apply here (F1 still shows the card)
 				card.visible = false
 				_field_on_scene = true
+			if link.role == "window":
+				# the station and the screens may be running already (DWSIM keeps them when the window closes)
+				link.send({"type": "station.status"})
+				link.send({"type": "view.status"})
 			scene_name = str(m.get("name", ""))
 			tools.set_palette(m.get("palette", []))
 			site_builder.set_catalog(m.get("site", []))
@@ -564,6 +598,8 @@ func _on_message(m: Dictionary) -> void:
 			files.on_part(m)
 		"station.status":
 			field_station.on_status(m)
+		"view.status":
+			field_station.on_view_status(m)
 		"field.readings":
 			field_readings = m.get("field", {})
 		"field.radio":
@@ -1422,7 +1458,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_G: grid.visible = not grid.visible
 				KEY_F1: card.visible = not card.visible
 				KEY_F2:
-					if field_mode.active:
+					if link != null and link.is_view():
+						_show_toast("A screen of the control room looks; the field operator walks the plant.")
+					elif field_mode.active:
 						field_mode.leave()
 					else:
 						field_mode.enter()
@@ -1753,7 +1791,41 @@ func _build_hud() -> void:
 	toast.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1))
 	toast.visible = false
 	hud.add_child(toast)
+	view_cube = ViewCube.new(self)
+	hud.add_child(view_cube)
+	panels_button = Button.new()
+	panels_button.name = "panels_button"
+	panels_button.text = "Hide panels"
+	panels_button.focus_mode = Control.FOCUS_NONE
+	panels_button.tooltip_text = "Hides every panel of the window, to see the whole plant; click again to show them."
+	panels_button.pressed.connect(toggle_panels)
+	hud.add_child(panels_button)
 	_update_title()
+
+
+## Hides the panels of the window but the view cube, its button and the messages, or shows again
+## the ones it hid.
+func toggle_panels() -> void:
+	panels_hidden = not panels_hidden
+	if panels_hidden:
+		_panels_held.clear()
+		_hold_panels()
+	else:
+		for c in _panels_held.keys():
+			if is_instance_valid(c):
+				(c as CanvasItem).visible = true
+		_panels_held.clear()
+	panels_button.text = "Show panels" if panels_hidden else "Hide panels"
+
+
+## While the panels are hidden, a panel that shows (a selection opens the info panel) waits for them.
+func _hold_panels() -> void:
+	for c in hud.get_children():
+		if c == view_cube or c == panels_button or c == toast or not (c is CanvasItem):
+			continue
+		if (c as CanvasItem).visible:
+			_panels_held[c] = true
+			(c as CanvasItem).visible = false
 
 
 func _process(delta: float) -> void:
@@ -1764,12 +1836,18 @@ func _process(delta: float) -> void:
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
 	card.position = Vector2(size.x - card.size.x - 12, 12)
+	if panels_hidden:
+		_hold_panels()
+	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
+	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
+	# the panels of the bottom right corner stand to the left of the cube
+	var corner := view_cube.size.x + 24.0
 	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y + 12 if card.visible else 0))
 	toast.position = Vector2(14, size.y - 34)
 	_update_hover()
 	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
 	OS.low_processor_usage_mode = not animate
-	get_tree().call_group("flow", "set_visible", animate)
+	get_tree().call_group("flow", "set_visible", animate and surroundings != null and surroundings.show_flow)
 	for id in alarms.keys():
 		_tint(id, selected.has(id))
 	if animate:
@@ -1795,13 +1873,13 @@ func _process(delta: float) -> void:
 	if tools != null and tools.palette_panel != null:
 		tools.palette_panel.position = Vector2(12, title_panel.position.y + title_panel.size.y + 12)
 	if editor != null and editor.panel != null:
-		editor.panel.position = Vector2(size.x - editor.panel.size.x - 12, size.y - editor.panel.size.y - 12)
+		editor.panel.position = Vector2(size.x - editor.panel.size.x - corner, size.y - editor.panel.size.y - 12)
 	if site_builder != null and site_builder.budget_panel != null:
 		var bp := site_builder.budget_panel
 		var below := 12.0
 		if editor != null and editor.panel != null and editor.panel.visible:
 			below += editor.panel.size.y + 12.0
-		bp.position = Vector2(size.x - bp.size.x - 12, size.y - bp.size.y - below)
+		bp.position = Vector2(size.x - bp.size.x - corner, size.y - bp.size.y - below)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:
@@ -1814,6 +1892,8 @@ func _update_title() -> void:
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"
 	if link != null and link.is_field():
 		title_label.text = "Field station: %s  (%s)" % [link.station_name, title_label.text]
+	elif link != null and link.is_view():
+		title_label.text = "Control room: %s  (%s)%s" % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
 	var n_items := 0
 	var n_lines := 0
 	for e in entries.values():
