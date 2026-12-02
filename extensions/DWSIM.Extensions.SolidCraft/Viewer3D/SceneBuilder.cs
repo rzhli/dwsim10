@@ -127,13 +127,16 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             };
             if (fs != null)
             {
+                // the file of the simulation, for the title of the window
+                var file = fs.FlowsheetOptions?.FilePath;
+                if (!string.IsNullOrWhiteSpace(file)) scene["file"] = file;
                 // a line between two items that the plant model shows runs in the model's own pipes
                 var modelled = new HashSet<string>(items.OfType<JObject>().Where(i => i["model"] != null).Select(i => (string)i["tag"]).Where(t => t != null));
                 if (modelled.Count > 0)
                     foreach (var ln in lines.OfType<JObject>())
                         if (modelled.Contains((string)ln["from"]) && modelled.Contains((string)ln["to"])) ln["replaced"] = true;
                 var site = SiteLayout.LoadSite(fs);
-                scene["site"] = new JObject { ["adopted"] = site.Adopted, ["budget"] = SiteCatalog.Budget(site.Items, SiteLayout.LoadTerrain(fs)) };
+                scene["site"] = new JObject { ["adopted"] = site.Adopted, ["budget"] = SiteCatalog.Budget(site.Items, SiteLayout.LoadTerrain(fs)), ["mascot"] = site.Mascot };
                 var terrain = SiteLayout.LoadTerrain(fs);
                 scene["terrain"] = terrain == null ? null : JObject.FromObject(terrain);
                 scene["model"] = PlantModelInfo(fs);

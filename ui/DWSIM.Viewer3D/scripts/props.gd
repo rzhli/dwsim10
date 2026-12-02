@@ -86,6 +86,9 @@ func refresh() -> void:
 			var n: Node3D = e["node"]
 			doors.append([n.transform * Vector3(n.get_meta("door", ControlRoomModel.DOOR)), n.transform.basis * Vector3(0, 0, 1)])
 	_send_doors()
+	# the grass of the realistic style keeps off what was just drawn
+	if main.grass != null:
+		main.grass.request()
 
 
 var _doors_sent := ""
@@ -232,6 +235,9 @@ func auto_items(campus := false) -> Array:
 	out.append(_point("utilitybox", at + Vector3(-w / 2.0 - 0.8, 0, 1.0), 90.0))
 	# parked vehicles along the road, the fire truck by the gate, a loader
 	var cars := [["suv", ""], ["delivery", ""], ["truck", "box"], ["suv", ""], ["truck", ""]]
+	if SiteObjects.realistic:
+		# the realistic style has a service pickup for the plant
+		cars[3] = ["pickup", ""]
 	for i in cars.size():
 		out.append(_point(cars[i][0], Vector3(gate_x + 8.0 + i * 3.6, y, z1 - 5.0), 0.0, cars[i][1]))
 	out.append(_point("firetruck", Vector3(gate_x - 9.0, y, z1 + 10.0), 90.0))
@@ -240,6 +246,17 @@ func auto_items(campus := false) -> Array:
 	var sx := at.x + w / 2.0 + 2.5
 	for i in 6:
 		out.append(_point("barrel", Vector3(sx + (i % 3) * 0.75, y, at.z + 2.0 + (i / 3) * 0.75), _rng.randf_range(0, 360)))
+	if SiteObjects.realistic:
+		out.append(_point("forklift", Vector3(sx + 1.0, y, at.z + 5.5), 180.0))
+		# shade trees: oitis along the road in, a mango tree and an ipê by the control room
+		for i in 3:
+			for side in [-1.0, 1.0]:
+				out.append(_point("smalltree", Vector3(gate_x + side * 6.0, y, z1 + 18.0 + i * 12.0), _rng.randf_range(0, 360)))
+		out.append(_point("tree", Vector3(at.x - w / 2.0 - 7.0, y, at.z - 2.0), _rng.randf_range(0, 360)))
+		out.append(_point("autumntree", Vector3(at.x - w / 2.0 - 7.0, y, at.z + 8.0), _rng.randf_range(0, 360)))
+		# and shrubs along the side of the control room
+		for i in 3:
+			out.append(_point("bush", Vector3(at.x - w / 2.0 - 2.5, y, at.z - 3.0 + i * 3.5), _rng.randf_range(0, 360)))
 	for i in 3:
 		out.append(_point("crate", Vector3(sx + 3.0 + i * 1.1, y, at.z + 2.4), _rng.randf_range(-10, 10)))
 	for i in 4:
@@ -338,6 +355,13 @@ func _campus(box: AABB, gate_x: float, x0: float, x1: float, z0: float, z1: floa
 	out.append(_point("parasol", Vector3(gx - 30.0, y, z1 + 39.0), 0.0))
 	out.append(_shape("grass", [Vector3(gx - 56.0, y, z1 + 31.0), Vector3(gx - 35.0, y, z1 + 31.0),
 		Vector3(gx - 35.0, y, z1 + 46.0), Vector3(gx - 56.0, y, z1 + 46.0)], y))
+	if SiteObjects.realistic:
+		# shade trees: oitis along the parking, a mango tree and two ipês on the lawn by the canteen
+		for i in 4:
+			out.append(_point("smalltree", Vector3(gx - 48.0 + i * 4.5, y, z1 + 6.5), _rng.randf_range(0, 360)))
+		out.append(_point("tree", Vector3(gx - 42.0, y, z1 + 40.0), _rng.randf_range(0, 360)))
+		out.append(_point("autumntree", Vector3(gx - 51.0, y, z1 + 36.0), _rng.randf_range(0, 360)))
+		out.append(_point("autumntree", Vector3(gx - 50.0, y, z1 + 43.0), _rng.randf_range(0, 360)))
 	out.append(_point("assembly", Vector3(gx - 45.5, y, z1 + 38.5), 0.0))
 	for p in [Vector3(gx - 54.0, y, z1 + 33.0), Vector3(gx - 54.0, y, z1 + 44.0), Vector3(gx - 37.0, y, z1 + 44.0)]:
 		out.append(_point("tree", p, _rng.randf_range(0, 360)))

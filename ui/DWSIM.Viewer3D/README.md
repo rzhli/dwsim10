@@ -126,15 +126,34 @@ W steps through the weather and M turns the sound off and on.
 - The ambient sounds follow the hour and the weather: wind, birds by day, crickets by night, rain
   and storm.
 - Quality: Low (no ambient occlusion or glow, small shadows, fewer drops; the start setting with
-  the OpenGL renderer), Medium, High (4x MSAA, indirect light, large shadows).
+  the OpenGL renderer), Medium, High (4x MSAA, indirect light, large shadows, and the high
+  resolution models of the realistic style).
 - The window draws the scene in high dynamic range and tone maps it with ACES (exposure 0.9 by day,
   1.3 at night), which keeps the sunlit concrete near white. Lamps, lit windows,
   the warning lights, flames, the welding arc and its sparks, and alarms are brighter than the lit
   ground, so they bloom (Medium and High); the sunlit concrete stays below the bloom threshold.
+- Style: Stylized draws the people and the vehicles with the low-poly Kenney models. Realistic draws
+  the people with realistic characters (see "Realistic people" below) and the fire truck, the front
+  loader and the delivery van with realistic models, and the rest of the site keeps its models until
+  realistic ones come. In the realistic style the site the window draws by itself also parks a
+  service pickup by the road and a forklift by the storage corner, the woods and the rows of trees
+  become eucalyptus plantations, the Tree is a mango tree, the Autumn Tree a yellow ipê in bloom and the Small Tree an oiti. The site
+  the window draws by itself then also lines the road in with oitis, puts a mango tree and an ipê
+  by the control room and shrubs along its side, and the Bush becomes a dense green shrub. Clumps
+  of grass grow on the lawn round the plant (`scripts/grass.gd`), from the gravel band to 70 m out,
+  kept off the equipment, the site's objects, the roads and the paved areas; the window stops
+  drawing them far from the camera. When you change the style, the
+  people out on the plant go back in, the next ones come out in the new style, and the field
+  operator, the vehicles and the trees change at once. The Service Pickup, the Forklift, the Tanker
+  Truck and the Eucalyptus of the build bar only have realistic models, so they look the same in
+  both styles.
+- Brightness: the slider makes the whole picture brighter or darker, from 50 % to 200 % of the
+  exposure that the hour and the weather give, by day and by night.
 - HDR display: if the system can show the window in HDR (Windows with HDR turned on, for example),
   this box sends the picture to the display in high dynamic range. Otherwise the box is greyed out.
 
-`--time=<hour> --weather=<name> --quality=<name> --mute` set them for one run (pictures, tests).
+`--time=<hour> --weather=<name> --quality=<name> --style=<stylized|realistic> --brightness=<x> --mute` set them for
+one run (pictures, tests).
 The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 
 ## A living plant
@@ -155,6 +174,9 @@ The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
 - When the screen has a high DPI, the panels, cards and labels grow by its DPI over 96 (the system
   scale on macOS and Wayland), so they read at the size the other programs have, and the 3D view
   keeps the full resolution. `--ui-scale=<x>` sets the scale by hand; offline pictures keep 1.
+  The panels down the left side (the title, the palette and the environment panel) are as wide
+  as the widest of them. If the window is too small for them or for the card of the shortcuts,
+  the window shrinks them until they fit, down to half their size.
 - In field mode the lines that run lower than a person walks under (2.1 m) stop the operator as
   the equipment does, and a bump into a hot one warns as a hot vessel does.
 - While a dynamic simulation runs, DWSIM sends only the new values (a `values` message), without
@@ -327,12 +349,142 @@ grinds wears a face shield over the glasses; whoever grinds or hammers wears ear
 come in seven skin tones, from very light to very dark, dealt in turn so that every group of seven
 has one of each.
 
+In the realistic style the characters already wear their hard hats, glasses and coveralls (one of
+them also wears gloves, goggles, a radio and a tool belt), so the window adds only what a task
+needs: the welding mask, the face shield and the ear muffs. Operators wear orange, red or royal
+blue coveralls, maintenance wears navy, grey or green, and engineers wear khaki, grey or royal blue.
+The people come in seven skin tones there too.
+
 K shows the Rounds and maintenance panel with the last notes and jobs. `--rounds` opens that panel
 at start, `--capture-after=<s>` waits s seconds before the pictures so that the rounds and the jobs
 have started, and `--capture-focus=<tag>` centres the pictures on a unit.
+
+## The mascot
+
+The Mascot list of the environment panel puts a pet out at the plant: a Shiba Inu, named Luna by
+default, or a calico cat, named Bigode. The dog lives in a wooden doghouse beside the door of the
+first control room, with its name on the bone over the door. By day it sits at the door, later lies down for a nap, and now and then takes a few steps round
+the house. When an operator or an engineer of the rounds walks by, it gets up, wags its tail and
+follows them for a while, galloping to catch up, then goes back to its house. At night and in the
+rain it stays inside. The name field sets the name on the house and on the badge, and with PPE on it
+wears a small hard hat, a high-visibility vest and a collar with its badge ("MASCOTE"). The mascot
+belongs to the plant: DWSIM keeps it in the flowsheet's site, and undo takes a change back.
+`--mascot=<id|none>` sets it for one run, and `--selftest-item=mascot` takes pictures of the pet
+standing, sitting, lying, galloping and walking (`--mascot-sit=` tries other measures for sitting).
+
+The cat lives in a cat house, but by day it roams the whole plant, now and then dashes off at a run,
+and when an operator or an engineer of the rounds comes by it walks right in front of them for a
+while; at night and in the rain it goes back to its house. With PPE on it wears the collar and the badge, and a
+hard hat that falls off the first time it runs and stays on the ground where it fell. The cat is
+"Rigged and animated Cat" by JonasDichelle (Blend Swap #86110, CC-BY 3.0), exported from its .blend
+by `tools/cat_export.py`, run inside Blender, which keeps the walk and the run and adds an idle with
+the tail swaying, all baked from the rig's controllers. Its fur is particle hair, which glTF does not
+carry, so the body shows its painted coat. `tools/cat_gear.py` then makes the images JPEGs next to
+the model and writes `cat.json` with the scale to metres, the height of the feet and where the hat
+and the collar go. Its rig has no master bone, so the cat does not sit or lie down.
+
+    blender -b cat.blend --python tools/cat_export.py -- cat_raw.glb
+    python -I tools/cat_gear.py cat_raw.glb assets/models/realistic/pets/cat.glb
+
+The doghouse (`doghouse.glb`) and the cat house (`cathouse.glb`, with a cat's ears on its roof and
+a cat's face for a door, on legs) were made with Meshy and reduced by `tools/simplify.gd` and
+`tools/pack_model.py` like the vehicles; without the doghouse the window draws a plain one. Each
+house goes beside the door of the control room, the dog's on one side and the cat's on the other, at
+the first place there that is clear of the site's objects and of the equipment, with the pet's name
+on it.
+
+The Shiba Inu is the dog of the Quaternius Ultimate Animated Animal Pack, with its own mesh, weights
+and animations (walk, gallop, sniffing, looking about). `tools/pet_gear.py` gives it the vest (the
+node "Vest", a band round the trunk skinned to the bones of the trunk) and writes
+`shiba-animations.json` with the scale to metres and where the hard hat and the collar go. The
+pack's animals are low-poly and flat-shaded, so the tool rounds the body with one step of Loop
+subdivision (the weights carried along) and gives it smooth normals. The pack's paws hang on the
+feet of its IK chains, so the tool gives their weight to the lower legs.
+Sitting and lying are poses the window works out on top of the animation from the dog's own
+measures (`POSES` and `_rest_pose` in `scripts/mascot.gd`): the hips go down, the trunk rises until
+the front legs reach the ground, and the hind legs fold by two-bone IK with the hocks on the ground.
+
+    python -I tools/pet_gear.py ShibaInu.glb assets/models/realistic/pets/shiba-animations.glb --front +z --height 0.45
+
+Other dogs can be made with Meshy, standing on four legs, and put on the Shiba's skeleton by
+`tools/rig_animal.py`, which moves the skeleton's joints to the pet along and up the body instead of
+stretching the pet, turns a head that looks aside straight (`--head-turn auto`) and gives the pet a
+vest of its own. Luna, a Yorkshire made that way (`luna.glb`), stays out of the list until her
+sitting pose looks right.
+
+    python -I tools/rig_animal.py ShibaInu.glb pet.glb assets/models/realistic/pets/<id>.glb --front -x --skeleton-front +z --height 0.28 --head-turn auto
+
+## Realistic people
+
+The realistic people are characters made with Meshy (meshy.ai), standing in an A-pose, that
+`tools/rig_person.py` puts on the skeleton of the mannequin of the Quaternius Universal Animation
+Library, so they play that library's animations (walk, jog, idle, kneeling at a repair, interact,
+a swing, a torch held up). The tool needs Python with numpy and Pillow:
+
+    python -I tools/rig_person.py UAL1_Standard.glb character.glb assets/models/realistic/people/<name>.glb
+
+It turns the mannequin's arms and legs to the character's pose and gives every vertex the bone
+weights of the nearest parts of the mannequin. It also writes `<name>_mask.png` (red on the
+coverall, green on the bare skin), which the shader `shaders/person.gdshader` uses to recolour the
+coverall and the skin. It writes the measures the window reads to `<name>.json`: the mean colours of the coverall and of
+the skin, the tip of the nose and the half width of the head. `REAL_PEOPLE` in `scripts/people.gd`
+lists the characters with their roles, the protective equipment they wear and their height.
+For the normal file, use the remeshed character of about 10 000 triangles. The original of a
+million triangles goes through `tools/simplify.gd` first (see the `-hi` files below).
+
+The realistic vehicles come from Meshy with 2 to 4 million triangles. `tools/simplify.gd` brings a
+model down to about 20 000 triangles with the LOD generator of Godot, and `tools/pack_model.py`
+turns it to face +z, puts it on the ground and scales it to its real length, width and height:
+
+    godot --headless --path . -s tools/simplify.gd -- model.glb model.bin 20000
+    python -I tools/pack_model.py model.glb model.bin assets/models/realistic/vehicles/<name>.glb --front -x --length 9 --width 2.9 --height 3.5
+
+`--selftest-item=vehicles` saves a picture close to each kind of vehicle of the site, one of the
+whole site from high up and one of the edge of the woods.
+
+A tree from Meshy has a crown of thousands of loose pieces, and `tools/simplify.gd` stops at about
+80 000 triangles for it (a dense crown, like the mango tree's, stops at over 300 000). The eucalyptus
+keeps that mesh as its `-hi` file. `tools/tree_cards.py` draws the full model from the front and
+from the side into the light version: two crossed cards cut out by their alpha, 8 triangles in all.
+A dense crown gets 4 cards at 45 degrees and 2048 px (`--views 4 --px 2048`) as its `-hi` file
+instead of the heavy mesh. The tool also draws the crown from above on a level card, "Shadow", which
+the window draws only into the shadows: a tree on cards casts the round shadow of its crown and not
+the cross of its cards. The pictures are saved as lossy WebP, a tenth of the size of a PNG. The woods and the rows draw hundreds of these cards in one MultiMesh. A single
+tree in the High quality shows the full mesh up to 60 m away and the cards beyond, and the
+vehicles switch the same way from their -hi files to their light ones.
+
+    godot --headless --path . -s tools/simplify.gd -- tree.glb tree.bin 30000
+    python -I tools/pack_model.py tree.glb tree.bin assets/models/realistic/trees/<name>-hi.glb --front +z --height 25 --width 11 --length 9 --tex 2048
+    python -I tools/tree_cards.py assets/models/realistic/trees/<name>-hi.glb assets/models/realistic/trees/<name>.glb
+
+A plant of millions of triangles is too much for the simplifier and for drawing in Python, so
+`tools/bake_cards.gd` draws its full model on the graphics card (it needs a window): the side views
+and the view from above, against a clear background. `tree_cards.py --pictures` then makes the cards
+from those pictures, no taller than `--px`, their colours scaled by `--tone` (the window lights the
+cards again). The shrub was made so; the grass clump, simplified to 480 000 triangles, was drawn by
+`tree_cards.py` itself on three cards.
+
+    godot --path . -s tools/bake_cards.gd -- shrub.glb pic 1.0 4 768
+    python -I tools/tree_cards.py --pictures pic assets/models/realistic/plants/shrub.glb --px 400 --tone 0.62
+
+Each realistic model has a `-hi` file next to it: the same character or vehicle with more triangles
+(about 60 000 for a person, 100 000 for a vehicle) and textures of 2048 x 2048. The window loads
+them when the Quality is High, and Godot's automatic LODs keep the far ones light. The tools write
+the textures as JPEG files next to the model (`<name>_color.jpg`, `_mr.jpg`, `_normal.jpg`), so the
+repository holds each image once. For a `-hi` person, simplify the original Meshy model (not the
+remeshed one) to 60 000 triangles, pack it with `--front +z --length <its depth> --tex 2048 --embed`
+and rig that with `--tex 2048`.
+
+`tools/ual_animations.py` keeps the animations the window uses in
+`assets/models/realistic/people/animations.glb`, which all the characters share.
+
+`--selftest-item=people` sends out three rounds and two maintenance jobs, waits
+`--people-wait=<s>` seconds (16 by default) and saves a picture close to each person.
 
 ## Licences
 
 The window is part of DWSIM (GPL 3). The Godot Engine is MIT licensed; `licenses/` holds its
 licence and the notices of the third-party code it includes, and every export carries them.
-Only CC0 assets go into this project (see `assets/CREDITS.md`).
+Only CC0 assets go into this project (see `assets/CREDITS.md`). The realistic characters and
+vehicles were made for DWSIM with a paid Meshy plan, which gives their ownership to the maker, and
+they are released here under CC0 as well.

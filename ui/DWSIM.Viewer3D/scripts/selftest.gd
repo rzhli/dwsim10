@@ -35,6 +35,14 @@ func _ready() -> void:
 		_run_capture()
 	elif item_id == "cube":
 		_run_cube()
+	elif item_id == "people":
+		_run_people()
+	elif item_id == "vehicles":
+		_run_vehicles()
+	elif item_id == "mascot":
+		_run_mascot()
+	elif item_id == "panels":
+		_run_panels()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
 	elif item_id.begins_with("review:"):
@@ -81,6 +89,346 @@ func _run_cube() -> void:
 	log["panels_after"] = count.call()
 	log["button_after"] = main.panels_button.text
 	var f := FileAccess.open(out_dir.path_join("selftest_cube.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
+
+
+## The panels self-test ("--selftest-item=panels"): pictures of the window at a few sizes and
+## scales of the panels, and whether each panel stays inside the window and clear of the others,
+## to selftest_panels.json.
+func _run_panels() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	var log := []
+	for case in [[Vector2i(1400, 900), 1.0], [Vector2i(1100, 700), 1.0], [Vector2i(1400, 900), 1.5], [Vector2i(900, 600), 1.25], [Vector2i(1920, 1080), 1.0]]:
+		get_window().size = case[0]
+		get_window().content_scale_factor = case[1]
+		await _wait(0.6)
+		var size: Vector2 = main._viewport_size()
+		var boxes := {}
+		for c in main.hud.get_children():
+			if c is Control and (c as Control).visible and (c as Control).size.x > 40.0:
+				var r := (c as Control).get_global_rect()
+				boxes[str(c.name)] = r
+		var out := []
+		for k in boxes:
+			var r: Rect2 = boxes[k]
+			if r.position.x < -1 or r.position.y < -1 or r.end.x > size.x + 1 or r.end.y > size.y + 1:
+				out.append(k)
+		var over := []
+		var keys := boxes.keys()
+		for i in keys.size():
+			for j in range(i + 1, keys.size()):
+				if (boxes[keys[i]] as Rect2).grow(-1).intersects((boxes[keys[j]] as Rect2).grow(-1)):
+					over.append("%s / %s" % [keys[i], keys[j]])
+		var name := "panels_%dx%d_%d" % [case[0].x, case[0].y, int(case[1] * 100)]
+		log.append({"case": name, "points": [size.x, size.y], "outside": out, "overlap": over})
+		await _grab(name)
+	var f := FileAccess.open(out_dir.path_join("selftest_panels.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log, " "))
+	f.close()
+	get_tree().quit()
+
+
+## The people self-test ("--selftest-item=people", with "--style=realistic" or "--style=stylized"):
+## sends out three rounds and two maintenance jobs at once and lets them walk to their units. It
+## saves a picture of the plant and one close to each person who is out, and writes what each one
+## is (realistic or not, the colour of the coverall, the animation it plays) to selftest_people.json.
+func _run_people() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	for i in 3:
+		main.crew._spawn()
+	for i in 2:
+		main.maintenance._start()
+	# "--people-wait=<s>": how long they walk before the pictures (16 s: still walking; 45 s: at work)
+	var wait := 16.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--people-wait="):
+			wait = float(arg.get_slice("=", 1))
+	# "--people-reading": each round goes straight to where it stops at its first unit
+	if OS.get_cmdline_user_args().has("--people-reading"):
+		for p in main.crew._people:
+			var steps: Array = p["steps"]
+			for i in steps.size():
+				if (steps[i] as Dictionary).has("look"):
+					var stand: Vector3 = steps[i - 1]["walk"]
+					(p["node"] as Node3D).position = stand
+					p["i"] = i
+					p["t"] = 0.0
+					(steps[i] as Dictionary)["dur"] = 600.0
+					break
+		wait = minf(wait, 2.0)
+	await _wait(wait)
+	await _grab("people_0_plant")
+	var people := []
+	for p in main.crew._people:
+		people.append(p["node"])
+	for j in main.maintenance._jobs:
+		for p in j["people"]:
+			people.append(p["node"])
+	var log := {"style": main.surroundings.style, "people": []}
+	var cam := Camera3D.new()
+	cam.fov = 35.0
+	main.add_child(cam)
+	var k := 1
+	for n in people:
+		if not is_instance_valid(n) or not (n as Node3D).visible:
+			continue
+		var person := n as Node3D
+		var ap: AnimationPlayer = null
+		for a in person.find_children("*", "AnimationPlayer", true, false):
+			ap = a
+		log["people"].append({"real": PlantPeople.is_real(person), "cloth": str(person.get_meta("cloth", "")),
+			"anim": ap.current_animation if ap != null else "", "scale": snappedf(person.scale.x, 0.001),
+			"at": [snappedf(person.global_position.x, 0.01), snappedf(person.global_position.y, 0.01), snappedf(person.global_position.z, 0.01)],
+			"turn": [snappedf(person.rotation_degrees.x, 0.1), snappedf(person.rotation_degrees.y, 0.1), snappedf(person.rotation_degrees.z, 0.1)]})
+		var front := person.global_basis.z.normalized()
+		cam.global_position = person.global_position + front * 3.0 + front.cross(Vector3.UP) * 1.2 + Vector3(0, 1.4, 0)
+		cam.look_at(person.global_position + Vector3(0, 0.95, 0))
+		cam.make_current()
+		await _wait(0.3)
+		await _grab("people_%d" % k)
+		# whoever stands at a unit faces it, so the unit hides them from the front: one from the
+		# side as well, a little from above, with the unit in the picture
+		if person.get_meta("reading", false):
+			var gp := person.global_position
+			log["people"].back()["clear"] = PlantCrew._clear(Vector2(gp.x, gp.z), main.crew._blocks(gp.y))
+			var side := front.cross(Vector3.UP)
+			cam.global_position = person.global_position + side * 2.6 - front * 0.6 + Vector3(0, 1.9, 0)
+			cam.look_at(person.global_position + front * 0.4 + Vector3(0, 1.1, 0))
+			await _wait(0.2)
+			await _grab("people_%d_side" % k)
+			cam.global_position = person.global_position - side * 2.6 - front * 0.6 + Vector3(0, 1.9, 0)
+			cam.look_at(person.global_position + front * 0.4 + Vector3(0, 1.1, 0))
+			await _wait(0.2)
+			await _grab("people_%d_other" % k)
+		k += 1
+	main.rig.camera.make_current()
+	var f := FileAccess.open(out_dir.path_join("selftest_people.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
+
+
+## The vehicles self-test ("--selftest-item=vehicles", with a style): saves a picture close to each
+## vehicle and each kind of realistic tree of the site, in the site the window draws by itself and in the flowsheet's own site, then
+## one of the whole site from high up and one of the edge of the woods, and writes the kinds and
+## sizes of the vehicles to selftest_vehicles.json.
+func _run_vehicles() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	var kinds := ["suv", "delivery", "truck", "firetruck", "loader", "pickup", "forklift", "tanker",
+		"tree", "autumntree", "smalltree", "eucalyptus", "bush"]
+	var found := []
+	for n in main.props.get_children():
+		if kinds.has(str(n.get_meta("site", ""))):
+			found.append(n)
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		if kinds.has(str(e["data"].get("site", ""))):
+			found.append(e["node"])
+	var cam := Camera3D.new()
+	cam.fov = 40.0
+	main.add_child(cam)
+	var log := {"style": main.surroundings.style, "vehicles": []}
+	var k := 1
+	var seen := {}
+	for n in found:
+		var node := n as Node3D
+		var kind := str(node.get_meta("site", ""))
+		if seen.has(kind):
+			continue
+		seen[kind] = true
+		var b: AABB = SiteObjects._bounds_of(node)
+		log["vehicles"].append({"kind": kind, "size": [snappedf(b.size.x, 0.01), snappedf(b.size.y, 0.01), snappedf(b.size.z, 0.01)]})
+		var c := node.global_transform * b.get_center()
+		var reach := maxf(b.size.length() * 1.1, 4.0)
+		var dir := (node.global_basis * Vector3(0.8, 0.0, 1.0)).normalized()
+		cam.global_position = c + dir * reach + Vector3(0, reach * 0.35, 0)
+		cam.look_at(c)
+		cam.make_current()
+		await _wait(0.4)
+		await _grab("vehicles_%d_%s" % [k, kind])
+		k += 1
+	var site_box := AABB()
+	var first := true
+	for n in main.props.get_children():
+		if n is Node3D:
+			var nb: AABB = (n as Node3D).global_transform * SiteObjects._bounds_of(n as Node3D)
+			site_box = nb if first else site_box.merge(nb)
+			first = false
+	var mid := site_box.get_center()
+	cam.global_position = mid + Vector3(0, site_box.size.length() * 0.45, site_box.size.length() * 0.55)
+	cam.look_at(mid)
+	await _wait(0.6)
+	await _grab("vehicles_site")
+	for n in main.props.get_children():
+		if str(n.get_meta("site", "")) == "woods":
+			var wb: AABB = (n as Node3D).global_transform * SiteObjects._bounds_of(n as Node3D)
+			var edge := Vector3(wb.get_center().x, wb.position.y, wb.end.z)
+			cam.global_position = edge + Vector3(6, 6, 30)
+			cam.look_at(edge + Vector3(0, 10, 0))
+			await _wait(0.6)
+			await _grab("vehicles_woods")
+			break
+	main.rig.camera.make_current()
+	var f := FileAccess.open(out_dir.path_join("selftest_vehicles.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(log))
+	f.close()
+	get_tree().quit()
+
+
+## The mascot self-test ("--selftest-item=mascot --mascot=luna"): pictures of the dog at the door of
+## its house, from the side and from the front, sitting, lying and galloping, then walking about,
+## and its state in selftest_mascot.json.
+func _run_mascot() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	var m: PlantMascot = main.mascot
+	var log := {"pet": m.pet_id, "name": m.pet_name, "dog": m.dog != null, "house": m.house != null}
+	if m.dog == null:
+		var f0 := FileAccess.open(out_dir.path_join("selftest_mascot.json"), FileAccess.WRITE)
+		f0.store_string(JSON.stringify(log))
+		f0.close()
+		get_tree().quit(1)
+		return
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	main.add_child(cam)
+	cam.make_current()
+	var shots := [["side", Vector3(1.6, 0.6, 0.0)], ["front", Vector3(0.0, 0.5, 1.6)], ["house", Vector3(2.2, 1.4, 2.6)]]
+	for s in shots:
+		var at: Vector3 = m.dog.global_position
+		var off: Vector3 = m.dog.global_basis * (s[1] as Vector3)
+		cam.global_position = at + off
+		cam.look_at(at + Vector3(0, 0.15, 0))
+		await _wait(0.5)
+		await _grab("mascot_" + s[0])
+	# the poses: sitting and lying at the door, from the side
+	for pose in ["sit", "lie"]:
+		m._state = "posing"
+		m._pose = pose
+		m._pose_w = 1.0
+		await _wait(0.6)
+		var at: Vector3 = m.dog.global_position
+		cam.global_position = at + m.dog.global_basis * Vector3(1.6, 0.4, 0.0)
+		cam.look_at(at + Vector3(0, 0.12, 0))
+		await _wait(0.1)
+		await _grab("mascot_" + pose)
+		# and from ahead and aside, where the legs show
+		cam.global_position = at + m.dog.global_basis * Vector3(1.0, 0.35, 1.2)
+		cam.look_at(at + Vector3(0, 0.1, 0))
+		await _wait(0.1)
+		await _grab("mascot_" + pose + "_front")
+	# "--mascot-sit=<drop>,<neck>,<head>,<back>,<bend>;...": other measures for sitting, a pair of
+	# pictures each (mascot_sit_<n>, mascot_sit_<n>_front), to compare them
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--mascot-sit="):
+			continue
+		var variants := arg.trim_prefix("--mascot-sit=").split(";", false)
+		for n in variants.size():
+			var v := variants[n].split(",")
+			m.set_pose("sit", {"drop": float(v[0]), "neck": float(v[1]), "head": float(v[2]), "back": float(v[3]), "bend": float(v[4]) if v.size() > 4 else 0.0})
+			m._pose = "sit"
+			m._pose_w = 1.0
+			await _wait(0.4)
+			var at_v: Vector3 = m.dog.global_position
+			cam.global_position = at_v + m.dog.global_basis * Vector3(1.6, 0.4, 0.0)
+			cam.look_at(at_v + Vector3(0, 0.12, 0))
+			await _wait(0.05)
+			await _grab("mascot_sit_%d" % n)
+			cam.global_position = at_v + m.dog.global_basis * Vector3(1.0, 0.35, 1.2)
+			cam.look_at(at_v + Vector3(0, 0.1, 0))
+			await _wait(0.05)
+			await _grab("mascot_sit_%d_front" % n)
+			if n == 0:
+				var dbg := {}
+				for b in ["FrontShoulder.L", "FrontUpperLeg.L", "FrontLowerLeg.L", "BackLeg.L", "BackUpperLeg.L", "BackLowerLeg.L", "Torso", "Torso3", "Neck1", "Head"]:
+					var bi: int = m._skel.find_bone(b)
+					var gp: Vector3 = m._skel.get_bone_global_pose(bi).origin
+					var gr: Vector3 = m._skel.get_bone_global_rest(bi).origin
+					dbg[b] = [snappedf(gp.dot(m._fwd), 0.01), snappedf(gp.dot(m._up), 0.01), "rest", snappedf(gr.dot(m._fwd), 0.01), snappedf(gr.dot(m._up), 0.01)]
+				dbg["tipF"] = [snappedf(m._tip("FrontLowerLeg.L").dot(m._fwd), 0.01), snappedf(m._tip("FrontLowerLeg.L").dot(m._up), 0.01)]
+				dbg["tipB"] = [snappedf(m._tip("BackLowerLeg.L").dot(m._fwd), 0.01), snappedf(m._tip("BackLowerLeg.L").dot(m._up), 0.01)]
+				dbg["turn"] = m._sit_turn
+				dbg["ground"] = m._ground
+				log["sit_dbg"] = dbg
+		m.set_pose("sit", PlantMascot.POSES["sit"])
+	m._pose = ""
+	m._pose_w = 0.0
+	m._play("run")
+	await _wait(0.5)
+	var at_run: Vector3 = m.dog.global_position
+	cam.global_position = at_run + m.dog.global_basis * Vector3(1.6, 0.4, 0.0)
+	cam.look_at(at_run + Vector3(0, 0.12, 0))
+	await _wait(0.1)
+	await _grab("mascot_run")
+	# the gallop seen from ahead and aside, at two moments of the stride
+	for k in 2:
+		cam.global_position = at_run + m.dog.global_basis * Vector3(1.0, 0.45, 1.3)
+		cam.look_at(at_run + Vector3(0, 0.12, 0))
+		await _wait(0.17)
+		await _grab("mascot_run_%d" % k)
+	# the cat's hard hat falls off when it runs
+	if m._kind == "cat":
+		m._drop_hat()
+		await _wait(1.2)
+		cam.global_position = at_run + m.dog.global_basis * Vector3(0.9, 0.5, -0.9)
+		cam.look_at(at_run + Vector3(0, 0.08, 0))
+		await _wait(0.05)
+		await _grab("mascot_hat")
+	# walking on the spot, seen from ahead and from above, and how far the head turns aside of
+	# the body (degrees about the vertical, against the rest pose)
+	m._play("walk", 1.3)
+	var yaws := []
+	for k in 4:
+		await _wait(0.21)
+		var at_w: Vector3 = m.dog.global_position
+		var hi: int = m._skel.find_bone(str(m._sk["head"]))
+		var rel: Basis = m._skel.get_bone_global_pose(hi).basis.orthonormalized() * m._skel.get_bone_global_rest(hi).basis.orthonormalized().inverse()
+		var f0: Vector3 = rel * m._fwd
+		yaws.append(snappedf(rad_to_deg(atan2(f0.cross(m._fwd).dot(m._up), f0.dot(m._fwd))), 0.1))
+		cam.global_position = at_w + m.dog.global_basis * Vector3(0.0, 0.3, 1.3)
+		cam.look_at(at_w + Vector3(0, 0.12, 0))
+		await _wait(0.02)
+		await _grab("mascot_walk_ahead_%d" % k)
+		cam.global_position = at_w + Vector3(0, 1.5, 0.01)
+		cam.look_at(at_w)
+		await _wait(0.02)
+		await _grab("mascot_walk_above_%d" % k)
+	log["walk_head_yaw"] = yaws
+	# a walk round the house
+	m._target = m._home + m._out.cross(Vector3.UP).normalized() * 3.0
+	m._state = "wander"
+	for k in 3:
+		await _wait(0.9)
+		var at: Vector3 = m.dog.global_position
+		cam.global_position = at + Vector3(1.4, 0.6, 1.4)
+		cam.look_at(at + Vector3(0, 0.15, 0))
+		await _wait(0.05)
+		await _grab("mascot_walk_%d" % k)
+	log["state"] = m._state
+	log["anim"] = m._ap.current_animation if m._ap != null else ""
+	main.rig.camera.make_current()
+	var f := FileAccess.open(out_dir.path_join("selftest_mascot.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log))
 	f.close()
 	get_tree().quit()

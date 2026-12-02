@@ -87,10 +87,12 @@ func _start() -> void:
 	var outside: Vector3 = at + (door[1] as Vector3).normalized() * 2.0
 	var r := crew._ring()
 	var b: AABB = (main._node_bounds(main.entries[id]["node"]) as AABB).grow(1.0)
-	var s0 := PlantCrew._along(r, Vector2(outside.x, outside.z))
-	var s1 := PlantCrew._along(r, Vector2(b.get_center().x, b.get_center().z))
-	var gate: Vector2 = PlantCrew._point(r, s1)
-	var stand := Vector3(clampf(gate.x, b.position.x, b.end.x), y, clampf(gate.y, b.position.z, b.end.z))
+	# with their protective equipment on, the mechanics go straight through the area to the job
+	var gate := Vector2(outside.x, outside.z)
+	# a clear spot beside the unit, out of the other units and from under the low pipes
+	var blocks := crew._blocks(y)
+	var units_only := crew._blocks(y, false)
+	var stand := crew._stand(main._node_bounds(main.entries[id]["node"]), gate, y, blocks)
 	var face := Vector3(b.get_center().x, y, b.get_center().z)
 	var fwd := (face - stand).normalized() if face.distance_to(stand) > 0.01 else Vector3.FORWARD
 	var side := fwd.cross(Vector3.UP).normalized()
@@ -106,25 +108,31 @@ func _start() -> void:
 	# the one who does the job, and on a hot job a second one on fire watch, a step to the side
 	var team := [[stand, _tool(task), task]]
 	if task == "welding":
-		team.append([stand + side * 1.3 - fwd * 0.6, _extinguisher(), "firewatch"])
+		var watch := stand + side * 1.3 - fwd * 0.6
+		if not PlantCrew._clear(Vector2(watch.x, watch.z), blocks):
+			watch = stand - side * 1.3 - fwd * 0.6
+		if not PlantCrew._clear(Vector2(watch.x, watch.z), blocks):
+			watch = stand - fwd * 1.2
+		team.append([watch, _extinguisher(), "firewatch"])
 	var delay := 0.0
 	for m in team:
-		var n := PlantPeople.make("character-worker", _rng)
+		var n := PlantPeople.make("character-worker", _rng, "mechanic")
 		if n == null:
 			continue
 		add_child(n)
 		n.position = at
 		n.visible = false
-		PlantPeople.hold(n, m[1])
+		# the realistic people hold up a grinder or an extinguisher in the left hand
+		PlantPeople.hold(n, m[1], m[2] == "grinding" or m[2] == "firewatch")
 		PlantPeople.dress(n, m[2])
 		var steps := [{"wait": delay}, {"walk": outside}]
-		for p in PlantCrew._walk_along(r, s0, s1):
-			steps.append({"walk": Vector3(p.x, y, p.y)})
-		steps.append({"walk": m[0]})
+		# from the door to the job and back, round the equipment in between
+		var spot := Vector2((m[0] as Vector3).x, (m[0] as Vector3).z)
+		for q in PlantCrew.route(gate, spot, units_only, r, blocks):
+			steps.append({"walk": Vector3(q.x, y, q.y)})
 		steps.append({"work": face})
-		steps.append({"walk": Vector3(gate.x, y, gate.y)})
-		for p in PlantCrew._walk_along(r, s1, s0):
-			steps.append({"walk": Vector3(p.x, y, p.y)})
+		for q in PlantCrew.route(spot, gate, units_only, r, blocks):
+			steps.append({"walk": Vector3(q.x, y, q.y)})
 		steps.append({"walk": outside})
 		steps.append({"walk": at})
 		steps.append({"enter": true})
@@ -395,16 +403,8 @@ func _step(j: Dictionary, p: Dictionary, delta: float) -> void:
 			n.visible = true
 	elif st.has("walk"):
 		_play(p, "walk")
-		var to: Vector3 = st["walk"]
-		var d := to - n.position
-		d.y = 0.0
-		var move := SPEED * delta
-		if d.length() <= move:
-			n.position = Vector3(to.x, n.position.y, to.z)
+		if PlantCrew.walk_to(p, st["walk"], SPEED * delta, delta, main):
 			p["i"] += 1
-		else:
-			n.position += d.normalized() * move
-			n.rotation.y = atan2(d.x, d.z)
 	elif st.has("work"):
 		var f: Vector3 = st["work"]
 		n.rotation.y = atan2(f.x - n.position.x, f.z - n.position.z)

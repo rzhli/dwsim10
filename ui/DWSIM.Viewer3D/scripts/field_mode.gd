@@ -21,6 +21,9 @@ const HEIGHT := 1.75
 const OVERHEAD := 2.1
 const MOVE_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT]
 
+## The collision layer of the walls and fences (the equipment, the pipes and the bodies are on layer 1).
+const WALL_LAYER := 2
+
 var main: Node
 ## The valves and dials the operator turns and reads (field_ops.gd).
 var ops: Node3D
@@ -141,6 +144,7 @@ func _make_body() -> void:
 	body = CharacterBody3D.new()
 	body.name = "field_operator"
 	body.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	body.collision_mask = 1 | WALL_LAYER
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = RADIUS
@@ -149,7 +153,12 @@ func _make_body() -> void:
 	shape.position.y = HEIGHT / 2.0
 	body.add_child(shape)
 	add_child(body)
-	person = PlantPeople.make("character-worker", RandomNumberGenerator.new())
+	_make_person()
+
+
+## The person in the body, in the style of the window (a capsule when the model is missing).
+func _make_person() -> void:
+	person = PlantPeople.make("character-worker", RandomNumberGenerator.new(), "operator")
 	if person != null:
 		body.add_child(person)
 		PlantPeople.dress(person, "operator")
@@ -161,7 +170,25 @@ func _make_body() -> void:
 		mi.mesh = cm
 		mi.position.y = HEIGHT / 2.0
 		body.add_child(mi)
+	_anim = ""
 	_play("idle")
+
+
+## The style of the window changed: the field operator is made again in the new one, facing the
+## same way.
+func restyle() -> void:
+	if body == null:
+		return
+	var face := person.rotation.y if person != null else 0.0
+	var shown := person.visible if person != null else true
+	for c in body.get_children():
+		if not (c is CollisionShape3D):
+			c.queue_free()
+	person = null
+	_make_person()
+	if person != null:
+		person.rotation.y = face
+		person.visible = shown
 
 
 ## Out of the door of a control room, or in front of the plant when there is none.
@@ -207,6 +234,13 @@ func _inside_fence(at: Vector3, plant: Vector3) -> Vector3:
 
 
 ## A box for each thing at ground level that a person cannot walk through.
+## The colliders of the plant for the people walking it, kept in step with the scene (the people of
+## the rounds and of the maintenance jobs collide with them while the field mode is off as well).
+func ensure_colliders() -> void:
+	if _colliders != null and _built_for != _signature():
+		build_colliders()
+
+
 func build_colliders() -> void:
 	for c in _colliders.get_children():
 		c.free()
@@ -340,6 +374,9 @@ func _wall(node: Node3D, data: Dictionary, kind: String) -> void:
 		sb.global_position = mid
 		sb.rotation.y = -atan2(along.y, along.x)
 		sb.set_meta("wall", true)
+		# the walls and fences on a layer of their own: the field operator meets them, the people of
+		# the rounds go through the gates the path takes (PlantCrew.walk_to collides on layer 1 only)
+		sb.collision_layer = WALL_LAYER
 		walls += 1
 		_segments.append([Vector2(a.x, a.z), Vector2(b.x, b.z)])
 

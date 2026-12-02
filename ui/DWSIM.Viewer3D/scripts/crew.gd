@@ -1,5 +1,5 @@
-## The rounds: every so often an operator or an engineer comes out of a control room, walks round
-## the plant on a path just outside the equipment, stops at two to four units, looks them over and
+## The rounds: every so often an operator or an engineer comes out of a control room in protective
+## equipment, walks through the plant round the equipment, stops at two to four units, looks them over and
 ## writes a note on a clipboard (the values the window has for the unit, or the alarm or the error
 ## it is in), and goes back in. Units in alarm are visited first. The notes appear over the head of
 ## whoever writes them and in the Rounds panel (K). At most four people are out at a time.
@@ -11,6 +11,12 @@ const ENGINEERS := ["character-male-a", "character-female-a", "character-male-b"
 const MAX_OUT := 4
 const SPEED := 1.3
 const LOG_LINES := 7
+## A person's half width and the height of a head (m): what stands lower than that is in the way.
+const BODY := 0.35
+const HEAD := 2.0
+## Where the clipboard sits from the fist of a realistic character (the grip points along +z), in metres.
+const CLIP_GRIP := Vector3(0.0, 0.0, 0.12)
+const CLIP_TILT := Vector3(-90.0, 0.0, 0.0)
 
 var main: Node3D
 var panel: PanelContainer
@@ -145,7 +151,7 @@ func _spawn() -> void:
 	var role := "Engineer" if engineer else "Operator"
 	_count[role] += 1
 	var model: String = (ENGINEERS[_rng.randi() % ENGINEERS.size()] if engineer else OPERATORS[0])
-	var n := PlantPeople.make(model, _rng)
+	var n := PlantPeople.make(model, _rng, "engineer" if engineer else "operator")
 	if n == null:
 		return
 	var door: Array = doors[_rng.randi() % doors.size()]
@@ -157,18 +163,31 @@ func _spawn() -> void:
 	PlantPeople.dress(n, "engineer" if engineer else "operator")
 	var k: float = n.get_meta("k")
 	n.position = at
-	var clip := MeshInstance3D.new()
 	var cm := BoxMesh.new()
 	cm.size = Vector3(0.24, 0.32, 0.02)
-	clip.mesh = cm
 	var cmat := StandardMaterial3D.new()
 	cmat.albedo_color = Color(0.62, 0.48, 0.3)
-	clip.material_override = cmat
-	clip.scale = Vector3.ONE / k
-	clip.position = Vector3(0.1, 1.12, 0.3) / k
-	clip.rotation.x = deg_to_rad(-35.0)
+	var clip: Node3D
+	if PlantPeople.is_real(n):
+		# a realistic character holds up the clipboard in the left hand, by its lower edge
+		clip = Node3D.new()
+		var board := MeshInstance3D.new()
+		board.mesh = cm
+		board.material_override = cmat
+		board.position = CLIP_GRIP
+		board.rotation_degrees = CLIP_TILT
+		clip.add_child(board)
+		PlantPeople.hold(n, clip, true)
+	else:
+		var flat := MeshInstance3D.new()
+		flat.mesh = cm
+		flat.material_override = cmat
+		flat.scale = Vector3.ONE / k
+		flat.position = Vector3(0.1, 1.12, 0.3) / k
+		flat.rotation.x = deg_to_rad(-35.0)
+		n.add_child(flat)
+		clip = flat
 	clip.visible = false
-	n.add_child(clip)
 	var bubble := Label3D.new()
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.fixed_size = true
@@ -194,47 +213,290 @@ func _spawn() -> void:
 		picks.append(rest.pop_at(_rng.randi() % rest.size()))
 
 	var r := _ring()
+	var blocks := _blocks(y)
+	var units_only := _blocks(y, false)
 	var steps := []
 	var outside := at + out.normalized() * 2.0
 	steps.append({"walk": outside})
-	var s := _along(r, Vector2(outside.x, outside.z))
-	var s_door := s
+	# with their protective equipment on, the people of the rounds go through the area itself, from
+	# the door to each unit and from one unit to the next, round the equipment in between
+	var here := Vector2(outside.x, outside.z)
 	for id in picks:
 		var b: AABB = (main._node_bounds(main.entries[id]["node"]) as AABB).grow(1.0)
-		var s1 := _along(r, Vector2(b.get_center().x, b.get_center().z))
-		for p in _walk_along(r, s, s1):
-			steps.append({"walk": Vector3(p.x, y, p.y)})
-		var gate: Vector2 = _point(r, s1)
-		# the nearest point of the unit's footprint, a metre out from it
-		var stand := Vector3(clampf(gate.x, b.position.x, b.end.x), y, clampf(gate.y, b.position.z, b.end.z))
-		steps.append({"walk": stand})
-		steps.append({"look": id, "face": b.get_center(), "dur": _rng.randf_range(5.0, 8.0)})
-		steps.append({"walk": Vector3(gate.x, y, gate.y)})
-		s = s1
-	for p in _walk_along(r, s, s_door):
-		steps.append({"walk": Vector3(p.x, y, p.y)})
-	steps.append({"walk": outside})
+		var stand := _stand(main._node_bounds(main.entries[id]["node"]), here, y, blocks)
+		var spot := Vector2(stand.x, stand.z)
+		for q in route(here, spot, units_only, r, blocks):
+			steps.append({"walk": Vector3(q.x, y, q.y)})
+		steps.append({"look": id, "face": b.get_center(), "dur": _rng.randf_range(5.0, 8.0), "at": spot})
+		here = spot
+	for q in route(here, Vector2(outside.x, outside.z), units_only, r, blocks):
+		steps.append({"walk": Vector3(q.x, y, q.y)})
 	steps.append({"walk": at})
 	steps.append({"enter": true})
 	_people.append({"node": n, "clip": clip, "bubble": bubble, "steps": steps, "i": 0, "t": 0.0,
 		"name": "%s %d" % [role, _count[role]], "anim": ""})
 
 
+## The ground plans of what a person cannot stand in: the items of the scene and the pieces of the
+## lines that come lower than a head, on the ground at height y. With lines false, the items alone.
+func _blocks(y: float, lines := true) -> Array:
+	var out := []
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		var node: Node3D = e.get("node")
+		if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
+			continue
+		var d: Dictionary = e.get("data", {})
+		if e.get("kind", "") == "item":
+			if bool(d.get("badge", false)) or d.has("site"):
+				continue
+			var box: AABB = main._node_bounds(node)
+			if box.size != Vector3.ZERO and box.position.y < y + HEAD:
+				out.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+		elif lines and e.get("kind", "") == "line":
+			for m in node.find_children("*", "MeshInstance3D", true, false):
+				var mi := m as MeshInstance3D
+				if mi.mesh == null or not mi.is_visible_in_tree():
+					continue
+				var pb: AABB = mi.global_transform * mi.get_aabb()
+				if pb.position.y < y + HEAD:
+					out.append(Rect2(pb.position.x, pb.position.z, pb.size.x, pb.size.z))
+	return out
+
+
+## Where a round stands to look a unit over: the point nearest to the path, a metre or more out
+## from the unit's footprint, where a person does not stand in another unit or under a low pipe;
+## a metre out on the side of the path if there is not such a point within a few metres.
+func _stand(b: AABB, gate: Vector2, y: float, blocks: Array) -> Vector3:
+	var foot := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
+	var taken := _taken()
+	for out in [1.0, 1.5, 2.2, 3.0, 4.0]:
+		var ring := foot.grow(out)
+		var best := Vector2.INF
+		for q in _around(ring, 0.4):
+			if not _clear(q, blocks) or taken.any(func(t): return (t as Vector2).distance_to(q) < 1.0):
+				continue
+			if best == Vector2.INF or q.distance_to(gate) < best.distance_to(gate):
+				best = q
+		if best != Vector2.INF:
+			return Vector3(best.x, y, best.y)
+	var g := foot.grow(1.0)
+	return Vector3(clampf(gate.x, g.position.x, g.end.x), y, clampf(gate.y, g.position.y, g.end.y))
+
+
+## The way on the ground from one point to another: a search on a grid of half a metre over the
+## plant that never goes through the equipment (hard) and goes under or over a low pipe (soft) only
+## when the way round is much longer, with the corners cut wherever a straight line is clear. The
+## points come after the start, the last one is the end. A straight line when the equipment closes
+## every way.
+static func route(from: Vector2, to: Vector2, hard: Array, area: Rect2, soft: Array = []) -> Array:
+	const CELL := 0.5
+	var box := area.grow(1.0).expand(from).expand(to).grow(1.0)
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, int(ceil(box.size.x / CELL)) + 1, int(ceil(box.size.y / CELL)) + 1)
+	g.cell_size = Vector2.ONE
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.update()
+	var top := g.region.size - Vector2i.ONE
+	var cells_of := func(blk: Rect2) -> Rect2i:
+		var rb := blk.grow(BODY)
+		var c0 := Vector2i(floori((rb.position.x - box.position.x) / CELL), floori((rb.position.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+		var c1 := Vector2i(ceili((rb.end.x - box.position.x) / CELL), ceili((rb.end.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+		return Rect2i(c0, c1 - c0 + Vector2i.ONE)
+	for blk in soft:
+		var cr: Rect2i = cells_of.call(blk)
+		for cx in range(cr.position.x, cr.end.x):
+			for cy in range(cr.position.y, cr.end.y):
+				g.set_point_weight_scale(Vector2i(cx, cy), 8.0)
+	for blk in hard:
+		g.fill_solid_region(cells_of.call(blk), true)
+	var a := Vector2i(roundi((from.x - box.position.x) / CELL), roundi((from.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+	var e := Vector2i(roundi((to.x - box.position.x) / CELL), roundi((to.y - box.position.y) / CELL)).clamp(Vector2i.ZERO, top)
+	# the ends stand where the round stands, even under the edge of a block
+	g.set_point_solid(a, false)
+	g.set_point_solid(e, false)
+	var cells := g.get_id_path(a, e)
+	if cells.size() < 2:
+		return [to]
+	var pts := []
+	for c in cells:
+		pts.append(box.position + Vector2(c) * CELL)
+	pts[0] = from
+	pts[pts.size() - 1] = to
+	# from each point, straight on to the farthest one in sight
+	var out := []
+	var i := 0
+	while i < pts.size() - 1:
+		var j := pts.size() - 1
+		while j > i + 1 and not (_clear_line(pts[i], pts[j], hard) and _clear_line(pts[i], pts[j], soft)):
+			j -= 1
+		out.append(pts[j])
+		i = j
+	return out
+
+
+# --- anti-collision -------------------------------------------------------------------------
+
+static var _body_shape: CylinderShape3D
+
+
+## One step of a person toward a point, at most move metres, without walking into the equipment,
+## the low pipes or the field operator (layer 1 of the physics, the colliders FieldMode builds) or
+## into the other people. Another person coming the same way makes both step aside, and one too
+## close pushes away. A person who can't move for a second and a half squeezes through, so a
+## narrow place never holds anyone for good. True when the person reaches the point.
+static func walk_to(p: Dictionary, to: Vector3, move: float, delta: float, main: Node) -> bool:
+	var n: Node3D = p["node"]
+	var here := n.global_position
+	var d := to - here
+	d.y = 0.0
+	if d.length() <= maxf(move, 0.05):
+		n.global_position = Vector3(to.x, here.y, to.z)
+		p["stuck"] = 0.0
+		return true
+	var dir := d.normalized()
+	var right := dir.cross(Vector3.UP)
+	var push := Vector3.ZERO
+	for o in _walkers(main):
+		if o == n:
+			continue
+		var off: Vector3 = (o as Node3D).global_position - here
+		off.y = 0.0
+		var dist := off.length()
+		if dist < 0.01 or dist > 1.8:
+			continue
+		var side := off.dot(right)
+		if off.dot(dir) > 0.0 and absf(side) < 0.8:
+			# in the lane ahead: step to the side away from the other (to the right when head on)
+			push -= right * (signf(side) if absf(side) > 0.05 else -1.0) * (1.0 - dist / 1.8)
+		if dist < 0.6:
+			push -= off / dist * (0.6 - dist) * 2.0
+	if push.length() > 0.0:
+		dir = (dir + push).normalized()
+	var motion := dir * move
+	var ok := _slide(n, motion)
+	if ok.length() < move * 0.2:
+		p["stuck"] = float(p.get("stuck", 0.0)) + delta
+		if float(p["stuck"]) > 1.5:
+			ok = d.normalized() * move
+	else:
+		p["stuck"] = 0.0
+	n.global_position = here + ok
+	if ok.length() > 1e-4:
+		n.rotation.y = atan2(ok.x, ok.z)
+	return false
+
+
+## The people walking the plant now: the rounds and the maintenance jobs.
+static func _walkers(main: Node) -> Array:
+	var out := []
+	for holder in [main.crew, main.maintenance]:
+		if holder == null:
+			continue
+		for c in (holder as Node).get_children():
+			if c is Node3D and c.has_meta("k") and (c as Node3D).visible:
+				out.append(c)
+	return out
+
+
+## The part of a step a body can take: up to the first thing in the way, then along it.
+static func _slide(n: Node3D, motion: Vector3) -> Vector3:
+	var world := n.get_world_3d()
+	if world == null:
+		return motion
+	var space := world.direct_space_state
+	if _body_shape == null:
+		_body_shape = CylinderShape3D.new()
+		_body_shape.radius = 0.28
+		_body_shape.height = 1.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _body_shape
+	q.collision_mask = 1
+	var start := n.global_position + Vector3(0, 0.95, 0)
+	q.transform = Transform3D(Basis(), start)
+	# already in something (at a door, under the edge of a pipe): out the way it was going
+	if not space.intersect_shape(q, 1).is_empty():
+		return motion
+	q.motion = motion
+	var r := space.cast_motion(q)
+	if r[0] >= 1.0:
+		return motion
+	var done := motion * r[0]
+	q.transform.origin = start + motion * r[1]
+	q.motion = Vector3.ZERO
+	var info := space.get_rest_info(q)
+	if info.is_empty():
+		return done
+	var nrm: Vector3 = info["normal"]
+	nrm.y = 0.0
+	if nrm.length() < 1e-3:
+		return done
+	nrm = nrm.normalized()
+	var rest := motion * (1.0 - r[0])
+	var along := rest - nrm * rest.dot(nrm)
+	q.transform.origin = start + done
+	q.motion = along
+	var r2 := space.cast_motion(q)
+	return done + along * r2[0]
+
+
+## Whether a person can walk straight from a to b without touching a block.
+static func _clear_line(a: Vector2, b: Vector2, blocks: Array) -> bool:
+	var n := maxi(1, int(ceil(a.distance_to(b) / 0.25)))
+	for k in range(1, n):
+		if not _clear(a.lerp(b, float(k) / n), blocks):
+			return false
+	return true
+
+
+## The spots where the people out now stand to read a unit or to work, so a new round doesn't stand
+## on someone else's.
+func _taken() -> Array:
+	var out := []
+	for p in _people:
+		for st in p["steps"]:
+			if st.has("look") and st.has("at"):
+				out.append(st["at"])
+	if main.maintenance != null:
+		for j in main.maintenance._jobs:
+			var s: Vector3 = j["stand"]
+			out.append(Vector2(s.x, s.z))
+	return out
+
+
+static func _around(r: Rect2, step: float) -> Array:
+	var pts := []
+	var c := _corners(r)
+	for k in 4:
+		var a: Vector2 = c[k]
+		var e: Vector2 = c[(k + 1) % 4]
+		var n := maxi(1, int(ceil(a.distance_to(e) / step)))
+		for i in n:
+			pts.append(a.lerp(e, float(i) / n))
+	return pts
+
+
+static func _clear(q: Vector2, blocks: Array) -> bool:
+	var body := Rect2(q.x - BODY, q.y - BODY, 2.0 * BODY, 2.0 * BODY)
+	for r in blocks:
+		if (r as Rect2).intersects(body):
+			return false
+	return true
+
+
 func _play(p: Dictionary, anim: String) -> void:
 	if p["anim"] == anim:
 		return
 	p["anim"] = anim
-	for ap in (p["node"] as Node).find_children("*", "AnimationPlayer", true, false):
-		var player := ap as AnimationPlayer
-		var name := anim if player.has_animation(anim) else "idle"
-		if player.has_animation(name):
-			player.get_animation(name).loop_mode = Animation.LOOP_LINEAR
-			player.play(name)
+	PlantPeople.play(p["node"], anim)
 
 
 func _process(delta: float) -> void:
 	if not main.animate:
 		return
+	# the colliders the people walk round, in step with the scene
+	if main.field_mode != null and (not _people.is_empty() or (main.maintenance != null and not main.maintenance._jobs.is_empty())):
+		main.field_mode.ensure_colliders()
 	_next -= delta
 	if _next <= 0.0:
 		_next = _rng.randf_range(20.0, 45.0)
@@ -252,22 +514,15 @@ func _step(p: Dictionary, delta: float) -> void:
 	var st: Dictionary = p["steps"][p["i"]]
 	if st.has("walk"):
 		_play(p, "walk")
-		var to: Vector3 = st["walk"]
-		var d := to - n.position
-		d.y = 0.0
-		var move := SPEED * delta
-		if d.length() <= move:
-			n.position = Vector3(to.x, n.position.y, to.z)
+		if walk_to(p, st["walk"], SPEED * delta, delta, main):
 			p["i"] += 1
-		else:
-			n.position += d.normalized() * move
-			n.rotation.y = atan2(d.x, d.z)
 	elif st.has("look"):
 		var id: String = st["look"]
 		if p["t"] == 0.0:
 			var f: Vector3 = st["face"]
 			n.rotation.y = atan2(f.x - n.position.x, f.z - n.position.z)
 			_play(p, "holding-right")
+			n.set_meta("reading", true)
 			p["clip"].visible = true
 			var note := _note(id)
 			p["bubble"].text = p["name"] + "\n" + note
@@ -279,6 +534,7 @@ func _step(p: Dictionary, delta: float) -> void:
 			p["t"] = 0.0
 			p["clip"].visible = false
 			p["bubble"].visible = false
+			n.set_meta("reading", false)
 			p["i"] += 1
 	else:
 		p["bubble"].queue_free()

@@ -39,7 +39,9 @@ const SHORTCUTS := [
 	["C", "Connect nozzles"],
 	["Del", "Delete the selection"],
 	["Drag", "Move on a 0.5 m grid (Alt: free)"],
-	["Arrows", "Nudge 0.5 m (Shift: 0.1 m)"],
+	["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
+	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
+	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["PgUp / PgDn", "Raise / lower 0.5 m"],
 	["T / Shift+T", "Turn the selection"],
 	["Ctrl+Z / Y", "Undo / redo"],
@@ -50,6 +52,7 @@ const SHORTCUTS := [
 	["H", "Live gauges, twin labels and trends"],
 	["B", "Flyby of the plant (Esc stops)"],
 	["F2", "Walk the plant (field operator)"],
+	["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
 	["O", "The site around the plant"],
 	["U", "Build bar of the site"],
 	["K", "Rounds and maintenance log"],
@@ -94,6 +97,11 @@ var flyby: Flyby
 var props: PlantProps
 var crew: PlantCrew
 var maintenance: PlantMaintenance
+## The camera that follows a person of the plant (J), in third or first person.
+var follow: PersonFollow
+## The mascot of the plant, if one is chosen (mascot.gd).
+var mascot: PlantMascot
+var grass: PlantGrass
 var flyby_record := false
 ## Seconds per unit given on the command line (a recording); 0 takes the panel's setting.
 var flyby_hold := 0.0
@@ -134,6 +142,8 @@ var sun: DirectionalLight3D
 ## id -> {node, data, kind ("item" or "line"), label}
 var entries := {}
 var scene_name := ""
+## The file of the simulation DWSIM has open (empty when it has not been saved, or offline).
+var scene_file := ""
 ## How many full scenes the window has drawn (a flowsheet of streams alone has no items, but has a scene).
 var scenes_loaded := 0
 var warnings: Array = []
@@ -146,12 +156,12 @@ var info_panel: PanelContainer
 var info_text: RichTextLabel
 var card: PanelContainer
 var toast: Label
-## The view cube and the button that hides and shows the panels, in the bottom right corner.
+## The view cube and the button that folds and opens the panels, in the bottom right corner.
 var view_cube: ViewCube
 var panels_button: Button
-var panels_hidden := false
-## The panels the button hid, to show again: those that were showing, and those shown while they were hidden.
-var _panels_held := {}
+## The panels that fold under their title (_foldable): {panel, body, head, title, open}.
+var _folds: Array = []
+var _close_dialog: ConfirmationDialog
 var _toast_time := 0.0
 
 var _highlight: StandardMaterial3D
@@ -201,7 +211,9 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		get_tree().quit(_ModelConvert.run(convert[0], convert[1]))
 		return
-	get_window().title = "DWSIM 3D"
+	get_window().title = "DWSIM 3D Designer/Viewer"
+	# closing the window asks first (_ask_close)
+	get_tree().auto_accept_quit = false
 	_build_world()
 	terrain = SiteTerrain.new(self)
 	world.add_child(terrain)
@@ -222,7 +234,7 @@ func _ready() -> void:
 		elif arg.begins_with("--flyby-hold="):
 			flyby_hold = float(arg.get_slice("=", 1))
 	if flyby_record:
-		get_window().title = "DWSIM 3D - recording a flyby"
+		get_window().title = "DWSIM 3D Designer/Viewer - recording a flyby"
 	else:
 		# the project starts at 1920 x 1080, the size of the flyby videos (Movie Maker records at the
 		# size the window starts with); the window people work in opens smaller, in points of the screen
@@ -243,6 +255,7 @@ func _ready() -> void:
 	field_station.name = "field_station"
 	add_child(field_station)
 	field_station.add_rows(env_panel.get_child(0) as GridContainer, self)
+	_foldable(env_panel, "Settings", false)
 	hud.add_child(env_panel)
 	var review_panel: PanelContainer = model_review.build_panel(_panel_style())
 	_glass(review_panel, 0.0)
@@ -252,6 +265,13 @@ func _ready() -> void:
 	add_child(crew)
 	maintenance = PlantMaintenance.new(self)
 	add_child(maintenance)
+	follow = PersonFollow.new(self)
+	follow.name = "follow"
+	add_child(follow)
+	mascot = PlantMascot.new(self)
+	add_child(mascot)
+	grass = PlantGrass.new(self)
+	add_child(grass)
 	var rounds := crew.build_panel(_panel_style())
 	_glass(rounds, PANEL_W * 1.6)
 	hud.add_child(rounds)
@@ -259,6 +279,7 @@ func _ready() -> void:
 	add_child(tools)
 	var palette := tools.build_panel(_panel_style())
 	_glass(palette)
+	_foldable(palette, "Equipment palette", true)
 	hud.add_child(palette)
 	site_builder = SiteBuilder.new(self)
 	add_child(site_builder)
@@ -540,6 +561,7 @@ func _on_message(m: Dictionary) -> void:
 				link.send({"type": "station.status"})
 				link.send({"type": "view.status"})
 			scene_name = str(m.get("name", ""))
+			scene_file = str(m.get("file", ""))
 			tools.set_palette(m.get("palette", []))
 			site_builder.set_catalog(m.get("site", []))
 			_update_title()
@@ -808,6 +830,7 @@ func _load_scene(scene: Dictionary) -> void:
 	entries.clear()
 	scenes_loaded += 1
 	scene_name = str(scene.get("name", scene_name))
+	scene_file = str(scene.get("file", scene_file))
 	_read_site(scene.get("site"))
 	# the relief first, so the objects of the site sit on it
 	terrain.load_from(scene.get("terrain"), false)
@@ -859,6 +882,8 @@ func _apply_delta(m: Dictionary) -> void:
 		plant_model.set_info(m["model"])
 	if m.has("name"):
 		scene_name = str(m["name"])
+	if m.has("file"):
+		scene_file = str(m["file"])
 	if m.has("warnings"):
 		warnings = m["warnings"]
 	if loud:
@@ -908,6 +933,8 @@ func send_terrain() -> void:
 
 func _read_site(site) -> void:
 	site_adopted = site is Dictionary and bool(site.get("adopted", false))
+	if surroundings != null:
+		surroundings.mascot_from_scene(site.get("mascot") if site is Dictionary else null)
 	if site_builder != null:
 		site_builder.set_budget(site.get("budget", {}) if site is Dictionary else {})
 
@@ -964,6 +991,8 @@ func _after_change() -> void:
 		crew.clear()
 	if maintenance != null:
 		maintenance.clear()
+	if mascot != null:
+		mascot.rebuild()
 	_value_tags()
 	_update_title()
 
@@ -1317,6 +1346,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT and _hover_tip != null:
 		_mouse = Vector2(-1, -1)
 		_mouse_dirty = true
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		# the question is built after the notification, since the tree is busy during it
+		_ask_close.call_deferred()
 
 
 func _pick(screen: Vector2) -> String:
@@ -1357,6 +1389,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and (event.keycode == KEY_B or event.keycode == KEY_ESCAPE):
 			flyby.stop()
 		return
+	if follow != null and follow.handle(event):
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B and not event.ctrl_pressed:
 		_ask_flyby()
 		return
@@ -1381,12 +1415,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.pressed:
 			match mb.button_index:
+				# a touchpad sends many small steps (factor below 1), a mouse wheel whole ones
 				MOUSE_BUTTON_WHEEL_UP:
-					rig.zoom_at(0.85, mb.position, _viewport_size())
+					rig.zoom_at(pow(0.85, _wheel_steps(mb)), mb.position, _viewport_size())
 				MOUSE_BUTTON_WHEEL_DOWN:
-					rig.zoom_at(1.0 / 0.85, mb.position, _viewport_size())
+					rig.zoom_at(pow(1.0 / 0.85, _wheel_steps(mb)), mb.position, _viewport_size())
+				# the sideways scroll of a touchpad turns the view
+				MOUSE_BUTTON_WHEEL_LEFT:
+					rig.orbit(-12.0 * _wheel_steps(mb), 0.0)
+				MOUSE_BUTTON_WHEEL_RIGHT:
+					rig.orbit(12.0 * _wheel_steps(mb), 0.0)
 				MOUSE_BUTTON_LEFT:
 					_press_at = mb.position
+					# a drag that starts on the ground moves the view (with a touchpad, the click
+					# and drag of one finger); a click without a drag still clears the selection
+					if not mb.double_click and _pick(mb.position) == "":
+						_drag_button = MOUSE_BUTTON_LEFT
+						_drag_from = mb.position
 					if mb.double_click:
 						var id := _pick(mb.position)
 						if id != "":
@@ -1414,10 +1459,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		var d := mm.position - _drag_from
 		_drag_from = mm.position
-		if _drag_button == MOUSE_BUTTON_MIDDLE or mm.shift_pressed:
-			rig.pan(d.x, d.y, _viewport_size().y)
-		else:
+		# the left button moves the view and turns it with Shift or Alt; the right one turns it and
+		# moves it with Shift; the middle one moves it
+		var turn := mm.shift_pressed or mm.alt_pressed if _drag_button == MOUSE_BUTTON_LEFT 			else _drag_button == MOUSE_BUTTON_RIGHT and not mm.shift_pressed
+		if turn:
 			rig.orbit(d.x, d.y)
+		else:
+			rig.pan(d.x, d.y, _viewport_size().y)
+	elif event is InputEventPanGesture:
+		# the two-finger drag of a touchpad, where the system sends it as a gesture
+		var pg := event as InputEventPanGesture
+		rig.pan(-pg.delta.x * 8.0, -pg.delta.y * 8.0, _viewport_size().y)
+	elif event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		if mg.factor > 0.0:
+			rig.zoom_at(1.0 / mg.factor, mg.position, _viewport_size())
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
 		if surroundings != null and surroundings.handle_key(k):
@@ -1571,6 +1627,8 @@ func _ask_flyby() -> void:
 
 
 func _start_flyby(ids: Array) -> void:
+	if follow != null:
+		follow.stop()
 	if ids.is_empty():
 		_show_toast("There is no unit to fly over.")
 		if flyby_record:
@@ -1622,6 +1680,55 @@ func _focus(id: String) -> void:
 		rig.fit(box.grow(1.0), _aspect())
 		rig.distance = max(keep, rig.distance)
 		rig.apply()
+
+
+## The panels down the left side (the title, the palette and the environment panel): as wide as the
+## widest of them, and shrunk all alike when the window is too short or too narrow for them.
+func _left_column(size: Vector2) -> void:
+	var col: Array = [title_panel]
+	if tools != null and tools.palette_panel != null:
+		col.append(tools.palette_panel)
+	var ep := hud.get_node_or_null("environment_panel") as Control
+	if ep != null:
+		col.append(ep)
+	var width := PANEL_W
+	for c in col:
+		var pc := c as PanelContainer
+		var st := pc.get_theme_stylebox("panel")
+		width = maxf(width, (pc.get_child(0) as Control).get_combined_minimum_size().x + (st.get_minimum_size().x if st != null else 0.0))
+	var tall := 0.0
+	var gaps := 12.0
+	for c in col:
+		var pc := c as PanelContainer
+		if pc.custom_minimum_size.x != width or pc.size.x != width:
+			pc.custom_minimum_size.x = width
+			pc.size = Vector2(width, 0.0)
+		elif pc.size.y > pc.get_combined_minimum_size().y + 0.5:
+			# wider, a wrapped text takes fewer lines: the panel comes down to its height
+			pc.size.y = pc.get_combined_minimum_size().y
+		if pc.visible:
+			tall += pc.size.y
+			gaps += 12.0
+	var s := clampf(minf((size.y - gaps) / maxf(tall, 1.0), size.x * 0.45 / width), 0.5, 1.0)
+	var y := 12.0
+	for c in col:
+		var pc := c as PanelContainer
+		pc.scale = Vector2(s, s)
+		if pc == ep:
+			pc.position = Vector2(12, size.y - pc.size.y * s - 12)
+		else:
+			pc.position = Vector2(12, y)
+			if pc.visible:
+				y += pc.size.y * s + 12.0
+
+
+## Shrinks a panel, all of it alike, so that it fits in a room of the window (down to half its size);
+## at its full size when it fits.
+func _fit(panel: Control, room: Vector2) -> void:
+	if panel.size.x <= 0.0 or panel.size.y <= 0.0:
+		return
+	var s := clampf(minf(room.x / panel.size.x, room.y / panel.size.y), 0.5, 1.0)
+	panel.scale = Vector2(s, s)
 
 
 func _viewport_size() -> Vector2:
@@ -1775,6 +1882,7 @@ func _build_hud() -> void:
 				l.custom_minimum_size = Vector2(150, 0)
 			gridc.add_child(l)
 	card.add_child(gridc)
+	_foldable(card, "Keys", true)
 	hud.add_child(card)
 
 	_hover_tip = Label.new()
@@ -1795,54 +1903,130 @@ func _build_hud() -> void:
 	hud.add_child(view_cube)
 	panels_button = Button.new()
 	panels_button.name = "panels_button"
-	panels_button.text = "Hide panels"
 	panels_button.focus_mode = Control.FOCUS_NONE
-	panels_button.tooltip_text = "Hides every panel of the window, to see the whole plant; click again to show them."
+	panels_button.tooltip_text = "Folds every panel down to its title, to see more of the plant; click again to open them."
 	panels_button.pressed.connect(toggle_panels)
+	_update_panels_button()
 	hud.add_child(panels_button)
 	_update_title()
 
 
-## Hides the panels of the window but the view cube, its button and the messages, or shows again
-## the ones it hid.
+## Folds every panel that folds, or opens them all when one of them is folded.
 func toggle_panels() -> void:
-	panels_hidden = not panels_hidden
-	if panels_hidden:
-		_panels_held.clear()
-		_hold_panels()
+	var open := _folds.any(func(f): return not f["open"])
+	for f in _folds:
+		_set_fold(f, open)
+
+
+func _update_panels_button() -> void:
+	if panels_button != null:
+		panels_button.text = "Expand all" if _folds.any(func(f): return not f["open"]) else "Collapse all"
+
+
+## Puts the content of a panel under a title button that folds it. A folded panel shows only its
+## title; a click on the title opens it again.
+func _foldable(panel: PanelContainer, title: String, open: bool) -> void:
+	var body := panel.get_child(0) as Control
+	panel.remove_child(body)
+	var box := VBoxContainer.new()
+	var head := Button.new()
+	head.flat = true
+	head.focus_mode = Control.FOCUS_NONE
+	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	head.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	head.add_theme_color_override("font_hover_color", Color(0.05, 0.3, 0.6))
+	box.add_child(head)
+	box.add_child(body)
+	panel.add_child(box)
+	var f := {"panel": panel, "body": body, "head": head, "title": title, "open": open}
+	_folds.append(f)
+	head.pressed.connect(func(): _set_fold(f, not f["open"]))
+	_set_fold(f, open)
+
+
+func _set_fold(f: Dictionary, open: bool) -> void:
+	f["open"] = open
+	(f["body"] as Control).visible = open
+	var head := f["head"] as Button
+	head.text = ("-  " if open else "+  ") + str(f["title"])
+	head.tooltip_text = "Fold this panel" if open else "Open this panel"
+	# the panel comes down to the height of what it shows, at the width it has (a panel with wrapped
+	# text would grow taller at its narrowest width)
+	var panel := f["panel"] as Control
+	if panel.is_inside_tree():
+		panel.size.y = 0.0
+	_update_panels_button()
+
+
+## When the user closes the window, it asks first, so that a click on the wrong corner keeps the
+## plant open. A window that records a flyby closes at once.
+func _ask_close() -> void:
+	if flyby_record:
+		get_tree().quit()
+		return
+	if _close_dialog == null:
+		_close_dialog = ConfirmationDialog.new()
+		_close_dialog.title = "DWSIM 3D Designer/Viewer"
+		_close_dialog.dialog_text = "Close the 3D window?"
+		_close_dialog.ok_button_text = "Close"
+		_close_dialog.min_size = Vector2i(420, 0)
+		_close_dialog.confirmed.connect(func(): get_tree().quit())
+		add_child(_close_dialog)
+	_close_dialog.popup_centered()
+
+
+## The steps of a wheel event: its factor when the device gives one (a touchpad), else one.
+func _wheel_steps(mb: InputEventMouseButton) -> float:
+	return clampf(mb.factor, 0.05, 4.0) if mb.factor > 0.0 else 1.0
+
+
+## The view from the keyboard, while the arrows are held: Left and Right move the plant sideways,
+## Up and Down zoom in and out, Ctrl+Up and Ctrl+Down move it up and down, and with Shift the
+## arrows turn and tilt the view. When the selection can move, the arrows nudge it instead
+## (LayoutEditor), and a text field with the focus keeps its arrows.
+func _keyboard_view(delta: float) -> void:
+	if (field_mode != null and field_mode.active) or (follow != null and follow.active) or (flyby != null and flyby.active):
+		return
+	if get_viewport().gui_get_focus_owner() != null:
+		return
+	var x := float(Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_LEFT))
+	var y := float(Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_UP))
+	if x == 0.0 and y == 0.0:
+		return
+	if editor != null and not editor.movable().is_empty():
+		return
+	var h := _viewport_size().y
+	if Input.is_key_pressed(KEY_SHIFT):
+		# 60 degrees a second round, 30 up or down
+		rig.orbit(-x * 200.0 * delta, -y * 100.0 * delta)
+	elif Input.is_key_pressed(KEY_CTRL):
+		rig.pan(0.0, y * 0.6 * h * delta, h)
 	else:
-		for c in _panels_held.keys():
-			if is_instance_valid(c):
-				(c as CanvasItem).visible = true
-		_panels_held.clear()
-	panels_button.text = "Show panels" if panels_hidden else "Hide panels"
-
-
-## While the panels are hidden, a panel that shows (a selection opens the info panel) waits for them.
-func _hold_panels() -> void:
-	for c in hud.get_children():
-		if c == view_cube or c == panels_button or c == toast or not (c is CanvasItem):
-			continue
-		if (c as CanvasItem).visible:
-			_panels_held[c] = true
-			(c as CanvasItem).visible = false
+		# 60 % of the view a second sideways; the zoom doubles or halves in a second
+		if x != 0.0:
+			rig.pan(-x * 0.6 * h * delta, 0.0, h)
+		if y != 0.0:
+			rig.zoom_at(pow(2.0, y * delta), _viewport_size() / 2.0, _viewport_size())
 
 
 func _process(delta: float) -> void:
 	_report_ui_state(delta)
+	_keyboard_view(delta)
+	if animate:
+		SceneBuilder.advance_flow(delta)
 	_prop_impostors(delta)
 	_declutter_labels(delta)
 	var size := _viewport_size()
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
-	card.position = Vector2(size.x - card.size.x - 12, 12)
-	if panels_hidden:
-		_hold_panels()
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
+	# the card of the shortcuts, between the top and the button over the cube
+	_fit(card, Vector2(size.x * 0.4, panels_button.position.y - 24.0))
+	card.position = Vector2(size.x - card.size.x * card.scale.x - 12, 12)
 	# the panels of the bottom right corner stand to the left of the cube
 	var corner := view_cube.size.x + 24.0
-	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y + 12 if card.visible else 0))
+	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0))
 	toast.position = Vector2(14, size.y - 34)
 	_update_hover()
 	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
@@ -1867,11 +2051,7 @@ func _process(delta: float) -> void:
 			if fo.visible:
 				above += fo.size.y + 12.0
 		crew.panel.position = Vector2((size.x - crew.panel.size.x) / 2.0, size.y - crew.panel.size.y - above)
-	var ep := hud.get_node_or_null("environment_panel") as Control
-	if ep != null:
-		ep.position = Vector2(12, size.y - ep.size.y - 12)
-	if tools != null and tools.palette_panel != null:
-		tools.palette_panel.position = Vector2(12, title_panel.position.y + title_panel.size.y + 12)
+	_left_column(size)
 	if editor != null and editor.panel != null:
 		editor.panel.position = Vector2(size.x - editor.panel.size.x - corner, size.y - editor.panel.size.y - 12)
 	if site_builder != null and site_builder.budget_panel != null:
@@ -1887,6 +2067,12 @@ func _process(delta: float) -> void:
 
 
 func _update_title() -> void:
+	# the title of the window names the simulation as the main window of DWSIM does: [name (file)]
+	if not flyby_record:
+		var t := "DWSIM 3D Designer/Viewer"
+		if scene_name != "":
+			t += " - [%s%s]" % [scene_name, (" (" + scene_file + ")") if scene_file != "" else ""]
+		get_window().title = t
 	if title_label == null:
 		return
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"

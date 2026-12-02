@@ -10,6 +10,10 @@ enum Weather { CLEAR, CLOUDY, RAIN, STORM, SNOW, FOG }
 const WEATHER_NAMES := ["Clear", "Cloudy", "Rain", "Storm", "Snow", "Fog"]
 enum Quality { LOW, MEDIUM, HIGH }
 const QUALITY_NAMES := ["Low", "Medium", "High"]
+## The look of what the window draws from its own models: the Kenney low-poly kits, or realistic
+## models where the window has them (the people and some vehicles), with the Kenney ones elsewhere.
+enum Style { STYLIZED, REALISTIC }
+const STYLE_NAMES := ["Stylized", "Realistic"]
 
 ## Southern latitude of a Brazilian plant, degrees; the plot plan's Y is north.
 const LATITUDE := -22.9
@@ -20,7 +24,7 @@ var env: Environment
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
 var flash: DirectionalLight3D
-var sky_mat: PhysicalSkyMaterial
+var sky_mat: ShaderMaterial
 
 var hour := 10.0
 ## Hours of plant time per second of real time; 0 keeps the hour.
@@ -28,6 +32,17 @@ var cycle_speed := 0.0
 var weather := Weather.CLEAR
 var wind := 3.0
 var quality := Quality.MEDIUM
+var style := Style.STYLIZED
+## The mascot of the plant (mascot.gd): its id ("" for none), its name and whether it wears its PPE.
+## It belongs to the plant: the scene brings it from the flowsheet's site, and a change in the panel
+## goes back to DWSIM (site.mascot). "--mascot=<id|none>" sets it for one run.
+var mascot_id := ""
+var mascot_name := ""
+var mascot_ppe := true
+var _mascot_arg := false
+var _mascot_opt: OptionButton
+var _mascot_name: LineEdit
+var _mascot_box: CheckBox
 ## Whether the window asks the system for HDR output, on a display that has it.
 var hdr_display := false
 ## Whether every item shows its tag, or only the selected ones (L, or All labels in the panel).
@@ -37,7 +52,14 @@ var sound_on := true
 ## The flow drawn along the lines: off until the user turns it on, and how strong it shows (0.1 to 1).
 var show_flow := false
 var flow_opacity := 0.6
+## How fast the fastest flow of the plant moves on the screen, from 0.1 to 10 m/s; the other
+## phases move in proportion to their velocities (SceneBuilder.advance_flow).
+var flow_speed := 2.0
 var volume := 0.6
+## How bright the picture is, over the exposure the hour and the weather give (1: as they give).
+var brightness := 1.0
+## How far the light and dark parts of the picture stand apart (1: as the tone mapping leaves them).
+var contrast := 1.0
 ## Seconds the flyby stays on each unit (B in the window, and the recorded videos).
 var flyby_hold := 4.0
 
@@ -66,11 +88,13 @@ func _init(owner_main: Node3D, environment: Environment, sun_light: DirectionalL
 
 
 func _ready() -> void:
-	sky_mat = PhysicalSkyMaterial.new()
-	sky_mat.night_sky = _stars()
-	sky_mat.ground_color = Color(0.32, 0.33, 0.3)
-	sky_mat.energy_multiplier = 1.0
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/sky.gdshader")
+	sky_mat.set_shader_parameter("noise", _cloud_noise())
 	env.sky.sky_material = sky_mat
+	# the clouds drift, so the light of the sky is taken again every frame (at the size that allows)
+	env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_256
 	env.ambient_light_sky_contribution = 1.0
 
 	moon = DirectionalLight3D.new()
@@ -113,7 +137,10 @@ func _ready() -> void:
 		_players[layer] = p
 	_load_settings()
 	_apply_args()
+	PlantPeople.realistic = style == Style.REALISTIC
+	SiteObjects.realistic = style == Style.REALISTIC
 	SceneBuilder.set_flow_opacity(flow_opacity)
+	SceneBuilder.flow_speed = flow_speed
 	set_quality(quality)
 	set_hdr_display(hdr_display)
 	_apply()
@@ -131,13 +158,17 @@ func _load_settings() -> void:
 	cycle_speed = float(cfg.get_value("env", "cycle_speed", cycle_speed))
 	weather = int(cfg.get_value("env", "weather", weather))
 	quality = int(cfg.get_value("env", "quality", quality))
+	style = clampi(int(cfg.get_value("env", "style", style)), 0, STYLE_NAMES.size() - 1)
 	sound_on = bool(cfg.get_value("env", "sound", sound_on))
 	volume = float(cfg.get_value("env", "volume", volume))
+	brightness = clampf(float(cfg.get_value("env", "brightness", brightness)), 0.5, 2.0)
+	contrast = clampf(float(cfg.get_value("env", "contrast", contrast)), 0.5, 1.5)
 	flyby_hold = clampf(float(cfg.get_value("env", "flyby_hold", flyby_hold)), 1.0, 30.0)
 	hdr_display = bool(cfg.get_value("env", "hdr_display", hdr_display))
 	all_labels = bool(cfg.get_value("env", "all_labels", all_labels))
 	show_flow = bool(cfg.get_value("env", "flow", show_flow))
 	flow_opacity = clampf(float(cfg.get_value("env", "flow_opacity", flow_opacity)), 0.1, 1.0)
+	flow_speed = clampf(float(cfg.get_value("env", "flow_speed", flow_speed)), 0.1, 10.0)
 
 
 func save_settings() -> void:
@@ -146,17 +177,22 @@ func save_settings() -> void:
 	cfg.set_value("env", "cycle_speed", cycle_speed)
 	cfg.set_value("env", "weather", weather)
 	cfg.set_value("env", "quality", quality)
+	cfg.set_value("env", "style", style)
 	cfg.set_value("env", "sound", sound_on)
 	cfg.set_value("env", "volume", volume)
+	cfg.set_value("env", "brightness", brightness)
+	cfg.set_value("env", "contrast", contrast)
 	cfg.set_value("env", "flyby_hold", flyby_hold)
 	cfg.set_value("env", "hdr_display", hdr_display)
 	cfg.set_value("env", "all_labels", all_labels)
 	cfg.set_value("env", "flow", show_flow)
 	cfg.set_value("env", "flow_opacity", flow_opacity)
+	cfg.set_value("env", "flow_speed", flow_speed)
 	cfg.save(SETTINGS)
 
 
-## "--time=21.5 --weather=rain --quality=high --flow=0.8" (for pictures) win over the saved settings.
+## "--time=21.5 --weather=rain --quality=high --flow=0.8 --style=realistic" (for pictures) win over
+## the saved settings.
 func _apply_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--time="):
@@ -172,10 +208,25 @@ func _apply_args() -> void:
 			show_flow = fv != "off"
 			if fv.is_valid_float():
 				flow_opacity = clampf(float(fv), 0.1, 1.0)
+		elif arg.begins_with("--flow-speed="):
+			flow_speed = clampf(float(arg.get_slice("=", 1)), 0.1, 10.0)
+		elif arg.begins_with("--mascot="):
+			# "--mascot=luna" puts that pet out, "--mascot=none" none
+			var mid := arg.get_slice("=", 1)
+			mascot_id = "" if mid == "none" else mid
+			_mascot_arg = true
+		elif arg.begins_with("--style="):
+			var st := STYLE_NAMES.find(arg.get_slice("=", 1).capitalize())
+			if st >= 0:
+				style = st
 		elif arg.begins_with("--quality="):
 			var q := QUALITY_NAMES.find(arg.get_slice("=", 1).capitalize())
 			if q >= 0:
 				quality = q
+		elif arg.begins_with("--brightness="):
+			brightness = clampf(float(arg.get_slice("=", 1)), 0.5, 2.0)
+		elif arg.begins_with("--contrast="):
+			contrast = clampf(float(arg.get_slice("=", 1)), 0.5, 1.5)
 		elif arg == "--mute":
 			sound_on = false
 		elif arg == "--all-labels":
@@ -199,16 +250,41 @@ func _textured(name: String, tile_m: float) -> StandardMaterial3D:
 	return m
 
 
-## A sky of small stars for the night (the physical sky shows it when the sun is down).
-func _stars() -> ImageTexture:
-	var img := Image.create_empty(1024, 512, false, Image.FORMAT_RGB8)
-	img.fill(Color(0.004, 0.006, 0.014))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for i in 1800:
-		var b := rng.randf_range(0.25, 1.0)
-		var c := Color(b, b, b * rng.randf_range(0.9, 1.1))
-		img.set_pixel(rng.randi_range(0, 1023), rng.randi_range(0, 300), c)
+## The noise the clouds are drawn from: smooth simplex noise in a few octaves, tiling, so the
+## sky repeats it without a seam as the clouds drift.
+func _cloud_noise() -> NoiseTexture2D:
+	var fn := FastNoiseLite.new()
+	fn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	fn.seed = 11
+	fn.frequency = 0.008
+	fn.fractal_type = FastNoiseLite.FRACTAL_FBM
+	fn.fractal_octaves = 5
+	fn.fractal_gain = 0.5
+	var t := NoiseTexture2D.new()
+	t.width = 512
+	t.height = 512
+	t.seamless = true
+	t.generate_mipmaps = true
+	t.noise = fn
+	return t
+
+
+## The direction toward a light at an elevation and an azimuth (DWSIM frame: Y north, X east, Z up).
+static func toward(el_deg: float, az_deg: float) -> Vector3:
+	var el := deg_to_rad(el_deg)
+	var az := deg_to_rad(az_deg)
+	return CameraRig.g(Vector3(cos(el) * sin(az), cos(el) * cos(az), sin(el))).normalized()
+
+
+## The picture of a rain streak: white, opaque along its middle, fading across its width and
+## toward both ends.
+func _streak() -> ImageTexture:
+	var img := Image.create_empty(8, 64, false, Image.FORMAT_RGBA8)
+	for x in 8:
+		var across := 1.0 - absf((x + 0.5) / 4.0 - 1.0)
+		for y in 64:
+			var along := sin(PI * (y + 0.5) / 64.0)
+			img.set_pixel(x, y, Color(1, 1, 1, pow(across, 1.5) * pow(along, 0.7)))
 	return ImageTexture.create_from_image(img)
 
 
@@ -221,7 +297,8 @@ func _particles(rain: bool) -> GPUParticles3D:
 	pm.initial_velocity_min = 14.0 if rain else 0.8
 	pm.initial_velocity_max = 18.0 if rain else 1.6
 	pm.gravity = Vector3(0, -9.8, 0) if rain else Vector3(0, -0.6, 0)
-	pm.particle_flag_align_y = rain
+	# the streaks of the rain turn round their own length to face the camera (billboard below)
+	pm.particle_flag_align_y = false
 	if not rain:
 		pm.turbulence_enabled = true
 		pm.turbulence_noise_strength = 0.6
@@ -231,10 +308,16 @@ func _particles(rain: bool) -> GPUParticles3D:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if rain:
-		var box := BoxMesh.new()
-		box.size = Vector3(0.012, 0.7, 0.012)
-		mesh = box
-		mat.albedo_color = Color(0.78, 0.84, 0.92, 0.45)
+		# a thin streak, brightest along its middle and fading to its ends and edges, upright and
+		# turned to the camera
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.015, 0.55)
+		mesh = quad
+		mat.albedo_texture = _streak()
+		mat.albedo_color = Color(0.86, 0.9, 0.97, 0.5)
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		mat.billboard_keep_scale = true
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	else:
 		var s := SphereMesh.new()
 		s.radius = 0.035
@@ -245,7 +328,8 @@ func _particles(rain: bool) -> GPUParticles3D:
 		mat.albedo_color = Color(1, 1, 1, 0.95)
 	mesh.surface_set_material(0, mat)
 	p.draw_pass_1 = mesh
-	p.lifetime = 2.6 if rain else 14.0
+	# a drop falls from the top of the box to the ground in under two seconds
+	p.lifetime = 1.9 if rain else 14.0
 	p.preprocess = p.lifetime
 	p.amount = 6000 if rain else 3000
 	p.visibility_aabb = AABB(Vector3(-400, -100, -400), Vector3(800, 200, 800))
@@ -349,8 +433,81 @@ func set_hdr_display(on: bool) -> void:
 		main.get_window().hdr_output_requested = on
 
 
+## The look of the people and of the vehicles that have realistic models: the people out on the
+## plant go back in and the next ones come out in the new style, while the field operator and the
+## vehicles change at once. The High quality uses the high resolution realistic models.
+func set_style(s: int) -> void:
+	if s == style:
+		return
+	style = s
+	_redraw_models()
+
+
+## Draws again what depends on the style and on the quality: the people (the ones out go back in),
+## the field operator and the vehicles of the site.
+func _redraw_models() -> void:
+	PlantPeople.realistic = style == Style.REALISTIC
+	SiteObjects.realistic = style == Style.REALISTIC
+	PlantPeople.high = quality == Quality.HIGH
+	SiteObjects.high = quality == Quality.HIGH
+	# before the first scene there is nothing to draw again
+	if main.props == null or main.entries.is_empty():
+		return
+	# the site: the one the window draws by itself, and the objects of the flowsheet's own site
+	main.props.refresh()
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		if (e["data"] as Dictionary).has("site"):
+			SiteObjects.restyle(e["node"], e["data"])
+	if main.crew != null:
+		main.crew.clear()
+	if main.maintenance != null:
+		main.maintenance.clear()
+	if main.field_mode != null:
+		main.field_mode.restyle()
+
+
+## Puts the chosen mascot out, with its name and its equipment; a choice made in the panel (tell)
+## goes to DWSIM, which keeps it in the flowsheet's site.
+func _apply_mascot(tell := false) -> void:
+	if main.mascot != null:
+		main.mascot.rebuild()
+	if tell and main.link != null:
+		main.link.send({"type": "site.mascot", "id": mascot_id, "name": mascot_name, "ppe": mascot_ppe})
+
+
+## The mascot the scene brings from the flowsheet ({id, name, ppe} or none), unless --mascot set
+## one for this run; the panel shows it.
+func mascot_from_scene(m) -> void:
+	if _mascot_arg:
+		return
+	var before := [mascot_id, mascot_name, mascot_ppe]
+	if m is Dictionary:
+		mascot_id = str(m.get("id", ""))
+		mascot_name = str(m.get("name", ""))
+		mascot_ppe = bool(m.get("ppe", true))
+	else:
+		mascot_id = ""
+		mascot_name = ""
+		mascot_ppe = true
+	if _mascot_opt != null:
+		var sel := 0
+		for i in PlantMascot.PETS.size():
+			if PlantMascot.PETS[i]["id"] == mascot_id:
+				sel = i + 1
+		_mascot_opt.select(sel)
+		_mascot_name.text = mascot_name
+		_mascot_box.set_pressed_no_signal(mascot_ppe)
+	# a change while a scene is up (an undo, say): the pet changes at once
+	if before != [mascot_id, mascot_name, mascot_ppe] and main.mascot != null and not main.entries.is_empty():
+		main.mascot.rebuild()
+
+
 func set_quality(q: int) -> void:
 	quality = q
+	# High also loads the high resolution models of the realistic style
+	if (q == Quality.HIGH) != SiteObjects.high:
+		_redraw_models()
 	var vp := main.get_viewport()
 	match q:
 		Quality.LOW:
@@ -416,19 +573,31 @@ func _apply() -> void:
 	moon.light_energy = (1.0 - day) * 0.22 * (1.0 - 0.6 * cloud)
 	moon.visible = moon.light_energy > 0.01
 
-	sky_mat.turbidity = lerpf(10.0, 40.0, cloud)
-	sky_mat.mie_coefficient = lerpf(0.005, 0.05, cloud)
-	sky_mat.rayleigh_coefficient = lerpf(2.0, 0.6, cloud)
-	sky_mat.energy_multiplier = lerpf(1.0, 0.55, cloud)
+	# how much of the sky the clouds cover and how heavy they are, by the weather: a clear day keeps
+	# a few fair weather clouds, rain and storms close the sky with low, dark ones
+	var cover: float = [0.38, 0.66, 1.0, 1.0, 0.92, 0.85][weather]
+	var heavy: float = [0.0, 0.15, 0.8, 1.0, 0.35, 0.45][weather]
+	sky_mat.set_shader_parameter("sun_dir", toward(el, a.y))
+	sky_mat.set_shader_parameter("moon_dir", toward(45.0, fposmod(a.y + 180.0, 360.0)))
+	sky_mat.set_shader_parameter("sun_el", el)
+	sky_mat.set_shader_parameter("day", day)
+	sky_mat.set_shader_parameter("cover", cover)
+	sky_mat.set_shader_parameter("heavy", heavy)
+	sky_mat.set_shader_parameter("wind", Vector2(0.0035, 0.0012) * (2.5 if weather == Weather.STORM else 1.0))
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color = Color(0.32, 0.38, 0.55)
 	env.ambient_light_sky_contribution = lerpf(0.55, 1.0, day)
 	env.ambient_light_energy = lerpf(0.25, 0.9, day) * lerpf(1.0, 0.8, cloud)
 	# ACES keeps the sunlit concrete near white at 0.9; the night takes more exposure
-	env.tonemap_exposure = lerpf(1.3, 0.9, day)
+	env.tonemap_exposure = lerpf(1.3, 0.9, day) * brightness
+	# the adjustment pass runs only when the user moved the contrast away from 1
+	env.adjustment_enabled = not is_equal_approx(contrast, 1.0)
+	env.adjustment_contrast = contrast
 
-	env.fog_light_color = Color(0.62, 0.66, 0.7).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
-	env.fog_sky_affect = 0.5
+	# under the heavy clouds of rain the veil takes their dark grey, and lies thinner on the sky,
+	# which already shows them
+	env.fog_light_color = Color(0.62, 0.66, 0.7).lerp(Color(0.3, 0.32, 0.35), heavy).lerp(Color(0.05, 0.06, 0.09), 1.0 - day)
+	env.fog_sky_affect = 0.5 * (1.0 - 0.6 * heavy)
 	env.volumetric_fog_enabled = false
 	_fog()
 
@@ -465,22 +634,41 @@ func _fog() -> void:
 	var veil: float = [0.0, 0.0, 0.18, 0.3, 0.22, 0.62][weather]
 	env.fog_enabled = veil > 0.0
 	if veil > 0.0:
-		env.fog_density = -log(1.0 - veil) / maxf(main.rig.distance, 1.0)
+		# the camera rig may not be built yet when the window opens in rain or fog
+		var reach: float = main.rig.distance if main.rig != null else 200.0
+		env.fog_density = -log(1.0 - veil) / maxf(reach, 1.0)
 
 
 var _last_size := -1.0
+var _last_persp := false
+
+
+## Whether the window looks through a perspective camera now (a person followed, the field
+## operator) instead of the parallel view of the plant.
+func _perspective() -> bool:
+	var cam := get_viewport().get_camera_3d()
+	return cam != null and cam.projection == Camera3D.PROJECTION_PERSPECTIVE
 
 
 ## Drops and flakes a couple of pixels across at any zoom.
 func _scale_particles() -> void:
 	var size: float = main.rig.view_size
-	if absf(size - _last_size) < _last_size * 0.1:
+	var persp := _perspective()
+	if persp == _last_persp and absf(size - _last_size) < _last_size * 0.1:
 		return
 	_last_size = size
+	_last_persp = persp
 	var k := size / 900.0
-	var drop := _rain.draw_pass_1 as BoxMesh
-	drop.size = Vector3(maxf(0.02, 1.6 * k), maxf(0.8, 18.0 * k), maxf(0.02, 1.6 * k))
+	var drop := _rain.draw_pass_1 as QuadMesh
 	var flake := _snow.draw_pass_1 as SphereMesh
+	if persp:
+		# a camera among the people sees drops and flakes at their own size
+		drop.size = Vector2(0.012, 0.5)
+		flake.radius = 0.02
+		flake.height = flake.radius * 2.0
+		_fog()
+		return
+	drop.size = Vector2(maxf(0.02, 1.4 * k), maxf(0.8, 16.0 * k))
 	flake.radius = maxf(0.04, 3.6 * k)
 	flake.height = flake.radius * 2.0
 	_fog()
@@ -494,11 +682,20 @@ func _process(delta: float) -> void:
 			_updating = true
 			_time_slider.value = hour
 			_updating = false
-	# the weather follows the view
+	# the weather follows the view: round the middle of the plant view, or round a perspective
+	# camera and a little ahead of it
 	var t: Vector3 = main.rig.target
 	var span: float = main.rig.view_size * 1.3 + 20.0
+	var top := 28.0
+	if _perspective():
+		var cam := get_viewport().get_camera_3d()
+		var ahead := -cam.global_transform.basis.z
+		ahead.y = 0.0
+		t = cam.global_position + ahead.normalized() * 12.0 if ahead.length() > 1e-3 else cam.global_position
+		span = 16.0
+		top = 16.0
 	for p in [_rain, _snow]:
-		p.position = Vector3(t.x, t.y + 28.0, t.z)
+		p.position = Vector3(t.x, t.y + top, t.z)
 		(p.process_material as ParticleProcessMaterial).emission_box_extents = Vector3(span, 6.0, span)
 	_scale_particles()
 	_storm(delta)
@@ -576,6 +773,54 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_time_label = Label.new()
 	_time_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
 	row.add_child(_time_label)
+	_label(g, "Brightness")
+	var brow := HBoxContainer.new()
+	brow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(brow)
+	var bright := HSlider.new()
+	bright.min_value = 0.5
+	bright.max_value = 2.0
+	bright.step = 0.05
+	bright.value = brightness
+	bright.custom_minimum_size = Vector2(90, 0)
+	bright.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bright.focus_mode = Control.FOCUS_NONE
+	bright.tooltip_text = "Makes the whole picture brighter or darker, by day and by night."
+	var bright_label := Label.new()
+	bright_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	bright_label.custom_minimum_size = Vector2(40, 0)
+	bright_label.text = "%d%%" % roundi(brightness * 100.0)
+	bright.value_changed.connect(func(v):
+		brightness = v
+		bright_label.text = "%d%%" % roundi(v * 100.0)
+		_apply()
+		save_settings())
+	brow.add_child(bright)
+	brow.add_child(bright_label)
+	_label(g, "Contrast")
+	var crow := HBoxContainer.new()
+	crow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(crow)
+	var con := HSlider.new()
+	con.min_value = 0.5
+	con.max_value = 1.5
+	con.step = 0.05
+	con.value = contrast
+	con.custom_minimum_size = Vector2(90, 0)
+	con.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	con.focus_mode = Control.FOCUS_NONE
+	con.tooltip_text = "Sets the light and dark parts of the picture further apart (more contrast) or closer together (less)."
+	var con_label := Label.new()
+	con_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	con_label.custom_minimum_size = Vector2(40, 0)
+	con_label.text = "%d%%" % roundi(contrast * 100.0)
+	con.value_changed.connect(func(v):
+		contrast = v
+		con_label.text = "%d%%" % roundi(v * 100.0)
+		_apply()
+		save_settings())
+	crow.add_child(con)
+	crow.add_child(con_label)
 	_label(g, "Day cycle")
 	var cyc := CheckBox.new()
 	cyc.button_pressed = cycle_speed > 0.0
@@ -592,6 +837,53 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	g.add_child(_options(QUALITY_NAMES, quality, func(i):
 		set_quality(i)
 		save_settings()))
+	_label(g, "Style")
+	var so := _options(STYLE_NAMES, self.style, func(i):
+		set_style(i)
+		save_settings())
+	so.tooltip_text = "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
+	g.add_child(so)
+	_label(g, "Mascot")
+	var mrow := HBoxContainer.new()
+	mrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(mrow)
+	var names := ["None"]
+	var sel := 0
+	for i in PlantMascot.PETS.size():
+		names.append(PlantMascot.PETS[i]["label"])
+		if PlantMascot.PETS[i]["id"] == mascot_id:
+			sel = i + 1
+	var mname := LineEdit.new()
+	mname.placeholder_text = "name"
+	mname.text = mascot_name
+	mname.custom_minimum_size = Vector2(60, 0)
+	mname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mname.tooltip_text = "The name on the mascot's badge and over its house."
+	var mo := _options(names, sel, func(i):
+		mascot_id = "" if i == 0 else str(PlantMascot.PETS[i - 1]["id"])
+		if i > 0 and mname.text == "":
+			mascot_name = str(PlantMascot.PETS[i - 1]["name"])
+			mname.text = mascot_name
+		_apply_mascot(true))
+	_mascot_opt = mo
+	_mascot_name = mname
+	mo.tooltip_text = "A pet that lives in a doghouse by the control room door."
+	mrow.add_child(mo)
+	mrow.add_child(mname)
+	mname.text_submitted.connect(func(t):
+		mascot_name = t
+		_apply_mascot(true))
+	var mppe := CheckBox.new()
+	mppe.text = "PPE"
+	mppe.focus_mode = Control.FOCUS_NONE
+	mppe.button_pressed = mascot_ppe
+	mppe.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	mppe.tooltip_text = "A small hard hat, a high-visibility vest and a badge on its collar."
+	mppe.toggled.connect(func(on):
+		mascot_ppe = on
+		_apply_mascot(true))
+	mrow.add_child(mppe)
+	_mascot_box = mppe
 	_label(g, "Labels")
 	_labels_box = CheckBox.new()
 	_labels_box.focus_mode = Control.FOCUS_NONE
@@ -664,6 +956,33 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		SceneBuilder.set_flow_opacity(v)
 		save_settings())
 	flrow.add_child(fop)
+	_label(g, "Flow speed")
+	var fsrow := HBoxContainer.new()
+	fsrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(fsrow)
+	# the slider runs on the logarithm of the speed, so 1 m/s sits in the middle of 0.1 and 10
+	var fsp := HSlider.new()
+	fsp.min_value = -1.0
+	fsp.max_value = 1.0
+	fsp.step = 0.05
+	fsp.value = log(flow_speed) / log(10.0)
+	fsp.custom_minimum_size = Vector2(90, 0)
+	fsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fsp.focus_mode = Control.FOCUS_NONE
+	fsp.tooltip_text = "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
+	var fsp_label := Label.new()
+	fsp_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
+	fsp_label.custom_minimum_size = Vector2(56, 0)
+	var speed_text := func(sp: float) -> String:
+		return ("%.1f m/s" % sp) if sp < 9.95 else "10 m/s"
+	fsp_label.text = speed_text.call(flow_speed)
+	fsp.value_changed.connect(func(v):
+		flow_speed = clampf(pow(10.0, v), 0.1, 10.0)
+		SceneBuilder.flow_speed = flow_speed
+		fsp_label.text = speed_text.call(flow_speed)
+		save_settings())
+	fsrow.add_child(fsp)
+	fsrow.add_child(fsp_label)
 	_label(g, "Flyby stop")
 	var frow := HBoxContainer.new()
 	frow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
