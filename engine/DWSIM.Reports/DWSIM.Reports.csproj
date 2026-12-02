@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The report engine: a document model (headings, paragraphs, tables, pictures, drawings), its
+    PDF, Word, Excel and HTML writers, and the definition of a simulation report as a list of
+    sections, with the basic sections. It stays below the flowsheet, so that the flowsheet, the
+    automation layer and the extensions can all refer to it.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>DWSIM.Reports</RootNamespace>
+    <AssemblyName>DWSIM.Reports</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="OxyPlot.Core" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DWSIM.Drawing.SkiaSharp\DWSIM.Drawing.SkiaSharp.vbproj" />
+    <ProjectReference Include="..\DWSIM.Interfaces\DWSIM.Interfaces.vbproj" />
+    <ProjectReference Include="..\DWSIM.SharedClasses\DWSIM.SharedClasses.vbproj" />
+    <ProjectReference Include="..\DWSIM.SharedClassesCSharp\DWSIM.SharedClassesCSharp.csproj" />
+  </ItemGroup>
+
+</Project>

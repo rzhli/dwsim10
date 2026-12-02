@@ -411,7 +411,10 @@ Public Class GraphicsSurface
         ' objects, connectors and corner text all read the same variant.
         Dim custom, bottom As SKColor
         Dim gradient As Boolean = False
-        If Appearance.FlowsheetBackground.TryGetColor(CurrentOptions(), custom) Then
+        If ForceLightCanvas Then
+            BackgroundColor = SKColors.White
+            _darkCanvas = False
+        ElseIf Appearance.FlowsheetBackground.TryGetColor(CurrentOptions(), custom) Then
             gradient = Appearance.FlowsheetBackground.TryGetGradientColor(CurrentOptions(), bottom)
             If gradient Then
                 BackgroundColor = Appearance.FlowsheetBackground.Middle(custom, bottom)
@@ -969,6 +972,77 @@ Public Class GraphicsSurface
         End Try
 
     End Function
+
+    ''' <summary>
+    ''' When true, a frame is drawn on white with dark lines, whatever the theme and the background of
+    ''' the flowsheet. <see cref="DrawFitted"/> sets it for the pictures that go to a document.
+    ''' </summary>
+    Public ForceLightCanvas As Boolean = False
+
+    ''' <summary>
+    ''' The rectangle that holds the objects of the flowsheet with room for their tags, in flowsheet
+    ''' coordinates. It is empty when the flowsheet does not have objects.
+    ''' </summary>
+    Public Function GetContentBounds() As SKRect
+
+        Dim objs = DrawingObjects.Where(Function(o) Not o.IsConnector AndAlso o.ObjectType <> ObjectType.Nenhum AndAlso
+                                                    o.Width > 0 AndAlso o.Height > 0).ToList()
+        If objs.Count = 0 Then Return SKRect.Empty
+
+        ' the tags are written under the objects, so the bottom gets more room than the other sides
+        Return New SKRect(objs.Min(Function(o) o.X) - 30.0F, objs.Min(Function(o) o.Y) - 30.0F,
+                          objs.Max(Function(o) o.X + o.Width) + 30.0F, objs.Max(Function(o) o.Y + o.Height) + 50.0F)
+
+    End Function
+
+    ''' <summary>
+    ''' Draws the whole flowsheet into a canvas, fitted and centred in a rectangle of the given size
+    ''' at the origin, on white. The canvas may be a PDF page or a picture recorder, so the drawing
+    ''' stays vectorial. The zoom, the object positions and the selection of the surface are the same
+    ''' afterwards.
+    ''' </summary>
+    Public Sub DrawFitted(canvas As SKCanvas, width As Single, height As Single)
+
+        If Flowsheet Is Nothing Then Return
+
+        Dim bounds = GetContentBounds()
+        If bounds.IsEmpty OrElse width <= 0 OrElse height <= 0 Then Return
+
+        Dim s = Math.Min(width / bounds.Width, height / bounds.Height)
+
+        Dim savedSelected = _SelectedObject
+        Dim savedSelection = New Dictionary(Of String, IGraphicObject)(SelectedObjects)
+        Dim savedGrid = ShowGrid
+        Dim savedOverlays = DrawAdditionalItems
+        Dim savedLight = ForceLightCanvas
+
+        canvas.Save()
+        Try
+            _SelectedObject = Nothing
+            SelectedObjects.Clear()
+            ShowGrid = False
+            DrawAdditionalItems = False
+            ForceLightCanvas = True
+            canvas.ClipRect(New SKRect(0, 0, width, height))
+            canvas.Translate((width - bounds.Width * s) / 2, (height - bounds.Height * s) / 2)
+            ' UpdateCanvas scales by Zoom after this, so the net transform is s * (p - min)
+            Dim z = If(Zoom > 0, Zoom, 1.0F)
+            canvas.Scale(s / z, s / z)
+            canvas.Translate(-bounds.Left * z, -bounds.Top * z)
+            UpdateCanvas(canvas)
+        Finally
+            canvas.Restore()
+            _SelectedObject = savedSelected
+            For Each kvp In savedSelection
+                SelectedObjects(kvp.Key) = kvp.Value
+                kvp.Value.Selected = True
+            Next
+            ShowGrid = savedGrid
+            DrawAdditionalItems = savedOverlays
+            ForceLightCanvas = savedLight
+        End Try
+
+    End Sub
 
     Public Sub OffsetAll(deltax As Single, deltay As Single)
 
@@ -2009,6 +2083,42 @@ Public Class GraphicsSurface
 
     End Sub
 
+    ''' <summary>
+    ''' The properties the anchored list of an object shows: those selected for its type in the flowsheet's settings,
+    ''' the user's own extra properties, and the dynamic parameters of the equipment (extra properties with a
+    ''' description and a unit type) in dynamic mode only, as the floating tables take them (issue #155). Nothing
+    ''' when the settings don't have a selection for the type.
+    ''' </summary>
+    Public Shared Function AnchoredListProperties(owner As ISimulationObject) As List(Of String)
+
+        Dim fs = owner?.GetFlowsheet
+        If fs Is Nothing OrElse Not fs.FlowsheetOptions.VisibleProperties.ContainsKey(owner.GetType.Name) Then Return Nothing
+
+        Dim props As New List(Of String)(fs.FlowsheetOptions.VisibleProperties(owner.GetType.Name))
+
+        Dim extra = TryCast(owner.ExtraProperties, IDictionary(Of String, Object))
+        Dim extraDesc = TryCast(owner.ExtraPropertiesDescriptions, IDictionary(Of String, Object))
+        Dim extraUnits = TryCast(owner.ExtraPropertiesUnitTypes, IDictionary(Of String, Object))
+        If extra IsNot Nothing Then
+            For Each p In extra
+                If extraDesc IsNot Nothing AndAlso extraUnits IsNot Nothing AndAlso extraDesc.ContainsKey(p.Key) AndAlso extraUnits.ContainsKey(p.Key) Then
+                    If fs.DynamicMode Then props.Add(p.Key)
+                Else
+                    props.Add(p.Key)
+                End If
+            Next
+        End If
+
+        If owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.CapeOpenUO Then props = owner.GetProperties(PropertyType.ALL).ToList
+
+        If owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.MaterialStream Then
+            props = props.Where(Function(x) Not owner.GetPropertyValue(x).Equals(Double.MinValue)).ToList
+        End If
+
+        Return props
+
+    End Function
+
     Private Sub DrawPropertyListBlock(canvas As SKCanvas, gobj As GraphicObject)
 
         Dim X, Y, Padding, Height, Width As Double
@@ -2055,31 +2165,15 @@ Public Class GraphicsSurface
 
                 Dim fs = gobj.Owner.GetFlowsheet
 
-                If Not fs.FlowsheetOptions.VisibleProperties.ContainsKey(gobj.Owner.GetType.Name) Then
-                    Exit Sub
-                End If
-
                 Dim count As Integer
 
-                Dim props As New List(Of String)(fs.FlowsheetOptions.VisibleProperties(gobj.Owner.GetType.Name))
-                props.AddRange(DirectCast(gobj.Owner.ExtraProperties, IDictionary(Of String, Object)).Keys.ToArray)
-
-                If gobj.Owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.CapeOpenUO Then props = gobj.Owner.GetProperties(PropertyType.ALL).ToList
-
-                Dim propstoremove As New List(Of String)
-
-                If gobj.Owner.GraphicObject.ObjectType = Enums.GraphicObjects.ObjectType.MaterialStream Then
-                    For Each p In props
-                        If gobj.Owner.GetPropertyValue(p).Equals(Double.MinValue) Then
-                            propstoremove.Add(p)
-                        End If
-                    Next
-                    For i As Integer = 0 To propstoremove.Count - 1
-                        props.Remove(propstoremove(i))
-                    Next
-                End If
+                Dim props = AnchoredListProperties(gobj.Owner)
+                If props Is Nothing Then Exit Sub
 
                 count = props.Count
+
+                ' an empty selection draws nothing
+                If count = 0 Then Exit Sub
 
                 Dim fsize = MeasureString("MEASURE", tpaint)
 
