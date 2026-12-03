@@ -43,8 +43,30 @@ func _ready() -> void:
 		_run_mascot()
 	elif item_id == "panels":
 		_run_panels()
+	elif item_id == "cloud":
+		_run_cloud()
+	elif item_id == "cloudmeasure":
+		_run_cloud_measure()
+	elif item_id == "cloudextract":
+		_run_cloud_extract()
+	elif item_id == "cloudbridge":
+		_run_cloud_bridge()
+	elif item_id == "cloudcheck":
+		_run_cloud_check()
 	elif item_id.begins_with("edit:"):
 		_run_edit(item_id.substr(5))
+	elif item_id.begins_with("ask:"):
+		_run_ask(item_id.substr(4))
+	elif item_id.begins_with("chat:"):
+		_run_chat(item_id.substr(5))
+	elif item_id.begins_with("chatlive:"):
+		_run_chat_live(item_id.substr(9))
+	elif item_id.begins_with("mode:"):
+		_run_mode(item_id.substr(5))
+	elif item_id.begins_with("size:"):
+		_run_size(item_id.substr(5))
+	elif item_id.begins_with("palette:"):
+		_run_palette(item_id.substr(8))
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -132,6 +154,630 @@ func _run_panels() -> void:
 	var f := FileAccess.open(out_dir.path_join("selftest_panels.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log, " "))
 	f.close()
+	get_tree().quit()
+
+
+## The point cloud self-test ("--selftest-item=cloud", with a scene that names a cloud's cache):
+## waits for the cloud, then looks at it from far and from near, in a parallel and in a
+## perspective view, at each quality, in each colouring, cut by height and by a box, hidden and
+## shown. For each step it writes what was drawn (points, nodes, the deepest level) and the checks
+## to selftest_cloud.json, with a picture. It also measures, at 100% and at 150%, how far the
+## centres of the controls of each cloud row of the panel are from one line.
+func _cloud_settle(seconds := 60.0) -> bool:
+	var pc = main.point_cloud
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	for i in 4:
+		await get_tree().process_frame
+	while Time.get_ticks_msec() < until:
+		if pc.settled():
+			# a few frames more: the nodes that came may open others
+			var still := true
+			for i in 6:
+				await get_tree().process_frame
+				if not pc.settled():
+					still = false
+			if still:
+				return true
+		await get_tree().process_frame
+	return false
+
+
+func _cloud_state(name: String) -> Dictionary:
+	var pc = main.point_cloud
+	var deepest := 0
+	var shown := 0
+	for c in pc.clouds:
+		for n in c.loaded.keys():
+			if c.loaded[n][3]:
+				shown += 1
+				deepest = maxi(deepest, c.level(n))
+	return {"step": name, "points": pc.drawn_points, "nodes": pc.drawn_nodes, "shown": shown, "deepest": deepest, "budget": pc._budget(), "waiting": pc.waiting}
+
+
+## The part of the picture that is not what it was in another picture.
+func _changed(a: Image, b: Image) -> float:
+	if a == null or b == null or a.get_size() != b.get_size():
+		return 1.0
+	var n := 0
+	var total := 0
+	for y in range(0, a.get_height(), 3):
+		for x in range(0, a.get_width(), 3):
+			total += 1
+			var p := a.get_pixel(x, y)
+			var q := b.get_pixel(x, y)
+			if absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b) > 0.06:
+				n += 1
+	return float(n) / maxf(total, 1.0)
+
+
+func _picture(name: String) -> Image:
+	await RenderingServer.frame_post_draw
+	var img := main.get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(out_dir.path_join("selftest_" + name + ".png"))
+	return img
+
+
+func _run_cloud() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	for i in 600:
+		if pc.has_clouds():
+			break
+		await _wait(0.1)
+	var steps: Array = []
+	var checks := {}
+	main.hud.visible = false
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	var rig = main.rig
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	checks["the far view settles"] = await _cloud_settle()
+	var far := _cloud_state("far")
+	steps.append(far)
+	var far_img := await _picture("cloud_far")
+	checks["the far view is within the budget"] = far["points"] > 0 and far["points"] <= far["budget"]
+
+	# hidden: nothing of the cloud is left in the picture
+	var cloud = pc.clouds[0]
+	cloud.hidden = true
+	pc._dirty = true
+	await _cloud_settle()
+	steps.append(_cloud_state("hidden"))
+	var hidden_img := await _picture("cloud_hidden")
+	checks["a hidden cloud draws nothing"] = pc.drawn_points == 0
+	checks["the cloud shows in the picture"] = _changed(far_img, hidden_img) > 0.01
+	cloud.hidden = false
+	pc._dirty = true
+	await _cloud_settle()
+
+	# near: the view goes down the tree, and the picture never loses the cloud while it loads
+	var middle: Vector3 = cloud.box.get_center()
+	rig.target = Vector3(middle.x, cloud.box.position.y + 2.0, middle.z)
+	rig.view_size *= 0.12
+	rig.apply()
+	var least := 1 << 60
+	for i in 20:
+		await get_tree().process_frame
+		least = mini(least, pc.drawn_points)
+	checks["the near view settles"] = await _cloud_settle()
+	var near := _cloud_state("near")
+	steps.append(near)
+	var near_img := await _picture("cloud_near")
+	checks["the near view goes deeper"] = near["deepest"] > far["deepest"]
+	checks["the cloud stays on show while the near view loads"] = least > 0
+	checks["the near view is within the budget"] = near["points"] <= near["budget"]
+
+	# each quality has its budget
+	var quality: int = main.surroundings.quality
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.view_size *= 0.5
+	rig.apply()
+	for q in 3:
+		main.surroundings.set_quality(q)
+		await _cloud_settle()
+		var st := _cloud_state("quality %d" % q)
+		steps.append(st)
+		checks["quality %d keeps to %d points" % [q, pc.BUDGETS[q]]] = st["budget"] == pc.BUDGETS[q] and st["points"] > 0 and st["points"] <= pc.BUDGETS[q]
+	main.surroundings.set_quality(quality)
+	await _cloud_settle()
+
+	# a perspective camera, as the walk through the plant has
+	var eye := Camera3D.new()
+	eye.fov = 70.0
+	eye.near = 0.1
+	eye.far = 2000.0
+	main.add_child(eye)
+	eye.global_position = Vector3(middle.x - 14.0, cloud.box.position.y + 1.8, middle.z + 9.0)
+	eye.look_at(Vector3(middle.x, cloud.box.position.y + 3.0, middle.z))
+	eye.make_current()
+	checks["the perspective view settles"] = await _cloud_settle()
+	var walk := _cloud_state("perspective")
+	steps.append(walk)
+	await _picture("cloud_perspective")
+	checks["the perspective view is within the budget"] = walk["points"] > 0 and walk["points"] <= walk["budget"]
+	checks["the perspective view goes deeper than the far one"] = walk["deepest"] > far["deepest"]
+	rig.camera.make_current()
+	eye.queue_free()
+	rig.set_view("IsoSE", false)
+	rig.target = Vector3(middle.x, cloud.box.position.y + 2.0, middle.z)
+	rig.view_size = maxf(cloud.box.size.x, cloud.box.size.z) * 0.35
+	rig.apply()
+	await _cloud_settle()
+	var base := _cloud_state("middle")
+	steps.append(base)
+
+	# the colourings
+	var pictures := {}
+	for m in pc.COLOR_NAMES.size():
+		pc.set_color_mode(m)
+		await _cloud_settle()
+		pictures[m] = await _picture("cloud_" + str(pc.COLOR_NAMES[m]).to_lower())
+	checks["the intensity colours the points another way"] = _changed(pictures[0], pictures[1]) > 0.01
+	checks["the height colours the points another way"] = _changed(pictures[0], pictures[2]) > 0.01 and _changed(pictures[1], pictures[2]) > 0.01
+	pc.set_color_mode(0)
+
+	# the size of the points
+	pc.set_point_size(1.0)
+	await _cloud_settle()
+	var thin := await _picture("cloud_size_1")
+	pc.set_point_size(5.0)
+	await _cloud_settle()
+	var thick := await _picture("cloud_size_5")
+	checks["larger points cover more of the picture"] = _changed(thick, hidden_img) > _changed(thin, hidden_img)
+	pc.set_point_size(2.0)
+
+	# the cuts
+	pc.set_height_cut(true, 0.0, 0.25)
+	await _cloud_settle()
+	var low := _cloud_state("cut above a quarter of the height")
+	steps.append(low)
+	var low_img := await _picture("cloud_cut_height")
+	checks["the cut by height leaves points out"] = low["points"] > 0 and _changed(low_img, pictures[0]) > 0.005
+	pc.set_height_cut(false, 0.0, 1.0)
+	var box: AABB = main.cloud_clip_box()
+	pc.set_clip(true, box)
+	await _cloud_settle()
+	var clipped := _cloud_state("clip box")
+	steps.append(clipped)
+	var clip_img := await _picture("cloud_clip_box")
+	checks["the clip box draws fewer points"] = clipped["points"] > 0 and clipped["points"] < base["points"]
+	checks["the clip box changes the picture"] = _changed(clip_img, pictures[0]) > 0.005
+	pc.set_clip(false, box)
+	await _cloud_settle()
+
+	# the rows of the panel: the centres of the controls of a row are on one line
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var rows: Array = []
+	var worst := 0.0
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var labels := {}
+		for r in pc._rows:
+			if r is Label:
+				labels[r.get_index()] = r
+		for r in pc._rows:
+			if not (r is HBoxContainer):
+				continue
+			var centres := []
+			var label: Label = labels.get(r.get_index() - 1)
+			if label != null:
+				centres.append(label.get_global_rect().get_center().y)
+			for c in r.get_children():
+				if c is Control and (c as Control).visible:
+					centres.append((c as Control).get_global_rect().get_center().y)
+			var spread := 0.0
+			for y in centres:
+				spread = maxf(spread, absf(y - centres[0]))
+			worst = maxf(worst, spread)
+			rows.append({"scale": scale, "row": label.text if label != null else "?", "centres": centres, "spread": spread})
+		await _grab("cloud_panel_%d" % int(scale * 100))
+	checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5
+	win.content_scale_factor = 1.0
+
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloud.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "steps": steps, "rows": rows}, " "))
+	f.close()
+	print("selftest cloud: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()
+
+
+func _until(cond: Callable, seconds := 30.0) -> bool:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return cond.call()
+
+
+## The measuring self-test ("--selftest-item=cloudmeasure"), run from DWSIM with the synthetic yard
+## of the tests as the cloud (a vessel 2 m across from 0.5 to 6.5 m on the origin of the file, a
+## rack with an 8" line at north 3.9 m and height 2.6 m, a 6" line with two bends): it opens the
+## measuring and clicks with the mouse on the vessel for a point, a height difference and an
+## angle, fits the shell and makes a vessel of it in the flowsheet, measures the 8" line and
+## follows the 6" line from above, fits the ground and moves the cloud. It writes the checks to
+## selftest_cloudmeasure.json, with the centres of the controls of each row of the panel at 100%
+## and at 150%. DWSIM's side checks the vessel the flowsheet ends with.
+func _run_cloud_measure() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	var ct = main.cloud_tools
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_measure_end(checks, notes, [])
+		return
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, false)
+	var cloud = pc.clouds[0]
+	var off := Vector3(cloud.off[0], cloud.off[1], cloud.off[2])
+	# a place of the yard (the frame of the file) in the window
+	var yard := func(x: float, y: float, z: float) -> Vector3:
+		return ct.to_window(Vector3(x, y, z) + off)
+	var counts := {"pick": 0, "fit": 0, "made": 0}
+	ct.picked_done.connect(func(): counts["pick"] += 1)
+	ct.fitted_done.connect(func(): counts["fit"] += 1)
+	ct.created_done.connect(func(): counts["made"] += 1)
+	var rig = main.rig
+	var cam: Camera3D = rig.camera
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	pc._measure_button.pressed.emit()
+	await _wait(0.3)
+	checks["the Measure button opens the measuring"] = ct.active and ct.panel.visible and not main.card.visible
+	# one click, and the answer to it
+	var click_at := func(at: Vector3) -> bool:
+		var n: int = counts["pick"]
+		await _click(cam.unproject_position(at))
+		return await _until(func(): return counts["pick"] > n, 30.0)
+	var fit_at := func(at: Vector3) -> bool:
+		var n: int = counts["fit"]
+		await _click(cam.unproject_position(at))
+		return await _until(func(): return counts["fit"] > n, 90.0)
+
+	# a point of the shell
+	ct.set_tool("point")
+	var got: bool = await click_at.call(yard.call(0.0, 0.0, 3.0))
+	checks["a click gives a point"] = got and ct.points.size() == 1
+	if ct.points.size() == 1:
+		var p: Vector3 = ct.points[0] - off
+		notes["point"] = [p.x, p.y, p.z]
+		checks["the point is on the shell of the vessel"] = absf(Vector2(p.x, p.y).length() - 1.0) < 0.03
+		checks["the panel tells its elevation"] = ct.last_text.contains("Elevation")
+	await _grab("cloudmeasure_point")
+
+	# two points, one above the other
+	ct.set_tool("distance")
+	await click_at.call(yard.call(0.0, 0.0, 1.5))
+	await click_at.call(yard.call(0.0, 0.0, 5.5))
+	checks["two clicks give two points"] = ct.points.size() == 2
+	if ct.points.size() == 2:
+		var d: Vector3 = ct.points[1] - ct.points[0]
+		notes["distance"] = [d.x, d.y, d.z]
+		checks["the height difference is 4 m"] = absf(d.z - 4.0) < 0.1 and ct.last_text.contains("Height difference")
+	await _grab("cloudmeasure_distance")
+
+	# three points
+	ct.set_tool("angle")
+	await click_at.call(yard.call(0.0, 0.0, 1.5))
+	await click_at.call(yard.call(0.0, 0.0, 5.5))
+	await click_at.call(yard.call(3.0, -5.0, 0.0))
+	checks["three clicks give an angle"] = ct.points.size() == 3 and ct.last_text.contains("Angle")
+	notes["angle"] = ct.last_text
+
+	# the shell of the vessel, and a vessel of the flowsheet made from it
+	ct.set_tool("cylinder")
+	got = await fit_at.call(yard.call(0.0, 0.0, 3.0))
+	checks["a click on the shell fits a cylinder"] = got and str(ct.fit.get("kind", "")) == "cylinder"
+	if not ct.fit.is_empty():
+		notes["shell"] = {"radius": ct.fit.get("radius"), "length": ct.fit.get("length"), "lean": ct.fit.get("lean"), "rms": ct.fit.get("rms")}
+		checks["the shell is 2 m across and 6 m long"] = absf(float(ct.fit.get("radius", 0.0)) - 1.0) < 0.02 and absf(float(ct.fit.get("length", 0.0)) - 6.0) < 0.3
+		checks["the panel offers to make an object"] = ct._make_row.visible and ct._assign.visible and not ct._ins_row.visible
+	await _grab("cloudmeasure_shell")
+	var before: int = main.entries.size()
+	var made: int = counts["made"]
+	for c in ct._make_row.get_children():
+		if c is Button and not (c is OptionButton):
+			(c as Button).pressed.emit()
+	checks["DWSIM makes the vessel"] = await _until(func(): return counts["made"] > made, 30.0)
+	checks["the vessel comes to the window"] = await _until(func(): return main.entries.size() > before, 30.0)
+	await _wait(1.0)
+	await _grab("cloudmeasure_vessel")
+
+	# the 8" line of the rack, from above
+	rig.set_view("Plan", false)
+	rig.target = yard.call(1.0, 3.9, 0.0)
+	rig.view_size = 5.0
+	rig.apply()
+	await _cloud_settle()
+	got = await fit_at.call(yard.call(1.0, 3.9, 2.6))
+	checks["a click on a line fits a cylinder"] = got and str(ct.fit.get("kind", "")) == "cylinder"
+	var rows: Array = []
+	if not ct.fit.is_empty():
+		var nominal: Dictionary = ct.fit.get("nominal", {})
+		notes["pipe"] = {"radius": ct.fit.get("radius"), "length": ct.fit.get("length"), "nominal": nominal.get("text")}
+		checks["the line is an 8 inch pipe"] = str(nominal.get("name", "")) == "8\"" and ct.last_text.contains("Nominal size")
+		checks["the panel asks for the insulation"] = ct._ins_row.visible
+		ct._ins.value = 50.0
+		await get_tree().process_frame
+		notes["with 50 mm of insulation"] = ct._ins_text.text
+		checks["the insulation gives the bare pipe"] = ct._ins_text.text.contains("4\"")
+		ct._ins.value = 0.0
+		await _grab("cloudmeasure_pipe")
+		# the rows of the panel: the centres of the controls of a row are on one line
+		var worst := 0.0
+		for scale in [1.0, 1.5]:
+			win.size = Vector2i(1600, 1300)
+			win.content_scale_factor = scale
+			await _wait(0.8)
+			for r in ct.rows:
+				if not (r as Control).is_visible_in_tree():
+					continue
+				var centres := []
+				for c in r.get_children():
+					if c is Control and (c as Control).visible:
+						centres.append((c as Control).get_global_rect().get_center().y)
+				var spread := 0.0
+				for y in centres:
+					spread = maxf(spread, absf(y - centres[0]))
+				worst = maxf(worst, spread)
+				rows.append({"scale": scale, "centres": centres, "spread": spread})
+			await _grab("cloudmeasure_panel_%d" % int(scale * 100))
+		checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5 and rows.size() >= 10
+		win.content_scale_factor = 1.0
+		win.size = Vector2i(1400, 900)
+		await _wait(0.8)
+
+	# the 6" line with two bends
+	ct.set_tool("line")
+	rig.target = yard.call(-2.2, -2.5, 0.0)
+	rig.view_size = 5.0
+	rig.apply()
+	await _cloud_settle()
+	got = await fit_at.call(yard.call(-2.2, -2.5, 3.0))
+	checks["a click on the line follows it"] = got and str(ct.fit.get("kind", "")) == "line"
+	if not ct.fit.is_empty():
+		var path: Array = ct.fit.get("path", [])
+		notes["line"] = {"path": path, "length": ct.fit.get("length"), "nominal": (ct.fit.get("nominal", {}) as Dictionary).get("text")}
+		checks["the line has two bends and is a 6 inch pipe"] = path.size() == 4 and str((ct.fit.get("nominal", {}) as Dictionary).get("name", "")) == "6\""
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	await _grab("cloudmeasure_line")
+
+	# the ground, and the cloud moved
+	ct.set_tool("plane")
+	got = await fit_at.call(yard.call(3.0, -5.0, 0.0))
+	checks["a click on the ground fits a plane"] = got and str(ct.fit.get("kind", "")) == "plane" and float(ct.fit.get("tilt", 9.0)) < 0.5
+	checks["the panel offers to put the ground at zero"] = ct._ground.visible
+	var east: float = cloud.off[0]
+	ct._east.value = east + 2.0
+	ct.apply_place()
+	checks["Apply moves the cloud"] = await _until(func(): return absf(float(pc.clouds[0].off[0]) - (east + 2.0)) < 1e-6, 20.0)
+	main.link.send({"type": "undo"})
+	checks["the undo moves it back"] = await _until(func(): return absf(float(pc.clouds[0].off[0]) - east) < 1e-6, 20.0)
+	# Esc clears and then leaves
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await _wait(0.2)
+	esc = InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await _wait(0.2)
+	checks["Esc leaves the measuring"] = not ct.active and not ct.panel.visible and main.card.visible
+	_cloud_measure_end(checks, notes, rows)
+
+
+func _cloud_measure_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudmeasure.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudmeasure: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()
+
+
+## The extraction self-test ("--selftest-item=cloudextract"), run from DWSIM with the synthetic yard
+## of the tests as the cloud: it presses Find plant and cancels, presses it again and waits for the
+## plant, and checks that the review opens on it with the vessel, the drum and the sphere, that the
+## cloud is coloured by class (pipes green, shells blue, the ground brown under them) and that the
+## undo takes the plant away. It writes the checks to selftest_cloudextract.json, with the centres
+## of the controls of the row of the button at 100% and at 150%.
+func _run_cloud_extract() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var rows: Array = []
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_extract_end(checks, notes, rows)
+		return
+	var rig = main.rig
+	var cam: Camera3D = rig.camera
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	checks["the cloud does not have classes yet"] = pc.clouds[0].classes == "0"
+
+	# the button starts the extraction, and cancels it while it runs
+	pc._extract_button.pressed.emit()
+	checks["Find plant starts the extraction"] = await _until(func(): return pc.extracting, 20.0)
+	checks["the button cancels while it runs"] = pc._extract_button.text == "Cancel"
+	pc._extract_button.pressed.emit()
+	checks["Cancel stops it"] = await _until(func(): return not pc.extracting, 60.0) and main.plant_model.info.is_empty()
+
+	# the extraction, to the end
+	pc._extract_button.pressed.emit()
+	await _until(func(): return pc.extracting, 20.0)
+	var seen := 0.0
+	var until := Time.get_ticks_msec() + 240000
+	while pc.extracting and Time.get_ticks_msec() < until:
+		seen = maxf(seen, pc.progress)
+		await _wait(0.05)
+	notes["progress seen"] = seen
+	checks["the status line tells how far it is"] = seen > 0.0
+	checks["the plant came"] = await _until(func(): return str(main.plant_model.info.get("name", "")).ends_with(".dwcloud") and main.plant_model.has_model(), 60.0)
+	checks["the review opens on it"] = await _until(func(): return main.model_review.active, 20.0)
+	await _wait(1.5)
+	notes["equipment"] = int(main.plant_model.info.get("equipment", 0))
+	checks["the plant has the vessel, the drum and the sphere"] = int(main.plant_model.info.get("equipment", 0)) == 3
+	await _grab("cloudextract_review")
+	main.model_review.toggle()
+	await _wait(0.5)
+
+	# the cloud by class: the model is hidden, and the points are sampled where the things are
+	checks["the cloud has its classes"] = await _until(func(): return pc.clouds[0].classes != "0", 20.0)
+	pc.set_color_mode(3)
+	main.plant_model._model_box.button_pressed = false
+	await _cloud_settle()
+	await _wait(0.5)
+	var cloud = pc.clouds[0]
+	var off := Vector3(cloud.off[0], cloud.off[1], cloud.off[2])
+	var yard := func(x: float, y: float, z: float) -> Vector3:
+		return main.cloud_tools.to_window(Vector3(x, y, z) + off)
+	await RenderingServer.frame_post_draw
+	var img: Image = main.get_viewport().get_texture().get_image()
+	var scale_px := float(img.get_width()) / maxf(1.0, main.get_viewport().get_visible_rect().size.x)
+	# the share of the pixels round a place that are nearer one class colour than any other
+	var tones := {"ground": Color(0.55, 0.45, 0.33), "pipe": Color(0.18, 0.68, 0.36), "shell": Color(0.20, 0.47, 0.90), "sphere": Color(0.62, 0.36, 0.86), "none": Color(0.30, 0.31, 0.33)}
+	# (a lambda keeps the picture it was made with, so the picture is handed to it)
+	var share := func(shot: Image, at: Vector3, want: String) -> float:
+		var c := cam.unproject_position(at) * scale_px
+		var hit := 0
+		var all := 0
+		for dy in range(-4, 5):
+			for dx in range(-4, 5):
+				var x := int(c.x) + dx
+				var y := int(c.y) + dy
+				if x < 0 or y < 0 or x >= shot.get_width() or y >= shot.get_height():
+					continue
+				var px := shot.get_pixel(x, y)
+				var best := ""
+				var least := 9.0
+				for k in tones:
+					var t: Color = tones[k]
+					var d := absf(px.r - t.r) + absf(px.g - t.g) + absf(px.b - t.b)
+					if d < least:
+						least = d
+						best = k
+				all += 1
+				if best == want and least < 0.4:
+					hit += 1
+		return float(hit) / maxf(1.0, float(all))
+	# the vessel stands on the origin of the yard (radius 1 m), the sphere at (-7, -3) with 2 m of radius
+	var toward: Vector3 = (cam.global_position - yard.call(0.0, 0.0, 3.0)).normalized()
+	notes["shell"] = share.call(img, yard.call(0.0, 0.0, 3.0) + toward * 1.0, "shell")
+	toward = (cam.global_position - yard.call(-7.0, -3.0, 2.5)).normalized()
+	notes["sphere"] = share.call(img, yard.call(-7.0, -3.0, 2.5) + toward * 2.0, "sphere")
+	notes["ground"] = share.call(img, yard.call(3.0, 0.0, 0.0), "ground")
+	checks["the shell of the vessel is blue"] = float(notes["shell"]) > 0.5
+	checks["the sphere is violet"] = float(notes["sphere"]) > 0.5
+	checks["the ground is brown"] = float(notes["ground"]) > 0.5
+	await _grab("cloudextract_classes")
+	# from above, the 16 inch line of the rack (north 4.7 m, 3.6 m up)
+	rig.set_view("Plan", false)
+	rig.target = yard.call(0.0, 4.7, 0.0)
+	rig.view_size = 6.0
+	rig.apply()
+	await _cloud_settle()
+	await _wait(0.5)
+	await RenderingServer.frame_post_draw
+	img = main.get_viewport().get_texture().get_image()
+	notes["pipe"] = share.call(img, yard.call(0.0, 4.7, 3.8), "pipe")
+	checks["the line of the rack is green"] = float(notes["pipe"]) > 0.5
+	await _grab("cloudextract_classes_top")
+	pc.set_color_mode(0)
+	main.plant_model._model_box.button_pressed = true
+
+	# the row of the button: the centres on one line, and the row inside the panel
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var worst := 0.0
+	var inside := true
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var row: Control = pc._extract_button.get_parent()
+		var grid: Control = row.get_parent()
+		var centres := []
+		var label := grid.get_child(row.get_index() - 1) as Label
+		if label != null:
+			centres.append(label.get_global_rect().get_center().y)
+		for c in row.get_children():
+			if c is Control and (c as Control).visible:
+				centres.append((c as Control).get_global_rect().get_center().y)
+		var spread := 0.0
+		for y in centres:
+			spread = maxf(spread, absf(y - centres[0]))
+		worst = maxf(worst, spread)
+		var edge: float = pc._extract_button.get_global_rect().end.x
+		var limit: float = (grid.get_parent() as Control).get_global_rect().end.x
+		inside = inside and edge <= limit + 0.5
+		rows.append({"scale": scale, "centres": centres, "spread": spread, "right": edge, "panel": limit})
+		await _grab("cloudextract_panel_%d" % int(scale * 100))
+	win.content_scale_factor = 1.0
+	checks["the centres of the row of the button are within half a pixel"] = worst <= 0.5
+	checks["the row of the button fits in the panel"] = inside
+
+	# the undo takes the extracted plant away
+	main.link.send({"type": "undo"})
+	checks["the undo takes the plant away"] = await _until(func(): return main.plant_model.info.is_empty(), 20.0)
+	_cloud_extract_end(checks, notes, rows)
+
+
+func _cloud_extract_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudextract.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudextract: ", "passed" if all_ok else "FAILED")
 	get_tree().quit()
 
 
@@ -551,6 +1197,8 @@ func _run_capture() -> void:
 ## follows the cursor on the 1 m grid, and the window sends "hazard.move" with the new base. A click
 ## on the empty ground beside it leaves the stack where it is.
 func _run_hazard() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	var hz = main.hazard
 	for i in 300:
@@ -589,6 +1237,209 @@ func _run_hazard() -> void:
 	get_tree().quit()
 
 
+## The assistant self-test ("ask:<tag>"): the ask button shows when DWSIM has the assistant; with
+## the item of that tag selected, Shift+Enter asks about it, and with nothing selected the button
+## asks about the plant. The button's text, its place under the mode button and the toast after
+## each question go to selftest_ask.json; DWSIM's side checks the questions it got.
+func _run_ask(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_ask.json", log)
+		get_tree().quit()
+		return
+	await _wait(1.0)
+	var b: Button = main.ask_button
+	log["available"] = main.assistant_available
+	log["visible"] = b.visible
+	log["text_plant"] = b.text
+	main._set_selection([id], true)
+	await _wait(0.3)
+	log["text_item"] = b.text
+	var mode: Button = main.mode_button
+	log["mode_rect"] = [mode.global_position.x, mode.global_position.y, mode.size.x, mode.size.y]
+	log["ask_rect"] = [b.global_position.x, b.global_position.y, b.size.x, b.size.y]
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.physical_keycode = KEY_ENTER
+		e.shift_pressed = true
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	await _wait(1.5)
+	log["toast_item"] = main.toast.text if main.toast.visible else ""
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("selftest_ask_item.png"))
+	main.toast.visible = false
+	main._set_selection([], true)
+	await _wait(0.3)
+	await _click(b.get_global_rect().get_center())
+	await _wait(1.5)
+	log["toast_plant"] = main.toast.text if main.toast.visible else ""
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("selftest_ask_plant.png"))
+	_save_json("selftest_ask.json", log)
+	get_tree().quit()
+
+
+## The chat self-test ("chat:<tag>"), run from DWSIM with a stand-in for the assistant's server:
+## Shift+Enter with the item of that tag selected opens the chat panel, which gets the address from
+## DWSIM, connects and asks about the item; a second question gets a file-write confirmation, which
+## the test saves with the panel's button. The panel's text, the centres of its rows at the scales
+## 1 and 2, and F12 go to selftest_chat.json, with pictures of the panel.
+func _run_chat(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_chat.json", log)
+		get_tree().quit()
+		return
+	await _wait(1.0)
+	var ac = main.assistant_chat
+	log["available"] = ac.available
+	main._set_selection([id], true)
+	await _wait(0.3)
+	log["button"] = main.ask_button.text
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.physical_keycode = KEY_ENTER
+		e.shift_pressed = true
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	for i in 200:
+		await _wait(0.1)
+		if ac.state == "ready" and ac.sent.size() == 1:
+			break
+	await _wait(0.5)
+	log["open"] = ac.is_open()
+	log["state_1"] = ac.state
+	log["sent_1"] = ac.sent[0]["message"] if ac.sent.size() > 0 else ""
+	log["transcript_1"] = ac.transcript()
+	log["centres_1"] = _chat_centres(ac)
+	await _shot("chat_1", false)
+	# a second question, typed in the box: the assistant asks before it saves a file
+	ac._edit.text = "Save a report of V-100"
+	ac._edit.text_submitted.emit(ac._edit.text)
+	for i in 100:
+		await _wait(0.1)
+		if ac._confirm_row.visible:
+			break
+	await _wait(0.3)
+	log["confirm_shown"] = ac._confirm_row.visible
+	log["confirm_text"] = ac._confirm_label.text
+	log["centres_confirm"] = _chat_centres(ac, true)
+	await _shot("chat_confirm", false)
+	var yes: Button = ac.panel.find_child("confirm_yes", true, false)
+	await _click(yes.get_global_rect().get_center())
+	for i in 100:
+		await _wait(0.1)
+		if ac.state == "ready":
+			break
+	await _wait(0.5)
+	log["state_2"] = ac.state
+	log["transcript_2"] = ac.transcript()
+	# the rows at the scale 2
+	get_window().content_scale_factor = 2.0
+	await _wait(0.8)
+	log["centres_2x"] = _chat_centres(ac)
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(out_dir.path_join("selftest_chat_2x.png"))
+	get_window().content_scale_factor = 1.0
+	await _wait(0.3)
+	_key(KEY_F12)
+	await _wait(0.3)
+	log["open_after_f12"] = ac.is_open()
+	_save_json("selftest_chat.json", log)
+	get_tree().quit()
+
+
+## The vertical centres of the controls of the chat panel's header, input and confirmation rows.
+func _chat_centres(ac, confirm := false) -> Dictionary:
+	var out := {}
+	var rows := {"header": ac.panel.get_child(0).get_child(0), "input": ac._edit.get_parent()}
+	if confirm:
+		rows["confirm"] = ac._confirm_row
+	for k in rows:
+		var ys := []
+		for c in rows[k].get_children():
+			if c is Control and (c as Control).visible:
+				var r := (c as Control).get_global_rect()
+				ys.append([snappedf(r.get_center().y, 0.01), snappedf(r.position.y, 0.01), snappedf(r.size.y, 0.01)])
+		out[k] = ys
+	return out
+
+
+## The live chat self-test ("chatlive:<tag>"), run from DWSIM with the real assistant: Shift+Enter
+## asks about the item of that tag in the chat panel, and then the questions in
+## DWSIM_VIEWER3D_SELFTEST_ASK (separated by "||") follow, each one after the answer before it. The
+## panel's text goes to selftest_chatlive.json, with a picture after each answer.
+func _run_chat_live(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	var ac = main.assistant_chat
+	log["available"] = ac.available
+	if id == "" or not ac.available:
+		_save_json("selftest_chatlive.json", log)
+		get_tree().quit()
+		return
+	await _wait(1.0)
+	main._set_selection([id], true)
+	await _wait(0.3)
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.physical_keycode = KEY_ENTER
+		e.shift_pressed = true
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	var turns := [await _chat_turn(ac, 1)]
+	await _shot("chatlive_1", false)
+	var n := 1
+	for q in OS.get_environment("DWSIM_VIEWER3D_SELFTEST_ASK").split("||", false):
+		n += 1
+		ac.submit(q.strip_edges())
+		turns.append(await _chat_turn(ac, n))
+		await _shot("chatlive_%d" % n, false)
+	log["turns"] = turns
+	log["sent"] = ac.sent
+	log["transcript"] = ac.transcript()
+	_save_json("selftest_chatlive.json", log)
+	get_tree().quit()
+
+
+## Waits for the answer to the n-th question of the chat panel (up to 5 minutes); its time and the state.
+func _chat_turn(ac, n: int) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	for i in 3000:
+		await _wait(0.1)
+		if ac.sent.size() >= n and (ac.state == "ready" or ac.state == "off"):
+			break
+	return {"question": n, "seconds": (Time.get_ticks_msec() - t0) / 1000.0, "state": ac.state}
+
+
 ## The editor self-test ("edit:<tag>"): selects the item with that tag and asks DWSIM for its
 ## editor with a double click, as the user would.
 func _run_edit(tag: String) -> void:
@@ -623,9 +1474,177 @@ func _run_edit(tag: String) -> void:
 	await _shot("edit_" + tag, false)
 
 
+## The mode self-test ("mode:<tag>"), which also runs on a saved scene without DWSIM: the window
+## opens in simulation mode, so a drag on the item moves the view, and T and Delete leave the item
+## as it is. After F3 the same drag moves the item and the palette shows; F3 again locks the layout
+## and hides the palette. What happened goes to selftest_mode.json, and the window quits.
+func _run_mode(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if main.entries[k]["kind"] == "item" and str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_mode.json", log)
+		get_tree().quit(3)
+		return
+	await _wait(1.0)
+	var node: Node3D = main.entries[id]["node"]
+	log["starts_in_simulation"] = not main.edit_mode
+	log["palette_hidden"] = not main.tools.palette_panel.visible
+	log["mode_button"] = main.mode_button.text
+	_key(KEY_F1)
+	await _wait(0.3)
+	# select the item, then drag it 6 m along X: the view moves, the item does not
+	var at: Vector2 = main.rig.camera.unproject_position(main._node_bounds(node).get_center())
+	log["picked"] = main._pick(at) == id
+	await _click(at)
+	log["selected"] = main.selected.has(id)
+	log["place_panel_hidden"] = not main.edit_panel.visible
+	var p0 := node.position
+	var t0: Vector3 = main.rig.target
+	await _drag(at, main.rig.camera.unproject_position(main._node_bounds(node).get_center() + Vector3(6.0, 0, 0)))
+	await _wait(0.5)
+	log["sim_drag_item_moved_m"] = snappedf(node.position.distance_to(p0), 0.01)
+	log["sim_drag_view_moved_m"] = snappedf((main.rig.target as Vector3).distance_to(t0), 0.01)
+	var r0 := node.rotation
+	_key(KEY_T)
+	_key(KEY_DELETE)
+	_key(KEY_PAGEUP)
+	await _wait(0.5)
+	log["sim_keys_item_changed"] = node.rotation.distance_to(r0) > 1e-4 or node.position.distance_to(p0) > 1e-4
+	log["sim_keys_item_still_there"] = main.entries.has(id)
+	log["sim_toast"] = main.toast.text if main.toast.visible else ""
+	await _shot("mode_simulation", false)
+	# edit mode: the same drag moves the item
+	_key(KEY_F3)
+	await _wait(0.5)
+	log["edit_mode_on"] = main.edit_mode
+	log["edit_palette_shown"] = main.tools.palette_panel.visible
+	log["edit_place_panel_shown"] = main.edit_panel.visible
+	log["edit_mode_button"] = main.mode_button.text
+	p0 = node.position
+	at = main.rig.camera.unproject_position(main._node_bounds(node).get_center())
+	await _drag(at, main.rig.camera.unproject_position(main._node_bounds(node).get_center() + Vector3(6.0, 0, 0)))
+	await _wait(0.5)
+	log["edit_drag_item_moved_m"] = snappedf(node.position.distance_to(p0), 0.01)
+	await _shot("mode_edit", false)
+	_key(KEY_F3)
+	await _wait(0.5)
+	log["back_in_simulation"] = not main.edit_mode
+	log["back_palette_hidden"] = not main.tools.palette_panel.visible
+	log["back_place_panel_hidden"] = not main.edit_panel.visible
+	_save_json("selftest_mode.json", log)
+	get_tree().quit()
+
+
+## The size self-test ("size:<tag>", offline on a saved scene whose item has a "size"): in edit
+## mode, selects the item, reads the size rows of the Place panel, makes the first row 20 % larger
+## and presses "Size from flowsheet", and writes the rows and the commands the window sent to
+## selftest_size.json.
+func _run_size(tag: String) -> void:
+	OS.low_processor_usage_mode = false
+	var id := ""
+	for i in 600:
+		for k in main.entries.keys():
+			if main.entries[k]["kind"] == "item" and str(main.entries[k]["data"].get("tag", "")) == tag:
+				id = k
+		if id != "":
+			break
+		await _wait(0.1)
+	var log := {"tag": tag, "found": id != ""}
+	if id == "":
+		_save_json("selftest_size.json", log)
+		get_tree().quit(3)
+		return
+	await _wait(1.0)
+	main.set_edit_mode(true)
+	main._set_selection([id], true)
+	await _wait(0.5)
+	var ed: LayoutEditor = main.editor
+	log["size_rows_shown"] = ed._size_box.visible
+	log["note"] = ed._size_note.text
+	var rows := []
+	for i in 3:
+		if (ed._size_labels[i] as Label).visible:
+			rows.append([(ed._size_labels[i] as Label).text, (ed._size_spins[i] as SpinBox).value])
+	log["rows"] = rows
+	var first := ed._size_spins[0] as SpinBox
+	first.value = snappedf(first.value * 1.2, 0.01)
+	await _wait(0.3)
+	log["sent_on_change"] = main.link.last_sent
+	await _shot("size_panel", false)
+	ed.size_from_flowsheet()
+	log["sent_from_flowsheet"] = main.link.last_sent
+	_save_json("selftest_size.json", log)
+	get_tree().quit()
+
+
+## The palette self-test ("palette:<file>", offline on any saved scene): in edit mode, fills the
+## palette from a catalog file with icons, searches it, places the only match of a search with
+## Enter, and writes what showed to selftest_palette.json.
+func _run_palette(path: String) -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	var log := {"catalog": path}
+	var entries = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (entries is Array):
+		log["error"] = "the catalog could not be read"
+		_save_json("selftest_palette.json", log)
+		get_tree().quit(3)
+		return
+	await _wait(1.0)
+	main.set_edit_mode(true)
+	var tools: BuildTools = main.tools
+	tools.palette_panel.visible = true
+	tools.set_palette(entries)
+	await _wait(0.5)
+	var shown := func() -> Array:
+		return tools._rows.filter(func(r): return (r["button"] as Button).visible).map(func(r): return (r["button"] as Button).text)
+	log["entries"] = tools._rows.size()
+	log["with_icon"] = tools._rows.filter(func(r): return (r["button"] as Button).icon != null).size()
+	log["search_shown"] = tools._search.visible
+	log["tooltip_pump"] = tools._rows.filter(func(r): return (r["button"] as Button).text == "Pump").map(func(r): return (r["button"] as Button).tooltip_text)
+	await _shot("palette", false)
+	for words in ["comp", "column", "heat exch"]:
+		tools._search.text = words
+		tools._filter()
+		log["search_" + words.replace(" ", "_")] = shown.call()
+	log["headers_for_column"] = tools._rows.filter(func(r): return r["header"] != null and (r["header"] as Label).visible).map(func(r): return (r["header"] as Label).text)
+	tools._search.text = "comp"
+	tools._filter()
+	await _wait(0.3)
+	await _shot("palette_search", false)
+	tools._search.text = "gibbs"
+	tools._filter()
+	tools._place_only_match("gibbs")
+	log["enter_places"] = tools.place_type
+	tools._search.text = ""
+	tools._filter()
+	log["cleared_shows"] = shown.call().size()
+	_save_json("selftest_palette.json", log)
+	get_tree().quit()
+
+
+func _save_json(name: String, data) -> void:
+	var f := FileAccess.open(out_dir.path_join(name), FileAccess.WRITE)
+	f.store_string(JSON.stringify(data, " "))
+	f.close()
+
+
 ## The building self-test ("--selftest-item=build"): add a cooler from the palette, give it a feed
 ## and a product from its nozzles, rename it, delete it and undo the delete.
 func _run_build() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 300:
 		if not main.entries.is_empty():
@@ -706,6 +1725,8 @@ func _run_build() -> void:
 ## equipment, demolishes a car and the drums with the bulldozer, and writes what the site holds to
 ## selftest_site.json.
 func _run_site() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 600:
 		if not main.entries.is_empty():
@@ -954,6 +1975,8 @@ func _run_site() -> void:
 ## prop of the library twice (the second turned with R), opens its panel with a right click on its
 ## tile, renames it, sets its height and saves, and writes what it found to selftest_props.json.
 func _run_props() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 600:
 		if not main.entries.is_empty():
@@ -1422,6 +2445,8 @@ func _wait(seconds: float) -> void:
 
 
 func _run() -> void:
+	# the window opens in simulation mode; this test edits the layout
+	main.set_edit_mode(true)
 	OS.low_processor_usage_mode = false
 	for i in 300:
 		if main.entries.has(item_id):
@@ -1550,3 +2575,365 @@ func _key(code: Key, ctrl := false) -> void:
 		e.ctrl_pressed = ctrl
 		e.pressed = pressed
 		Input.parse_input_event(e)
+
+## The self-test of the bridge to the simulation ("--selftest-item=cloudbridge"), run from DWSIM
+## with two drums joined by a Pipe Segment, the cloud of that plant, its extraction and the review
+## that says which drum is which. It opens the comparison from the row of the point cloud, checks
+## the line between the drums and the table of the equipment, changes the schedule, applies the
+## profile, accepts a diameter and undoes both. It writes the checks to selftest_cloudbridge.json,
+## with the centres of the controls of each row of the panel at 100% and at 150%.
+func _run_cloud_bridge() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	var bridge = main.cloud_bridge
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var rows: Array = []
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_bridge_end(checks, notes, rows)
+		return
+	var rig = main.rig
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	var seen := {"listed": 0, "applied": 0}
+	bridge.listed.connect(func(): seen["listed"] += 1)
+	bridge.applied.connect(func(): seen["applied"] += 1)
+
+	# the button of the row opens the comparison, and DWSIM answers with the lines and the equipment
+	pc._bridge_button.pressed.emit()
+	checks["the button opens the comparison"] = bridge.active and bridge.panel.visible
+	checks["DWSIM lists the lines and the equipment"] = await _until(func(): return seen["listed"] >= 1, 30.0)
+	await _wait(0.3)
+	var l: Dictionary = bridge.line()
+	notes["line"] = str(l.get("name", ""))
+	notes["text"] = bridge.line_text()
+	checks["the line between the drums comes first, for PIPE-1"] = str(l.get("targetTag", "")) == "PIPE-1" and str(l.get("targetKind", "")) == "pipe"
+	checks["the panel says what it joins"] = bridge.line_text().contains("It joins V-1 and V-2")
+	checks["the panel says what PIPE-1 has now"] = bridge.line_text().contains("PIPE-1 has now 30.00 m")
+	var schedules := []
+	for i in bridge._schedule.item_count:
+		schedules.append(bridge._schedule.get_item_text(i))
+	notes["schedules"] = schedules
+	checks["the schedules of the pipe are there, with 40 chosen"] = schedules.has("40") and schedules.has("80") and bridge._schedule.get_item_text(bridge._schedule.selected) == "40"
+	checks["the line is drawn over the cloud"] = bridge._mesh.get_surface_count() == 1
+	var tags := []
+	for u in bridge.equipment():
+		tags.append(str(u.get("tag", "")))
+	notes["equipment"] = tags
+	checks["the table has the two drums"] = tags == ["V-1", "V-2"]
+	checks["the table has four quantities beside their heads"] = bridge._grid.get_child_count() == 20
+	checks["the diameter and the length can be taken, the elevation is only read"] = bridge._checks.has("diameter") and bridge._checks.has("length") and not bridge._checks.has("elevation")
+	await _grab("cloudbridge_panel")
+
+	# another schedule: DWSIM answers with the other wall
+	var listed: int = seen["listed"]
+	bridge._schedule.select(schedules.find("80"))
+	bridge._schedule.item_selected.emit(schedules.find("80"))
+	checks["a schedule asks DWSIM again"] = await _until(func(): return seen["listed"] > listed, 30.0)
+	await _wait(0.2)
+	checks["schedule 80 is the XS wall"] = bridge.line_text().contains("XS") and bridge._schedule.get_item_text(bridge._schedule.selected) == "80"
+	notes["text 80"] = bridge.line_text()
+
+	# the rows of the panel: the centres of the controls of a row are on one line, and the panel is inside the window
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var worst := 0.0
+	var inside := true
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var groups := []
+		for r in bridge.panel.get_child(0).get_children():
+			if r is HBoxContainer and (r as Control).visible:
+				groups.append((r as HBoxContainer).get_children())
+		for i in range(0, bridge._grid.get_child_count(), 4):
+			groups.append([bridge._grid.get_child(i), bridge._grid.get_child(i + 1), bridge._grid.get_child(i + 2), bridge._grid.get_child(i + 3)])
+		var field_row: Control = pc._bridge_button.get_parent()
+		groups.append([field_row.get_parent().get_child(field_row.get_index() - 1), pc._bridge_button])
+		for g in groups:
+			var centres := []
+			for c in g:
+				if c is Control and (c as Control).visible and (c as Control).size.y > 0.0 and not (c is Label and (c as Label).text == ""):
+					centres.append((c as Control).get_global_rect().get_center().y)
+			if centres.size() < 2:
+				continue
+			var spread := 0.0
+			for y in centres:
+				spread = maxf(spread, absf(y - centres[0]))
+			worst = maxf(worst, spread)
+			rows.append({"scale": scale, "centres": centres, "spread": spread})
+		var box: Rect2 = bridge.panel.get_global_rect()
+		var view: Vector2 = main.get_viewport().get_visible_rect().size
+		inside = inside and box.position.x >= 0.0 and box.end.x <= view.x + 0.5 and box.end.y <= view.y + 0.5
+		notes["panel at %d" % int(scale * 100)] = [box.position.x, box.position.y, box.end.x, box.end.y, view.x, view.y]
+		await _grab("cloudbridge_panel_%d" % int(scale * 100))
+	win.content_scale_factor = 1.0
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	notes["rows measured"] = rows.size()
+	checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5 and rows.size() >= 20
+	checks["the panel is inside the window"] = inside
+
+	# Apply: the Pipe Segment takes the profile of the line
+	var length := float(bridge.line().get("length", 0.0))
+	listed = seen["listed"]
+	bridge.apply_line()
+	checks["Apply writes the profile"] = await _until(func(): return seen["applied"] >= 1 and seen["listed"] > listed, 30.0)
+	notes["applied"] = bridge.last_text
+	checks["DWSIM says what PIPE-1 took"] = bridge.last_text.begins_with("PIPE-1 took the profile") and bridge.last_text.contains("XS")
+	var now = bridge.line().get("now")
+	checks["PIPE-1 has the length of the line now"] = now is Dictionary and absf(float(now.get("length", 0.0)) - length) < 0.05
+	await _wait(1.0)
+	await _grab("cloudbridge_applied")
+
+	# the table: the diameter of V-1 goes from the field to the simulation
+	var u: Dictionary = bridge.unit()
+	var field := 0.0
+	for r in u.get("rows", []):
+		if str(r.get("name", "")) == "diameter":
+			field = float(r.get("field", 0.0))
+	notes["field diameter"] = field
+	(bridge._checks["diameter"] as CheckBox).button_pressed = true
+	listed = seen["listed"]
+	bridge.accept()
+	checks["Write gives the object the diameter"] = await _until(func(): return seen["applied"] >= 2 and seen["listed"] > listed, 30.0)
+	notes["accepted"] = bridge.last_text
+	var same := false
+	for r in bridge.unit().get("rows", []):
+		if str(r.get("name", "")) == "diameter":
+			same = r.get("simulation") != null and absf(float(r["simulation"]) - field) < 0.5 and not bool(r.get("differs", true))
+	checks["the simulation has the field diameter now"] = same and field > 500.0
+
+	# the undo takes both back
+	main.link.send({"type": "undo"})
+	main.link.send({"type": "undo"})
+	await _wait(1.0)
+	listed = seen["listed"]
+	bridge.request()
+	await _until(func(): return seen["listed"] > listed, 30.0)
+	now = bridge.line().get("now")
+	checks["the undo gives PIPE-1 its 30 m back"] = now is Dictionary and absf(float(now.get("length", 0.0)) - 30.0) < 0.01
+	bridge.leave()
+	checks["Close leaves the comparison"] = not bridge.panel.visible and bridge._mesh.get_surface_count() == 0
+	_cloud_bridge_end(checks, notes, rows)
+
+
+## An existing plant against its scan (cloud_check.gd), with DWSIM at the other end of the link:
+## the flowsheet has a drum the scan did not see, put across a line of the cloud, and the file of
+## the cloud says two places of the scanner.
+func _run_cloud_check() -> void:
+	OS.low_processor_usage_mode = false
+	var pc = main.point_cloud
+	var check = main.cloud_check
+	for i in 900:
+		if pc.has_clouds() and pc.clouds[0].ok and main.link != null and main.link.state == "connected":
+			break
+		await _wait(0.1)
+	var checks := {}
+	var notes := {}
+	var rows: Array = []
+	var win := main.get_window()
+	win.mode = Window.MODE_WINDOWED
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	checks["the cloud came"] = pc.has_clouds() and pc.clouds[0].ok
+	if not checks["the cloud came"]:
+		_cloud_check_end(checks, notes, rows)
+		return
+	var cloud = pc.clouds[0]
+	var rig = main.rig
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.apply()
+	await _cloud_settle()
+	var seen := {"clashed": 0}
+	check.clashed.connect(func(): seen["clashed"] += 1)
+
+	# the button of the row opens the panel
+	pc._check_button.pressed.emit()
+	checks["the button opens the checks"] = check.active and check.panel.visible
+	await _wait(0.3)
+	checks["a cloud without hidden volumes says so"] = check._hide_pick.get_item_text(0) == "None" and check._restore.disabled and check._hide_button.disabled
+	checks["a cloud without a map says so"] = check._map_text.text.contains("does not have a deviation map") and check._clear.disabled
+	checks["the plant model is not offered without one"] = check._against.is_item_disabled(1)
+
+	# the places of the scanner
+	notes["stations"] = cloud.stations
+	checks["the file says two places of the scanner"] = cloud.stations.size() == 2 and check._station_pick.item_count == 2 and not check._go.disabled
+	check.go(1)
+	var station = check.station_at(1)
+	checks["Go takes the view to the scanner"] = station != null and rig.target.distance_to(station) < 0.01 and check._mesh.get_surface_count() == 1
+	await _wait(0.5)
+	await _grab("cloudcheck_station")
+
+	# the clash list: the new drum stands across a line of the scan
+	check._tolerance.value = 30.0
+	check._check.pressed.emit()
+	checks["DWSIM answers the clash check"] = await _until(func(): return seen["clashed"] >= 1, 60.0)
+	notes["clashes"] = check.clashes
+	var items: Array = check.items()
+	checks["the new drum is the clash"] = items.size() == 1 and str(items[0].get("tag", "")) == "V-9" and int(items[0].get("points", 0)) > 8
+	checks["the list shows it"] = check._clash_list.visible and check._clash_list.item_count == 1 and check._clash_list.get_item_text(0).begins_with("V-9 (equipment)")
+	checks["the panel says how many were tested"] = check._clash_text.text.begins_with("The object that was tested has points of the cloud inside it")
+	var at := Vector3.ZERO
+	if items.size() == 1:
+		check._clash_list.select(0)
+		check._clash_list.item_selected.emit(0)
+		at = check.to_window(items[0]["at"])
+		checks["a click on the clash takes the view there"] = rig.target.distance_to(at) < 0.01 and check._mesh.get_surface_count() == 1
+	rig.view_size = 14.0
+	rig.apply()
+	await _cloud_settle()
+	await _grab("cloudcheck_clash")
+
+	# a hidden volume: the stretch of the line the drum takes the place of
+	checks["without the clip box there is nothing to hide"] = not check.hide_clip()
+	pc.set_clip(true, AABB(Vector3(at.x - 1.2, 0.0, at.z - 1.2), Vector3(2.4, 0.0, 2.4)))
+	await _wait(0.3)
+	checks["the clip box makes the button ready"] = not check._hide_button.disabled
+	check._hide_button.pressed.emit()
+	checks["DWSIM keeps the hidden volume"] = await _until(func(): return cloud.hides.size() == 1, 20.0)
+	await _wait(0.3)
+	notes["hides"] = cloud.hides
+	checks["the clip box goes off"] = not pc.clip_on and not pc._clip_check.button_pressed
+	checks["the list has the volume"] = check._hide_pick.item_count == 1 and check._hide_pick.get_item_text(0).begins_with("Volume 1 (2.4 x 2.4 x") and not check._restore.disabled
+	var mat := cloud.materials[0] as ShaderMaterial
+	checks["the shader leaves the volume out"] = int(mat.get_shader_parameter("hide_count")) == 1 and (mat.get_shader_parameter("hide_centre")[0] as Vector3).distance_to(Vector3(at.x, (mat.get_shader_parameter("hide_centre")[0] as Vector3).y, at.z)) < 0.01
+	await _cloud_settle()
+	await _grab("cloudcheck_hidden")
+	var clashed: int = seen["clashed"]
+	check.check()
+	await _until(func(): return seen["clashed"] > clashed, 60.0)
+	checks["with the line hidden the drum is clear"] = check.items().is_empty() and check._clash_text.text.contains("is clear of the point cloud") and not check._clash_list.visible
+	check._restore.pressed.emit()
+	checks["Restore shows the volume again"] = await _until(func(): return cloud.hides.is_empty(), 20.0)
+	await _wait(0.3)
+	checks["the shader draws it again"] = int(mat.get_shader_parameter("hide_count")) == 0
+	main.link.send({"type": "undo"})
+	checks["the undo hides it again"] = await _until(func(): return cloud.hides.size() == 1, 20.0)
+	# a volume over the bare ground beside the plant, seen from above: the hole shows in the capture
+	main.link.send({"type": "cloud.hide", "id": cloud.id, "box": [8.0, -14.0, -1.0, 14.0, -8.0, 1.0], "name": "Ground"})
+	checks["a second volume is kept with its name"] = await _until(func(): return cloud.hides.size() == 2, 20.0) and str(cloud.hides[1].get("name", "")) == "Ground"
+	rig.set_view("Top", false)
+	rig.target = Vector3(11.0, 0.0, 11.0)
+	rig.view_size = 24.0
+	rig.apply()
+	await _cloud_settle()
+	await _grab("cloudcheck_hole")
+	check.restore(-1)
+	await _until(func(): return cloud.hides.is_empty(), 20.0)
+
+	# the deviation map
+	rig.set_view("IsoSE", false)
+	rig.fit_points(pc.corners(), main._aspect())
+	rig.view_size *= 0.5
+	rig.apply()
+	check._range.value = 50.0
+	check._compare.pressed.emit()
+	checks["DWSIM writes the deviation map"] = await _until(func(): return cloud.deviation != "0" and not pc.comparing, 120.0)
+	await _wait(0.5)
+	notes["deviation"] = [cloud.deviation, cloud.deviation_range, cloud.deviation_against, cloud.deviation_text]
+	checks["the cloud is coloured by the map"] = pc.color_mode == pc.DEVIATION and pc._color_pick.selected == pc.DEVIATION and cloud.carries.ends_with(":" + cloud.deviation)
+	checks["the panel says what the map found"] = check._map_text.text.contains("points within 50 mm of the equipment of the flowsheet") and not check._clear.disabled
+	checks["the map goes over 50 mm"] = absf(cloud.deviation_range - 0.05) < 1.0e-6 and cloud.deviation_against == "flowsheet"
+	await _cloud_settle()
+	checks["the nodes were read again with the map"] = cloud.loaded.size() > 0 and int(mat.get_shader_parameter("mode")) == pc.DEVIATION and not bool(mat.get_shader_parameter("classes"))
+	await _grab("cloudcheck_deviation")
+
+	# the rows of the panel: the centres of the controls of a row are on one line, and the panel is inside the window
+	main.hud.visible = true
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	var worst := 0.0
+	var inside := true
+	for scale in [1.0, 1.5]:
+		win.size = Vector2i(1600, 1300)
+		win.content_scale_factor = scale
+		await _wait(0.8)
+		var groups := []
+		for r in check.panel.get_child(0).get_children():
+			if r is HBoxContainer and (r as Control).visible:
+				groups.append((r as HBoxContainer).get_children())
+		var field_row: Control = pc._check_button.get_parent()
+		groups.append([field_row.get_parent().get_child(field_row.get_index() - 1), pc._bridge_button, pc._check_button])
+		var clip_row: Control = pc._clip_check.get_parent()
+		groups.append([clip_row.get_parent().get_child(clip_row.get_index() - 1)] + clip_row.get_children())
+		for g in groups:
+			var centres := []
+			for c in g:
+				if c is Control and (c as Control).visible and (c as Control).size.y > 0.0 and not (c is Label and (c as Label).text == ""):
+					centres.append((c as Control).get_global_rect().get_center().y)
+			if centres.size() < 2:
+				continue
+			var spread := 0.0
+			for y in centres:
+				spread = maxf(spread, absf(y - centres[0]))
+			worst = maxf(worst, spread)
+			rows.append({"scale": scale, "centres": centres, "spread": spread})
+		var box: Rect2 = check.panel.get_global_rect()
+		var view: Vector2 = main.get_viewport().get_visible_rect().size
+		inside = inside and box.position.x >= 0.0 and box.end.x <= view.x + 0.5 and box.end.y <= view.y + 0.5
+		notes["panel at %d" % int(scale * 100)] = [box.position.x, box.position.y, box.end.x, box.end.y, view.x, view.y]
+		await _grab("cloudcheck_panel_%d" % int(scale * 100))
+	win.content_scale_factor = 1.0
+	win.size = Vector2i(1400, 900)
+	await _wait(0.5)
+	notes["rows measured"] = rows.size()
+	checks["the centres of each row of the panel are within half a pixel"] = worst <= 0.5 and rows.size() >= 16
+	checks["the panel is inside the window"] = inside
+
+	check._clear.pressed.emit()
+	checks["Clear takes the map away"] = await _until(func(): return cloud.deviation == "0", 20.0)
+	checks["the cloud has its colours back"] = pc.color_mode == 0 and cloud.carries.ends_with(":0")
+
+	# the field operator starts from the scanner
+	var first = check.station_at(1)
+	check._station_pick.select(1)
+	check._walk.pressed.emit()
+	await _wait(0.5)
+	var fm = main.field_mode
+	checks["Walk closes the panel and enters the field"] = not check.active and not check.panel.visible and fm.active and fm.body != null
+	if fm.body != null and first != null:
+		var feet: Vector3 = fm.body.global_position
+		notes["operator"] = [feet.x, feet.y, feet.z, first.x, first.y, first.z]
+		checks["the operator stands where the scanner stood"] = Vector2(feet.x - first.x, feet.z - first.z).length() < 0.05
+	await _grab("cloudcheck_walk")
+	fm.leave()
+	_cloud_check_end(checks, notes, rows)
+
+
+func _cloud_check_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudcheck.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudcheck: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()
+
+
+func _cloud_bridge_end(checks: Dictionary, notes: Dictionary, rows: Array) -> void:
+	var all_ok := true
+	for k in checks:
+		all_ok = all_ok and bool(checks[k])
+	var f := FileAccess.open(out_dir.path_join("selftest_cloudbridge.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
+	f.close()
+	print("selftest cloudbridge: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()

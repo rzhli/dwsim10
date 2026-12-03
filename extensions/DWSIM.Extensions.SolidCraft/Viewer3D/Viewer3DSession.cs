@@ -73,6 +73,23 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 session.Link = new FlowsheetLink(fs);
                 session.Link.Log += text => Report(fs, text, IFlowsheet.MessageType.Warning);
                 session.Link.EditHandler = id => EditorHost.Open(fs, flowsheetGui, id);
+                // the AI Assistant extension sets this when it loads; the window shows its button then
+                session.Link.AskAvailable = () => DWSIM.GlobalSettings.Settings.AskAssistant != null;
+                session.Link.AskHandler = (id, text) =>
+                {
+                    var ask = DWSIM.GlobalSettings.Settings.AskAssistant;
+                    if (ask == null) return false;
+                    ask(fs, id, text);
+                    return true;
+                };
+                // the window's own chat with the assistant: the extension starts it and gives its address
+                if (DWSIM.GlobalSettings.Settings.AssistantEndpoint != null)
+                    session.Link.AssistantEndpoint = () =>
+                    {
+                        var url = DWSIM.GlobalSettings.Settings.AssistantEndpoint(fs);
+                        var culture = DWSIM.GlobalSettings.Settings.CultureInfo ?? "en";
+                        return new Newtonsoft.Json.Linq.JObject { ["url"] = url, ["language"] = culture.Length >= 2 ? culture.Substring(0, 2).ToLowerInvariant() : "en" };
+                    };
                 session.Link.Start();
                 session.Window = ViewerLauncher.Start(session.Link, compatibilityRenderer, null, "", windowOptions ?? "");
                 session.Window.EnableRaisingEvents = true;

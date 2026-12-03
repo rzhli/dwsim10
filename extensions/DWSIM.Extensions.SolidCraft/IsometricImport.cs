@@ -310,6 +310,36 @@ namespace DWSIM.Extensions.SolidCraft
             return true;
         }
 
+        /// <summary>
+        /// The outside and inside diameters (inches) of a nominal size ("4", "1 1/2") in the pipe segment's table, for the
+        /// schedule given ("40", "STD", "80S"), or for STD when the size does not have it. The name is the row's own.
+        /// </summary>
+        public static bool PipeSize(string nps, string schedule, out double od, out double id, out string name)
+        {
+            od = id = 0; name = "";
+            var rows = PipeTable().Where(x => x.Nps == nps).ToList();
+            if (rows.Count == 0) return false;
+            var sch = (schedule ?? "").ToUpperInvariant().Replace("SCH", "").Replace(" ", "");
+            var row = rows.FirstOrDefault(x => sch.Length > 0 && (x.Name == sch || x.Schedule == sch || x.SSchedule == sch))
+                ?? rows.FirstOrDefault(x => x.Name == "STD") ?? rows[0];
+            od = row.Od; id = row.Id;
+            name = row.Name != "---" ? row.Name : "SCH " + (row.Schedule != "---" ? row.Schedule : row.SSchedule);
+            return true;
+        }
+
+        /// <summary>The schedules the pipe segment's table has for a nominal size, as <see cref="PipeSize"/> takes them.</summary>
+        public static List<string> Schedules(string nps)
+        {
+            var list = new List<string>();
+            foreach (var x in PipeTable().Where(x => x.Nps == nps))
+            {
+                // one name for each wall: the schedule number, else the stainless one, else STD, XS or XXS
+                var n = x.Schedule != "---" ? x.Schedule : x.SSchedule != "---" ? x.SSchedule : x.Name;
+                if (!string.IsNullOrEmpty(n) && n != "---" && !list.Contains(n)) list.Add(n);
+            }
+            return list;
+        }
+
         /// <summary>The nominal pipe size in inches as the pipe table writes it ("2", "1 1/2", "3/4"), from "2\"", "DN 50", "2 in", "1.5".</summary>
         public static string NominalSize(string size)
         {
@@ -377,10 +407,13 @@ namespace DWSIM.Extensions.SolidCraft
             }
             var material = Material(r.Material);
             var k = 1;
+            double azimuth = 0;
             for (var i = 0; i < r.Legs.Count; i++)
             {
                 var leg = r.Legs[i];
                 if (!leg.Include) continue;
+                // a vertical leg keeps the heading of the leg before it
+                if (Heading(leg.Direction, out var heading)) azimuth = heading;
                 if (leg.Length.HasValue && leg.Length.Value > 0)
                 {
                     var length = leg.Length.Value / 1000;
@@ -388,7 +421,7 @@ namespace DWSIM.Extensions.SolidCraft
                     list.Add(new PipeSection
                     {
                         Indice = k++, TipoSegmento = "Tubulaosimples", Quantidade = 1, Incrementos = Math.Max(5, Math.Min(50, (int)Math.Ceiling(length))),
-                        Material = material, Comprimento = length, Elevacao = rise, DE = de, DI = di,
+                        Material = material, Comprimento = length, Elevacao = rise, DE = de, DI = di, Azimuth = azimuth,
                     });
                 }
                 else issues.Add(new ImportIssue(ImportIssue.Levels.Error, "Leg " + (i + 1), "no length read; enter it"));
@@ -480,6 +513,10 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var s in sections) { s.Indice = k; pipe.Profile.Sections.Add(k++, s); }
             pipe.Profile.Status = PipeEditorStatus.OK;
             if (sections.Count > 0) { pipe.Profile.DefaultMaterial = sections[0].Material; }
+            // the route starts where the sheet puts it, so that the 2.5D view and the 3D model draw it there
+            pipe.Profile.StartX = r.StartE ?? 0;
+            pipe.Profile.StartY = r.StartN ?? 0;
+            pipe.Profile.StartZ = r.StartEl ?? 0;
             try { fs.UpdateInterface(); } catch (Exception) { }
             return obj;
         }
@@ -527,6 +564,23 @@ namespace DWSIM.Extensions.SolidCraft
         {
             var f = Files(text);
             return f.Count > 0 && f.All(File.Exists);
+        }
+
+        /// <summary>
+        /// The azimuth of a leg's direction on the sheet, degrees from east towards north (as the profile's sections keep
+        /// it): E 0, NE 45, N 90 and so on. False for a vertical leg or a direction that isn't a compass point.
+        /// </summary>
+        public static bool Heading(string direction, out double azimuth)
+        {
+            azimuth = 0;
+            var d = (direction ?? "").Trim().ToLowerInvariant().Replace("north", "n").Replace("south", "s").Replace("east", "e").Replace("west", "w");
+            if (d.Length == 0 || d == "up" || d == "down") return false;
+            double x = 0, y = 0;
+            if (d.Contains("n")) y = 1; if (d.Contains("s")) y = -1;
+            if (d.Contains("e")) x = 1; if (d.Contains("w")) x = -1;
+            if (x == 0 && y == 0) return false;
+            azimuth = (Math.Atan2(y, x) * 180 / Math.PI + 360) % 360;
+            return true;
         }
 
         /// <summary>

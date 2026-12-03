@@ -63,6 +63,12 @@ in the panel, which the window keeps between runs) shows the tags of every item,
 
 ## Editing the layout
 
+The window opens in simulation mode, where the layout is locked: a drag on an item moves the view
+as a drag on the ground does, the palette, the Place panel and the build bar of the site stay
+hidden, and the keys that move, build or delete only show a message. F3, or the mode button under
+the title, switches to edit mode and back. A field station and a screen of the control room stay in
+simulation mode. Everything below works in edit mode.
+
 Dragging an item moves it over the ground on a 0.5 m grid (Alt drags freely), the arrow keys nudge
 the selection 0.5 m (Shift: 0.1 m) along the plot plan axis closest to the screen direction,
 Page Up and Page Down raise and lower it, T and Shift+T turn it by a quarter turn, and the Place
@@ -70,10 +76,22 @@ panel takes exact coordinates and lines several items up. Each change goes to DW
 command and lands in the flowsheet's layout, the one the SolidCraft model reads. Ctrl+Z and Ctrl+Y
 undo and redo the changes made in the window, in a history that DWSIM keeps apart from the 2D one.
 
+The unit operations only give an item its first, approximate size. When an item is placed in the
+window for the first time, DWSIM keeps its size with the simulation (`size` command, flowsheet extra
+property `SolidCraftSizes`), so that later solves do not resize it. The Size rows of the Place panel
+(diameter and height for a vertical vessel, diameter and length for a horizontal one, length, width
+and height for the rest) stretch the item to the real equipment, and Size from flowsheet takes the
+size the unit operation gives now. The sizes do not flow back to the flowsheet, except when the
+unit operation was added in the window: a vessel then takes the diameter and length given there as
+its own dimensions, and a tank takes the volume.
+
 ## Building the flowsheet
 
 The palette on the left (P shows or hides it) lists the built-in equipment that has a body in the
-plant model; a click on one and then on the ground adds it there (Shift keeps the tool for more),
+plant model, with the icons and descriptions of the 2D palette, which DWSIM sends with the catalog.
+The search box above the list keeps the entries whose name, group or description has every word
+typed, and Enter adds the entry when only one is left. A click on an entry and then on the ground
+adds it there (Shift keeps the tool for more),
 and the 2D drawing gets the new icon next to the others. The Connect tool (C) shows the nozzles of
 every item, green for outlets, blue for inlets and grey for the ones in use: a click on a nozzle and
 then on a nozzle of another item joins them with a new material stream, and a click on the ground
@@ -102,12 +120,36 @@ A double click (or Enter) on an item asks DWSIM to open its editor in a floating
 above the 3D view: the cross-platform interface builds the same editor it docks, in a window of
 its own, and the Windows interface floats the object's editor form.
 
+When DWSIM has the DWSIM Assistant, a button under the mode button asks it about the selected item,
+or about the plant when nothing is selected, and Shift+Enter does the same. DWSIM opens the
+assistant's panel in its own window with a question about that item (or, if the item has an
+error, with the error), and the 3D window shows a note that the question went there. If DWSIM
+doesn't have the assistant, the button stays hidden.
+
+When DWSIM can start the assistant, the button and Shift+Enter ask it in a chat panel of the 3D
+window instead, so that the answer shows over the plant, in full screen and while you walk the
+plant too; F12 opens and closes the panel. The window asks DWSIM for the address of the
+assistant's server (DWSIM starts it if it isn't running, which takes seconds the first time) and
+talks to it over the same WebSocket as the assistant's page, with the conversation of the
+flowsheet. Each question carries a short note with the selection, so that the assistant answers
+about what you see. The panel shows the answer as it is written, the tools the assistant runs and
+their pictures, and Stop ends an answer. When the assistant wants to save a file, the panel asks
+first. "Open in DWSIM" asks about the selection in the DWSIM window, which suits a long answer, a
+report or a file. While you type in the panel, the keys don't move the view or the operator.
+
 `-- --selftest-item=<object name> --selftest-out=<folder>` runs a self-test of the editing once
 DWSIM has sent the scene: it drags the item 6 m along X, turns it, raises it twice and undoes the
 last step, with input events fed to the window itself, and saves a picture after each step (the
 first one with the mouse over the item). With `--selftest-item=build` it adds a cooler from the
 palette, gives it a feed and a product from its nozzles, renames it, deletes it and undoes that,
-and with `edit:<tag>` it double-clicks that item. DWSIM_VIEWER3D_SELFTEST and
+and with `edit:<tag>` it double-clicks that item. With `ask:<tag>` it asks the assistant about
+that item with Shift+Enter and about the plant with the button, and saves the button's text and
+place to `selftest_ask.json`. `chat:<tag>` needs a stand-in for the assistant's server on the
+address DWSIM gives: it asks about that item in the chat panel, saves a file after the panel's
+confirmation, and writes the panel's text and the centres of its rows at the scales 1 and 2 to
+`selftest_chat.json`. `chatlive:<tag>` does the same against the real assistant: it asks about
+the item, then asks the questions in DWSIM_VIEWER3D_SELFTEST_ASK (separated by `||`) one after the
+other, and writes the panel's text to `selftest_chatlive.json`. DWSIM_VIEWER3D_SELFTEST and
 DWSIM_VIEWER3D_SELFTEST_OUT ask for the same in a window that DWSIM starts itself.
 
 ## Surroundings
@@ -155,6 +197,239 @@ W steps through the weather and M turns the sound off and on.
 `--time=<hour> --weather=<name> --quality=<name> --style=<stylized|realistic> --brightness=<x> --mute` set them for
 one run (pictures, tests).
 The textures and sounds, all CC0, are listed in `assets/CREDITS.md`.
+
+## Point clouds
+
+A laser scan of the plant shows in the window as scenery to check the plant against. **Point
+cloud > Import...** in the Settings panel takes an E57, LAS, PTS, PTX, XYZ (also TXT, ASC, CSV)
+or PLY file. Scanner programs keep their own formats (RCP, LGS, LFD, FLS), so export E57 from
+them. DWSIM indexes the file once into an octree in `%LOCALAPPDATA%/DWSIM/Plant3DClouds` (the
+status line shows how far it is), and the flowsheet keeps only the path of the file and where the
+cloud sits in the plant, so the points never go into the simulation file. If the cache is missing
+when the flowsheet opens (another computer, a cleaned folder), DWSIM makes it again from the file.
+
+When the flowsheet has an imported plant model and the cloud falls over it in the same site
+coordinates, the cloud takes the model's turn and move, so that both land together. Otherwise the
+centre of the cloud's base goes to the origin of the plant, because site coordinates may be
+kilometres away from it. Import and Remove are steps of the window's undo.
+
+The window draws a cut through the octree (`scripts/point_cloud.gd`): it goes down the tree where
+the points of a node would show more than a pixel apart, until the points drawn reach the budget
+of the picture quality (2 million at Low, 5 million at Medium, 10 million at High). The nodes are
+read in a thread, and a node stands in for its children until they are loaded, so the cloud does
+not show holes while the view moves. The rows under Point cloud choose the cloud that Remove and
+**show** act on, what colours the points (the scan's colour, the intensity of the return, the
+height, or the class that Find plant gave each point), the size of a point, a cut below and above a height, and a clip box round the selected
+items, so that one floor or one unit is seen alone. A field station and a screen of the control
+room do not draw the cloud, because its cache is on DWSIM's computer.
+
+`--selftest-item=cloud` (with `--dwsim-scene=` naming a scene whose `clouds` give a cache folder)
+looks at the cloud from far and from near, in a parallel and in a perspective view, at each
+quality, in each colouring and with each cut, and writes what was drawn and the checks to
+`selftest_cloud.json`. `--measure=<s> --measure-zoom=0.08` prints the frame rate with the view
+close to the cloud, where the budget is full, together with the points drawn.
+
+### Measuring on a cloud
+
+**Measure** in the Point cloud rows opens a panel at the top right, and from then on a click of
+the left button on the cloud measures (Esc clears what was measured, and leaves when there is
+nothing to clear). The window only holds the points it draws, so it sends the ray of the click
+to DWSIM (`cloud.pick`), which looks in the cache at its full detail for the first place along
+the ray where at least three points lie within three pixels of it, and answers with the point
+(`cloud.picked`). The height cut and the clip box of the window count: a point they hide is not
+picked.
+
+- **Point:** the place and the elevation of a point.
+- **Distance:** two points give the distance, the distance on the plan and the height
+  difference.
+- **Angle:** three points give the angle at the second one.
+- **Pipe or shell:** a click on the side of a pipe or of a vessel fits a cylinder (`cloud.fit`,
+  answered by `cloud.fitted`). DWSIM estimates the normals of the points round the click, takes
+  the axis they are across and the circle through the click that most points lie on, refines the
+  cylinder by least squares, and then walks along the axis while the points go on. It goes past a
+  gap (a pipe that crosses in front) only when what comes after is as long as the gap. The panel
+  shows the outside diameter, the length, the lean and the error of the fit.
+- **Follow line:** the same click, and then DWSIM looks past each end of the straight run for
+  the next run of the same diameter whose axis meets this one, through the bends, until the
+  points end. The panel shows the length along the centre line and the number of bends.
+- **Plane** and **Sphere:** the floor, a wall or a plate, and a spherical tank or a head.
+
+A diameter within 3 mm or 2 % of a nominal size shows that size. When the diameter falls between
+two sizes, the panel says that the line is probably insulated and lists the pairs of size and
+usual insulation thickness that explain it; when you type the thickness in **Insulation**, the
+panel shows the bare pipe that is left.
+
+**Create** makes a unit operation from a fitted cylinder or sphere (`cloud.create`): a vessel
+takes the diameter and the length of the shell as its dimensions and lies down when the shell
+does, and the item stands where the scan has it. **Give to the selected object** gives the
+place and the size to an object the flowsheet has already; if that object came from the
+flowsheet, the 3D model takes the size and the unit operation keeps its own dimensions. The
+flowsheet keeps what was measured with the object (in the frame of the cloud's file), for the
+sizes to be checked against later. The 3D model turns an item by quarter turns, so a drum that
+lies askew is placed along the nearest one.
+
+The rows at the bottom of the panel move and turn the cloud picked in Settings (`cloud.place`),
+and **Put this height at zero**, after a point or a plane was measured, moves the cloud up or
+down so that the ground of the scan is the ground of the plant. Create, Give and Apply are steps
+of the window's undo.
+
+`--selftest-item=cloudmeasure` needs DWSIM on the other side with the synthetic yard of the
+tests (`PointCloudFitTests.Yard`) as the cloud: it clicks with the mouse for a point, a height
+difference and an angle, fits the shell of the vessel and makes a vessel from it, measures an 8"
+line and follows a 6" line through two bends, fits the ground, moves the cloud and undoes it, and
+writes the checks and the centres of the controls of each row of the panel (at 100% and at 150%)
+to `selftest_cloudmeasure.json`.
+
+### Finding the plant in a cloud
+
+**Find plant** in the Point cloud rows asks DWSIM to look for the plant in the picked cloud
+without a click (`cloud.extract`, in `PointCloud/CloudExtract.cs`). It runs in the background, the
+status line shows how far it is, and the same button cancels it while it runs. DWSIM works on the
+points of the cache thinned to 1.5 cm, in these steps:
+
+- **Ground:** the lowest points of each square metre that hold together make the ground, and a
+  plane is fitted to them.
+- **Walls and platforms:** planes are found by RANSAC. A wall or a sloping plane has to be at
+  least 4 m by 1 m, and a level one (a platform) at least 1.5 m by 1 m. The rim and the other
+  face of a platform go with it.
+- **Pipes, shells and spheres:** a cylinder or a sphere is fitted at each place where the surface
+  is round, on the cache at its full detail, as a click of Measure does. A cylinder is kept when
+  enough of its surface has points, the points face as its surface does, they go round it for
+  90 degrees without a break and they lie on it as closely as the noise lets them. These rules
+  keep out the cylinders that the corner of a saddle, the two rails of a ladder or the rim of a
+  platform would take.
+- **Lines:** the pipes (up to 0.35 m of radius) are joined into lines. Runs on one axis become
+  one, runs whose axes cross make a bend, and a run that ends in the middle of another makes a
+  tee. Each line gets its nominal diameter, with the insulation when the radius asks for it.
+- **Equipment:** the larger cylinders on one axis are a vessel, a column or a horizontal vessel,
+  and a large sphere is a spherical tank. A short wide pipe with a closed end is a small shell
+  (an exchanger, the motor of a pump). What is left is gathered by nearness: beside a shell it
+  is part of it, beside a line it is a fitting, and alone it is a body.
+
+DWSIM saves what it found beside the cache (`extraction.dwcloud`) and reads it as a plant model
+of plain solids that lies on the cloud, so the result opens in the **Review** of the plant model:
+the equipment found is matched with the flowsheet's objects by kind, size, place and the lines
+that join it, and you accept, assign, join, split or create objects there. The simulation is not
+changed until you do. A flowsheet holds one plant model, so the window asks before the result
+takes the place of an imported one. Find plant is one step of the window's undo.
+
+The extraction also writes the class of each point (`classes.bin` beside the cache). With
+**Cloud colour > Class** the ground shows brown, walls and platforms grey, pipes green, shells
+blue, spheres violet, bodies orange and fittings yellow, and what the extraction left shows dark
+grey, which is where to look for what it missed.
+
+On the synthetic scans of the tests (a yard, a flash plant and a distillation plant drawn from
+their flowsheets) the extraction finds 96 to 100% of the pipe length and every vessel and column,
+with less than 10% of what it finds not being there. It was not run on a real scan yet. Expect
+it to miss pipes thinner than three spacings of the points, pipes hidden behind others, and
+equipment that is not round (pumps, compressors, air coolers come out as bodies or are left).
+It does not tell a short column from a tall vessel, and thin round bars (handrails, posts) may
+come out as lines: take them out in the review.
+
+`--selftest-item=cloudextract` needs DWSIM on the other side with the same yard: it presses Find
+plant and cancels, presses it again, checks that the review opens with the vessel, the drum and
+the sphere, that the cloud is coloured by class, that the row of the button is aligned and fits
+the panel at 100% and at 150%, and that the undo takes the plant away, and writes the checks to
+`selftest_cloudextract.json`.
+
+### From the field to the simulation
+
+**Settings > Field data > To the simulation...** opens what Find plant found beside what the
+flowsheet has (`cloud.bridge`, in `PointCloud/CloudBridge.cs`). DWSIM only reads the simulation
+to fill the panel: an object changes when you press **Apply** or **Write**, and each of them is
+one step of the window's undo.
+
+- **Lines:** the lines of the extraction whose free ends meet are joined into one line of the
+  field. When the scan missed a stretch (up to 15 m), two ends with the same pipe are still
+  joined if they face each other on one axis or point at the same corner, and the panel says how
+  many metres were not seen. An end that stops within 1 m of a piece of equipment, or that
+  points at one within 1.5 m, is taken as reaching it.
+- **Hydraulic profile:** each leg of the line becomes a straight section of a Pipe Segment with
+  its length, its rise and its direction in plan. A change of direction above 22.5 degrees adds
+  an elbow (45 degrees up to 60, 90 degrees above that), a change of pipe adds a reducer or an
+  expansion, and the tees of the line are added after the first leg.
+- **Schedule:** a scan only sees the outside of the pipe. DWSIM reads the nominal size from the
+  measured diameter and takes the wall from the schedule you choose (40 at first) in the pipe
+  table of the Pipe Segment. When the measure does not fit a bare pipe, DWSIM reads it as a pipe
+  with insulation and says which; tick **known** and give the thickness when it is another. The
+  thickness is kept with the line in the flowsheet.
+- **Goes to:** when the two ends of the line reach equipment that the review gave to flowsheet
+  objects, and the flowsheet joins the same two objects by a stream or by a Pipe Segment between
+  two streams, that object comes first and the flow takes the way of the flowsheet. A Pipe
+  Segment takes the profile in the place of its sections and keeps the material and the
+  roughness of its first straight section. A stream gets a new Pipe Segment in its place: the
+  stream feeds it, and a new stream goes on to where the stream went. You can also pick another
+  Pipe Segment, or select a stream or a Pipe Segment in the window. The item of the Pipe Segment
+  then stands where the scan has the line.
+- **Equipment:** for each object that a piece of equipment of the scan stands for (accepted in
+  the review, or made from a fitted shape in Measure) the table shows the diameter, the length,
+  the orientation and the elevation of the simulation and of the field, with the field value in
+  red when the two differ by more than 2% or 2 cm. Tick what the object takes and press
+  **Write**: a separator vessel takes the diameter, the length and the orientation, and a tank
+  takes the volume they give. The other objects do not keep a shell in the simulation, so their
+  table is only to be read, and the elevation is always only read.
+
+The valves, the flanges and the supports on a line are not told apart by the extraction, so they
+are not in the profile: the panel says how many such fittings the line has, and you add the
+valves in the editor of the Pipe Segment. Solve the flowsheet after an Apply to see the pressure
+drop. In the test of this bridge, a Pipe Segment of 30 m of 4 inch pipe with four elbows, drawn
+as a synthetic scan and extracted, gives back the pressure drop of the original within 0.2%.
+
+`--selftest-item=cloudbridge` needs DWSIM on the other side with two drums joined by a Pipe
+Segment, the cloud of that plant, its extraction and the two drums given to their objects: it
+opens the panel, checks the line and the table, changes the schedule, applies the profile,
+writes a diameter, undoes both, checks that the rows of the panel are aligned at 100% and at
+150%, and writes the checks to `selftest_cloudbridge.json`.
+
+### An existing plant against its scan
+
+**Settings > Field data > Existing plant...** opens the checks of a plant that is already built
+against its point cloud (`PointCloud/CloudCheck.cs`). The simulation is not changed by any of them.
+
+- **Hidden volumes:** when a part of the cloud is not there any more (it was demolished) or stands
+  in the way, put the clip box round it and press **Hide the clip box**. The flowsheet keeps the
+  box with the cloud (`cloud.hide`), in the frame of the cloud's file, so that it stays on the
+  same points when the cloud is moved. The points of a hidden volume are left out of the
+  drawing, of the clicks, of the clash list and of the deviation map. **Restore** shows a volume
+  again (`cloud.restore`). A cloud takes up to 16 hidden volumes, and hiding or restoring one is
+  one step of the window's undo.
+- **Deviation map:** **Compare** asks DWSIM for the distance of every point of the cloud to the
+  solids of the equipment and the lines of the flowsheet, or to the triangles of the plant model
+  when the flowsheet has one that did not come from the cloud (`cloud.deviation`). DWSIM writes
+  one byte for each point beside the cache of the cloud (`deviation.bin`), and the window then
+  colours the cloud by it (**Cloud colour > Deviation**): blue on the reference, red at the
+  range you gave, and grey beyond it. The panel says how many points are within the range, their
+  average distance and the distance 95 % of them stay under. Because the distance does not have
+  a sign, a point inside a solid shows the same colour as one that far outside it.
+- **Clashes:** **Check clashes** tests the new objects of the flowsheet against the clouds on
+  show (`cloud.clash`). An object is new when the scan did not see it: it did not take a piece
+  of the extraction in the review, a fit, or a line of the field. A line is new when it starts
+  or ends at a new piece of equipment. DWSIM counts the points of the cloud that lie deeper than
+  the tolerance under the surface of each object, so that a support on the ground or a nozzle on
+  a shell is not a clash, and the list has the objects with at least 8 such points. A click on a
+  row takes the view to the middle of those points.
+- **Scanner positions:** when the file of the cloud says where the scanner stood (an E57 with the
+  pose of each scan, a PTX), **Go** takes the view to that place and **Walk** starts the field
+  operator from it, so that the plant is seen as the scan saw it.
+
+The self-test item `cloudcheck` runs the window against a flowsheet with a drum the scan did not
+see, put across a line of the cloud. It goes to a place of the scanner, lists the clash, hides
+the stretch of the line and checks again, writes and clears the deviation map, starts the field
+operator from the scanner, checks that the rows of the panel are aligned at 100% and at 150%,
+and writes the checks to `selftest_cloudcheck.json`.
+
+### Point clouds from scripts and from the assistant
+
+`Plant3D.Clouds` in the Fluent API (`Viewer3D/Fluent/Plant3DCloud.cs`, described in
+`engine/DWSIM.FluentAPI/docs/api/plant-3d.md`) sends the same messages as the panels above and
+waits for the answers, so a script imports a cloud, measures, finds the plant and checks an existing
+plant without the window. `WriteSynthetic` writes a scan of the plant of a flowsheet, which is how
+the cloud of the installed sample "DWSIM 3D - Existing Plant against a Point Cloud" was made. The
+AI Assistant reaches the clouds through the routes of `Assistant/Plant3DRoutes.Clouds.cs`
+(`clouds`, `cloud_import`, `cloud_measure`, `cloud_extract`, `cloud_field`, `cloud_clashes` and
+`cloud_deviation`). These routes read the clouds and do not write to the flowsheet, and an import,
+an extraction or a deviation map that takes longer than 40 s goes on in the background while
+`clouds` follows it.
 
 ## A living plant
 

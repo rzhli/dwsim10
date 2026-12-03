@@ -90,6 +90,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                 case ".dwf":
                 case ".dwfx": return DwfReader.Read(path);
                 case ".ifc": return IfcReader.Read(path);
+                // what an extraction found in a point cloud, as plain solids
+                case PointCloud.CloudExtraction.Extension: return PointCloud.CloudExtraction.Load(path).ToModel(path);
                 case ".step":
                 case ".stp":
                 case ".igs":
@@ -397,7 +399,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             return ReadIndex(result) ? result : null;
         }
 
-        static string Relative(string flowsheetPath, string target)
+        internal static string Relative(string flowsheetPath, string target)
         {
             if (string.IsNullOrWhiteSpace(flowsheetPath)) return null;
             try

@@ -191,6 +191,19 @@ func restyle() -> void:
 		person.visible = shown
 
 
+## Puts the operator at a place of the plant, on the ground there: where a scanner stood, to see
+## the plant as the scan saw it. Enters the field when the operator is not in it.
+func stand_at(at: Vector3) -> void:
+	if not active:
+		enter()
+	if body == null:
+		return
+	at.y = SiteObjects.ground_at(at.x, at.z)
+	body.global_position = at
+	_start_walk(at)
+	_follow()
+
+
 ## Out of the door of a control room, or in front of the plant when there is none.
 func _place_at_door() -> void:
 	var b: AABB = main._bounds()
@@ -470,8 +483,8 @@ func _physics_process(delta: float) -> void:
 	var f := (1.0 if _down([KEY_W, KEY_UP]) else 0.0) - (1.0 if _down([KEY_S, KEY_DOWN]) else 0.0)
 	var s := (1.0 if _down([KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if _down([KEY_A, KEY_LEFT]) else 0.0)
 	var move := forward * f + right * s
-	if ops.busy() or radio.is_open() or ppe.is_open():
-		# the hands are on a valve, the eyes on a dial or the radio: the feet stay
+	if ops.busy() or radio.is_open() or ppe.is_open() or main.assistant_chat != null and main.assistant_chat.typing():
+		# the hands are on a valve, the eyes on a dial, the radio or the chat: the feet stay
 		move = Vector3.ZERO
 	var running := _down([KEY_SHIFT])
 	if move.length() > 0.01:

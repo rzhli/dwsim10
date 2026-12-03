@@ -58,6 +58,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string LayoutReset = "layout.reset";
 
         /// <summary>
+        /// {items: [{id, l, w, h} or {id, flowsheet: true}]}: the sizes of items in the 3D model (mm, in
+        /// the item's own frame: length along X, width along Y, height of the top), kept with the
+        /// simulation; flowsheet takes the size the unit operation gives now. Only a unit operation
+        /// added in the window takes the sizes as its dimensions. The item's "size" in the scene
+        /// carries {kind (v, h, box), l, w, h, l0, w0, h0 (the unit operation's), kept}.
+        /// </summary>
+        public const string Size = "size";
+
+        /// <summary>
         /// {objectType, tag, x, y, z, rot}, or {external, ...} for a unit operation of an extension
         /// (its key in the palette): a new object, placed in 3D; DWSIM answers <see cref="Added"/>.
         /// </summary>
@@ -81,6 +90,26 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>{id}: opens the object's editor in a floating window of DWSIM.</summary>
         public const string Edit = "edit";
+
+        /// <summary>
+        /// {id, text}: asks the DWSIM Assistant about an object of the plant, or about the plant when
+        /// "id" is empty, with the question in "text" (empty for the usual one). DWSIM opens the
+        /// assistant's panel with the question. The welcome says in "assistant" whether DWSIM has it.
+        /// </summary>
+        public const string Ask = "ask";
+
+        /// <summary>
+        /// {}: asks DWSIM for the address of the DWSIM Assistant's chat, to talk to it from the 3D
+        /// window. DWSIM starts the assistant when it isn't running yet, which takes seconds, and answers
+        /// with <see cref="AssistantEndpoint"/>. The welcome says in "assistant_chat" whether it can.
+        /// </summary>
+        public const string AssistantConnect = "assistant.connect";
+
+        /// <summary>
+        /// DWSIM to the window: {url, language} of the assistant's chat (a ws:// URL on this computer
+        /// with the session's token, and the language of DWSIM's interface), or {error}.
+        /// </summary>
+        public const string AssistantEndpoint = "assistant.endpoint";
 
         /// <summary>
         /// {kind, x, y, z, rot, variant, scale} for a point object of the site, {kind, points: [[x, y], ...]}
@@ -259,7 +288,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>
         /// The window to DWSIM, no answer: what the user does in it, sent when it changes
-        /// {focused, view, mode (view, field, build, flyby), selected (ids), hour, weather, effect, builder_tool}.
+        /// {focused, view, mode (view, field, build, flyby), selected (ids), hour, weather, effect, builder_tool,
+        /// editing (true in edit mode; the window opens in simulation mode, with the layout locked)}.
         /// </summary>
         public const string UiState = "ui.state";
 
@@ -382,6 +412,138 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>{state: importing, done or failed, message}: how an import of a 3D model of the plant goes.</summary>
         public const string ModelStatus = "model.status";
+
+        /// <summary>
+        /// {path}: adds a point cloud (E57, LAS, PTS, PTX, XYZ, a PLY of points) to the flowsheet as
+        /// the scenery the plant is checked against. DWSIM indexes the file in the background (its
+        /// cache is made once for each file), answers at once and tells how it goes with
+        /// <see cref="CloudStatus"/>. The flowsheet keeps the path of the file and never its points.
+        /// </summary>
+        public const string CloudImport = "cloud.import";
+
+        /// <summary>{id}: takes a point cloud out of the flowsheet; its file and its cache stay.</summary>
+        public const string CloudRemove = "cloud.remove";
+
+        /// <summary>{id, hidden}: hides or shows a point cloud; the flowsheet keeps the choice.</summary>
+        public const string CloudShow = "cloud.show";
+
+        /// <summary>
+        /// {state: importing, done or failed, message, progress}: how the indexing of a point cloud
+        /// goes; progress (0 to 1) is there while it runs. The extraction (<see cref="CloudExtract"/>)
+        /// tells of itself the same way, with the states extracting, extracted, failed and cancelled,
+        /// and the deviation map (<see cref="CloudDeviation"/>) with comparing, compared and failed.
+        /// </summary>
+        public const string CloudStatus = "cloud.status";
+
+        /// <summary>
+        /// {origin, dir, width, widening, low, high, clip, ref}: the point of the clouds under a
+        /// click, from the ray of the view (metres, in the frame of the plant, Z up). DWSIM looks
+        /// in the cache at its full detail and answers with <see cref="CloudPicked"/>.
+        /// </summary>
+        public const string CloudPick = "cloud.pick";
+
+        /// <summary>{ref, id, point}: the answer to <see cref="CloudPick"/>; the point is null when the click misses the clouds.</summary>
+        public const string CloudPicked = "cloud.picked";
+
+        /// <summary>
+        /// {id, kind, point, ref}: fits a shape to the points round a point of a cloud; kind is
+        /// cylinder (a pipe or a shell), line (a pipe followed through its bends), plane or
+        /// sphere. The answer is <see cref="CloudFitted"/>.
+        /// </summary>
+        public const string CloudFit = "cloud.fit";
+
+        /// <summary>{ref, ok, kind, ...}: the fitted shape (see PointCloud.CloudMeasure.Fit), or ok false with a message.</summary>
+        public const string CloudFitted = "cloud.fitted";
+
+        /// <summary>
+        /// {fit, objectType, tag} or {fit, id}: makes a unit operation from a fitted cylinder or
+        /// sphere, or gives an object of the flowsheet the place and the size of the fit. The
+        /// answer is <see cref="CloudCreated"/>. One step of the window's undo.
+        /// </summary>
+        public const string CloudCreate = "cloud.create";
+
+        /// <summary>{id, tag, created, text}: the object that took a fit.</summary>
+        public const string CloudCreated = "cloud.created";
+
+        /// <summary>
+        /// {id, replace} or {cancel: true}: finds the plant in a point cloud without a click (the
+        /// ground, walls and platforms, pipes joined into lines, shells, spheres and the bodies
+        /// that are left) and hands the result to the review of the plant model, where the user
+        /// accepts what each piece of equipment stands for. It runs in the background and tells
+        /// how it goes with <see cref="CloudStatus"/> (state extracting, then extracted, failed or
+        /// cancelled). The result takes the place of the flowsheet's plant model: when the
+        /// flowsheet has one that did not come from a cloud, replace has to be true. The
+        /// simulation is not changed. One step of the window's undo.
+        /// </summary>
+        public const string CloudExtract = "cloud.extract";
+
+        /// <summary>
+        /// {id, schedule}: asks what the extraction of a point cloud says to the simulation. The
+        /// answer is <see cref="CloudBridged"/>. The simulation is not changed.
+        /// </summary>
+        public const string CloudBridge = "cloud.bridge";
+
+        /// <summary>
+        /// {id, lines, equipment, pipes}: the lines of the field, each with its hydraulic profile
+        /// (length, rise, pipe, elbows, tees, notes), the Pipe Segment or the stream it would go to
+        /// when the flowsheet joins the same two pieces of equipment, and what that Pipe Segment has
+        /// now; the table "simulation and field" of each piece of equipment (rows with name, unit,
+        /// simulation, field, writable, differs); and the Pipe Segments of the flowsheet.
+        /// </summary>
+        public const string CloudBridged = "cloud.bridged";
+
+        /// <summary>
+        /// {id, line, target, schedule, nominal, insulation, reversed, tees}: writes the profile of
+        /// a line of the field to a Pipe Segment, or to a new one put in the place of a stream. The
+        /// scan only gives the outside diameter, so the schedule comes from the user. The answer is
+        /// <see cref="CloudApplied"/>. One step of the window's undo.
+        /// </summary>
+        public const string CloudLineApply = "cloud.line.apply";
+
+        /// <summary>
+        /// {id, object, accept}: writes to an object the field values of the quantities named in
+        /// accept (diameter, length, orientation). The answer is <see cref="CloudApplied"/>. One
+        /// step of the window's undo.
+        /// </summary>
+        public const string CloudAccept = "cloud.accept";
+
+        /// <summary>{id, tag, created, text}: the object that took a profile or the sizes of the field.</summary>
+        public const string CloudApplied = "cloud.applied";
+
+        /// <summary>{id, off, rot}: moves and turns a point cloud in the plant (metres and degrees).</summary>
+        public const string CloudPlace = "cloud.place";
+
+        /// <summary>
+        /// {id, box, name}: hides the points of a cloud inside a box of the plant (its two corners,
+        /// six lengths in metres, Z up): what was demolished, or what is in the way. The flowsheet
+        /// keeps the box with the cloud, and the clicks, the clash list and the deviation map
+        /// leave those points out. One step of the window's undo.
+        /// </summary>
+        public const string CloudHide = "cloud.hide";
+
+        /// <summary>{id, index}: shows the points of a hidden volume of a cloud again, or of all of them without index. One step of the window's undo.</summary>
+        public const string CloudRestore = "cloud.restore";
+
+        /// <summary>
+        /// {id, tolerance, objects, ref}: looks for the objects of the flowsheet that have points of
+        /// the clouds inside them. Without objects (names) the new ones are tested: the equipment
+        /// the scan did not see, and the lines that start or end at one of them. A point counts when
+        /// it lies deeper than the tolerance (metres) under the surface. The answer is
+        /// <see cref="CloudClashes"/>. The simulation is not changed.
+        /// </summary>
+        public const string CloudClash = "cloud.clash";
+
+        /// <summary>{ref, ok, tolerance, tested, text, items}: the clashes, each with id, tag, line, points, depth and at (the middle of its points, in the plant).</summary>
+        public const string CloudClashes = "cloud.clashes";
+
+        /// <summary>
+        /// {id, range, against} or {id, clear: true}: writes the deviation map of a cloud, which is
+        /// the distance of each point to the equipment and the lines of the flowsheet (against:
+        /// flowsheet) or to the plant model (against: model), up to the range in metres; the window
+        /// colours the cloud by it. It runs in the background and tells how it goes with
+        /// <see cref="CloudStatus"/> (state comparing, then compared or failed).
+        /// </summary>
+        public const string CloudDeviation = "cloud.deviation";
 
         /// <summary>The command went through.</summary>
         public const string Ack = "ack";

@@ -286,6 +286,15 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>Lines that belong to the item (a column's overhead line), in local coordinates.</summary>
         public List<PipeRun> InternalPipes = new List<PipeRun>();
 
+        /// <summary>
+        /// The item is drawn along a real route (a pipe segment along its hydraulic profile): its geometry comes from
+        /// the profile, so the 3D window can't stretch it to another size.
+        /// </summary>
+        public bool Routed;
+
+        /// <summary>Where the inlet and outlet lines join an item that sets its own nozzles (item frame); null to place them on the envelope.</summary>
+        public ItemPort Inlet, Outlet;
+
         /// <summary>A point node (a recycle block) has no solids: lines only pass through it.</summary>
         public bool Visible => Parts.Count > 0;
 
@@ -307,6 +316,16 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>A transmitter or an indicator: placed at its measuring point on every export.</summary>
         public bool IsInstrument;
+
+        /// <summary>
+        /// The size the unit operation gives the item (see <see cref="ItemSize"/>: length, width and
+        /// height of the envelope in the item's own frame, mm), before a size kept in the 3D window
+        /// replaces it; zero when the item cannot be sized (a point node).
+        /// </summary>
+        public Vec3 NaturalSize;
+
+        /// <summary>The item has the size kept in the 3D window (<see cref="PlantSizes"/>) instead of the unit operation's.</summary>
+        public bool SizeKept;
 
         /// <summary>
         /// Turns the item about its origin by quarter turns: parts, the column's own lines and the
@@ -337,7 +356,11 @@ namespace DWSIM.Extensions.SolidCraft
                 }
             }
             foreach (var run in InternalPipes)
+            {
                 for (var i = 0; i < run.Path.Count; i++) run.Path[i] = run.Path[i].TurnedZ(Rotation);
+                for (var i = 0; i < run.Flanges.Count; i++)
+                    run.Flanges[i] = Tuple.Create(run.Flanges[i].Item1.TurnedZ(Rotation), run.Flanges[i].Item2.TurnedZ(Rotation));
+            }
             if (odd)
             {
                 var fx = FootprintX;

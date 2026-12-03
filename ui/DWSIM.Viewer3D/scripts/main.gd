@@ -10,11 +10,16 @@ extends Node3D
 
 const _ModelConvert = preload("res://scripts/model_convert.gd")
 const _PlantModel = preload("res://scripts/plant_model.gd")
+const _PointCloud = preload("res://scripts/point_cloud.gd")
+const _CloudTools = preload("res://scripts/cloud_tools.gd")
+const _CloudBridge = preload("res://scripts/cloud_bridge.gd")
+const _CloudCheck = preload("res://scripts/cloud_check.gd")
 const _FieldFiles = preload("res://scripts/field_files.gd")
 const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
 const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
+const _AssistantChat = preload("res://scripts/assistant_chat.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
 const _LiveView = preload("res://scripts/live.gd")
@@ -35,17 +40,21 @@ const SHORTCUTS := [
 	["I", "Insulation"],
 	["R", "Pipe rack"],
 	["G", "Grid"],
+	["F3", "Edit mode on / off (for P to U below)"],
 	["P", "Equipment palette"],
 	["C", "Connect nozzles"],
 	["Del", "Delete the selection"],
 	["Drag", "Move on a 0.5 m grid (Alt: free)"],
 	["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
-	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
-	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["PgUp / PgDn", "Raise / lower 0.5 m"],
 	["T / Shift+T", "Turn the selection"],
 	["Ctrl+Z / Y", "Undo / redo"],
+	["U", "Build bar of the site"],
+	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
+	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
 	["Double click", "Open the editor (Enter too)"],
+	["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
+	["F12", "Chat with the DWSIM Assistant in this window"],
 	["Shift+F", "Frame the selection"],
 	["A", "Animation on / off"],
 	["V", "Values on the plant"],
@@ -54,7 +63,6 @@ const SHORTCUTS := [
 	["F2", "Walk the plant (field operator)"],
 	["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
 	["O", "The site around the plant"],
-	["U", "Build bar of the site"],
 	["K", "Rounds and maintenance log"],
 	["N", "Noon / night"],
 	["W", "Next weather"],
@@ -82,6 +90,15 @@ var _terrain_sent := ""
 var title_panel: PanelContainer
 var _pending_select := ""
 var animate := true
+## The window opens in simulation mode, where the layout is locked: a drag on an item moves the view,
+## and the keys that move, build or delete do nothing. Edit mode (F3, or the mode button under the
+## title) unlocks them, so that the equipment does not move by accident.
+var edit_mode := false
+var mode_button: Button
+## The button that asks the DWSIM Assistant about the selection; it shows when DWSIM has the
+## assistant (the welcome says so) and the window is the one DWSIM opened.
+var ask_button: Button
+var assistant_available := false
 var surroundings: PlantEnvironment
 var life: PlantLife
 ## the gauges, machines and twin labels that follow the running plant (live.gd)
@@ -112,6 +129,13 @@ var world_env: Environment
 var world: Node3D
 ## The 3D model of the plant DWSIM imported, drawn under the equipment (plant_model.gd).
 var plant_model: Node3D
+var point_cloud: Node3D
+## The measuring on the point clouds (cloud_tools.gd).
+var cloud_tools: Node3D
+## What a point cloud says to the simulation: the lines and the sizes of the field (cloud_bridge.gd).
+var cloud_bridge: Node3D
+## An existing plant against its scan: hidden volumes, deviation map, clashes and scanner places (cloud_check.gd).
+var cloud_check: Node3D
 ## The files a field station fetches from DWSIM's computer (field_files.gd).
 var files: Node
 ## The row of the environment panel that starts the field station (field_station.gd).
@@ -124,6 +148,8 @@ var field_readings := {}
 var field_info := {}
 ## The field operator walking the plant (field_mode.gd).
 var field_mode: Node3D
+## The chat with the DWSIM Assistant inside the window (assistant_chat.gd).
+var assistant_chat: Node
 ## The panel of the layout editor (select, connect, delete), hidden in a field station.
 var edit_panel: PanelContainer
 var _field_on_scene := false
@@ -180,6 +206,23 @@ var _press_at := Vector2.ZERO
 var _fitted := false
 
 
+## The font of the labels in the 3D scene (tags, signs, bubbles, the view cube): the default font
+## drawn from a signed distance field, so that it stays sharp at any distance and angle. The panels
+## keep the default font rasterised with hinting at their size, which reads sharper there.
+var _label_font: FontFile
+
+
+func _enter_tree() -> void:
+	var base := ThemeDB.fallback_font as FontFile
+	if base != null:
+		_label_font = base.duplicate() as FontFile
+		_label_font.multichannel_signed_distance_field = true
+	# every 3D label, whichever script makes it, takes that font unless it has one of its own
+	get_tree().node_added.connect(func(n: Node):
+		if n is Label3D and (n as Label3D).font == null and _label_font != null:
+			(n as Label3D).font = _label_font)
+
+
 ## The scale of the panels, cards and labels: the screen's DPI over 96 on Windows and Linux X11, the
 ## scale the system gives on macOS and Wayland, in steps of 0.25 between 1 and 4, so that they read at
 ## the size the other programs have. --ui-scale=<x> sets it by hand. The 3D view keeps the full
@@ -192,6 +235,9 @@ func _apply_ui_scale() -> void:
 		elif arg.begins_with("--capture-dir=") or arg.begins_with("--selftest-item="):
 			# offline pictures and the self-tests, which click at panel positions, keep the scale 1
 			return
+	if OS.get_environment("DWSIM_VIEWER3D_SELFTEST") != "":
+		# the self-tests DWSIM starts (they come in the environment) keep the scale 1 too
+		return
 	if f <= 0.0:
 		var screen := get_window().current_screen
 		f = DisplayServer.screen_get_scale(screen)
@@ -251,6 +297,7 @@ func _ready() -> void:
 	_glass(env_panel)
 	env_panel.name = "environment_panel"
 	plant_model.add_rows(env_panel.get_child(0) as GridContainer, self)
+	point_cloud.add_rows(env_panel.get_child(0) as GridContainer, self)
 	field_station = _FieldStation.new()
 	field_station.name = "field_station"
 	add_child(field_station)
@@ -261,6 +308,18 @@ func _ready() -> void:
 	_glass(review_panel, 0.0)
 	review_panel.name = "review_panel"
 	hud.add_child(review_panel)
+	var measure_panel: PanelContainer = cloud_tools.build_panel(_panel_style())
+	_glass(measure_panel, 0.0)
+	measure_panel.name = "measure_panel"
+	hud.add_child(measure_panel)
+	var bridge_panel: PanelContainer = cloud_bridge.build_panel(_panel_style())
+	_glass(bridge_panel, 0.0)
+	bridge_panel.name = "bridge_panel"
+	hud.add_child(bridge_panel)
+	var check_panel: PanelContainer = cloud_check.build_panel(_panel_style())
+	_glass(check_panel, 0.0)
+	check_panel.name = "check_panel"
+	hud.add_child(check_panel)
 	crew = PlantCrew.new(self)
 	add_child(crew)
 	maintenance = PlantMaintenance.new(self)
@@ -298,6 +357,10 @@ func _ready() -> void:
 	field_mode.name = "field_mode"
 	world.add_child(field_mode)
 	field_mode.build_hint(hud)
+	assistant_chat = _AssistantChat.new(self)
+	assistant_chat.name = "assistant_chat_link"
+	add_child(assistant_chat)
+	assistant_chat.build_ui(hud)
 	link = DwsimLink.new()
 	add_child(link)
 	link.message_received.connect(_on_message)
@@ -306,6 +369,8 @@ func _ready() -> void:
 	files.main = self
 	files.name = "field_files"
 	add_child(files)
+	# the window opens in simulation mode: the palette and the Place panel wait for edit mode
+	set_edit_mode(false)
 	SiteObjects.resolve = _resolve_prop
 	# a field station: the panel to connect to DWSIM's computer, when the command line does not do it
 	if OS.get_cmdline_user_args().has("--field") or OS.get_cmdline_user_args().has("--view") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
@@ -438,6 +503,23 @@ func _build_world() -> void:
 	plant_model.name = "plant_model"
 	world.add_child(plant_model)
 	plant_model.loaded.connect(_on_model_loaded)
+	point_cloud = _PointCloud.new()
+	point_cloud.name = "point_cloud"
+	point_cloud.main = self
+	world.add_child(point_cloud)
+	point_cloud.loaded.connect(_on_cloud_loaded)
+	cloud_tools = _CloudTools.new()
+	cloud_tools.name = "cloud_tools"
+	cloud_tools.main = self
+	world.add_child(cloud_tools)
+	cloud_bridge = _CloudBridge.new()
+	cloud_bridge.name = "cloud_bridge"
+	cloud_bridge.main = self
+	world.add_child(cloud_bridge)
+	cloud_check = _CloudCheck.new()
+	cloud_check.name = "cloud_check"
+	cloud_check.main = self
+	world.add_child(cloud_check)
 	model_review = _ModelReview.new()
 	model_review.name = "model_review"
 	model_review.main = self
@@ -500,6 +582,8 @@ func _corners() -> PackedVector3Array:
 			var b: AABB = mi.global_transform * mi.get_aabb()
 			for i in 8:
 				pts.append(b.get_endpoint(i))
+	if point_cloud != null:
+		pts.append_array(point_cloud.corners())
 	if pts.is_empty():
 		var b := _bounds()
 		for i in 8:
@@ -533,9 +617,35 @@ func _bounds() -> AABB:
 				first = false
 			else:
 				box = box.merge(b)
+	if point_cloud != null:
+		for p in point_cloud.corners():
+			if first:
+				box = AABB(p, Vector3.ZERO)
+				first = false
+			else:
+				box = box.expand(p)
 	if first:
 		box = AABB(Vector3(-10, 0, -10), Vector3(20, 5, 20))
 	return box
+
+
+## The box that cuts the point clouds on the ground: round the selected items with 2 m to spare,
+## or round the middle of the view (half of what it shows) when nothing is selected.
+func cloud_clip_box() -> AABB:
+	var box := AABB()
+	var first := true
+	for id in selected:
+		if not entries.has(id):
+			continue
+		var b := _node_bounds(entries[id]["node"])
+		if b.size == Vector3.ZERO:
+			continue
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		var half := rig.view_size * 0.25
+		return AABB(rig.target - Vector3(half, 0, half), Vector3(half * 2.0, 0, half * 2.0))
+	return box.grow(2.0)
 
 
 # --- scene from DWSIM ------------------------------------------------------------------------
@@ -555,11 +665,15 @@ func _on_message(m: Dictionary) -> void:
 					edit_panel.visible = false
 				# the keys of the layout editor do not apply here (F1 still shows the card)
 				card.visible = false
+				set_edit_mode(false)
 				_field_on_scene = true
 			if link.role == "window":
 				# the station and the screens may be running already (DWSIM keeps them when the window closes)
 				link.send({"type": "station.status"})
 				link.send({"type": "view.status"})
+			assistant_available = bool(m.get("assistant", false)) and link.role == "window"
+			assistant_chat.available = bool(m.get("assistant_chat", false)) and link.role == "window"
+			_update_ask_button()
 			scene_name = str(m.get("name", ""))
 			scene_file = str(m.get("file", ""))
 			tools.set_palette(m.get("palette", []))
@@ -601,6 +715,11 @@ func _on_message(m: Dictionary) -> void:
 			_camera_from_link(m)
 		"env":
 			_env_from_link(m)
+		"assistant.endpoint":
+			assistant_chat.on_endpoint(m)
+		"ack":
+			if str(m.get("for", "")) == "ask":
+				_show_toast("The DWSIM Assistant opened in the DWSIM window with your question.")
 		"added":
 			# what the build bar builds is not selected: the tool stays for the next one
 			if str(m.get("for", "")) != "site.add":
@@ -632,6 +751,20 @@ func _on_message(m: Dictionary) -> void:
 				field_mode.ppe.receive_safety(m)
 		"model.status":
 			plant_model.on_status(m)
+		"cloud.status":
+			point_cloud.on_status(m)
+		"cloud.picked":
+			cloud_tools.on_picked(m)
+		"cloud.fitted":
+			cloud_tools.on_fitted(m)
+		"cloud.created":
+			cloud_tools.on_created(m)
+		"cloud.bridged":
+			cloud_bridge.on_bridged(m)
+		"cloud.applied":
+			cloud_bridge.on_applied(m)
+		"cloud.clashes":
+			cloud_check.on_clashes(m)
 		"site.catalog":
 			site_builder.set_catalog(m.get("site", []))
 			_rebuild_user_props()
@@ -647,6 +780,7 @@ func _on_message(m: Dictionary) -> void:
 				link.send({"type": "site.adopt", "items": props.auto_items()})
 		"site.bar":
 			# window-only, from a messages file of the offline mode: the build bar open on a category
+			set_edit_mode(true)
 			site_builder.open()
 			site_builder._open_category(str(m.get("category", "Buildings")))
 		"review.open":
@@ -840,6 +974,7 @@ func _load_scene(scene: Dictionary) -> void:
 	_set_lines(scene.get("lines", []))
 	_set_rack(scene.get("rack", null))
 	plant_model.set_info(scene.get("model"))
+	point_cloud.set_info(scene.get("clouds"))
 	field_info = scene.get("field") if scene.get("field") is Dictionary else {}
 	warnings = scene.get("warnings", [])
 	terrain.rebuild_all()
@@ -880,6 +1015,8 @@ func _apply_delta(m: Dictionary) -> void:
 		_set_rack(m["rack"])
 	if m.has("model"):
 		plant_model.set_info(m["model"])
+	if m.has("clouds"):
+		point_cloud.set_info(m["clouds"])
 	if m.has("name"):
 		scene_name = str(m["name"])
 	if m.has("file"):
@@ -948,6 +1085,22 @@ func _on_model_loaded() -> void:
 	_fit_ground()
 	if plant_model.has_model() and _model_fitted != plant_model.glb:
 		_model_fitted = plant_model.glb
+		rig.fit_points(_corners(), _aspect())
+	_update_title()
+
+
+## The clouds of the scene changed: the ground and, for a cloud that is new, the view take them in.
+var _clouds_fitted := {}
+
+
+func _on_cloud_loaded() -> void:
+	_fit_ground()
+	var fresh := false
+	for c in point_cloud.clouds:
+		if c.ok and not _clouds_fitted.has(c.id):
+			_clouds_fitted[c.id] = true
+			fresh = true
+	if fresh:
 		rig.fit_points(_corners(), _aspect())
 	_update_title()
 
@@ -1154,6 +1307,7 @@ func _set_selection(ids: Array, tell_dwsim: bool) -> void:
 			_tint(s, true)
 	_show_info()
 	refresh_labels()
+	_update_ask_button()
 	if tell_dwsim:
 		var real := selected.filter(func(id): return not str(id).begins_with("line#"))
 		link.send({"type": "select", "ids": real})
@@ -1384,6 +1538,10 @@ func _pick(screen: Vector2) -> String:
 # --- input -----------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# a click on the scene leaves the text box it was typing in (the palette search, a tag), so that
+	# the keys move the view again
+	if event is InputEventMouseButton and event.pressed and get_viewport().gui_get_focus_owner() != null:
+		get_viewport().gui_get_focus_owner().release_focus()
 	if flyby != null and flyby.active:
 		# during a flyby only B and Esc count: they stop it
 		if event is InputEventKey and event.pressed and (event.keycode == KEY_B or event.keycode == KEY_ESCAPE):
@@ -1394,22 +1552,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B and not event.ctrl_pressed:
 		_ask_flyby()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F12 and assistant_chat.available:
+		assistant_chat.toggle()
+		return
 	if field_mode != null and field_mode.handle(event):
 		return
 	if event is InputEventMouseMotion:
 		_mouse = (event as InputEventMouseMotion).position
 		_mouse_dirty = true
+	if cloud_tools != null and cloud_tools.handle(event):
+		return
 	if model_review != null and model_review.handle(event):
 		return
-	if site_builder != null and site_builder.handle(event):
-		return
-	if tools != null and tools.handle(event):
-		return
-	# a flare stack of the hazard message the user drags to a new place (before the layout editor,
-	# which would take the equipment behind the stack)
-	if hazard != null and hazard.handle(event):
-		return
-	if editor != null and editor.handle(event):
+	if edit_mode:
+		if site_builder != null and site_builder.handle(event):
+			return
+		if tools != null and tools.handle(event):
+			return
+		# a flare stack of the hazard message the user drags to a new place (before the layout editor,
+		# which would take the equipment behind the stack)
+		if hazard != null and hazard.handle(event):
+			return
+		if editor != null and editor.handle(event):
+			return
+	elif _locked_key(event):
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -1428,8 +1594,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				MOUSE_BUTTON_LEFT:
 					_press_at = mb.position
 					# a drag that starts on the ground moves the view (with a touchpad, the click
-					# and drag of one finger); a click without a drag still clears the selection
-					if not mb.double_click and _pick(mb.position) == "":
+					# and drag of one finger); a click without a drag still clears the selection.
+					# In simulation mode a drag that starts on an item moves the view too.
+					if not mb.double_click and (not edit_mode or _pick(mb.position) == ""):
 						_drag_button = MOUSE_BUTTON_LEFT
 						_drag_from = mb.position
 					if mb.double_click:
@@ -1490,7 +1657,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						_fit_all()
 				KEY_ENTER, KEY_KP_ENTER:
-					if not selected.is_empty():
+					if (event as InputEventKey).shift_pressed:
+						ask_assistant()
+					elif not selected.is_empty():
 						_edit(selected[0])
 				KEY_A:
 					animate = not animate
@@ -1513,6 +1682,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_R: rack_root.visible = not rack_root.visible
 				KEY_G: grid.visible = not grid.visible
 				KEY_F1: card.visible = not card.visible
+				KEY_F3: set_edit_mode(not edit_mode)
 				KEY_F2:
 					if link != null and link.is_view():
 						_show_toast("A screen of the control room looks; the field operator walks the plant.")
@@ -1653,6 +1823,50 @@ func _on_flyby_finished() -> void:
 	_hud_before.clear()
 	if flyby_record:
 		get_tree().quit()
+
+
+## Asks the DWSIM Assistant about the selected item, or about the plant when nothing is selected
+## (a line that belongs to its item has no object of its own, so the question is about the plant).
+## DWSIM opens the assistant's panel in its own window with the question.
+func ask_assistant() -> void:
+	if assistant_chat != null and assistant_chat.available:
+		var tag := selection_tag()
+		if tag != "":
+			assistant_chat.open("Tell me what " + tag + " does in the process, how it is doing in the simulation and what I should check about it.")
+		else:
+			assistant_chat.open("Give me an overview of the plant and tell me what I should check.")
+		return
+	ask_in_dwsim()
+
+
+## Asks the DWSIM Assistant in the DWSIM window, where its page opens with the question.
+func ask_in_dwsim() -> void:
+	if not assistant_available:
+		_show_toast("This DWSIM doesn't have the DWSIM Assistant.")
+		return
+	var id := ""
+	if not selected.is_empty() and not str(selected[0]).begins_with("line#"):
+		id = str(selected[0])
+	link.send({"type": "ask", "id": id, "text": ""})
+
+
+func _update_ask_button() -> void:
+	if ask_button == null:
+		return
+	ask_button.visible = assistant_available or assistant_chat != null and assistant_chat.available
+	var tag := selection_tag()
+	ask_button.text = ("Ask the assistant about " + tag if tag != "" else "Ask the assistant about the plant") + " - Shift+Enter"
+	if assistant_chat != null and assistant_chat.available:
+		ask_button.tooltip_text = "Asks the DWSIM Assistant about the selected item, or about the plant when nothing is selected, in a chat panel of this window (F12 opens it too)."
+	else:
+		ask_button.tooltip_text = "Opens the DWSIM Assistant in the DWSIM window with a question about the selected item, or about the plant when nothing is selected."
+
+
+## The tag of the selected item, or "" when nothing is selected (a line belongs to its item).
+func selection_tag() -> String:
+	if not selected.is_empty() and entries.has(selected[0]) and not str(selected[0]).begins_with("line#"):
+		return str(entries[selected[0]]["data"].get("tag", ""))
+	return ""
 
 
 ## Asks DWSIM to open the editor of an object in a floating window.
@@ -1821,6 +2035,11 @@ func _light_theme() -> Theme:
 	t.set_color("font_disabled_color", "Button", Color(0.55, 0.58, 0.62))
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(c, "Button", dark)
+	# the arrows of a number field are white in Godot's own theme, and the panels are light
+	for c in ["up_icon_modulate", "up_hover_icon_modulate", "up_pressed_icon_modulate", "down_icon_modulate", "down_hover_icon_modulate", "down_pressed_icon_modulate"]:
+		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38))
+	for c in ["up_disabled_icon_modulate", "down_disabled_icon_modulate"]:
+		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38, 0.35))
 	return t
 
 
@@ -1846,6 +2065,21 @@ func _build_hud() -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.custom_minimum_size = Vector2(PANEL_W - 20, 0)
 	vb.add_child(status_label)
+	mode_button = Button.new()
+	mode_button.name = "mode_button"
+	mode_button.focus_mode = Control.FOCUS_NONE
+	mode_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	mode_button.pressed.connect(func(): set_edit_mode(not edit_mode))
+	vb.add_child(mode_button)
+	ask_button = Button.new()
+	ask_button.name = "ask_button"
+	ask_button.focus_mode = Control.FOCUS_NONE
+	ask_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ask_button.visible = false
+	ask_button.add_theme_color_override("font_color", Color(0.05, 0.3, 0.6))
+	ask_button.add_theme_color_override("font_hover_color", Color(0.24, 0.5, 0.84))
+	ask_button.pressed.connect(ask_assistant)
+	vb.add_child(ask_button)
 	hud.add_child(top)
 
 	info_panel = PanelContainer.new()
@@ -1896,7 +2130,12 @@ func _build_hud() -> void:
 	hud.add_child(_hover_tip)
 
 	toast = Label.new()
+	toast.name = "toast"
 	toast.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1))
+	var toast_style := _panel_style(0.92)
+	toast_style.set_content_margin_all(7)
+	toast.add_theme_stylebox_override("normal", toast_style)
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.visible = false
 	hud.add_child(toast)
 	view_cube = ViewCube.new(self)
@@ -1916,6 +2155,63 @@ func toggle_panels() -> void:
 	var open := _folds.any(func(f): return not f["open"])
 	for f in _folds:
 		_set_fold(f, open)
+
+
+## Switches between simulation mode, where the layout is locked, and edit mode. When the window
+## leaves edit mode, it ends a drag in progress, drops the tool in use, closes the build bar of the
+## site and hides the palette and the Place panel. A field station and a screen of the control
+## room stay in simulation mode.
+func set_edit_mode(on: bool) -> void:
+	if on and link != null and (link.is_field() or link.is_view()):
+		_show_toast("A field station or a screen of the control room does not edit the plant.")
+		on = false
+	edit_mode = on
+	if on and toast != null and toast.text.begins_with("Simulation mode"):
+		toast.visible = false
+	if editor != null and editor._dragging and not on:
+		editor._finish_drag()
+	if hazard != null and hazard._dragging and not on:
+		hazard._dragging = false
+		hazard.position = Vector3.ZERO
+	if tools != null:
+		tools.set_tool(BuildTools.Tool.SELECT)
+		if tools.palette_panel != null:
+			tools.palette_panel.visible = on and not (link != null and (link.is_field() or link.is_view()))
+	if site_builder != null and not on:
+		site_builder.close()
+	if editor != null:
+		editor.refresh()
+	_update_mode_button()
+
+
+func _update_mode_button() -> void:
+	if mode_button == null:
+		return
+	if edit_mode:
+		mode_button.text = "Edit mode - F3 locks the layout"
+		mode_button.tooltip_text = "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
+		mode_button.add_theme_color_override("font_color", Color(0.75, 0.33, 0.02))
+		mode_button.add_theme_color_override("font_hover_color", Color(0.85, 0.4, 0.05))
+	else:
+		mode_button.text = "Simulation mode - F3 to edit"
+		mode_button.tooltip_text = "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
+		mode_button.add_theme_color_override("font_color", Color(0.11, 0.35, 0.2))
+		mode_button.add_theme_color_override("font_hover_color", Color(0.05, 0.3, 0.6))
+
+
+## In simulation mode, the keys that would move, build or delete something only say how to edit.
+func _locked_key(event: InputEvent) -> bool:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return false
+	var k := event as InputEventKey
+	var locked := false
+	if k.ctrl_pressed or k.meta_pressed:
+		locked = k.keycode == KEY_Z or k.keycode == KEY_Y
+	else:
+		locked = k.keycode in [KEY_U, KEY_C, KEY_P, KEY_T, KEY_DELETE, KEY_PAGEUP, KEY_PAGEDOWN]
+	if locked:
+		_show_toast("Simulation mode: the layout is locked. Press F3 to edit it.")
+	return locked
 
 
 func _update_panels_button() -> void:
@@ -2019,15 +2315,34 @@ func _process(delta: float) -> void:
 	var size := _viewport_size()
 	if model_review != null and model_review.panel != null and model_review.panel.visible:
 		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
+	if cloud_tools != null and cloud_tools.panel != null and cloud_tools.panel.visible:
+		cloud_tools.panel.position = Vector2(size.x - cloud_tools.panel.size.x - 12, 12)
+	if cloud_bridge != null and cloud_bridge.panel != null and cloud_bridge.panel.visible:
+		cloud_bridge.panel.position = Vector2(size.x - cloud_bridge.panel.size.x - 12, 12)
+	if cloud_check != null and cloud_check.panel != null and cloud_check.panel.visible:
+		cloud_check.panel.position = Vector2(size.x - cloud_check.panel.size.x - 12, 12)
 	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
 	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
 	# the card of the shortcuts, between the top and the button over the cube
-	_fit(card, Vector2(size.x * 0.4, panels_button.position.y - 24.0))
+	# (and above the Place panel, when it shows)
+	var card_bottom := panels_button.position.y
+	if editor != null and editor.panel != null and editor.panel.visible:
+		card_bottom = minf(card_bottom, size.y - editor.panel.size.y - 12.0)
+	_fit(card, Vector2(size.x * 0.4, card_bottom - 24.0))
 	card.position = Vector2(size.x - card.size.x * card.scale.x - 12, 12)
 	# the panels of the bottom right corner stand to the left of the cube
 	var corner := view_cube.size.x + 24.0
-	info_panel.position = Vector2(size.x - info_panel.size.x - 12, card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0))
-	toast.position = Vector2(14, size.y - 34)
+	# the properties of the selection, below the card and above the Place panel too
+	# (or to the left of the card, when the card leaves too little room below it)
+	var info_top: float = card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0)
+	var info_right: float = size.x - 12.0
+	if card.visible and card_bottom - info_top - 12.0 < info_panel.size.y * 0.75:
+		info_top = 12.0
+		info_right = card.position.x - 12.0
+	_fit(info_panel, Vector2(size.x, card_bottom - info_top - 12.0))
+	info_panel.position = Vector2(info_right - info_panel.size.x * info_panel.scale.x, info_top)
+	# the message at the top centre, over the panels (below the hint of the field operator)
+	toast.position = Vector2((size.x - toast.size.x) / 2.0, 100.0 if field_mode != null and field_mode.active else 12.0)
 	_update_hover()
 	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
 	OS.low_processor_usage_mode = not animate
@@ -2100,8 +2415,12 @@ func _update_title() -> void:
 		var c: String = plant_model.counts()
 		if c != "":
 			text += " (" + c + ")"
+	if point_cloud != null and point_cloud.has_clouds():
+		text += ", " + point_cloud.summary()
 	if plant_model != null and plant_model.status != "":
 		text += "\n" + plant_model.status
+	if point_cloud != null and point_cloud.status != "":
+		text += "\n" + point_cloud.status
 	if state != "connected":
 		text += "  (" + state + ")"
 	if warnings.size() > 0:
@@ -2137,6 +2456,8 @@ static func _esc(s: String) -> String:
 
 func _show_toast(text: String) -> void:
 	toast.text = text
+	toast.size = Vector2.ZERO  # down to the new text
+	toast.move_to_front()
 	toast.visible = true
 	_toast_time = 6.0
 
@@ -2241,6 +2562,7 @@ func ui_state() -> Dictionary:
 		"weather": PlantEnvironment.WEATHER_NAMES[surroundings.weather] if surroundings != null else "Clear",
 		"effect": effect,
 		"builder_tool": tool,
+		"editing": edit_mode,
 	}
 
 
@@ -2323,7 +2645,17 @@ func capture_keeping_view(view: String, width: int, height: int) -> PackedByteAr
 func _measure(seconds: float) -> void:
 	OS.low_processor_usage_mode = false
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# "--measure-zoom=0.1" looks at a tenth of the plant, from its middle: the heavy case of a point cloud
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--measure-zoom="):
+			rig.target = _bounds().get_center()
+			rig.view_size *= maxf(0.01, float(arg.get_slice("=", 1)))
+			rig.apply()
 	for i in 30:
+		await get_tree().process_frame
+	# a point cloud is measured once the nodes of the view are all here
+	var cloud_wait := Time.get_ticks_msec() + 60000
+	while point_cloud != null and point_cloud.has_clouds() and not point_cloud.settled() and Time.get_ticks_msec() < cloud_wait:
 		await get_tree().process_frame
 	var frames := Engine.get_frames_drawn()
 	var start := Time.get_ticks_msec()
@@ -2340,6 +2672,8 @@ func _measure(seconds: float) -> void:
 		fps, worst, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+	if point_cloud != null and point_cloud.has_clouds():
+		print("measure: point cloud %d points in %d nodes drawn" % [point_cloud.drawn_points, point_cloud.drawn_nodes])
 
 
 func _run_offline() -> void:
@@ -2410,7 +2744,8 @@ func _run_offline() -> void:
 		if arg == "--rounds":
 			crew.panel.visible = true
 	# "--measure=<s>": draws without vsync for that long, prints the frame rate, the draw calls,
-	# the triangles and the video memory, and quits (a check of how heavy a scene is)
+	# the triangles and the video memory, and quits (a check of how heavy a scene is); with a
+	# point cloud it also prints the points drawn
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--measure="):
 			await _measure(float(arg.get_slice("=", 1)))

@@ -74,6 +74,26 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public Func<string, bool> EditHandler;
 
+        /// <summary>
+        /// Asks the DWSIM Assistant about an object (its id, or "" for the plant) with a question (""
+        /// for the object's own error); called on the interface thread, false when the assistant isn't
+        /// there. Null: the window can't ask it.
+        /// </summary>
+        public Func<string, string, bool> AskHandler;
+
+        /// <summary>Whether the DWSIM Assistant is there to ask; the welcome tells the window, which shows its button then.</summary>
+        public Func<bool> AskAvailable;
+
+        /// <summary>The longest question the window may send, characters.</summary>
+        public const int MaxAskLength = 2000;
+
+        /// <summary>
+        /// The address of the DWSIM Assistant's chat and the language to answer in, {url, language}:
+        /// called off the interface thread, it may take seconds and throws when the assistant doesn't
+        /// start. Null: the window can't talk to the assistant itself.
+        /// </summary>
+        public Func<JObject> AssistantEndpoint;
+
         /// <summary>How often the link looks for changes, ms.</summary>
         public int PollInterval = 500;
 
@@ -164,6 +184,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             try { Send(SceneProtocol.Message(SceneProtocol.Bye)); } catch (Exception) { }
             try { listener?.Stop(); } catch (Exception) { }
             DropClient();
+            Task.Run(() => CloseClouds());
             wake.Set();
             lock (captures)
             {
@@ -264,6 +285,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 welcome["name"] = PlantModelExtender.ModelName(fs);
                 welcome["file"] = fs.FlowsheetOptions?.FilePath ?? "";
                 welcome["palette"] = PaletteWithExtensions();
+                welcome["assistant"] = Role == RoleWindow && CanAsk();
+                welcome["assistant_chat"] = Role == RoleWindow && AssistantEndpoint != null;
                 SiteLayout.Site loaded = null;
                 try { OnUi(() => loaded = SiteLayout.LoadSite(fs)); }
                 catch (Exception) { }
@@ -430,6 +453,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (select != null) Send(select);
             if (delta != null || ModelCheckEverySync || (DateTime.UtcNow - lastModelCheck).TotalSeconds >= 5) CheckModelFile();
+            if (delta != null || (DateTime.UtcNow - lastCloudCheck).TotalSeconds >= 5) CheckCloudFiles();
         }
 
         /// <summary>What each item and line was last sent, so that values only carry what changed.</summary>
@@ -1205,6 +1229,949 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         #endregion
 
+        #region Point clouds
+
+        int indexing;
+
+        /// <summary>{state, message, progress}: how the indexing of a point cloud goes, for the window's status line.</summary>
+        void CloudStatus(string state, string message, double progress = -1)
+        {
+            var m = SceneProtocol.Message(SceneProtocol.CloudStatus);
+            m["state"] = state;
+            m["message"] = message;
+            if (progress >= 0) m["progress"] = Math.Round(progress, 3);
+            Send(m);
+        }
+
+        /// <summary>True while a point cloud is indexed in the background.</summary>
+        public bool ImportingCloud => Volatile.Read(ref indexing) != 0;
+
+        /// <summary>A file the plant model import hands over to the point clouds: a PLY that only has points.</summary>
+        static bool IsCloud(string path)
+        {
+            try { return !string.IsNullOrWhiteSpace(path) && File.Exists(path) && Path.GetExtension(path).Equals(".ply", StringComparison.OrdinalIgnoreCase) && PointCloud.PointCloudReader.Handles(path); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>What the window is told while a cloud is indexed, a few times a second at most.</summary>
+        Action<string, double> CloudProgress(string name)
+        {
+            var last = DateTime.MinValue;
+            return (what, done) =>
+            {
+                var now = DateTime.UtcNow;
+                if ((now - last).TotalMilliseconds < 250) return;
+                last = now;
+                CloudStatus("importing", name + ": " + what.Substring(0, 1).ToLowerInvariant() + what.Substring(1) + "...", done);
+            };
+        }
+
+        /// <summary>
+        /// Adds a point cloud to the flowsheet off the interface thread: the file is indexed into
+        /// its cache (once for each file), the flowsheet takes the reference (one step of the
+        /// window's undo) and the window gets it with the scene.
+        /// </summary>
+        JObject StartCloudImport(JObject m)
+        {
+            var path = (string)m["path"];
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error("the point cloud file '" + path + "' was not found", SceneProtocol.CloudImport);
+            if (!PointCloud.PointCloudReader.Handles(path))
+                return Error("DWSIM does not read '" + Path.GetExtension(path) + "' as a point cloud; it reads " + string.Join(", ", PointCloud.PointCloudReader.Extensions) + " (export E57 from the scanner's program)", SceneProtocol.CloudImport);
+            if (Interlocked.CompareExchange(ref indexing, 1, 0) != 0) return Error("a point cloud is being indexed already", SceneProtocol.CloudImport);
+            string flowsheetPath = null;
+            try { flowsheetPath = fs.FilePath; } catch (Exception) { }
+            var name = Path.GetFileName(path);
+            CloudStatus("importing", "Reading " + name + "...", 0);
+            Task.Run(() =>
+            {
+                try
+                {
+                    var r = PointCloud.CloudStore.Reference(path, flowsheetPath);
+                    PointCloud.PlantClouds have = null;
+                    ModelImport.PlantModelImport model = null;
+                    OnUi(() =>
+                    {
+                        have = PointCloud.CloudStore.Load(fs);
+                        model = ModelImport.ModelStore.Load(fs);
+                    });
+                    if (have.Clouds.Any(c => c.Fingerprint == r.Fingerprint))
+                    {
+                        CloudStatus("failed", "The flowsheet has the point cloud " + name + " already.");
+                        return;
+                    }
+                    PointCloud.CloudIndex index;
+                    using (var tree = PointCloud.CloudStore.Import(r, path, CloudProgress(name))) index = tree.Index;
+                    if (index.Count == 0) throw new InvalidDataException("the file does not have any points");
+                    r.Place = PointCloud.CloudScene.Place(index, model);
+                    OnUi(() =>
+                    {
+                        lock (gate)
+                        {
+                            Remember();
+                            var clouds = PointCloud.CloudStore.Load(fs);
+                            clouds.Clouds.Add(r);
+                            PointCloud.CloudStore.Save(fs, clouds);
+                        }
+                    });
+                    wake.Set();
+                    CloudStatus("done", PointCloud.CloudScene.Summary(r, index));
+                }
+                catch (Exception ex)
+                {
+                    CloudStatus("failed", "DWSIM could not read the point cloud " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally { Interlocked.Exchange(ref indexing, 0); }
+            });
+            return null;
+        }
+
+        CancellationTokenSource extracting;
+
+        /// <summary>True while the plant is looked for in a point cloud in the background.</summary>
+        public bool ExtractingCloud => Volatile.Read(ref extracting) != null;
+
+        /// <summary>True when a plant model is what an extraction made from a point cloud.</summary>
+        static bool FromCloud(ModelImport.PlantModelImport model) =>
+            (model?.Model?.Path ?? "").EndsWith(PointCloud.CloudExtraction.Extension, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Looks for the plant in a point cloud off the interface thread: the extraction reads the
+        /// cache, its result is saved beside it and read as a plant model that lies on the cloud,
+        /// and the flowsheet takes that model with the proposals for its equipment (one step of the
+        /// window's undo). The simulation is not changed: the user accepts each piece in the review.
+        /// </summary>
+        JObject StartCloudExtract(JObject m)
+        {
+            const string type = SceneProtocol.CloudExtract;
+            if ((bool?)m["cancel"] ?? false)
+            {
+                var running = Volatile.Read(ref extracting);
+                if (running == null) return Error("an extraction is not running", type);
+                try { running.Cancel(); } catch (ObjectDisposedException) { }
+                return null;
+            }
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var id = (string)m["id"];
+            var cloud = id == null && clouds.Clouds.Count == 1 ? clouds.Clouds[0] : clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error(id == null ? "the extraction needs the id of a point cloud" : "the flowsheet does not have the point cloud '" + id + "'", type);
+            var folder = PointCloud.CloudStore.CacheFolder(cloud);
+            if (!PointCloud.CloudOctree.Exists(folder)) return Error("the point cloud is not indexed on this computer yet", type);
+            var had = ModelImport.ModelStore.Load(fs);
+            if (had?.Model != null && !FromCloud(had) && !((bool?)m["replace"] ?? false))
+                return Error("the flowsheet has a plant model already, and the extraction would take its place; send replace to go on", type);
+            if (Volatile.Read(ref importing) != 0) return Error("the plant model is busy", type);
+            var source = new CancellationTokenSource();
+            if (Interlocked.CompareExchange(ref extracting, source, null) != null)
+            {
+                source.Dispose();
+                return Error("an extraction is running already", type);
+            }
+            Interlocked.Exchange(ref importing, 1);
+            var name = Path.GetFileName(cloud.Path ?? "");
+            var place = cloud.Place;
+            CloudStatus("extracting", name + ": reading the points...", 0);
+            Task.Run(() =>
+            {
+                try
+                {
+                    var last = DateTime.MinValue;
+                    Action<string, double> progress = (what, done) =>
+                    {
+                        var now = DateTime.UtcNow;
+                        if ((now - last).TotalMilliseconds < 250) return;
+                        last = now;
+                        CloudStatus("extracting", name + ": " + what.Substring(0, 1).ToLowerInvariant() + what.Substring(1), done);
+                    };
+                    PointCloud.CloudExtraction x;
+                    var file = Path.Combine(folder, PointCloud.CloudExtraction.FileName);
+                    // its own handle on the cache: the measuring keeps working meanwhile
+                    using (var tree = PointCloud.CloudOctree.Open(folder))
+                    {
+                        x = PointCloud.CloudExtract.Run(new PointCloud.CloudQuery(tree), new PointCloud.ExtractOptions { Progress = (what, done) => progress(what, 0.9 * done), Cancel = source.Token });
+                        x.WriteClasses(tree, done => progress("Writing the class of each point...", 0.9 + 0.08 * done), source.Token);
+                    }
+                    source.Token.ThrowIfCancellationRequested();
+                    x.Save(file);
+                    var reference = ModelImport.ModelImporter.Reference(file, x.ToModel(file));
+                    reference.Sha256 = null;
+                    reference.Place = x.Placement(place);
+                    var r = ModelImport.ModelImporter.Import(file, reference);
+                    var stored = new ModelImport.PlantModelImport { Model = r.Reference };
+                    List<ModelImport.SegmentGroup> segments;
+                    stored.Groups = ModelImport.ModelAnalysis.Analyze(null, r, FlowsheetUnits(), out segments);
+                    source.Token.ThrowIfCancellationRequested();
+                    OnUi(() =>
+                    {
+                        lock (gate)
+                        {
+                            Remember();
+                            ModelImport.ModelStore.Save(fs, stored);
+                        }
+                    });
+                    wake.Set();
+                    CloudStatus("extracted", x.Summary() + " " + ModelImport.ModelAnalysis.Summary(stored.Groups, segments), 1);
+                }
+                catch (OperationCanceledException)
+                {
+                    CloudStatus("cancelled", "The extraction of " + name + " was cancelled.");
+                }
+                catch (Exception ex)
+                {
+                    CloudStatus("failed", "DWSIM could not find the plant in " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref importing, 0);
+                    Interlocked.Exchange(ref extracting, null);
+                    source.Dispose();
+                }
+            });
+            return null;
+        }
+
+        /// <summary>{id}: takes a cloud out of the flowsheet (its file and its cache stay), as one step of the window's undo.</summary>
+        JObject CloudRemove(JObject m)
+        {
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            if (clouds.Clouds.All(c => c.Id != id)) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudRemove);
+            Remember();
+            clouds.Clouds.RemoveAll(c => c.Id == id);
+            clouds.Fits?.RemoveAll(f => f.Cloud == id);
+            PointCloud.CloudStore.Save(fs, clouds);
+            // the cache may be deleted now: the measuring lets go of it
+            Task.Run(() => CloseClouds(id));
+            return null;
+        }
+
+        /// <summary>{id, hidden}: hides or shows a cloud; the flowsheet keeps the choice.</summary>
+        JObject CloudShow(JObject m)
+        {
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudShow);
+            var hidden = (bool?)m["hidden"] ?? false;
+            if (cloud.Hidden == hidden) return null;
+            Remember();
+            cloud.Hidden = hidden;
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        // ---- an existing plant: hidden volumes, clashes and the deviation map ----
+
+        /// <summary>{id, box, name}: hides the points of a cloud inside a box of the plant, as one step of the window's undo.</summary>
+        JObject CloudHide(JObject m)
+        {
+            const string type = SceneProtocol.CloudHide;
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", type);
+            var box = PointCloud.CloudMeasure.Numbers(m["box"], 6);
+            if (box == null) return Error("a hidden volume is a box: its two corners, six lengths", type);
+            var min = new[] { Math.Min(box[0], box[3]), Math.Min(box[1], box[4]), Math.Min(box[2], box[5]) };
+            var max = new[] { Math.Max(box[0], box[3]), Math.Max(box[1], box[4]), Math.Max(box[2], box[5]) };
+            if (max[0] - min[0] < 1e-3 || max[1] - min[1] < 1e-3 || max[2] - min[2] < 1e-3) return Error("the box of a hidden volume needs a size along its three axes", type);
+            if (min.Concat(max).Any(v => Math.Abs(v) > 1e7)) return Error("the box of a hidden volume is too far away", type);
+            if (cloud.Hides != null && cloud.Hides.Count >= PointCloud.CloudCheck.MostHides)
+                return Error("a point cloud takes " + PointCloud.CloudCheck.MostHides + " hidden volumes at most; restore one first", type);
+            Remember();
+            if (cloud.Hides == null) cloud.Hides = new List<PointCloud.CloudHide>();
+            var name = ((string)m["name"] ?? "").Trim();
+            if (name.Length == 0)
+            {
+                var n = cloud.Hides.Count + 1;
+                while (cloud.Hides.Any(h => h.Name == "Volume " + n)) n++;
+                name = "Volume " + n;
+            }
+            cloud.Hides.Add(PointCloud.CloudHide.FromPlant(cloud.Place, min, max, name));
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        /// <summary>{id, index}: shows a hidden volume of a cloud again, or all of them without index, as one step of the window's undo.</summary>
+        JObject CloudRestore(JObject m)
+        {
+            const string type = SceneProtocol.CloudRestore;
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", type);
+            if (cloud.Hides == null || cloud.Hides.Count == 0) return Error("the point cloud does not have hidden volumes", type);
+            var index = (int?)m["index"];
+            if (index.HasValue && (index.Value < 0 || index.Value >= cloud.Hides.Count)) return Error("the point cloud does not have the hidden volume " + index.Value, type);
+            Remember();
+            if (index.HasValue) cloud.Hides.RemoveAt(index.Value);
+            else cloud.Hides.Clear();
+            if (cloud.Hides.Count == 0) cloud.Hides = null;
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        /// <summary>
+        /// Looks for the objects of the flowsheet that have points of the clouds inside them, off
+        /// the interface thread, and sends the list when it has it.
+        /// </summary>
+        JObject StartCloudClash(JObject m)
+        {
+            const string type = SceneProtocol.CloudClash;
+            double tolerance = 0.05;
+            if (m["tolerance"] != null && (!Finite(m["tolerance"], out tolerance) || tolerance < 0 || tolerance > 5))
+                return Error("the tolerance of the clash list is a length from 0 to 5 m", type);
+            var named = (m["objects"] as JArray)?.Select(t => (string)t).Where(t => !string.IsNullOrEmpty(t)).ToList();
+            var only = (string)m["id"];
+            Task.Run(() =>
+            {
+                var answer = SceneProtocol.Message(SceneProtocol.CloudClashes);
+                answer["tolerance"] = tolerance;
+                try
+                {
+                    PointCloud.PlantClouds clouds = null;
+                    List<KeyValuePair<string, PointCloud.ScanShape>> solids = null;
+                    HashSet<string> objects = null;
+                    var tags = new Dictionary<string, string>();
+                    OnUi(() =>
+                    {
+                        clouds = PointCloud.CloudStore.Load(fs);
+                        var model = SceneBuilder.Model(fs);
+                        solids = PointCloud.CloudCheck.Solids(model);
+                        objects = named != null && named.Count > 0
+                            ? new HashSet<string>(named)
+                            : PointCloud.CloudCheck.New(fs, model, PointCloud.CloudCheck.Scanned(clouds, ModelImport.ModelStore.Load(fs)?.Groups));
+                        foreach (var o in fs.SimulationObjects.Values) tags[o.Name] = o.GraphicObject?.Tag ?? o.Name;
+                    });
+                    var items = new List<PointCloud.CloudClash>();
+                    int tested = 0, read = 0;
+                    lock (cloudWork)
+                    {
+                        foreach (var c in clouds.Clouds.Where(c => !c.Hidden && (only == null || c.Id == only)))
+                        {
+                            var q = QueryOf(c);
+                            if (q == null) continue;
+                            read++;
+                            int n;
+                            items.AddRange(PointCloud.CloudCheck.Clashes(solids, c, q, new PointCloud.ClashOptions { Tolerance = tolerance, Objects = objects }, out n));
+                            tested = Math.Max(tested, n);
+                        }
+                    }
+                    if (read == 0)
+                    {
+                        answer["ok"] = false;
+                        answer["text"] = "The flowsheet does not have a point cloud that is shown and indexed on this computer.";
+                    }
+                    else
+                    {
+                        answer["ok"] = true;
+                        answer["tested"] = tested;
+                        answer["items"] = new JArray(items.OrderByDescending(i => i.Points).Select(i =>
+                        {
+                            string tag;
+                            return new JObject
+                            {
+                                ["id"] = i.Object, ["tag"] = tags.TryGetValue(i.Object, out tag) ? tag : i.Tag ?? i.Object, ["line"] = i.IsLine,
+                                ["points"] = i.Points, ["depth"] = Math.Round(i.Depth, 3), ["at"] = PointCloud.CloudMeasure.Array(i.At), ["cloud"] = i.Cloud
+                            };
+                        }));
+                        var mm = (1000 * tolerance).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                        var found = items.Select(i => i.Object).Distinct().Count();
+                        var what = tested == 1 ? "The object that was tested" : "The " + tested + " objects that were tested";
+                        answer["text"] = tested == 0
+                            ? "The flowsheet does not have new equipment or lines to test against the point cloud."
+                            : found == 0
+                                ? what + (tested == 1 ? " is" : " are") + " clear of the point cloud (tolerance " + mm + " mm)."
+                                : tested == 1
+                                    ? what + " has points of the cloud inside it (tolerance " + mm + " mm)."
+                                    : found + " of the " + tested + " objects that were tested " + (found == 1 ? "has" : "have") + " points of the cloud inside (tolerance " + mm + " mm).";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    answer["ok"] = false;
+                    answer["text"] = "DWSIM could not test the flowsheet against the point cloud: " + (ex.InnerException?.Message ?? ex.Message);
+                }
+                if (m["ref"] != null) answer["ref"] = m["ref"].DeepClone();
+                Send(answer);
+            });
+            return null;
+        }
+
+        int comparing;
+
+        /// <summary>True while a deviation map is written in the background.</summary>
+        public bool ComparingCloud => Volatile.Read(ref comparing) != 0;
+
+        /// <summary>
+        /// Writes the deviation map of a cloud off the interface thread: the distance of each of
+        /// its points to the equipment of the flowsheet or to the plant model. The window is told
+        /// how it goes, and colours the cloud by the map when it is there.
+        /// </summary>
+        JObject StartCloudDeviation(JObject m)
+        {
+            const string type = SceneProtocol.CloudDeviation;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var id = (string)m["id"];
+            var cloud = id == null && clouds.Clouds.Count == 1 ? clouds.Clouds[0] : clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error(id == null ? "the deviation map needs the id of a point cloud" : "the flowsheet does not have the point cloud '" + id + "'", type);
+            var folder = PointCloud.CloudStore.CacheFolder(cloud);
+            if (!PointCloud.CloudOctree.Exists(folder)) return Error("the point cloud is not indexed on this computer yet", type);
+            if ((bool?)m["clear"] ?? false)
+            {
+                if (Volatile.Read(ref comparing) != 0) return Error("a deviation map is being written", type);
+                try { PointCloud.CloudCheck.ClearDeviation(folder); }
+                catch (Exception ex) { return Error("the deviation map could not be taken away: " + ex.Message, type); }
+                Refresh();
+                return null;
+            }
+            double range = 0.1;
+            if (m["range"] != null && (!Finite(m["range"], out range) || range < 0.005 || range > 10))
+                return Error("the range of the deviation map is a length from 5 mm to 10 m", type);
+            var stored = ModelImport.ModelStore.Load(fs);
+            var hasModel = stored?.Model != null && !FromCloud(stored);
+            var against = (string)m["against"] ?? (hasModel ? "model" : "flowsheet");
+            if (against != "model" && against != "flowsheet") return Error("a deviation map is made against the flowsheet or the model", type);
+            if (against == "model" && !hasModel)
+                return Error(stored?.Model == null ? "the flowsheet does not have a plant model" : "the plant model of the flowsheet came from the cloud itself; compare with the flowsheet", type);
+            string modelFile = null;
+            if (against == "model")
+            {
+                modelFile = ModelImport.ModelImporter.Locate(stored.Model, fs.FilePath);
+                if (modelFile == null) return Error("the file of the plant model was not found", type);
+            }
+            if (Interlocked.CompareExchange(ref comparing, 1, 0) != 0) return Error("a deviation map is being written already", type);
+            var name = Path.GetFileName(cloud.Path ?? "");
+            CloudStatus("comparing", name + ": reading the " + (against == "model" ? "plant model" : "equipment of the flowsheet") + "...", 0);
+            Task.Run(() =>
+            {
+                try
+                {
+                    var reference = new PointCloud.CheckReference(range);
+                    if (against == "model") reference.Add(ModelImport.ModelImporter.ReadPlaced(modelFile, stored.Model));
+                    else
+                    {
+                        List<KeyValuePair<string, PointCloud.ScanShape>> solids = null;
+                        OnUi(() => solids = PointCloud.CloudCheck.Solids(SceneBuilder.Model(fs)));
+                        foreach (var s in solids) reference.Add(s.Value);
+                    }
+                    if (reference.Empty) throw new InvalidOperationException(against == "model" ? "the plant model does not have triangles" : "the flowsheet does not have equipment in the plant");
+                    var last = DateTime.MinValue;
+                    PointCloud.DeviationInfo info;
+                    // its own handle on the cache: the measuring keeps working meanwhile
+                    using (var tree = PointCloud.CloudOctree.Open(folder))
+                        info = PointCloud.CloudCheck.WriteDeviation(tree, cloud, reference, against, done =>
+                        {
+                            var now = DateTime.UtcNow;
+                            if ((now - last).TotalMilliseconds < 250) return;
+                            last = now;
+                            CloudStatus("comparing", name + ": measuring the distance of each point...", done);
+                        });
+                    Refresh();
+                    CloudStatus("compared", info.Summary(), 1);
+                }
+                catch (Exception ex)
+                {
+                    CloudStatus("failed", "DWSIM could not compare " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref comparing, 0);
+                }
+            });
+            return null;
+        }
+
+        // ---- measuring on a cloud ----
+
+        /// <summary>One search of the caches at a time: a fit reads many nodes, and the caches are shared files.</summary>
+        readonly object cloudWork = new object();
+        readonly Dictionary<string, PointCloud.CloudQuery> cloudQueries = new Dictionary<string, PointCloud.CloudQuery>();
+
+        /// <summary>The open cache of a cloud, or null when the cache is not made yet. Called under <see cref="cloudWork"/>.</summary>
+        PointCloud.CloudQuery QueryOf(PointCloud.CloudReference r)
+        {
+            PointCloud.CloudQuery q;
+            if (cloudQueries.TryGetValue(r.Id, out q)) return q;
+            var folder = PointCloud.CloudStore.CacheFolder(r);
+            if (!PointCloud.CloudOctree.Exists(folder)) return null;
+            q = new PointCloud.CloudQuery(PointCloud.CloudOctree.Open(folder));
+            cloudQueries[r.Id] = q;
+            return q;
+        }
+
+        /// <summary>Closes the caches the measuring opened (one cloud's, or all of them).</summary>
+        void CloseClouds(string id = null)
+        {
+            lock (cloudWork)
+            {
+                foreach (var key in cloudQueries.Keys.Where(k => id == null || k == id).ToList())
+                {
+                    try { cloudQueries[key].Tree.Dispose(); } catch (Exception) { }
+                    cloudQueries.Remove(key);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Looks for the point under a click, or fits a shape round a point, off the interface
+        /// thread, and sends the answer when it has it.
+        /// </summary>
+        JObject StartCloudMeasure(string type, JObject m)
+        {
+            var pick = type == SceneProtocol.CloudPick;
+            if (pick && (PointCloud.CloudMeasure.Numbers(m["origin"]) == null || PointCloud.CloudMeasure.Numbers(m["dir"]) == null))
+                return Error("a click on the cloud needs the origin and the direction of its ray", type);
+            var point = pick ? null : PointCloud.CloudMeasure.Numbers(m["point"]);
+            if (!pick && point == null) return Error("a fit needs the point it starts from", type);
+            Task.Run(() =>
+            {
+                var answer = SceneProtocol.Message(pick ? SceneProtocol.CloudPicked : SceneProtocol.CloudFitted);
+                try
+                {
+                    PointCloud.PlantClouds clouds = null;
+                    OnUi(() => clouds = PointCloud.CloudStore.Load(fs));
+                    JObject result;
+                    lock (cloudWork)
+                    {
+                        if (pick)
+                        {
+                            var open = new List<KeyValuePair<PointCloud.CloudReference, PointCloud.CloudQuery>>();
+                            foreach (var c in clouds.Clouds.Where(c => !c.Hidden))
+                            {
+                                var q = QueryOf(c);
+                                if (q != null) open.Add(new KeyValuePair<PointCloud.CloudReference, PointCloud.CloudQuery>(c, q));
+                            }
+                            result = PointCloud.CloudMeasure.Pick(open, m);
+                        }
+                        else
+                        {
+                            var id = (string)m["id"];
+                            var kind = (string)m["kind"] ?? "cylinder";
+                            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+                            var q = cloud == null ? null : QueryOf(cloud);
+                            result = q == null
+                                ? new JObject { ["ok"] = false, ["kind"] = kind, ["message"] = "The flowsheet does not have that point cloud, or its cache is not made yet." }
+                                : PointCloud.CloudMeasure.Fit(cloud, q, kind, point);
+                        }
+                    }
+                    foreach (var p in result.Properties()) answer[p.Name] = p.Value;
+                }
+                catch (Exception ex)
+                {
+                    answer["ok"] = false;
+                    answer["point"] = JValue.CreateNull();
+                    answer["message"] = "DWSIM could not read the point cloud: " + (ex.InnerException?.Message ?? ex.Message);
+                }
+                if (m["ref"] != null) answer["ref"] = m["ref"].DeepClone();
+                Send(answer);
+            });
+            return null;
+        }
+
+        /// <summary>{id, off, rot}: moves and turns a cloud in the plant (metres, degrees), as one step of the window's undo.</summary>
+        JObject CloudPlace(JObject m)
+        {
+            var id = (string)m["id"];
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
+            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudPlace);
+            var off = m["off"] == null ? (double[])cloud.Place.Offset.Clone() : PointCloud.CloudMeasure.Numbers(m["off"]);
+            double rot = cloud.Place.Rotation;
+            if (off == null || m["rot"] != null && !Finite(m["rot"], out rot)) return Error("the place of a point cloud is three lengths and a turn", SceneProtocol.CloudPlace);
+            if (off.Any(v => Math.Abs(v) > 1e7)) return Error("a point cloud cannot be moved that far", SceneProtocol.CloudPlace);
+            rot = ((rot % 360) + 360) % 360;
+            if (off.SequenceEqual(cloud.Place.Offset) && rot == cloud.Place.Rotation) return null;
+            Remember();
+            cloud.Place.Offset = off;
+            cloud.Place.Rotation = rot;
+            PointCloud.CloudStore.Save(fs, clouds);
+            return null;
+        }
+
+        /// <summary>
+        /// {fit, objectType, tag} or {fit, id}: a fitted cylinder or sphere becomes a new unit
+        /// operation, or an object of the flowsheet takes its place and its size. A vessel added
+        /// here takes the diameter and the length of the shell as its dimensions; the 3D model
+        /// keeps the size of any other object, and the flowsheet keeps what was measured with the
+        /// object for the sizes to be checked against later. One step of the window's undo.
+        /// </summary>
+        JObject CloudCreate(JObject m)
+        {
+            const string type = SceneProtocol.CloudCreate;
+            var fit = m["fit"] as JObject;
+            var kind = (string)fit?["kind"];
+            double radius;
+            if (fit == null || !Finite(fit["radius"], out radius) || !(radius > 0)) return Error("an object is made from a fitted cylinder or sphere", type);
+            // the shell in the plant, mm: where it stands, its diameter, its length, its top and its bottom
+            double x, y, top, bottom, length, turn = 0;
+            var d = 2000 * radius;
+            var horizontal = false;
+            double[] a, b = null;
+            if (kind == "cylinder")
+            {
+                a = PointCloud.CloudMeasure.Numbers(fit["a"]);
+                b = PointCloud.CloudMeasure.Numbers(fit["b"]);
+                if (a == null || b == null) return Error("a fitted cylinder has two ends", type);
+                double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+                length = 1000 * Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                if (!(length > 0)) return Error("a fitted cylinder has two ends", type);
+                horizontal = Math.Abs(dz) * 1000 < 0.7071 * length;
+                x = 500 * (a[0] + b[0]);
+                y = 500 * (a[1] + b[1]);
+                if (horizontal)
+                {
+                    top = 500 * (a[2] + b[2]) + d / 2;
+                    bottom = top - d;
+                    turn = Math.Atan2(dy, dx) * 180 / Math.PI;
+                }
+                else
+                {
+                    top = 1000 * Math.Max(a[2], b[2]);
+                    bottom = 1000 * Math.Min(a[2], b[2]);
+                }
+            }
+            else if (kind == "sphere")
+            {
+                a = PointCloud.CloudMeasure.Numbers(fit["centre"]);
+                if (a == null) return Error("a fitted sphere has a centre", type);
+                x = 1000 * a[0];
+                y = 1000 * a[1];
+                top = 1000 * a[2] + d / 2;
+                bottom = top - d;
+                length = d;
+            }
+            else return Error("an object is made from a fitted cylinder or sphere", type);
+            if (Math.Min(d, length) < PlantModelBuilder.MinSize || Math.Max(d, length) > PlantModelBuilder.MaxSize)
+                return Error("a size must lie between " + PlantModelBuilder.MinSize / 1000 + " and " + PlantModelBuilder.MaxSize / 1000 + " m", type);
+            if (!(top > PlantModelBuilder.MinSize)) return Error("the shape lies below the ground of the plant; move the point cloud first", type);
+
+            var id = (string)m["id"];
+            ISimulationObject obj;
+            var created = id == null;
+            var from3D = true;
+            var sizes = PlantSizes.Load(fs);
+            if (created)
+            {
+                var requested = (string)m["objectType"] ?? (kind == "sphere" || d > 4000 && length < 2 * d ? "Tank" : "Vessel");
+                var added = Add(new JObject { ["objectType"] = requested, ["tag"] = m["tag"], ["x"] = Math.Round(x), ["y"] = Math.Round(y), ["z"] = 0 });
+                if (SceneProtocol.TypeOf(added) == SceneProtocol.Error) return added;
+                id = (string)added["id"];
+                if (!fs.SimulationObjects.TryGetValue(id, out obj)) return Error("DWSIM did not add the object", type);
+                sizes = PlantSizes.Load(fs);
+            }
+            else
+            {
+                if (!fs.SimulationObjects.TryGetValue(id, out obj)) return Error("there is no object '" + id + "'", type);
+                if (ModelImport.ModelAnalysis.Placements(ModelImport.ModelStore.Load(fs)?.Groups).ContainsKey(id))
+                    return Error((obj.GraphicObject?.Tag ?? id) + " stands where the plant model puts it; clear its group in the review to give it a fit", type);
+                ItemSize old;
+                from3D = sizes.TryGetValue(id, out old) && old.From3D;
+                Remember(from3D);
+            }
+            var tag = obj.GraphicObject?.Tag ?? id;
+            // a vessel of the 3D window takes the shell as its dimensions, and its item is drawn from them
+            var shell = from3D && kind == "cylinder" && PlantModelBuilder.ApplyShell(obj, d, length, horizontal);
+            var natural = PlantModelBuilder.NaturalSize(obj);
+            double z;
+            ItemSize size = null;
+            if (natural.X > 0)
+            {
+                if (shell)
+                {
+                    // the item keeps its own shape and is lifted until its top is where the scan has it
+                    z = Math.Max(0, Math.Round(top - natural.Z));
+                    size = new ItemSize { L = Math.Round(natural.X), W = Math.Round(natural.Y), H = Math.Round(top - z), From3D = true };
+                }
+                else
+                {
+                    // the item is stretched over the shape; one high above the ground stands on a structure
+                    z = bottom > 3000 ? Math.Round(bottom - 1000) : 0;
+                    size = new ItemSize { L = Math.Round(horizontal ? length : d), W = Math.Round(d), H = Math.Round(top - z), From3D = from3D };
+                    if (from3D)
+                        try { PlantModelBuilder.ApplySize(obj, size); }
+                        catch (Exception) { }
+                }
+            }
+            else z = Math.Max(0, Math.Round(bottom));
+            if (z > MaxElevation) return Error("an elevation must lie between " + MinElevation / 1000 + " and " + MaxElevation / 1000 + " m", type);
+            var layout = PlantLayout.Load(fs);
+            layout[id] = new Placement { X = Math.Round(x), Y = Math.Round(y), Z = z, Rot = QuarterTurn(turn) };
+            PlantLayout.Save(fs, layout);
+            if (size != null)
+            {
+                sizes[id] = size;
+                PlantSizes.Save(fs, sizes);
+            }
+            // what was measured stays with the object, in the frame of the cloud's file
+            var clouds = PointCloud.CloudStore.Load(fs);
+            var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == (string)fit["id"]);
+            if (cloud != null)
+            {
+                if (clouds.Fits == null) clouds.Fits = new List<PointCloud.CloudFitRecord>();
+                clouds.Fits.RemoveAll(f => f.Object == id);
+                var scale = cloud.Place.Scale > 0 ? cloud.Place.Scale : 1;
+                clouds.Fits.Add(new PointCloud.CloudFitRecord
+                {
+                    Object = id, Cloud = cloud.Id, Kind = kind, Radius = radius / scale,
+                    A = PointCloud.CloudMeasure.FromPlant(cloud.Place, a),
+                    B = b == null ? null : PointCloud.CloudMeasure.FromPlant(cloud.Place, b)
+                });
+                PointCloud.CloudStore.Save(fs, clouds);
+            }
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var text = tag + (created ? " was made from the " : " took the ") + (kind == "sphere" ? "sphere" : "cylinder") + ": " + (d / 1000).ToString("0.###", inv) + " m across"
+                + (kind == "cylinder" ? ", " + (length / 1000).ToString("0.###", inv) + " m long" : "") + ".";
+            if (size == null) text += " The 3D model does not size this kind of object, so it only took the place.";
+            else if (!from3D) text += " It came from the flowsheet, so the 3D model took the size and the unit operation keeps its own.";
+            if (horizontal)
+            {
+                var skew = Math.Abs(((turn % 90) + 90) % 90);
+                if (Math.Min(skew, 90 - skew) > 5) text += " The 3D model turns an item by quarter turns, so it does not lie along the scan.";
+            }
+            var answer = SceneProtocol.Message(SceneProtocol.CloudCreated);
+            answer["id"] = id;
+            answer["tag"] = tag;
+            answer["created"] = created;
+            answer["text"] = text;
+            return answer;
+        }
+
+        /// <summary>
+        /// The cloud a bridge message speaks of (the one named, else the one that has an extraction)
+        /// and its extraction, which is null when the plant was not looked for in it yet.
+        /// </summary>
+        PointCloud.CloudReference BridgeCloud(JObject m, PointCloud.PlantClouds clouds, out PointCloud.CloudExtraction x)
+        {
+            x = null;
+            var id = (string)m["id"];
+            Func<PointCloud.CloudReference, string> file = c => Path.Combine(PointCloud.CloudStore.CacheFolder(c), PointCloud.CloudExtraction.FileName);
+            var cloud = id != null ? clouds.Clouds.FirstOrDefault(c => c.Id == id)
+                : clouds.Clouds.FirstOrDefault(c => File.Exists(file(c))) ?? clouds.Clouds.FirstOrDefault();
+            if (cloud == null) return null;
+            try { if (File.Exists(file(cloud))) x = PointCloud.CloudExtraction.Load(file(cloud)); }
+            catch (Exception) { x = null; }
+            return cloud;
+        }
+
+        static JArray Numbers(IEnumerable<double> values, int digits = 3) => new JArray(values.Select(v => Math.Round(v, digits)));
+
+        /// <summary>What the extraction of a cloud says to the simulation: the lines with their profiles and the table of the equipment.</summary>
+        JObject CloudBridgeInfo(JObject m)
+        {
+            const string type = SceneProtocol.CloudBridge;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            PointCloud.CloudExtraction x;
+            var cloud = BridgeCloud(m, clouds, out x);
+            if (cloud == null) return Error("the flowsheet does not have a point cloud", type);
+            var groups = ModelImport.ModelStore.Load(fs)?.Groups;
+            var answer = SceneProtocol.Message(SceneProtocol.CloudBridged);
+            answer["id"] = cloud.Id;
+            answer["extracted"] = x != null;
+            var lines = new JArray();
+            if (x != null)
+            {
+                var field = PointCloud.CloudBridge.Lines(x, cloud.Place);
+                PointCloud.CloudBridge.Associate(field, x, cloud.Place, groups);
+                var proposals = PointCloud.CloudBridge.Proposals(fs, field).ToDictionary(p => p.Line);
+                foreach (var l in field.Where(q => q.Length >= 0.5).OrderByDescending(q => proposals.ContainsKey(q)).ThenByDescending(q => q.Length))
+                {
+                    PointCloud.LineProposal p;
+                    proposals.TryGetValue(l, out p);
+                    var profile = PointCloud.CloudBridge.Profile(l, new PointCloud.ProfileOptions { Schedule = (string)m["schedule"] ?? "40", Reversed = p != null && p.Reversed });
+                    var o = new JObject
+                    {
+                        ["name"] = l.Name, ["length"] = Math.Round(profile.Length, 2), ["rise"] = Math.Round(profile.Rise, 2),
+                        ["from"] = l.From, ["to"] = l.To, ["elbows90"] = profile.Elbows90, ["elbows45"] = profile.Elbows45, ["tees"] = profile.Tees,
+                        ["reducers"] = profile.Reducers, ["fittings"] = l.Fittings, ["notes"] = new JArray(profile.Notes),
+                        ["path"] = new JArray(l.Path.Select(q => Numbers(q))),
+                        ["sizes"] = new JArray(profile.Sizes.Select(s => new JObject
+                        {
+                            ["text"] = s.Text(), ["nominal"] = s.Nominal, ["schedule"] = s.Schedule, ["measured"] = Math.Round(s.Measured, 1),
+                            ["od"] = Math.Round(1000 * s.OD, 2), ["id"] = Math.Round(1000 * s.ID, 2), ["insulation"] = s.Insulation
+                        })),
+                        ["schedules"] = new JArray(profile.Sizes.Count > 0 ? IsometricImport.Schedules(profile.Sizes[0].Nominal) : new List<string>())
+                    };
+                    if (p != null)
+                    {
+                        o["target"] = p.Target; o["targetTag"] = p.TargetTag; o["targetKind"] = p.TargetKind; o["reversed"] = p.Reversed;
+                        o["fromTag"] = p.FromTag; o["toTag"] = p.ToTag;
+                        if (p.Length.HasValue)
+                            o["now"] = new JObject { ["length"] = Math.Round(p.Length.Value, 2), ["rise"] = Math.Round(p.Rise ?? 0, 2), ["diameter"] = Math.Round(p.Diameter ?? 0, 1) };
+                    }
+                    lines.Add(o);
+                }
+            }
+            answer["lines"] = lines;
+            var table = PointCloud.CloudBridge.Compare(fs, x, cloud.Place, groups, clouds.Fits, f => clouds.Clouds.FirstOrDefault(c => c.Id == f.Cloud)?.Place);
+            answer["equipment"] = new JArray(table.Select(c => new JObject
+            {
+                ["id"] = c.Object, ["tag"] = c.Tag, ["equipment"] = c.Equipment, ["source"] = c.Source, ["note"] = c.Note,
+                ["rows"] = new JArray(c.Rows.Select(r => new JObject
+                {
+                    ["name"] = r.Name, ["unit"] = r.Unit, ["simulation"] = r.Simulation, ["field"] = r.Field,
+                    ["simulationText"] = r.SimulationText, ["fieldText"] = r.FieldText, ["writable"] = r.Writable, ["differs"] = r.Differs
+                }))
+            }));
+            answer["pipes"] = new JArray(fs.SimulationObjects.Values.Where(o => o is DWSIM.UnitOperations.UnitOperations.Pipe).OrderBy(o => o.GraphicObject?.Tag)
+                .Select(o => new JObject { ["id"] = o.Name, ["tag"] = o.GraphicObject?.Tag ?? o.Name }));
+            return answer;
+        }
+
+        /// <summary>Writes the profile of a line of the field to a Pipe Segment, or to a new one in the place of a stream.</summary>
+        JObject CloudLineApply(JObject m)
+        {
+            const string type = SceneProtocol.CloudLineApply;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            PointCloud.CloudExtraction x;
+            var cloud = BridgeCloud(m, clouds, out x);
+            if (cloud == null || x == null) return Error("find the plant in the point cloud first", type);
+            var name = (string)m["line"];
+            var line = PointCloud.CloudBridge.Lines(x, cloud.Place).FirstOrDefault(l => l.Name == name);
+            if (line == null) return Error("the extraction does not have the line '" + name + "'", type);
+            var target = (string)m["target"];
+            ISimulationObject obj;
+            if (target == null || !fs.SimulationObjects.TryGetValue(target, out obj)) return Error("there is no object '" + target + "'", type);
+            var stream = obj.GraphicObject != null && obj.GraphicObject.ObjectType == ObjectType.MaterialStream;
+            if (!(obj is DWSIM.UnitOperations.UnitOperations.Pipe) && !stream) return Error("a profile goes to a Pipe Segment or to a material stream", type);
+            double insulation = 0;
+            if (m["insulation"] != null && m["insulation"].Type != JTokenType.Null && (!Finite(m["insulation"], out insulation) || insulation < 0 || insulation > 500))
+                return Error("the insulation is a thickness between 0 and 500 mm", type);
+            var options = new PointCloud.ProfileOptions
+            {
+                Schedule = (string)m["schedule"] ?? "40", Nominal = (string)m["nominal"], Reversed = (bool?)m["reversed"] ?? false, Tees = (bool?)m["tees"] ?? true,
+                Insulation = m["insulation"] != null && m["insulation"].Type != JTokenType.Null ? insulation : (double?)null
+            };
+            var profile = PointCloud.CloudBridge.Profile(line, options);
+            if (!profile.Route.Any(r => r.IsStraight)) return Error("the line does not have a leg to make a profile from", type);
+
+            Remember(true);
+            Snapshot(stream ? SnapshotType.ObjectAddedOrRemoved : SnapshotType.ObjectData, stream ? null : obj);
+            var pipe = PointCloud.CloudBridge.Apply(fs, profile, target, (string)m["tag"]);
+            // the item of the Pipe Segment goes to where the scan has the line
+            var where = PlantModelBuilder.RoutePlacement(pipe);
+            if (where != null && where.Z >= MinElevation && where.Z <= MaxElevation)
+            {
+                var layout = PlantLayout.Load(fs);
+                layout[pipe.Name] = where;
+                PlantLayout.Save(fs, layout);
+            }
+            if (clouds.Lines == null) clouds.Lines = new List<PointCloud.CloudLineRecord>();
+            clouds.Lines.RemoveAll(r => r.Object == pipe.Name);
+            var first = profile.Sizes[0];
+            clouds.Lines.Add(new PointCloud.CloudLineRecord
+            {
+                Object = pipe.Name, Cloud = cloud.Id, Lines = line.Lines.ToList(), Nominal = first.Nominal, Schedule = first.Schedule,
+                Insulation = profile.Sizes.Max(s => s.Insulation), Reversed = options.Reversed
+            });
+            PointCloud.CloudStore.Save(fs, clouds);
+
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var tag = pipe.GraphicObject?.Tag ?? pipe.Name;
+            var bends = profile.Elbows90 + profile.Elbows45;
+            var text = tag + (stream ? " was made in the place of " + (obj.GraphicObject.Tag ?? target) + " with" : " took") + " the profile of " + line.Name + ": "
+                + profile.Length.ToString("0.##", inv) + " m of " + string.Join(" and ", profile.Sizes.Select(s => s.Text()).Distinct()) + ", " + profile.Rise.ToString("0.##", inv) + " m of rise, "
+                + bends + (bends == 1 ? " elbow" : " elbows") + (profile.Tees > 0 ? ", " + profile.Tees + (profile.Tees == 1 ? " tee" : " tees") : "") + ". Solve the flowsheet to see its pressure drop.";
+            var answer = SceneProtocol.Message(SceneProtocol.CloudApplied);
+            answer["id"] = pipe.Name;
+            answer["tag"] = tag;
+            answer["created"] = stream;
+            answer["text"] = text;
+            answer["notes"] = new JArray(profile.Notes);
+            return answer;
+        }
+
+        /// <summary>Writes to an object the field values the user accepted in the table of the equipment.</summary>
+        JObject CloudAccept(JObject m)
+        {
+            const string type = SceneProtocol.CloudAccept;
+            var clouds = PointCloud.CloudStore.Load(fs);
+            PointCloud.CloudExtraction x;
+            var cloud = BridgeCloud(m, clouds, out x);
+            if (cloud == null) return Error("the flowsheet does not have a point cloud", type);
+            var id = (string)m["object"];
+            var table = PointCloud.CloudBridge.Compare(fs, x, cloud.Place, ModelImport.ModelStore.Load(fs)?.Groups, clouds.Fits, f => clouds.Clouds.FirstOrDefault(c => c.Id == f.Cloud)?.Place);
+            var row = table.FirstOrDefault(c => c.Object == id);
+            ISimulationObject obj;
+            if (row == null || !fs.SimulationObjects.TryGetValue(id ?? "", out obj)) return Error("the field does not have a shape for the object '" + id + "'", type);
+            var accept = (m["accept"] as JArray ?? new JArray()).Select(t => (string)t).Where(t => t != null).ToList();
+            if (!accept.Any(a => row.Row(a) != null && row.Row(a).Writable)) return Error(row.Tag + " does not keep any of the quantities that were accepted", type);
+            Remember(true);
+            Snapshot(SnapshotType.ObjectData, obj);
+            var written = PointCloud.CloudBridge.Accept(fs, row, accept);
+            if (written.Count == 0) return Error(row.Tag + " did not take the field values", type);
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var parts = written.Select(w =>
+            {
+                var r = row.Row(w);
+                return w + " " + (r.FieldText ?? r.Field.GetValueOrDefault().ToString("0.###", inv) + " " + r.Unit);
+            });
+            var answer = SceneProtocol.Message(SceneProtocol.CloudApplied);
+            answer["id"] = id;
+            answer["tag"] = row.Tag;
+            answer["created"] = false;
+            answer["text"] = row.Tag + " took from the field: " + string.Join(", ", parts) + ".";
+            return answer;
+        }
+
+        DateTime lastCloudCheck = DateTime.MinValue;
+        /// <summary>The clouds whose cache could not be made in this session, so that they are not tried over and over.</summary>
+        readonly HashSet<string> cloudsFailed = new HashSet<string>();
+
+        /// <summary>
+        /// Makes the cache of a cloud again when it is missing and the file is found (the flowsheet
+        /// came from another computer, the cache folder was cleaned, or a newer DWSIM keeps it in
+        /// another way). One cloud at a time, in the background.
+        /// </summary>
+        void CheckCloudFiles()
+        {
+            if (Role != RoleWindow) return;
+            lastCloudCheck = DateTime.UtcNow;
+            JArray info;
+            lock (gate) info = scene?["clouds"] as JArray;
+            if (info == null) return;
+            string id = null;
+            lock (cloudsFailed)
+                id = info.OfType<JObject>().Where(c => (string)c["folder"] == null && (bool?)c["found"] == true)
+                    .Select(c => (string)c["id"]).FirstOrDefault(c => !cloudsFailed.Contains(c));
+            if (id == null || Interlocked.CompareExchange(ref indexing, 1, 0) != 0) return;
+            PointCloud.CloudReference r = null;
+            string flowsheetPath = null;
+            try
+            {
+                OnUi(() =>
+                {
+                    r = PointCloud.CloudStore.Load(fs).Clouds.FirstOrDefault(c => c.Id == id);
+                    flowsheetPath = fs.FilePath;
+                });
+            }
+            catch (Exception) { }
+            var file = PointCloud.CloudStore.Locate(r, flowsheetPath);
+            if (file == null) { Interlocked.Exchange(ref indexing, 0); return; }
+            var name = Path.GetFileName(file);
+            Task.Run(() =>
+            {
+                try
+                {
+                    // the file under that name may be another one now: the cache goes by what the file is
+                    if (PointCloud.CloudStore.Fingerprint(file) != r.Fingerprint)
+                        throw new InvalidDataException("the file changed since the flowsheet took it; remove the cloud and import it again");
+                    CloudStatus("importing", "Preparing " + name + "...", 0);
+                    PointCloud.CloudIndex index;
+                    using (var tree = PointCloud.CloudStore.Import(r, file, CloudProgress(name))) index = tree.Index;
+                    Refresh();
+                    CloudStatus("done", PointCloud.CloudScene.Summary(r, index));
+                }
+                catch (Exception ex)
+                {
+                    lock (cloudsFailed) cloudsFailed.Add(id);
+                    CloudStatus("failed", "DWSIM could not read the point cloud " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                }
+                finally { Interlocked.Exchange(ref indexing, 0); }
+            });
+        }
+
+        #endregion
+
         /// <summary>Asks the window for a picture of a view ("IsoSE", "Plan" and so on); the task ends with the PNG.</summary>
         public Task<byte[]> Capture(string view, int width = 1280, int height = 800, int timeoutMs = 30000)
             => Capture(view, width, height, timeoutMs, true);
@@ -1281,6 +2248,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Send(answer);
                 return answer;
             }
+            if (type == SceneProtocol.AssistantConnect)
+            {
+                // the assistant takes seconds to start: the address comes when it is up
+                if (Role != RoleWindow || AssistantEndpoint == null)
+                {
+                    answer = Error("the DWSIM Assistant can't be reached from this window", type);
+                    Send(answer);
+                    return answer;
+                }
+                ConnectAssistant();
+                return null;
+            }
             if (Role == RoleView && !ViewAllowed.Contains(type))
             {
                 answer = Error("a screen of the control room looks, selects and shows trends; it cannot " + type, type);
@@ -1305,6 +2284,42 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 answer = StartProp(type, message) ?? SceneProtocol.Message(SceneProtocol.Ack);
                 if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
                 if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.CloudImport || type == SceneProtocol.ModelImport && IsCloud((string)message["path"]))
+            {
+                // indexing a point cloud takes from seconds to minutes: it runs apart, and the window hears of it
+                answer = StartCloudImport(message) ?? SceneProtocol.Message(SceneProtocol.Ack);
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
+                if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.CloudExtract)
+            {
+                // an extraction takes from seconds to minutes: it runs apart, and the window hears of it
+                answer = StartCloudExtract(message) ?? SceneProtocol.Message(SceneProtocol.Ack);
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
+                if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.CloudClash || type == SceneProtocol.CloudDeviation)
+            {
+                // both read the cache of the cloud from end to end: they run apart
+                answer = (type == SceneProtocol.CloudClash ? StartCloudClash(message) : StartCloudDeviation(message)) ?? SceneProtocol.Message(SceneProtocol.Ack);
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
+                if (answer["for"] == null) answer["for"] = type;
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.CloudPick || type == SceneProtocol.CloudFit)
+            {
+                // a fit reads the cache of the cloud: it runs apart, and its answer comes when it is found
+                answer = StartCloudMeasure(type, message);
+                if (answer == null) return null;
+                if (message["ref"] != null) answer["ref"] = message["ref"].DeepClone();
                 Send(answer);
                 return answer;
             }
@@ -1346,6 +2361,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.Place: return Place(m);
                 case SceneProtocol.HazardMove: return MoveHazard(m);
                 case SceneProtocol.LayoutReset: return ResetLayout(m);
+                case SceneProtocol.Size: return Size(m);
                 case SceneProtocol.Undo: return Undo(true);
                 case SceneProtocol.Redo: return Undo(false);
                 case SceneProtocol.Add: return Add(m);
@@ -1355,6 +2371,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.Rename: return Rename(m);
                 case SceneProtocol.Select: return Select(m);
                 case SceneProtocol.Edit: return Edit(m);
+                case SceneProtocol.Ask: return Ask(m);
                 case SceneProtocol.Flyby: return FlybyPlan();
                 case SceneProtocol.TrendGet: return TrendReply(m);
                 case SceneProtocol.SiteAdd: return SiteAdd(m);
@@ -1426,6 +2443,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     Remember();
                     ModelImport.ModelStore.Save(fs, null);
                     return null;
+                case SceneProtocol.CloudRemove: return CloudRemove(m);
+                case SceneProtocol.CloudShow: return CloudShow(m);
+                case SceneProtocol.CloudPlace: return CloudPlace(m);
+                case SceneProtocol.CloudCreate: return CloudCreate(m);
+                case SceneProtocol.CloudBridge: return CloudBridgeInfo(m);
+                case SceneProtocol.CloudLineApply: return CloudLineApply(m);
+                case SceneProtocol.CloudAccept: return CloudAccept(m);
+                case SceneProtocol.CloudHide: return CloudHide(m);
+                case SceneProtocol.CloudRestore: return CloudRestore(m);
                 case SceneProtocol.SceneFull:
                     scene = null;
                     selection = null;
@@ -1476,14 +2502,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (places.Count == 0) return Error("nothing to place", SceneProtocol.Place);
             var layout = PlantLayout.Load(fs);
+            var sizes = PlantSizes.Load(fs);
             Remember();
             foreach (var kv in places)
             {
                 var building = site.FirstOrDefault(b => b.Id == kv.Key);
                 if (building != null) SiteLayout.MoveTo(building, kv.Value.X, kv.Value.Y, kv.Value.Z, siteRot[kv.Key]);
-                else layout[kv.Key] = kv.Value;
+                else
+                {
+                    layout[kv.Key] = kv.Value;
+                    // once placed in the 3D model, the item keeps the size it has now: the unit
+                    // operation gave the first one, and only the user changes it from here on
+                    if (!sizes.ContainsKey(kv.Key)) Keep(sizes, kv.Key, false);
+                }
             }
             PlantLayout.Save(fs, layout);
+            PlantSizes.Save(fs, sizes);
             SiteLayout.Save(fs, site);
             return null;
         }
@@ -1499,6 +2533,71 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return null;
         }
 
+        /// <summary>Keeps the size the unit operation gives an item now (when it can be sized).</summary>
+        void Keep(Dictionary<string, ItemSize> sizes, string id, bool from3D)
+        {
+            ISimulationObject obj;
+            if (!fs.SimulationObjects.TryGetValue(id, out obj)) return;
+            var n = PlantModelBuilder.NaturalSize(obj);
+            if (n.X > 0) sizes[id] = new ItemSize { L = Math.Round(n.X), W = Math.Round(n.Y), H = Math.Round(n.Z), From3D = from3D };
+        }
+
+        /// <summary>
+        /// Sizes items in the 3D model: "items", an array of {id, l, w, h} (mm, in the item's own
+        /// frame, see <see cref="ItemSize"/>) or {id, flowsheet: true}, which takes the size the unit
+        /// operation gives now. The sizes stay in the 3D model; a unit operation added in the window
+        /// also takes them as its dimensions (<see cref="PlantModelBuilder.ApplySize"/>). One undo step.
+        /// </summary>
+        JObject Size(JObject m)
+        {
+            var list = m["items"] as JArray ?? new JArray(m.DeepClone());
+            var sizes = PlantSizes.Load(fs);
+            var changes = new List<KeyValuePair<ISimulationObject, ItemSize>>();
+            foreach (var t in list.OfType<JObject>())
+            {
+                var id = (string)t["id"];
+                ISimulationObject obj;
+                if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj)) return Error("there is no object '" + id + "'", SceneProtocol.Size);
+                var tag = obj.GraphicObject?.Tag ?? id;
+                ItemSize old;
+                sizes.TryGetValue(id, out old);
+                var size = new ItemSize { From3D = old != null && old.From3D };
+                if ((bool?)t["flowsheet"] == true)
+                {
+                    var n = PlantModelBuilder.NaturalSize(obj);
+                    if (!(n.X > 0)) return Error(tag + " has no size to take from the flowsheet", SceneProtocol.Size);
+                    size.L = Math.Round(n.X);
+                    size.W = Math.Round(n.Y);
+                    size.H = Math.Round(n.Z);
+                }
+                else
+                {
+                    double l, w, h;
+                    if (!Finite(t["l"], out l) || !Finite(t["w"], out w) || !Finite(t["h"], out h))
+                        return Error("the size of " + tag + " is not a number", SceneProtocol.Size);
+                    if (Math.Min(l, Math.Min(w, h)) < PlantModelBuilder.MinSize || Math.Max(l, Math.Max(w, h)) > PlantModelBuilder.MaxSize)
+                        return Error("a size must lie between " + PlantModelBuilder.MinSize / 1000 + " and " + PlantModelBuilder.MaxSize / 1000 + " m", SceneProtocol.Size);
+                    if (!(PlantModelBuilder.NaturalSize(obj).X > 0)) return Error(tag + " cannot be sized", SceneProtocol.Size);
+                    size.L = Math.Round(l);
+                    size.W = Math.Round(w);
+                    size.H = Math.Round(h);
+                }
+                changes.Add(new KeyValuePair<ISimulationObject, ItemSize>(obj, size));
+            }
+            if (changes.Count == 0) return Error("nothing to size", SceneProtocol.Size);
+            Remember(changes.Any(c => c.Value.From3D));
+            foreach (var c in changes)
+            {
+                sizes[c.Key.Name] = c.Value;
+                // Execute runs on the interface thread already
+                if (c.Value.From3D)
+                    try { PlantModelBuilder.ApplySize(c.Key, c.Value); }
+                    catch (Exception) { }
+            }
+            PlantSizes.Save(fs, sizes);
+            return null;
+        }
+
         /// <summary>The lowest and highest elevation an item may be placed at, mm.</summary>
         public const double MinElevation = -50000, MaxElevation = 300000;
 
@@ -1511,9 +2610,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         sealed class Step
         {
             public string Layout;
+            public string Sizes;
             public string Site;
             public string Terrain;
             public string Model;
+            public string Clouds;
             public System.Xml.Linq.XDocument Flowsheet;
         }
 
@@ -1528,7 +2629,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         Step Capture(bool flowsheet)
         {
-            var step = new Step { Layout = LayoutText(), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs) };
+            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs), Clouds = PointCloud.CloudStore.Text(fs) };
             if (flowsheet)
                 try { step.Flowsheet = fs.GetSnapshot(SnapshotType.ObjectAddedOrRemoved); }
                 catch (Exception) { step.Flowsheet = null; }
@@ -1554,9 +2655,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (step.Layout == null) props.Remove(LayoutKey);
                 else props[LayoutKey] = step.Layout;
             }
+            PlantSizes.SetText(fs, step.Sizes);
             SiteLayout.SetText(fs, step.Site);
             SiteLayout.SetTerrainText(fs, step.Terrain);
             ModelImport.ModelStore.SetText(fs, step.Model);
+            PointCloud.CloudStore.SetText(fs, step.Clouds);
             return null;
         }
 
@@ -1593,7 +2696,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     string name;
                     try { name = string.IsNullOrWhiteSpace(kv.Value.Name) ? kv.Key : kv.Value.Name; }
                     catch (Exception) { name = kv.Key; }
-                    extra.Add(new JObject { ["group"] = "Extensions", ["name"] = name, ["objectType"] = "External", ["external"] = kv.Key });
+                    var entry = new JObject { ["group"] = "Extensions", ["name"] = name, ["objectType"] = "External", ["external"] = kv.Key };
+                    Palette.AddLook(entry, Palette.LookOf(kv.Key, kv.Value as ISimulationObject));
+                    extra.Add(entry);
                 }
             });
             foreach (var e in extra) palette.Add(e);
@@ -1672,6 +2777,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var layout = PlantLayout.Load(fs);
                 layout[obj.Name] = new Placement { X = Math.Round(x), Y = Math.Round(y), Z = Math.Round(z), Rot = QuarterTurn((double?)m["rot"] ?? 0) };
                 PlantLayout.Save(fs, layout);
+                // added in the 3D window: the unit operation takes the sizes the user gives it there
+                var sizes = PlantSizes.Load(fs);
+                Keep(sizes, obj.Name, true);
+                PlantSizes.Save(fs, sizes);
             }
             var answer = SceneProtocol.Message(SceneProtocol.Added);
             answer["id"] = obj.Name;
@@ -2060,6 +3169,66 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var handler = EditHandler;
             if (handler == null || !handler(id)) return Error("DWSIM cannot open this editor from the 3D view", SceneProtocol.Edit);
             return null;
+        }
+
+        bool CanAsk()
+        {
+            if (AskHandler == null) return false;
+            try { return AskAvailable == null || AskAvailable(); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>
+        /// The question of the window to the DWSIM Assistant. Without a question, the assistant is
+        /// asked about the object's error when it has one (the assistant reads it itself), or about the
+        /// object, or the plant, as the 3D window shows it.
+        /// </summary>
+        JObject Ask(JObject m)
+        {
+            if (!CanAsk()) return Error("the DWSIM Assistant isn't installed in this DWSIM", SceneProtocol.Ask);
+            var id = ((string)m["id"] ?? "").Trim();
+            ISimulationObject obj = null;
+            if (id.Length > 0 && !SiteLayout.IsSite(id)) fs.SimulationObjects.TryGetValue(id, out obj);
+            if (obj == null) id = "";
+            var text = ((string)m["text"] ?? "").Trim();
+            if (text.Length > MaxAskLength) text = text.Substring(0, MaxAskLength);
+            if (text.Length == 0)
+            {
+                if (obj == null)
+                    text = "I'm looking at the plant in the DWSIM 3D window. Give me an overview of the plant and tell me what I should check.";
+                else if (string.IsNullOrWhiteSpace(obj.ErrorMessage))
+                    text = "I'm looking at " + (obj.GraphicObject?.Tag ?? id) + " in the DWSIM 3D window. Tell me what it does in the process, "
+                        + "how it is doing in the simulation and what I should check about it.";
+            }
+            if (!AskHandler(id, text)) return Error("the DWSIM Assistant isn't installed in this DWSIM", SceneProtocol.Ask);
+            return null;
+        }
+
+        /// <summary>
+        /// Starts the DWSIM Assistant off the interface thread and sends the window the address of its
+        /// chat, or what went wrong. The address carries the session's token: it goes to the window
+        /// only, and isn't written to the log.
+        /// </summary>
+        void ConnectAssistant()
+        {
+            var get = AssistantEndpoint;
+            Task.Run(() =>
+            {
+                var answer = SceneProtocol.Message(SceneProtocol.AssistantEndpoint);
+                try
+                {
+                    var e = get();
+                    answer["url"] = (string)e?["url"] ?? "";
+                    answer["language"] = (string)e?["language"] ?? "en";
+                    if (((string)answer["url"]).Length == 0) answer["error"] = "the DWSIM Assistant didn't give its address";
+                }
+                catch (Exception ex)
+                {
+                    answer.Remove("url");
+                    answer["error"] = ex.InnerException?.Message ?? ex.Message;
+                }
+                Send(answer);
+            });
         }
 
         JObject Select(JObject m)

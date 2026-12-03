@@ -101,6 +101,12 @@ func enter() -> void:
 	if info.is_empty():
 		main._show_toast("Import a plant model first.")
 		return
+	if main.cloud_tools != null and main.cloud_tools.active:
+		main.cloud_tools.leave()
+	if main.get("cloud_bridge") != null and main.cloud_bridge != null and main.cloud_bridge.active:
+		main.cloud_bridge.leave()
+	if main.get("cloud_check") != null and main.cloud_check != null and main.cloud_check.active:
+		main.cloud_check.leave()
 	active = true
 	panel.visible = true
 	main.card.visible = false
