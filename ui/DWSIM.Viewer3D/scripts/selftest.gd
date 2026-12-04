@@ -31,6 +31,8 @@ func _ready() -> void:
 		_run_field()
 	elif item_id == "hazard":
 		_run_hazard()
+	elif item_id.begins_with("twin"):
+		_run_twin(item_id)
 	elif item_id == "capture":
 		_run_capture()
 	elif item_id == "cube":
@@ -43,6 +45,10 @@ func _ready() -> void:
 		_run_mascot()
 	elif item_id == "panels":
 		_run_panels()
+	elif item_id.begins_with("audit"):
+		_run_audit(item_id)
+	elif item_id == "dock":
+		_run_dock()
 	elif item_id == "cloud":
 		_run_cloud()
 	elif item_id == "cloudmeasure":
@@ -65,8 +71,16 @@ func _ready() -> void:
 		_run_mode(item_id.substr(5))
 	elif item_id.begins_with("size:"):
 		_run_size(item_id.substr(5))
-	elif item_id.begins_with("palette:"):
-		_run_palette(item_id.substr(8))
+	elif item_id == "menus":
+		_run_menus()
+	elif item_id == "labels":
+		_run_labels()
+	elif item_id == "search":
+		_run_search()
+	elif item_id == "theme":
+		_run_theme()
+	elif item_id.begins_with("docs:"):
+		_run_docs(item_id.substr(5))
 	elif item_id.begins_with("review:"):
 		_run_review(item_id.substr(7))
 	else:
@@ -104,12 +118,12 @@ func _run_cube() -> void:
 	await _click(main.panels_button.global_position + main.panels_button.size / 2.0)
 	await _wait(0.3)
 	log["panels_hidden"] = count.call()
-	log["button_hidden"] = main.panels_button.text
+	log["button_hidden"] = main.panels_button.tooltip_text
 	await _grab("cube_panels_hidden")
 	await _click(main.panels_button.global_position + main.panels_button.size / 2.0)
 	await _wait(0.3)
 	log["panels_after"] = count.call()
-	log["button_after"] = main.panels_button.text
+	log["button_after"] = main.panels_button.tooltip_text
 	var f := FileAccess.open(out_dir.path_join("selftest_cube.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log))
 	f.close()
@@ -154,6 +168,387 @@ func _run_panels() -> void:
 	var f := FileAccess.open(out_dir.path_join("selftest_panels.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(log, " "))
 	f.close()
+	get_tree().quit()
+
+
+## The usability audit ("--selftest-item=audit:<name>"): once the scene is in, it presses the keys of
+## "--audit-keys=V,L" (Godot key names), waits "--audit-wait=<s>" (8 by default), then, at 1400x900
+## and at 1.0 and 1.5 of scale (and 1920x1080 at 1.0), measures what the user sees: the labels over
+## the plant (their rectangles on the screen, the pairs that cover each other, the ones under a
+## panel), the panels (outside the window, over each other, the share of the window they cover), the
+## rows of controls whose vertical centres differ, and the texts set smaller than 12 points. It
+## writes selftest_audit_<name>.json and a picture per case.
+func _run_audit(item: String) -> void:
+	var tag := item.substr(6) if item.length() > 6 else "scene"
+	var keys := []
+	var wait := 8.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--audit-keys="):
+			for k in arg.substr(13).split(",", false):
+				keys.append(k.strip_edges())
+		elif arg.begins_with("--audit-wait="):
+			wait = float(arg.substr(13))
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	for k in keys:
+		var code := OS.find_keycode_from_string(k)
+		if code != KEY_NONE:
+			_key(code)
+			await _wait(0.8)
+	await _wait(wait)
+	var log := {"scene": tag, "keys": keys, "cases": []}
+	for case in [[Vector2i(1400, 900), 1.0], [Vector2i(1400, 900), 1.5], [Vector2i(1920, 1080), 1.0]]:
+		get_window().size = case[0]
+		get_window().content_scale_factor = case[1]
+		await _wait(1.0)
+		var name := "audit_%s_%dx%d_%d" % [tag, case[0].x, case[0].y, int(case[1] * 100)]
+		var r := _audit_measure()
+		r["case"] = name
+		r["scale"] = case[1]
+		log["cases"].append(r)
+		await _grab(name)
+	_save_json("audit_" + tag + ".json", log)
+	get_tree().quit()
+
+
+## One measurement of the window as it is now (see _run_audit).
+func _audit_measure() -> Dictionary:
+	var size: Vector2 = main._viewport_size()
+	var scale: float = get_window().content_scale_factor
+	# the panels: the visible top controls of every layer drawn over the plant (the HUD and the
+	# layers of the studies, such as the legend of the flare), when they are more than a sliver
+	var panels := {}
+	var layers: Array = [main.hud]
+	var walk: Array = [main]
+	while not walk.is_empty():
+		var w: Node = walk.pop_back()
+		for k in w.get_children():
+			if k is CanvasLayer and k != main.hud and (k as CanvasLayer).visible:
+				layers.append(k)
+			elif not (k is SubViewport):
+				walk.append(k)
+	for layer in layers:
+		for c in layer.get_children():
+			if c is Control and (c as Control).is_visible_in_tree() and (c as Control).size.x > 24.0 and (c as Control).size.y > 12.0:
+				var cr := (c as Control).get_global_rect()
+				if cr.size.x * cr.size.y > 400.0:
+					var key := str(c.name) if layer == main.hud else str(layer.get_parent().name) + "/" + str(c.name)
+					panels[key] = cr
+	var outside := []
+	var covered := 0.0
+	var screen := Rect2(Vector2.ZERO, size)
+	for k in panels:
+		var pr: Rect2 = panels[k]
+		if pr.position.x < -1 or pr.position.y < -1 or pr.end.x > size.x + 1 or pr.end.y > size.y + 1:
+			outside.append(k)
+		covered += pr.intersection(screen).get_area()
+	var over := []
+	var pk := panels.keys()
+	for i in pk.size():
+		for j in range(i + 1, pk.size()):
+			var x := (panels[pk[i]] as Rect2).grow(-1).intersection((panels[pk[j]] as Rect2).grow(-1))
+			if x.get_area() > 0.0:
+				over.append({"a": pk[i], "b": pk[j], "area": roundf(x.get_area())})
+	# the labels over the plant, as rectangles on the screen
+	var labels := _audit_labels(size)
+	var pairs := []
+	var in_pair := {}
+	for i in labels.size():
+		for j in range(i + 1, labels.size()):
+			var x: Rect2 = (labels[i]["rect"] as Rect2).intersection(labels[j]["rect"])
+			if x.get_area() > 4.0:
+				pairs.append([labels[i]["text"], labels[j]["text"], roundf(x.get_area())])
+				in_pair[i] = true
+				in_pair[j] = true
+	var under := []
+	for l in labels:
+		for k in panels:
+			if (l["rect"] as Rect2).intersects(panels[k]):
+				under.append([l["text"], k])
+				break
+	var lab_out := []
+	for l in labels:
+		lab_out.append({"text": l["text"], "kind": l["kind"], "rect": [roundf(l["rect"].position.x), roundf(l["rect"].position.y), roundf(l["rect"].size.x), roundf(l["rect"].size.y)]})
+	# the rows of controls and the small texts, everywhere in the HUD
+	var rows := []
+	var small := []
+	for layer in layers:
+		_audit_controls(layer, scale, rows, small)
+	var pr_out := {}
+	for k in panels:
+		var pr: Rect2 = panels[k]
+		pr_out[k] = [roundf(pr.position.x), roundf(pr.position.y), roundf(pr.size.x), roundf(pr.size.y)]
+	return {
+		"points": [size.x, size.y],
+		"panels": pr_out,
+		"panels_outside": outside,
+		"panels_overlap": over,
+		"hud_share": snappedf(covered / maxf(1.0, size.x * size.y), 0.001),
+		"labels": labels.size(),
+		"labels_faded": _audit_faded,
+		"labels_overlapping": in_pair.size(),
+		"label_pairs": pairs.size(),
+		"label_pair_list": pairs.slice(0, 60),
+		"labels_under_panels": under.size(),
+		"labels_under_list": under.slice(0, 60),
+		"misaligned_rows": rows,
+		"small_texts": small.size(),
+		"small_text_list": small.slice(0, 40),
+		"label_rects": lab_out,
+	}
+
+
+## The labels the camera sees, with their rectangles in the HUD's points: Label3D and the light
+## panels of LabelBox (Sprite3D billboards), at a fixed size on the screen or in the world.
+## How many labels the declutter faded out at the last measure.
+var _audit_faded := 0
+
+
+func _audit_labels(size: Vector2) -> Array:
+	var cam := main.get_viewport().get_camera_3d()
+	var out := []
+	if cam == null:
+		return out
+	var proj := cam.get_camera_projection()
+	var ortho := cam.projection == Camera3D.PROJECTION_ORTHOGONAL
+	_audit_faded = 0
+	var stack: Array = [main]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if not (n is Label3D or (n is Sprite3D and (n as Sprite3D).billboard != BaseMaterial3D.BILLBOARD_DISABLED and (n as Sprite3D).no_depth_test)):
+			continue
+		if n.get_viewport() != main.get_viewport():
+			continue
+		var g := n as GeometryInstance3D
+		# a label the declutter faded out doesn't take room on the screen
+		if not g.is_visible_in_tree():
+			continue
+		if g.transparency >= 0.99:
+			_audit_faded += 1
+			continue
+		var pos: Vector3 = g.global_position
+		if cam.is_position_behind(pos):
+			continue
+		# the size in the world (a billboard's AABB is grown to hold any turn, so it can't be used)
+		var ext := Vector2.ZERO
+		var centre_off := Vector2.ZERO
+		if n is Sprite3D:
+			var sp := n as Sprite3D
+			if sp.texture == null:
+				continue
+			var px: Vector2 = sp.region_rect.size if sp.region_enabled else sp.texture.get_size()
+			ext = px * sp.pixel_size
+			var off := sp.offset
+			if not sp.centered:
+				off += px * 0.5
+			centre_off = off * sp.pixel_size
+		else:
+			var lb := n as Label3D
+			var lines := lb.text.count("\n") + 1
+			# the width of the text: the box of a billboard grows with its offset
+			var font: Font = lb.font if lb.font != null else ThemeDB.fallback_font
+			var w := font.get_multiline_string_size(lb.text, HORIZONTAL_ALIGNMENT_CENTER, -1, lb.font_size).x + lb.outline_size
+			ext = Vector2(w, lb.font_size * 1.25 * lines) * lb.pixel_size
+			if lb.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM:
+				centre_off.y = ext.y * 0.5
+			elif lb.vertical_alignment == VERTICAL_ALIGNMENT_TOP:
+				centre_off.y = -ext.y * 0.5
+			# the declutter moves a label aside through its offset
+			centre_off += lb.offset * lb.pixel_size
+		var gs: Vector3 = g.global_basis.get_scale()
+		ext *= Vector2(gs.x, gs.y)
+		centre_off *= Vector2(gs.x, gs.y)
+		var fixed: bool = bool(n.get("fixed_size"))
+		# points per world unit at the label's place
+		var ppu: float
+		if ortho:
+			ppu = size.y / maxf(cam.size, 0.0001)
+			if fixed:
+				ppu = size.y * 0.5
+		else:
+			var depth := -(cam.global_transform.affine_inverse() * pos).z
+			ppu = size.y * proj.y.y / (2.0 * maxf(depth, 0.001))
+			if fixed:
+				ppu = size.y * proj.y.y * 0.5
+		var c2 := cam.unproject_position(pos) + Vector2(centre_off.x, -centre_off.y) * ppu
+		var wh := ext * ppu
+		var r := Rect2(c2 - wh * 0.5, wh)
+		if not Rect2(Vector2.ZERO, size).intersects(r) or wh.x < 2.0 or wh.y < 2.0:
+			continue
+		var text := ""
+		if n is Label3D:
+			text = (n as Label3D).text
+		elif n.has_meta("text"):
+			text = str(n.get_meta("text"))
+		else:
+			for v in n.get_children():
+				if v is SubViewport:
+					for p in v.get_children():
+						for l in p.get_children():
+							if l is Label:
+								text = (l as Label).text
+		out.append({"text": text.replace("\n", " | ").left(60), "kind": "label3d" if n is Label3D else "box", "rect": r})
+	return out
+
+
+## The rows of controls (the children of a box laid out in a row) whose vertical centres differ by
+## more than a pixel (in pixels of the screen), and the texts set smaller than 12 points.
+func _audit_controls(n: Node, scale: float, rows: Array, small: Array) -> void:
+	for c in n.get_children():
+		if not (c is Control) or not (c as Control).is_visible_in_tree():
+			continue
+		var ctl := c as Control
+		if ctl is HBoxContainer or ctl is HFlowContainer:
+			var by_line := {}
+			for k in ctl.get_children():
+				if k is Control and (k as Control).is_visible_in_tree() and (k as Control).size.y > 2.0:
+					var kr := (k as Control).get_global_rect()
+					var line := int(kr.position.y / 40.0) if ctl is HFlowContainer else 0
+					if not by_line.has(line):
+						by_line[line] = []
+					by_line[line].append([str(k.name), kr.get_center().y * scale])
+			for line in by_line:
+				var items: Array = by_line[line]
+				if items.size() < 2:
+					continue
+				var lo := 1e9
+				var hi := -1e9
+				for it in items:
+					lo = minf(lo, it[1])
+					hi = maxf(hi, it[1])
+				if hi - lo > 1.0:
+					rows.append({"row": str(ctl.name), "parent": str(ctl.get_parent().name), "spread_px": snappedf(hi - lo, 0.1), "items": items})
+		if ctl is Label or ctl is Button or ctl is LineEdit or ctl is RichTextLabel:
+			var fs := ctl.get_theme_font_size("font_size") if not (ctl is RichTextLabel) else ctl.get_theme_font_size("normal_font_size")
+			var txt := ""
+			if ctl is Label:
+				txt = (ctl as Label).text
+			elif ctl is Button:
+				txt = (ctl as Button).text
+			if fs < 12 and txt.strip_edges() != "":
+				small.append([txt.left(40), fs])
+		_audit_controls(ctl, scale, rows, small)
+
+
+## The bars self-test ("--selftest-item=dock"), at 100 % and 150 %: opens each menu of the bars and
+## takes its picture, checks that it stays in the window and that its rows have the text and the key
+## on one middle; runs a switch (Layers > Grid), a command (View > Plan) and the edit lock; closes a
+## menu with a second click on its icon, with Esc and with a click on the scene; hides and shows the
+## bars with the corner button. The checks and the measures go to selftest_dock.json.
+func _run_dock() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	var d = main.dock
+	var win := get_window()
+	var checks := {}
+	var log := {}
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.8)
+		var f: float = case[2]
+		var tag := "%d" % int(round(f * 100.0))
+		var size: Vector2 = main._viewport_size()
+		var mid := func(c: Control) -> Vector2: return c.get_global_rect().get_center()
+		var click := func(c: Control) -> void:
+			await _click(mid.call(c) * f)
+			await _wait(0.3)
+		# the column's foot (the corner) and the row stand on one line
+		var spread := 0.0
+		for id in d.buttons.keys():
+			var b: Button = d.buttons[id]
+			if b.is_visible_in_tree() and b.get_parent() == d._bottom_box:
+				spread = maxf(spread, absf(mid.call(b).y - mid.call(d.corner).y) * f)
+		checks["%s: the corner and the bottom row share a middle" % tag] = spread <= 1.0
+		log["corner_spread_" + tag] = spread
+		for id in ["equipment", "site", "layers", "environment", "selection", "view", "help"]:
+			await click.call(d.buttons[id])
+			var menu: Control = main.card if id == "help" else d.flyout
+			var r := menu.get_global_rect()
+			var inside := Rect2(Vector2.ZERO, size).grow(0.5).encloses(r)
+			var row_spread := 0.0
+			for rb in d._rows:
+				var key := (rb as Control).get_child(0) as Label
+				# the middle of the key's text and the middle of the button (where its text stands)
+				row_spread = maxf(row_spread, absf(mid.call(key).y - mid.call(rb).y) * f)
+			var clear := not r.intersects(d.left_bar.get_global_rect().grow(-1.0)) and not r.intersects(d.bottom_bar.get_global_rect().grow(-1.0))
+			checks["%s: %s opens inside the window, clear of the bars" % [tag, id]] = d.is_open(id) and menu.visible and inside and clear
+			checks["%s: the rows of %s have their text and key on one middle" % [tag, id]] = row_spread <= 1.0
+			log["%s_%s" % [id, tag]] = {"rect": [r.position.x, r.position.y, r.size.x, r.size.y], "rows": d._rows.size(), "row_spread": row_spread}
+			await _grab("dock_%s_%s" % [id, tag])
+			await click.call(d.buttons[id])
+			checks["%s: a second click on the icon of %s closes it" % [tag, id]] = not d.is_open() and not menu.visible
+		if f != 1.0:
+			continue
+		# a switch: Layers > Grid turns the grid, and the menu stays open
+		await click.call(d.buttons["layers"])
+		var grid_row: Button = null
+		for rb in d._rows:
+			if (rb as Button).text == "Grid":
+				grid_row = rb
+		var grid_before: bool = main.grid.visible
+		await click.call(grid_row)
+		checks["Layers > Grid turns the grid"] = main.grid.visible != grid_before and grid_row.button_pressed == main.grid.visible
+		checks["a switch leaves its menu open"] = d.is_open("layers")
+		await click.call(grid_row)
+		# Esc closes the menu
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+		checks["Esc closes the menu"] = not d.is_open()
+		# a command: View > Plan looks from above and closes the menu
+		await click.call(d.buttons["view"])
+		for rb in d._rows:
+			if (rb as Button).text == "Plan":
+				await click.call(rb)
+				break
+		await _wait(1.2)
+		log["plan_view"] = [snappedf(main.rig.azimuth, 0.01), snappedf(main.rig.elevation, 0.01)]
+		checks["View > Plan looks from above and closes the menu"] = main.rig.elevation > 80.0 and not d.is_open()
+		# the rows that change the layout wait for edit mode; the lock opens it
+		await click.call(d.buttons["equipment"])
+		checks["Equipment rows are locked in simulation mode"] = d._rows.all(func(rb): return (rb as Button).disabled)
+		_key(KEY_ESCAPE)
+		await _wait(0.2)
+		await click.call(d.buttons["edit"])
+		checks["the lock turns edit mode on"] = main.edit_mode and d.buttons["edit"].button_pressed
+		await click.call(d.buttons["equipment"])
+		checks["Equipment rows unlock in edit mode"] = d._rows.all(func(rb): return not (rb as Button).disabled)
+		await _grab("dock_equipment_edit")
+		# a click on the scene closes the menu
+		await _click(Vector2(size.x * 0.6, size.y * 0.4) * f)
+		await _wait(0.3)
+		checks["a click on the scene closes the menu"] = not d.is_open()
+		await click.call(d.buttons["edit"])
+		checks["the lock turns edit mode off"] = not main.edit_mode
+		# F1 opens and closes the help
+		_key(KEY_F1)
+		await _wait(0.3)
+		var help_open: bool = d.is_open("help") and main.card.visible
+		_key(KEY_F1)
+		await _wait(0.3)
+		checks["F1 opens and closes the help"] = help_open and not main.card.visible
+		# the corner hides the bars and shows them again
+		await click.call(d.corner)
+		checks["the corner hides the bars"] = not d.bottom_bar.visible and not d.buttons["layers"].visible and d.corner.visible
+		await _grab("dock_hidden")
+		await click.call(d.corner)
+		checks["the corner shows the bars"] = d.bottom_bar.visible and d.buttons["layers"].visible
+	win.content_scale_factor = 1.0
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_dock.json", {"checks": checks, "failed": failed, "log": log})
 	get_tree().quit()
 
 
@@ -594,7 +989,7 @@ func _run_cloud_measure() -> void:
 	esc.pressed = true
 	Input.parse_input_event(esc)
 	await _wait(0.2)
-	checks["Esc leaves the measuring"] = not ct.active and not ct.panel.visible and main.card.visible
+	checks["Esc leaves the measuring"] = not ct.active and not ct.panel.visible
 	_cloud_measure_end(checks, notes, rows)
 
 
@@ -1237,6 +1632,279 @@ func _run_hazard() -> void:
 	get_tree().quit()
 
 
+## The digital twin self-test ("--selftest-item=twin", with the values of a twin in --dwsim-messages):
+## the banner with the reconciliation and the optimum, the rings around the instruments, then a click on
+## "Go to <suspect>" with mouse events; the view glides to the suspect and selects it. The banner's lines,
+## the rings, the selection and the view before and after go to selftest_twin.json, with pictures.
+func _run_twin(item: String) -> void:
+	OS.low_processor_usage_mode = false
+	var tw = main.twin3d
+	var log := {}
+	await _wait(1.0)
+	# the banner folds its details under the arrow of its first line: open them
+	log["details_folded"] = not tw._details.visible
+	tw.set_details(true)
+	await _wait(0.3)
+	await _shot("twin_banner")
+	log["banner_visible"] = tw.banner.visible
+	log["title"] = tw._title.text
+	log["clock"] = tw._clock.text
+	log["status"] = tw._status.text
+	log["recon"] = tw._recon.text if tw._recon_row.visible else ""
+	log["opt"] = tw._opt.text if tw._opt.visible else ""
+	log["goto"] = tw._goto.text if tw._goto.visible else ""
+	var rings := {}
+	for id in tw._rings.keys():
+		rings[id] = {"color": tw._rings[id]["color"].to_html(false), "suspect": tw._rings[id]["suspect"]}
+	log["rings"] = rings
+	var labels := {}
+	for id in main.live._twin_labels.keys():
+		labels[id] = main.live._twin_labels[id]["text"]
+	log["labels"] = labels
+	log["view_before"] = [main.rig.target, main.rig.view_size]
+	if tw._goto.visible:
+		var r: Rect2 = tw._goto.get_global_rect()
+		var at := r.get_center()
+		log["goto_rect"] = [r.position, r.size]
+		_mouse_move(at, 0)
+		await get_tree().process_frame
+		_mouse_button(at, true)
+		await get_tree().process_frame
+		_mouse_button(at, false)
+		await _wait(1.8)
+		log["view_after"] = [main.rig.target, main.rig.view_size]
+		log["selected"] = main.selected
+		log["goto_id"] = tw._goto_id
+		await _shot("twin_goto", false)
+	if item == "twinround":
+		await _twin_round(tw, log)
+	if item == "twintime":
+		await _twin_time(tw, log)
+	if item == "twinmaint":
+		await _twin_maint(tw, log)
+	if item == "twinalarm":
+		await _twin_alarm(tw, log)
+	_save_json("selftest_twin.json", log)
+	get_tree().quit()
+
+
+## The alarms of the twin: an H alarm, which the view doesn't follow, then an HH alarm on the level of D-101,
+## which takes the view to its gauge and makes the banner flash.
+func _twin_alarm(tw, log: Dictionary) -> void:
+	var r := {}
+	r["follow_default"] = tw._follow.button_pressed
+	tw._follow.button_pressed = true
+	var t: Dictionary = tw.twin.duplicate(true)
+	t["alarms"] = [{"key": "a1", "id": "DG-31d80757-4b7f-40cf-9948-57168384216a", "obj": "MAT-d8539fe9-7b03-4854-96d5-01c92c88e9cf", "tag": "TI-103", "level": "H", "value": 46.1, "units": "C", "at": "07:40:02", "acked": false}]
+	tw.apply(t)
+	main.live.apply({"twin": t})
+	await _wait(0.5)
+	r["followed_after_h"] = tw.followed.duplicate()
+	var t2: Dictionary = t.duplicate(true)
+	t2["alarms"].append({"key": "a2", "id": "LG-ad8a5ec2-1e5b-4a42-8ebd-a920f9f1440c", "obj": "SEP-f8d73b89-4cc5-470b-af98-f14621a77350", "tag": "LIT-101", "level": "HH", "value": 1.92, "units": "m", "at": "07:41:10", "acked": false})
+	tw.apply(t2)
+	main.live.apply({"twin": t2})
+	await _wait(0.5)
+	r["followed"] = tw.followed.duplicate()
+	r["selected"] = main.selected
+	r["alarm_line"] = tw._alarm_line.text
+	r["flash"] = tw._flash
+	await _wait(1.2)
+	r["view_after"] = [main.rig.target, main.rig.view_size]
+	# the same alarm again doesn't move the view
+	tw.apply(t2)
+	r["followed_again"] = tw.followed.size()
+	await _shot("twin_alarm", false)
+	var row := []
+	for c in [tw._slider, tw._time_label, tw._now_button, tw._follow]:
+		row.append(c.get_global_rect().get_center().y)
+	r["bar_centres"] = row
+	log["alarm"] = r
+
+
+## The maintenance notes of the twin: a twin.maint answer from the test, the work order on the exchanger,
+## the panel opened from the banner and a click on a note, which takes the view to the equipment; the crew
+## of maintenance picks the work order first.
+func _twin_maint(tw, log: Dictionary) -> void:
+	var r := {}
+	var e101 := "RESF-e5544736-1b23-4aec-b545-d025a928f9eb"
+	var pts := []
+	for i in range(30):
+		var h := 5.0 - i * (5.0 / 29.0)
+		pts.append([h, 92.0 - (5.0 - h) * 2.0 + (0.4 if i % 3 == 0 else -0.3)])
+	tw.on_reply({"type": "twin.maint", "cleanAt": 70.0, "historian": true, "items": [
+		{"id": e101, "tag": "E-101", "name": "E-101 UA", "pct": 82.0, "limit": 70.0, "status": "soon", "rate": -48.0, "days": 0.25, "date": "2026-12-04 13:40", "when": "6 h", "hours": 5.0, "points": pts,
+			"text": "E-101 E-101 UA at 82 % of nominal, falling 48 % a day: it reaches 70 % about 2026-12-04 13:40 (6 h)."},
+		{"id": "SEP-f8d73b89-4cc5-470b-af98-f14621a77350", "tag": "D-101", "name": "D-101 level gain", "pct": 99.0, "limit": 70.0, "status": "steady", "hours": 5.0, "points": [],
+			"text": "D-101 D-101 level gain at 99 % of nominal: it holds over the last 5 h."}]})
+	main.rig.target = Vector3(-6, 2, -4)
+	main.rig.view_size = 30.0
+	await _wait(0.8)
+	r["button"] = [tw._maint_button.visible, tw._maint_button.text]
+	r["work_orders"] = tw._wo.keys()
+	var have: Dictionary = tw._wo.get(e101, {})
+	if not have.is_empty():
+		r["wo_text"] = [have["title"].text, have["line1"].text, have["line2"].text]
+		r["wo_visible"] = have["panel"].visible
+		r["wo_rect"] = [have["panel"].position, have["panel"].size]
+	r["urgent"] = tw.urgent().map(func(x): return x["id"])
+	await _shot("twin_maint_wo", false)
+	var at: Vector2 = tw._maint_button.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(0.4)
+	r["panel_visible"] = tw.maint_panel.visible
+	r["panel_rect"] = [tw.maint_panel.position, tw.maint_panel.size]
+	r["notes"] = tw._maint_list.get_children().map(func(c): return c.text)
+	var first: Button = tw._maint_list.get_child(0)
+	at = first.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(1.6)
+	r["selected"] = main.selected
+	r["view_after"] = [main.rig.target, main.rig.view_size]
+	var row := []
+	for c in [tw._title, tw._clock, tw._maint_button]:
+		row.append(c.get_global_rect().get_center().y)
+	r["banner_row_centres"] = row
+	await _shot("twin_maint_panel", false)
+	log["maint"] = r
+
+
+## The time bar of the twin: the answers of DWSIM come from the test (twin.span, then twin.at for the past,
+## the forecast and the optimum), the slider and the buttons are moved with mouse events or set as a drag
+## would, and the labels on the plant, the banner line and what the bar asked go to selftest_twin.json.
+func _twin_time(tw, log: Dictionary) -> void:
+	var r := {}
+	var tt := "6c94cf34-266d-409e-89fa-ca0159c58321"
+	var d101 := "SEP-f8d73b89-4cc5-470b-af98-f14621a77350"
+	var e101 := "RESF-e5544736-1b23-4aec-b545-d025a928f9eb"
+	tw.on_reply({"type": "twin.span", "past": 14.6, "ahead": 30.0, "whatif": false, "opt": true})
+	r["bar_visible"] = tw.time_bar.visible
+	r["range"] = [tw._slider.min_value, tw._slider.max_value]
+	r["whatif_disabled"] = tw._whatif_button.disabled
+	# a drag to ten minutes back
+	tw._slider.value = -10.0
+	await _wait(0.6)
+	r["asked_past"] = tw.at_sent.back() if not tw.at_sent.is_empty() else {}
+	tw.on_reply({"type": "twin.at", "min": -10.0, "kind": "history", "when": "07:24:39", "mirror": true, "tags": [
+		{"id": "MAT-271fbd20-a1c0-42de-baf8-b2d63baff5fd", "inst": tt, "label": "TT-101.Value", "role": "Measurement", "units": "C", "q": "Good", "plant": 46.2, "model": 46.1, "rel": 0.2},
+		{"id": d101, "label": "D-101.Temperature", "role": "Measurement", "units": "C", "q": "Good", "plant": 45.6, "model": 45.5, "rel": 0.2},
+		{"id": e101, "label": "E-101.OutletT", "role": "Measurement", "units": "C", "q": "Good", "plant": 46.2, "model": 46.1, "rel": 0.2}]})
+	await _wait(0.5)
+	r["viewing_past"] = tw._viewing.text
+	r["time_label_past"] = tw._time_label.text
+	r["labels_past"] = _twin_label_texts()
+	await _shot("twin_time_past", false)
+	# ahead: the forecast
+	tw._slider.value = 20.0
+	await _wait(0.6)
+	r["asked_ahead"] = tw.at_sent.back()
+	tw.on_reply({"type": "twin.at", "min": 20.0, "kind": "forecast", "when": "07:54:39", "ghost": [
+		{"id": d101, "label": "D-101.Temperature", "units": "C", "now": 44.4, "value": 47.1, "change": true},
+		{"id": e101, "label": "E-101.OutletT", "units": "C", "now": 45.0, "value": 45.0, "change": false}]})
+	await _wait(0.5)
+	r["viewing_ahead"] = tw._viewing.text
+	r["labels_ahead"] = _twin_label_texts()
+	await _shot("twin_time_ahead", false)
+	# the optimum, with a click on its button
+	var at: Vector2 = tw._opt_button.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(0.3)
+	r["asked_opt"] = tw.at_sent.back()
+	tw.on_reply({"type": "twin.at", "min": 0.0, "kind": "opt", "ghost": [
+		{"id": tt, "inst": "PID-bb71afe8-baff-4942-8fb7-7661b2336349", "label": "TIC-101.SP", "units": "C", "now": 45.0, "value": 48.9, "change": true},
+		{"id": e101, "label": "Cooling duty", "units": "kW", "now": 475.3, "value": 451.4, "change": true},
+		{"id": d101, "label": "D-101.Temperature", "units": "C", "now": 44.4, "value": 48.0, "change": true, "limit": true}]})
+	await _wait(0.5)
+	r["viewing_opt"] = tw._viewing.text
+	r["labels_opt"] = _twin_label_texts()
+	r["opt_pressed"] = tw._opt_button.button_pressed
+	var row := []
+	for c in [tw._slider, tw._time_label, tw._now_button, tw._whatif_button, tw._opt_button]:
+		row.append(c.get_global_rect().get_center().y)
+	r["bar_centres"] = row
+	await _shot("twin_time_opt", false)
+	# back to now
+	at = tw._now_button.get_global_rect().get_center()
+	_mouse_move(at, 0)
+	await get_tree().process_frame
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(0.3)
+	r["after_now"] = {"view": main.live.view_twin.size(), "ghost": main.live.ghost.size(), "label": tw._time_label.text, "slider": tw._slider.value, "viewing": tw._viewing.visible}
+	log["time"] = r
+
+
+func _twin_label_texts() -> Dictionary:
+	var out := {}
+	for id in main.live._twin_labels.keys():
+		out[id] = [main.live._twin_labels[id]["text"], main.live._twin_labels[id]["color"].to_html(false)]
+	return out
+
+
+## The round of the twin: the panel, the beacon over the point, a click on "I'm going", a reading typed
+## and sent, then the walk with the path on the ground to the point.
+func _twin_round(tw, log: Dictionary) -> void:
+	var r := {}
+	# the round is a menu of the bottom row (the clipboard), tinted while it waits to be seen
+	r["clipboard_shown"] = main.dock.buttons["round"].visible
+	r["clipboard_tinted"] = main.dock._attention.has("round")
+	await _click(main.dock.buttons["round"].get_global_rect().get_center())
+	await _wait(0.4)
+	r["panel_visible"] = tw.round_panel.visible
+	r["title"] = tw._round_title.text
+	r["what"] = tw._round_what.text
+	r["state"] = tw._round_state.text
+	r["beacon"] = tw._beacon != null and is_instance_valid(tw._beacon)
+	r["beacon_for"] = tw._beacon_for
+	if tw._round_start.visible:
+		var at: Vector2 = tw._round_start.get_global_rect().get_center()
+		_mouse_move(at, 0)
+		await get_tree().process_frame
+		_mouse_button(at, true)
+		await get_tree().process_frame
+		_mouse_button(at, false)
+		await get_tree().process_frame
+	tw._round_edit.text = "42.1"
+	var send_at: Vector2 = tw._round_send.get_global_rect().get_center()
+	_mouse_move(send_at, 0)
+	await get_tree().process_frame
+	_mouse_button(send_at, true)
+	await get_tree().process_frame
+	_mouse_button(send_at, false)
+	await get_tree().process_frame
+	r["sent"] = tw.round_sent
+	# the centres of the reading row line up: the box, the units and the button
+	var row := []
+	for c in [tw._round_edit, tw._round_units, tw._round_send]:
+		row.append(c.get_global_rect().get_center().y)
+	r["read_row_centres"] = row
+	var brow := []
+	for c in [tw._round_go, tw._round_start, tw._round_cancel]:
+		if c.visible:
+			brow.append(c.get_global_rect().get_center().y)
+	r["button_row_centres"] = brow
+	await _shot("twin_round", false)
+	main.field_mode.enter()
+	await _wait(2.0)
+	r["walk_where"] = tw._round_where.text
+	r["path_dashes"] = tw._path.get_child_count() if tw._path != null and is_instance_valid(tw._path) else 0
+	await _shot("twin_round_walk", false)
+	log["round"] = r
+
+
 ## The assistant self-test ("ask:<tag>"): the ask button shows when DWSIM has the assistant; with
 ## the item of that tag selected, Shift+Enter asks about it, and with nothing selected the button
 ## asks about the plant. The button's text, its place under the mode button and the toast after
@@ -1260,10 +1928,10 @@ func _run_ask(tag: String) -> void:
 	var b: Button = main.ask_button
 	log["available"] = main.assistant_available
 	log["visible"] = b.visible
-	log["text_plant"] = b.text
+	log["text_plant"] = b.tooltip_text
 	main._set_selection([id], true)
 	await _wait(0.3)
-	log["text_item"] = b.text
+	log["text_item"] = b.tooltip_text
 	var mode: Button = main.mode_button
 	log["mode_rect"] = [mode.global_position.x, mode.global_position.y, mode.size.x, mode.size.y]
 	log["ask_rect"] = [b.global_position.x, b.global_position.y, b.size.x, b.size.y]
@@ -1476,8 +2144,8 @@ func _run_edit(tag: String) -> void:
 
 ## The mode self-test ("mode:<tag>"), which also runs on a saved scene without DWSIM: the window
 ## opens in simulation mode, so a drag on the item moves the view, and T and Delete leave the item
-## as it is. After F3 the same drag moves the item and the palette shows; F3 again locks the layout
-## and hides the palette. What happened goes to selftest_mode.json, and the window quits.
+## as it is. After F3 the same drag moves the item and P opens the palette (the Equipment menu); F3
+## again locks the layout and closes it. What happened goes to selftest_mode.json, and the window quits.
 func _run_mode(tag: String) -> void:
 	OS.low_processor_usage_mode = false
 	var id := ""
@@ -1496,7 +2164,7 @@ func _run_mode(tag: String) -> void:
 	await _wait(1.0)
 	var node: Node3D = main.entries[id]["node"]
 	log["starts_in_simulation"] = not main.edit_mode
-	log["palette_hidden"] = not main.tools.palette_panel.visible
+	log["palette_hidden"] = not main.dock.is_open("equipment")
 	log["mode_button"] = main.mode_button.text
 	_key(KEY_F1)
 	await _wait(0.3)
@@ -1525,7 +2193,11 @@ func _run_mode(tag: String) -> void:
 	_key(KEY_F3)
 	await _wait(0.5)
 	log["edit_mode_on"] = main.edit_mode
-	log["edit_palette_shown"] = main.tools.palette_panel.visible
+	_key(KEY_P)
+	await _wait(0.3)
+	log["edit_palette_shown"] = main.dock.is_open("equipment")
+	_key(KEY_P)
+	await _wait(0.3)
 	log["edit_place_panel_shown"] = main.edit_panel.visible
 	log["edit_mode_button"] = main.mode_button.text
 	p0 = node.position
@@ -1537,7 +2209,7 @@ func _run_mode(tag: String) -> void:
 	_key(KEY_F3)
 	await _wait(0.5)
 	log["back_in_simulation"] = not main.edit_mode
-	log["back_palette_hidden"] = not main.tools.palette_panel.visible
+	log["back_palette_hidden"] = not main.dock.is_open("equipment")
 	log["back_place_panel_hidden"] = not main.edit_panel.visible
 	_save_json("selftest_mode.json", log)
 	get_tree().quit()
@@ -1585,53 +2257,744 @@ func _run_size(tag: String) -> void:
 	get_tree().quit()
 
 
-## The palette self-test ("palette:<file>", offline on any saved scene): in edit mode, fills the
-## palette from a catalog file with icons, searches it, places the only match of a search with
-## Enter, and writes what showed to selftest_palette.json.
-func _run_palette(path: String) -> void:
+## The menus self-test ("menus", run from DWSIM so that the palette and the site catalog are there):
+## in edit mode, at 100 % and at 150 %, opens every group of the Equipment menu and every category of
+## the Site menu and checks that the panel of tiles stands beside its row, inside the window, clear of
+## the menu and of the bars, with its tiles and without a cut column. At 100 % it also searches the
+## palette and places the only match with Enter, picks a tile of each menu (the menu closes, the tool
+## is in hand and the strip at the bottom says what to do), opens and closes the menus with P and U,
+## and locks the layout with a menu open. The checks go to selftest_menus.json, with pictures.
+func _run_menus() -> void:
 	OS.low_processor_usage_mode = false
 	for i in 600:
 		if not main.entries.is_empty():
 			break
 		await _wait(0.1)
-	var log := {"catalog": path}
-	var entries = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (entries is Array):
-		log["error"] = "the catalog could not be read"
-		_save_json("selftest_palette.json", log)
-		get_tree().quit(3)
-		return
-	await _wait(1.0)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
 	main.set_edit_mode(true)
+	var d = main.dock
 	var tools: BuildTools = main.tools
-	tools.palette_panel.visible = true
-	tools.set_palette(entries)
-	await _wait(0.5)
-	var shown := func() -> Array:
-		return tools._rows.filter(func(r): return (r["button"] as Button).visible).map(func(r): return (r["button"] as Button).text)
-	log["entries"] = tools._rows.size()
-	log["with_icon"] = tools._rows.filter(func(r): return (r["button"] as Button).icon != null).size()
-	log["search_shown"] = tools._search.visible
-	log["tooltip_pump"] = tools._rows.filter(func(r): return (r["button"] as Button).text == "Pump").map(func(r): return (r["button"] as Button).tooltip_text)
-	await _shot("palette", false)
-	for words in ["comp", "column", "heat exch"]:
-		tools._search.text = words
-		tools._filter()
-		log["search_" + words.replace(" ", "_")] = shown.call()
-	log["headers_for_column"] = tools._rows.filter(func(r): return r["header"] != null and (r["header"] as Label).visible).map(func(r): return (r["header"] as Label).text)
-	tools._search.text = "comp"
-	tools._filter()
-	await _wait(0.3)
-	await _shot("palette_search", false)
-	tools._search.text = "gibbs"
-	tools._filter()
-	tools._place_only_match("gibbs")
-	log["enter_places"] = tools.place_type
-	tools._search.text = ""
-	tools._filter()
-	log["cleared_shows"] = shown.call().size()
-	_save_json("selftest_palette.json", log)
+	var sb: SiteBuilder = main.site_builder
+	var win := get_window()
+	var checks := {}
+	var log := {"groups": tools.groups().map(func(g): return g[0]), "categories": sb.categories()}
+	checks["the palette came from DWSIM"] = tools.has_catalog()
+	checks["the site catalog came from DWSIM"] = sb.categories().size() > 2
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.8)
+		var f: float = case[2]
+		var tag := "%d" % int(round(f * 100.0))
+		var size: Vector2 = main._viewport_size()
+		for id in ["equipment", "site"]:
+			d.open(id)
+			d.refresh()
+			await _wait(0.3)
+			var names := []
+			for rb in d._rows:
+				if ((rb as Button).get_meta("row") as Dictionary).has("sub"):
+					names.append((rb as Button).text)
+			log["%s_rows_%s" % [id, tag]] = names
+			var first := true
+			for n in names:
+				d.open_row(id, n)
+				await _wait(0.4 if id == "equipment" else 1.2)
+				var p := d.sub as TilePanel
+				var row: Control = d._sub_from
+				if p == null or row == null:
+					checks["%s: %s > %s opens its tiles" % [tag, id, n]] = false
+					continue
+				var pr := p.get_global_rect()
+				var mr: Rect2 = d.flyout.get_global_rect()
+				var rr := row.get_global_rect()
+				var inside := Rect2(Vector2.ZERO, size).grow(0.5).encloses(pr)
+				var clear := not pr.intersects(d.left_bar.get_global_rect().grow(-1.0)) \
+					and not pr.intersects(d.bottom_bar.get_global_rect().grow(-1.0)) and not pr.intersects(mr.grow(-1.0))
+				var beside := pr.position.y <= rr.position.y + 0.5 and pr.end.y >= rr.end.y - 0.5 and pr.position.x >= mr.end.x - 0.5
+				var tiles := p.grid.get_child_count()
+				var cut := p.grid.get_global_rect().end.x > p.scroll.get_global_rect().end.x + 0.5
+				checks["%s: %s > %s stands beside its row, inside, clear of the menu and the bars" % [tag, id, n]] = inside and clear and beside
+				checks["%s: %s > %s shows its tiles without a cut column" % [tag, id, n]] = tiles > 0 and not cut
+				log["%s_%s_%s" % [id, n, tag]] = {"rect": [pr.position.x, pr.position.y, pr.size.x, pr.size.y],
+					"row": [rr.position.y, rr.end.y], "tiles": tiles, "columns": p.grid.columns, "scale": p.scale.x}
+				if n == "Terrain":
+					# the names of a row of tiles stand on one line, whatever the size of their icons
+					var rows := {}
+					for t in p.grid.get_children():
+						var box := (t as Control).get_child(0) as Control
+						if box == null or box.get_child_count() < 2:
+							continue
+						var lab := box.get_child(1) as Control
+						var ty := roundf((t as Control).get_global_rect().position.y)
+						if not rows.has(ty):
+							rows[ty] = []
+						rows[ty].append(lab.get_global_rect().get_center().y * f)
+					var spread := 0.0
+					for ty in rows.keys():
+						spread = maxf(spread, (rows[ty] as Array).max() - (rows[ty] as Array).min())
+					log["terrain_name_spread_" + tag] = spread
+					checks["%s: the names of each row of Terrain tiles share a middle" % tag] = not rows.is_empty() and spread <= 1.0
+				if first or n == names[-1]:
+					await _grab("menus_%s_%s_%s" % [id, n.to_lower().replace(" ", "_"), tag])
+				first = false
+			d.close()
+			await _wait(0.2)
+		if f != 1.0:
+			continue
+		# the search: the tiles of every group that match, Enter places the only one
+		d.open("equipment")
+		await _wait(0.3)
+		var s: LineEdit = d._search
+		checks["the Equipment menu has its search box"] = s != null
+		if s != null:
+			for words in ["comp", "column", "heat exch"]:
+				s.text = words
+				s.text_changed.emit(words)
+				await _wait(0.2)
+				log["search_" + words.replace(" ", "_")] = tools.items_panel.grid.get_children().map(func(b): return (b as Control).get_meta("label", ""))
+				if words == "comp":
+					await _grab("menus_search")
+			# a search that leaves one tile (the descriptions of the extensions hold many words)
+			var one := ""
+			for e in tools._entries.filter(func(x): return x["type"] != "External" and not str(x["type"]).begins_with("site:")):
+				var words := str(e["name"]).to_lower()
+				s.text = words
+				s.text_changed.emit(words)
+				await _wait(0.1)
+				if tools.items_panel.grid.get_child_count() == 1:
+					one = words
+					break
+			log["search_one"] = [one, tools.items_panel.grid.get_children().map(func(b): return (b as Control).name)]
+			var expect := str(tools.items_panel.grid.get_child(0).name).trim_prefix("add_") if one != "" else "?"
+			s.text_submitted.emit(one)
+			await _wait(0.2)
+			checks["Enter places the only match of the search"] = one != "" and tools.tool == BuildTools.Tool.PLACE and tools.place_type == expect and not d.is_open()
+			tools.set_tool(BuildTools.Tool.SELECT)
+		# a tile of the palette: the menu closes, the place tool is in hand and the strip says so
+		d.open_row("equipment", "Exchangers")
+		await _wait(0.4)
+		var cooler := tools.items_panel.grid.get_node_or_null("add_Cooler") as Button
+		if cooler != null:
+			await _click(cooler.get_global_rect().get_center() * f)
+			await _wait(0.3)
+		checks["a tile of the palette closes the menu and takes the place tool"] = cooler != null and tools.tool == BuildTools.Tool.PLACE \
+			and tools.place_type == "Cooler" and not d.is_open() and tools.hint_panel.visible
+		await _grab("menus_place_hint")
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+		checks["Esc puts the place tool down and the strip goes"] = tools.tool == BuildTools.Tool.SELECT and not tools.hint_panel.visible
+		# a tile of the site
+		d.open_row("site", "Nature")
+		await _wait(2.0)
+		var tree := sb._grid.get_node_or_null("site_tree") as Button
+		if tree != null:
+			await _click(tree.get_global_rect().get_center() * f)
+			await _wait(0.3)
+		checks["a tile of the site closes the menu and the strip says what to do"] = tree != null and sb.kind == "tree" \
+			and not d.is_open() and sb.bar.visible and sb._hint.text != ""
+		_mouse_move(size * Vector2(0.6, 0.75) * f, 0)
+		await _wait(0.4)
+		await _grab("menus_site_hint")
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+		checks["Esc puts the site tool down and the strip goes"] = sb.kind == "" and not sb.bar.visible
+		# the keys of the two menus
+		_key(KEY_P)
+		await _wait(0.3)
+		checks["P opens the Equipment menu"] = d.is_open("equipment")
+		_key(KEY_P)
+		await _wait(0.3)
+		checks["P again closes it"] = not d.is_open()
+		_key(KEY_U)
+		await _wait(0.3)
+		checks["U opens the Site menu"] = d.is_open("site")
+		_key(KEY_U)
+		await _wait(0.3)
+		checks["U again closes it"] = not d.is_open()
+		# locking the layout closes the palette and its tiles
+		d.open_row("equipment", "Columns")
+		await _wait(0.3)
+		main.set_edit_mode(false)
+		await _wait(0.3)
+		checks["locking the layout closes the palette and its tiles"] = not d.is_open() and not tools.items_panel.visible
+		main.set_edit_mode(true)
+	win.content_scale_factor = 1.0
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_menus.json", {"checks": checks, "failed": failed, "log": log})
 	get_tree().quit()
+
+
+## The self-test of the labels ("--selftest-item=labels"): with all the labels and the values on, at
+## 100 % and 150 %, the labels that show don't cover each other nor a panel, the counter at the
+## bottom tells how many faded out and its menu lists them, a row of that menu shows its label, a
+## zoom brings labels back, and while the operator walks the plant the labels hide behind the walls.
+## With a twin, each halo carries its icon. It writes selftest_labels.json.
+func _run_labels() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	var d = main.dock
+	var win := get_window()
+	var checks := {}
+	var log := {}
+	if main.surroundings != null and not main.surroundings.all_labels:
+		_key(KEY_L)
+	if main.values_root != null and not main.values_root.visible and main.link != null and not main.link.is_view():
+		_key(KEY_V)
+	await _wait(0.6)
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(1.0)
+		var tag := "%d" % int(round(float(case[2]) * 100.0))
+		var size: Vector2 = main._viewport_size()
+		# the twin's values change as they come: measure right after a look of the declutter
+		main._declutter_clock = 0.0
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var labels := _audit_labels(size)
+		var pairs := []
+		for i in labels.size():
+			for j in range(i + 1, labels.size()):
+				if (labels[i]["rect"] as Rect2).intersection(labels[j]["rect"]).get_area() > 4.0:
+					pairs.append([labels[i]["text"], labels[j]["text"], str(labels[i]["rect"]), str(labels[j]["rect"])])
+		var under := []
+		var hud: Array[Rect2] = main.hud_rects()
+		for l in labels:
+			for h in hud:
+				if (l["rect"] as Rect2).grow(-1.0).intersects(h):
+					under.append(l["text"])
+					break
+		var n: int = main.hidden_labels.size()
+		var b: Button = d.buttons["hidden"]
+		log["case_" + tag] = {"shown": labels.size(), "hidden": n, "pairs": pairs.slice(0, 20), "under": under.slice(0, 20)}
+		checks["%s: the labels that show don't cover each other" % tag] = pairs.is_empty()
+		checks["%s: the labels that show keep out from under the panels" % tag] = under.is_empty()
+		checks["%s: the counter shows only when a label faded out" % tag] = b.visible == (n > 0)
+		if n > 0:
+			d.refresh()
+			var badge := (b.get_node("badge") as Label).text
+			var now: int = main.hidden_labels.size()
+			checks["%s: the counter tells how many" % tag] = badge == (str(now) if now < 100 else "99+")
+			d.open("hidden")
+			d.refresh()
+			await _wait(0.3)
+			checks["%s: its menu lists them" % tag] = d._rows.size() == mini(n, 20) + (1 if n > 20 else 0)
+			var fr: Rect2 = d.flyout.get_global_rect()
+			var br: Rect2 = b.get_global_rect()
+			log["menu_" + tag] = [fr.position.x, fr.position.y, fr.size.x, fr.size.y]
+			checks["%s: the menu stands above the counter, inside the window" % tag] = d.flyout.visible and fr.end.y <= br.position.y and Rect2(Vector2.ZERO, size).grow(0.5).encloses(fr)
+			d.close()
+		_shot("labels_" + tag, false)
+	win.content_scale_factor = 1.0
+	await _wait(0.6)
+	# a row of the menu shows its label
+	var first := {}
+	for h in main.hidden_labels:
+		if str(h["id"]) != "":
+			first = h
+			break
+	if not first.is_empty():
+		d.open("hidden")
+		d.refresh()
+		await _wait(0.3)
+		for rb in d._rows:
+			if (rb as Button).text == str(first["text"]).left(36):
+				(rb as Button).pressed.emit()
+				break
+		await _wait(0.8)
+		var id := str(first["id"])
+		var lab = main.entries[id].get("label") if main.entries.has(id) else null
+		checks["a row of the menu selects its object"] = main.selected.has(id)
+		log["row_shown"] = [id, lab != null and lab.visible and lab.transparency < 0.5]
+		checks["a row of the menu shows its label"] = lab == null or (lab.visible and lab.transparency < 0.5)
+		main._set_selection([], false)
+		await _wait(0.4)
+	# a zoom in brings labels back
+	var before: int = main.hidden_labels.size()
+	if before > 0:
+		main._fit_all()
+		await _wait(0.4)
+		before = main.hidden_labels.size()
+		main.rig.zoom_at(0.4, main._viewport_size() / 2.0, main._viewport_size())
+		await _wait(0.8)
+		log["zoom"] = [before, main.hidden_labels.size()]
+		checks["a zoom in shows more labels"] = main.hidden_labels.size() < before
+	# with a twin, each halo carries the icon of its colour
+	if main.live != null:
+		var halos := 0
+		var icons := 0
+		for id in main.live._twin_labels.keys():
+			var halo = main.live._twin_labels[id].get("halo")
+			if halo != null and is_instance_valid(halo):
+				halos += 1
+				if halo.get_node_or_null("halo_icon") != null:
+					icons += 1
+		log["halos"] = [halos, icons]
+		checks["each halo of the twin carries its icon"] = icons == halos
+	# the operator walking the plant sees the labels only where nothing stands between
+	if main.field_mode != null and main.link != null and not main.link.is_view():
+		_key(KEY_F2)
+		await _wait(2.0)
+		var through := 0
+		var count := 0
+		for l in get_tree().get_nodes_in_group(main.SCREEN_LABELS):
+			count += 1
+			if l.no_depth_test:
+				through += 1
+		log["field"] = [count, through, main.field_mode.active]
+		checks["walking, the labels hide behind the walls"] = main.field_mode.active and count > 0 and through == 0
+		_shot("labels_field", false)
+		_key(KEY_F2)
+		await _wait(1.0)
+		var back := 0
+		for l in get_tree().get_nodes_in_group(main.SCREEN_LABELS):
+			if not l.no_depth_test:
+				back += 1
+		checks["back in the plan view, the labels show over the plant again"] = back == 0
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_labels.json", {"checks": checks, "failed": failed, "log": log})
+	get_tree().quit()
+
+
+## The self-test of the command search ("--selftest-item=search"): Ctrl+K opens it; at 100 % and
+## 150 % it stands inside the window, clear of the bars, with each row's text and menu on one line;
+## a search finds a command (and Enter runs it), a tag of the plant (and selects it), a category of
+## the Equipment menu (and opens it), an object of the palette (in hand); the arrows move the lit
+## row; a command that edits says the layout is locked; Esc, a click outside and Ctrl+K close it.
+## It writes selftest_search.json.
+func _run_search() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	main.set_edit_mode(false)
+	var cs: CommandSearch = main.command_search
+	var d = main.dock
+	var win := get_window()
+	var checks := {}
+	var log := {}
+	_key(KEY_K, true)
+	await _wait(0.3)
+	checks["Ctrl+K opens the search with the focus in its box"] = cs.is_open() and cs.field.has_focus()
+	checks["an empty search lists the menus"] = cs.results.size() >= 3 and cs.results.all(func(e): return str(e["where"]).ends_with("menu"))
+	_key(KEY_K, true)
+	await _wait(0.3)
+	checks["Ctrl+K again closes it"] = not cs.is_open()
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5], [900, 600, 1.25]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.6)
+		var tag := "%dx%d_%d" % [case[0], case[1], int(round(float(case[2]) * 100.0))]
+		cs.open()
+		_type(cs, "e")
+		await _wait(0.4)
+		var size: Vector2 = main._viewport_size()
+		var r := cs.get_global_rect()
+		var inside := Rect2(Vector2.ZERO, size).grow(0.5).encloses(r)
+		var clear := not r.intersects(d.left_bar.get_global_rect().grow(-1.0)) and not r.intersects(d.bottom_bar.get_global_rect().grow(-1.0))
+		checks["%s: the search stands inside the window, clear of the bars" % tag] = inside and clear
+		var spread := 0.0
+		for b in cs.list.get_children():
+			var side := (b as Control).get_child(0) as Control
+			spread = maxf(spread, absf((b as Control).get_global_rect().get_center().y - side.get_global_rect().get_center().y) * float(case[2]))
+		checks["%s: the text and the menu of each row share a middle" % tag] = spread <= 1.0
+		log[tag] = {"rect": [r.position.x, r.position.y, r.size.x, r.size.y], "rows": cs.list.get_child_count(), "spread": spread}
+		cs.close()
+	win.size = Vector2i(1400, 900)
+	win.content_scale_factor = 1.0
+	await _wait(0.6)
+	# a command, and Enter runs it
+	var values_before: bool = main.values_root.visible
+	cs.open()
+	_type(cs, "values")
+	await _wait(0.2)
+	log["values"] = cs.results.map(func(e): return e["text"])
+	checks["'values' finds Values on the plant first"] = not cs.results.is_empty() and cs.results[0]["text"] == "Values on the plant"
+	cs.field.text_submitted.emit(cs.field.text)
+	await _wait(0.4)
+	checks["Enter runs it and closes the search"] = main.values_root.visible != values_before and not cs.is_open()
+	main.values_root.visible = values_before
+	# the arrows move the lit row
+	cs.open()
+	_type(cs, "view")
+	await _wait(0.2)
+	var down := InputEventKey.new()
+	down.keycode = KEY_DOWN
+	down.pressed = true
+	cs._field_key(down)
+	checks["the down arrow lights the next row"] = cs.current == 1 or cs.results.size() < 2
+	cs.close()
+	# a tag of the plant
+	var tag_id := ""
+	var tag_name := ""
+	for id in main.entries.keys():
+		var t := str(main.entries[id]["data"].get("tag", ""))
+		if t != "" and main.entries[id]["kind"] != "line" and not main.entries[id]["data"].has("site"):
+			tag_id = id
+			tag_name = t
+			break
+	if tag_id != "":
+		cs.open()
+		_type(cs, tag_name)
+		await _wait(0.2)
+		log["tag"] = [tag_name, cs.results.map(func(e): return e["text"]).slice(0, 5)]
+		checks["a tag finds its object first"] = not cs.results.is_empty() and cs.results[0]["text"] == tag_name
+		cs.run(0)
+		await _wait(0.6)
+		checks["running it selects the object"] = main.selected.has(tag_id)
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+	# a command that edits, while the layout is locked
+	cs.open()
+	_type(cs, "turn the selection")
+	await _wait(0.2)
+	var at := -1
+	for k in cs.results.size():
+		if cs.results[k]["text"] == "Turn the selection":
+			at = k
+	checks["a command that edits is marked as such"] = at >= 0 and (cs.list.get_child(at).get_child(0) as Label).text.contains(tr("(edit mode)"))
+	cs.run(at)
+	await _wait(0.3)
+	checks["while the layout is locked it only says so"] = main.toast.visible and str(main.toast.text).contains("locked")
+	# a category of the Equipment menu, and an object of the palette, in edit mode
+	main.set_edit_mode(true)
+	await _wait(0.3)
+	if main.tools.has_catalog():
+		cs.open()
+		_type(cs, "exchangers")
+		await _wait(0.2)
+		at = -1
+		for k in cs.results.size():
+			if cs.results[k]["text"] == "Exchangers":
+				at = k
+				break
+		log["exchangers"] = cs.results.map(func(e): return [e["text"], e["where"]]).slice(0, 6)
+		checks["'exchangers' finds the category of the Equipment menu"] = at >= 0
+		cs.run(at)
+		await _wait(0.6)
+		checks["running it opens the category beside the Equipment menu"] = d.is_open("equipment") and d.sub != null and d.sub.visible
+		await _shot_redrawn("search_category")
+		d.close()
+		cs.open()
+		_type(cs, "cooler")
+		await _wait(0.2)
+		log["cooler"] = cs.results.map(func(e): return e["text"]).slice(0, 5)
+		at = -1
+		for k in cs.results.size():
+			if cs.results[k]["text"] == tr("Place %s") % "Cooler":
+				at = k
+				break
+		checks["'cooler' finds the Cooler of the palette"] = at >= 0
+		cs.run(at)
+		await _wait(0.4)
+		checks["running it puts the Cooler in hand"] = main.tools.place_type == "Cooler"
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+	main.set_edit_mode(false)
+	# the picture of a search, and the ways to close it
+	cs.open()
+	_type(cs, "pump")
+	await _wait(0.3)
+	await _shot_redrawn("search_pump")
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	checks["Esc clears the search first"] = cs.is_open() and cs.field.text == ""
+	cs.field.gui_input.emit(_esc())
+	await _wait(0.2)
+	checks["Esc again closes it"] = not cs.is_open()
+	d._on_bar_button(d.buttons["search"])
+	await _wait(0.2)
+	checks["the magnifier of the bottom row opens it"] = cs.is_open()
+	_click(Vector2(main._viewport_size().x * 0.5, main._viewport_size().y * 0.75))
+	await _wait(0.3)
+	checks["a click outside closes it"] = not cs.is_open()
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_search.json", {"checks": checks, "failed": failed, "log": log})
+	get_tree().quit()
+
+
+func _type(cs: CommandSearch, text: String) -> void:
+	cs.field.text = text
+	cs.field.text_changed.emit(text)
+
+
+func _esc() -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = KEY_ESCAPE
+	e.pressed = true
+	return e
+
+
+## A picture of the window as it is: a window on a hidden desktop draws again only when its size
+## changes, so the size steps aside and back first.
+func _shot_redrawn(name: String) -> void:
+	var win := get_window()
+	var keep := win.size
+	for i in 2:
+		win.size = keep + Vector2i(1, 0)
+		await _wait(0.2)
+		win.size = keep
+		await _wait(0.3)
+	await _shot(name, false)
+
+
+## The pictures of the user guide and of the tutorials ("--selftest-item=docs:<set>"), in the language
+## of the run (--lang): "plant" on a flowsheet from DWSIM (the window in edit mode with a compressor
+## selected, the Equipment and Site menus, the user's objects, the search, the hidden labels and the
+## help of the keys), "twin" on the offline twin (the work order framed on its exchanger) and "field"
+## on a scene with field information (the walk out of the control room, then the field test). It
+## writes selftest_docs_<name>.png and selftest_docs.json.
+func _run_docs(which: String) -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.3)
+	var info := {"set": which, "locale": TranslationServer.get_locale()}
+	if which == "plant":
+		await _docs_plant(info)
+	elif which == "twin":
+		await _twin_maint(main.twin3d, info)
+		main.twin3d.maint_panel.visible = false
+		var e101: Dictionary = main.entries.get("RESF-e5544736-1b23-4aec-b545-d025a928f9eb", {})
+		if not e101.is_empty():
+			main._set_selection([], false)
+			main.rig.target = (e101["node"] as Node3D).global_position + Vector3(0, 1.0, 0)
+			main.rig.view_size = 22.0
+		await _wait(1.5)
+		await _shot("docs_twin_maint", false)
+	elif which == "field":
+		_key(KEY_F2)
+		await _wait(1.5)
+		# out of the door with the kit on, a few steps on the plant
+		main.field_mode.ppe.go()
+		_key_hold(KEY_W, true)
+		await _wait(1.5)
+		_key_hold(KEY_W, false)
+		await _wait(1.0)
+		await _grab("docs_field_walk")
+		main.field_mode.leave()
+		await _wait(1.0)
+		_save_json("selftest_docs.json", info)
+		await _run_field()
+		return
+	_save_json("selftest_docs.json", info)
+	get_tree().quit()
+
+
+func _docs_plant(info: Dictionary) -> void:
+	var d = main.dock
+	# the window in edit mode, with the compressor selected: its properties and the Place panel
+	main.set_edit_mode(true)
+	var comp := ""
+	for id in main.entries.keys():
+		var e: Dictionary = main.entries[id]
+		if e["kind"] == "item" and str(e["data"].get("type", "")).contains("Compressor"):
+			comp = id
+			break
+	info["compressor"] = comp
+	if comp != "":
+		main._set_selection([comp], false)
+	await _wait(1.0)
+	await _shot_redrawn("docs_window")
+	main._set_selection([], false)
+	# the Equipment menu on its exchangers
+	d.open_row("equipment", "Exchangers")
+	d.refresh()
+	await _wait(0.8)
+	await _shot_redrawn("docs_equipment")
+	d.close()
+	await _wait(0.3)
+	# the Site menu on its buildings (the pictures of the tiles are made in the window, a few a frame)
+	var sb: SiteBuilder = main.site_builder
+	await _site_category("Buildings")
+	await _wait(2.5)
+	await _shot_redrawn("docs_site")
+	d.close()
+	await _wait(0.3)
+	# an object of the user's own: a tree imported into the library, then the My objects tiles
+	var tree := ProjectSettings.globalize_path("res://assets/models/kenney/nature/tree_default.glb")
+	sb._send({"type": "prop.import", "path": tree})
+	var have := false
+	for i in 300:
+		have = sb._catalog.any(func(x): return bool(x.get("user", false)) and not bool(x.get("missing", false)))
+		if have:
+			break
+		await _wait(0.1)
+	info["prop_imported"] = have
+	await _wait(1.0)
+	await _site_category("My objects")
+	await _wait(2.5)
+	# the import notice is DWSIM text: the picture shows the tile
+	main.toast.visible = false
+	await _shot_redrawn("docs_my_objects")
+	d.close()
+	main.set_edit_mode(false)
+	await _wait(0.3)
+	# the search
+	main.command_search.open()
+	main.command_search.field.text = "exch"
+	main.command_search.field.text_changed.emit("exch")
+	await _wait(0.4)
+	await _shot_redrawn("docs_search")
+	main.command_search.close()
+	await _wait(0.3)
+	# the values on the plant from far: the labels that do not find room, and their menu
+	_key(KEY_V)
+	main.rig.view_size = main.rig.view_size * 1.6
+	await _wait(2.0)
+	main.declutter_soon()
+	await _wait(1.0)
+	info["hidden_labels"] = main.hidden_label_rows().size()
+	d.refresh()
+	if d.is_open("hidden") == false and main.hidden_label_rows().size() > 0:
+		d.open("hidden")
+	await _wait(0.6)
+	await _shot_redrawn("docs_hidden")
+	d.close()
+	_key(KEY_V)
+	await _wait(0.3)
+	# the help of the keys
+	d.open("help")
+	await _wait(0.5)
+	await _shot_redrawn("docs_keys")
+	d.close()
+
+
+## The self-test of the theme and the language ("--selftest-item=theme"): it says which language the
+## window speaks, opens the Place panel of two items in edit mode, and checks at 100 % and 150 % that
+## every plain button of the panels whose text has an icon shows it, that the controls of each row of
+## the Place panel share a middle, and that the panels stay inside the window. It takes pictures of
+## the Place panel, the Equipment menu and the search. It writes selftest_theme.json.
+func _run_theme() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	_key(KEY_ESCAPE)
+	await _wait(0.2)
+	var win := get_window()
+	var checks := {}
+	var info := {"locale": TranslationServer.get_locale(), "Equipment": tr("Equipment"), "messages": 0}
+	for t in TranslationServer.get_loaded_locales():
+		info["loaded_" + t] = true
+	var items := []
+	for id in main.entries.keys():
+		if main.entries[id]["kind"] == "item" and not main.entries[id]["data"].has("site"):
+			items.append(id)
+		if items.size() == 2:
+			break
+	main.set_edit_mode(true)
+	main._set_selection(items, false)
+	await _wait(0.6)
+	for case in [[1400, 900, 1.0], [1400, 900, 1.5]]:
+		win.size = Vector2i(case[0], case[1])
+		win.content_scale_factor = case[2]
+		await _wait(0.8)
+		var tag := "%d" % int(roundf(float(case[2]) * 100.0))
+		var view: Vector2 = main._viewport_size()
+		# the plain buttons of the panels that show, with the icon of their text
+		var missing := []
+		var with_icon := 0
+		var stack: Array = [main.hud]
+		var rows := []
+		while not stack.is_empty():
+			var n: Node = stack.pop_back()
+			for c in n.get_children():
+				stack.append(c)
+			if n is Button and n.get_class() == "Button" and (n as Button).is_visible_in_tree() and (n as Button).theme_type_variation == &"":
+				var b := n as Button
+				if UiTheme.BUTTON_ICONS.has(b.text.strip_edges()):
+					if b.icon == null:
+						missing.append(b.text)
+					else:
+						with_icon += 1
+			# a row of controls: their middles on one line
+			if n is HBoxContainer and (n as Control).is_visible_in_tree() and n.get_child_count() > 1:
+				var mids := []
+				for c in n.get_children():
+					if c is Control and (c as Control).visible and (c is Button or c is Label or c is LineEdit or c is SpinBox or c is OptionButton):
+						mids.append((c as Control).get_global_rect().get_center().y)
+				if mids.size() > 1:
+					var spread: float = (mids.max() - mids.min()) * float(case[2])
+					if spread > 1.0:
+						rows.append([str(n.get_path()).get_slice("hud/", 1), snappedf(spread, 0.1)])
+		checks["%s: the plain buttons with an icon in the theme show it" % tag] = missing.is_empty() and with_icon > 0
+		checks["%s: the controls of each row share a middle" % tag] = rows.is_empty()
+		var pr: Rect2 = main.editor.panel.get_global_rect()
+		checks["%s: the Place panel stands inside the window" % tag] = Rect2(Vector2.ZERO, view).grow(0.5).encloses(pr)
+		info["case_" + tag] = {"missing": missing, "with_icon": with_icon, "rows": rows.slice(0, 20), "place": [pr.position.x, pr.position.y, pr.size.x, pr.size.y]}
+		await _shot_redrawn("theme_place_" + tag)
+	win.content_scale_factor = 1.0
+	await _wait(0.4)
+	main._set_selection([], false)
+	main.dock.open_row("equipment", "Exchangers")
+	await _wait(0.6)
+	await _shot_redrawn("theme_equipment")
+	main.dock.close()
+	# the pictures of the tiles of the Site menu keep their size (the theme holds only its own icons)
+	await _site_category("Buildings")
+	var tile_w := -1
+	for t in main.site_builder._grid.get_children():
+		if t is Button and (t as Button).icon != null:
+			tile_w = (t as Button).get_theme_constant("icon_max_width")
+			break
+	info["tile_icon_max_width"] = tile_w
+	checks["the pictures of the site tiles are not held to the size of a button icon"] = tile_w == 0
+	main.dock.close()
+	main.set_edit_mode(false)
+	main.command_search.open()
+	main.command_search.field.text = "val"
+	main.command_search.field.text_changed.emit("val")
+	await _wait(0.3)
+	await _shot_redrawn("theme_search")
+	main.command_search.close()
+	main.dock.open("help")
+	await _wait(0.4)
+	await _shot_redrawn("theme_keys")
+	main.dock.close()
+	var failed := []
+	for k in checks.keys():
+		if not checks[k]:
+			failed.append(k)
+	_save_json("selftest_theme.json", {"checks": checks, "failed": failed, "info": info})
+	get_tree().quit()
+
+
+## Opens a category of the Site menu (its tiles beside the menu), as a user would with two clicks.
+func _site_category(c: String) -> void:
+	# a key the test pressed just before (Esc) goes through first, so that it does not close the menu
+	await _wait(0.3)
+	main.dock.open_row("site", c)
+	main.dock.refresh()
+	await _wait(0.5)
 
 
 func _save_json(name: String, data) -> void:
@@ -1653,8 +3016,10 @@ func _run_build() -> void:
 	await _wait(1.0)
 	var before: Array = main.entries.keys()
 
-	# the palette button, then the ground 8 m past the east end of the plant
-	var button: Button = main.tools.palette_panel.find_child("add_Cooler", true, false)
+	# the cooler's tile (Equipment > Exchangers), then the ground 8 m past the east end of the plant
+	main.dock.open_row("equipment", "Exchangers")
+	await _wait(0.3)
+	var button: Button = main.tools.items_panel.grid.get_node_or_null("add_Cooler")
 	if button == null:
 		push_error("selftest: no Cooler in the palette")
 		return
@@ -1736,12 +3101,13 @@ func _run_site() -> void:
 	_key(KEY_ESCAPE)
 	_key(KEY_F1)
 	await _shot("site_0_before")
-	_key(KEY_U)
+	await _site_category("Nature")
 	for i in 100:
 		if main.site_adopted:
 			break
 		await _wait(0.1)
 	await _wait(1.0)
+	main.dock.close()
 	await _shot("site_1_adopted")
 	var cam: Camera3D = main.rig.camera
 	var box: AABB = main._bounds()
@@ -1749,7 +3115,7 @@ func _run_site() -> void:
 	var c := box.get_center()
 	var sb: SiteBuilder = main.site_builder
 
-	await _click((sb._cat_buttons["Nature"] as Button).get_global_rect().get_center())
+	await _site_category("Nature")
 	await _wait(3.0)
 	await _shot("site_2_nature", false)
 	await _click((sb._grid.get_node("site_tree") as Button).get_global_rect().get_center())
@@ -1775,7 +3141,7 @@ func _run_site() -> void:
 	await _wait(1.0)
 	_key(KEY_ESCAPE)
 
-	await _click((sb._cat_buttons["Vehicles"] as Button).get_global_rect().get_center())
+	await _site_category("Vehicles")
 	await _wait(2.0)
 	await _click((sb._grid.get_node("site_suv") as Button).get_global_rect().get_center())
 	var spot3 := Vector3(c.x - 20.0, y, box.end.z + 10.0)
@@ -1784,7 +3150,7 @@ func _run_site() -> void:
 	await _click(cam.unproject_position(spot3))
 	await _wait(1.5)
 	_key(KEY_ESCAPE)
-	await _click((sb._cat_buttons["Buildings"] as Button).get_global_rect().get_center())
+	await _site_category("Buildings")
 	await _wait(3.0)
 	await _shot("site_5_buildings", false)
 	await _click((sb._grid.get_node("site_admin") as Button).get_global_rect().get_center())
@@ -1807,7 +3173,7 @@ func _run_site() -> void:
 	# lines and areas: a road dragged in one run, a fence clicked point by point and finished with
 	# Enter, gravel dragged as a rectangle, a parking lot clicked corner by corner and finished with a
 	# double click, and a road across the equipment, which is refused
-	await _click((sb._cat_buttons["Roads and paving"] as Button).get_global_rect().get_center())
+	await _site_category("Roads and paving")
 	await _wait(3.0)
 	await _click((sb._grid.get_node("site_road") as Button).get_global_rect().get_center())
 	var r0 := Vector3(box.position.x - 25.0, y, box.end.z + 25.0)
@@ -1816,9 +3182,13 @@ func _run_site() -> void:
 	await _wait(1.5)
 	await _drag(cam.unproject_position(Vector3(box.position.x - 5.0, y, c.z)), cam.unproject_position(Vector3(box.end.x + 5.0, y, c.z)))
 	await _wait(1.0)
+	await _site_category("Roads and paving")
+	await _wait(0.5)
 	await _click((sb._grid.get_node("site_gravel") as Button).get_global_rect().get_center())
 	await _drag(cam.unproject_position(Vector3(box.position.x - 30.0, y, c.z - 10.0)), cam.unproject_position(Vector3(box.position.x - 20.0, y, c.z + 5.0)))
 	await _wait(1.5)
+	await _site_category("Roads and paving")
+	await _wait(0.5)
 	await _click((sb._grid.get_node("site_parking") as Button).get_global_rect().get_center())
 	var lot := [Vector3(c.x + 5.0, y, box.end.z + 30.0), Vector3(c.x + 25.0, y, box.end.z + 30.0),
 		Vector3(c.x + 25.0, y, box.end.z + 40.0), Vector3(c.x + 5.0, y, box.end.z + 40.0)]
@@ -1831,7 +3201,7 @@ func _run_site() -> void:
 	await _shot("site_8_drawing", false)
 	_double_click(cam.unproject_position(lot[3]))
 	await _wait(1.5)
-	await _click((sb._cat_buttons["Fences and barriers"] as Button).get_global_rect().get_center())
+	await _site_category("Fences and barriers")
 	await _wait(3.0)
 	await _click((sb._grid.get_node("site_fence") as Button).get_global_rect().get_center())
 	for q in [Vector3(box.end.x + 25.0, y, c.z - 10.0), Vector3(box.end.x + 25.0, y, c.z + 10.0), Vector3(box.end.x + 35.0, y, c.z + 10.0)]:
@@ -1844,13 +3214,16 @@ func _run_site() -> void:
 	_key(KEY_ESCAPE)
 	await _wait(0.3)
 	await _shot("site_9_drawn")
-	await _click(sb._budget_button.get_global_rect().get_center())
+	# the budget from its row of the Site menu (a switch: the menu stays open), then the menu closed
+	main.dock.open_row("site", "Site budget")
 	await _wait(0.5)
+	main.dock.close()
 	await _shot("site_9b_budget")
-	await _click(sb._budget_button.get_global_rect().get_center())
+	main.dock.open_row("site", "Site budget")
+	main.dock.close()
 
 	# the bulldozer: a click on the car built above, and a rectangle over the drums of the storage corner
-	await _click(sb._demolish_button.get_global_rect().get_center())
+	main.dock.open_row("site", "Demolish")
 	await _wait(0.3)
 	await _click(cam.unproject_position(spot3 + Vector3(0, 0.8, 0)))
 	for i in 40:
@@ -1882,7 +3255,7 @@ func _run_site() -> void:
 
 	# the terrain: a hill in the woods to the east with a tree on top, a pond in the woods to the
 	# west, the hill smoothed, and a try at the middle of the plant, which stays flat
-	await _click((sb._cat_buttons["Terrain"] as Button).get_global_rect().get_center())
+	await _site_category("Terrain")
 	await _wait(0.5)
 	await _click((sb._grid.get_node("size_large") as Button).get_global_rect().get_center())
 	await _wait(0.3)
@@ -1890,18 +3263,21 @@ func _run_site() -> void:
 	var hill := Vector3(box.end.x + 40.0, y, c.z + 30.0)
 	await _hold(cam.unproject_position(hill), 2.0)
 	await _wait(1.5)
+	await _site_category("Terrain")
 	await _click((sb._grid.get_node("terrain_smooth") as Button).get_global_rect().get_center())
 	await _hold(cam.unproject_position(hill + Vector3(0, main.terrain.height_at(hill.x, hill.z), 0)), 0.6)
 	await _wait(1.0)
+	await _site_category("Terrain")
 	await _click((sb._grid.get_node("terrain_raise") as Button).get_global_rect().get_center())
 	await _hold(cam.unproject_position(c), 0.8)
 	await _wait(1.0)
+	await _site_category("Terrain")
 	await _click((sb._grid.get_node("terrain_pond") as Button).get_global_rect().get_center())
 	var pond := Vector3(box.position.x - 40.0, y, c.z + 20.0)
 	await _hold(cam.unproject_position(pond), 2.0)
 	await _wait(1.5)
 	_key(KEY_ESCAPE)
-	await _click((sb._cat_buttons["Nature"] as Button).get_global_rect().get_center())
+	await _site_category("Nature")
 	await _wait(2.0)
 	await _click((sb._grid.get_node("site_tree") as Button).get_global_rect().get_center())
 	var top := hill + Vector3(0, main.terrain.height_at(hill.x, hill.z), 0)
@@ -1954,8 +3330,17 @@ func _run_site() -> void:
 	for id in main.entries.keys():
 		if str(main.entries[id]["data"].get("site", "")) == "tree":
 			rots.append(int(main.entries[id]["data"].get("rot", 0)))
+	# where the spots of the test fall on the screen, and the panels over them
+	var spots := []
+	for w in [spot, spot2, spot3, spot4]:
+		var at: Vector2 = cam.unproject_position(w)
+		var over := []
+		for k in main.hud.get_children():
+			if k is Control and (k as Control).is_visible_in_tree() and (k as Control).get_global_rect().has_point(at):
+				over.append(str(k.name))
+		spots.append([roundf(at.x), roundf(at.y), over])
 	var f := FileAccess.open(out_dir.path_join("selftest_site.json"), FileAccess.WRITE)
-	f.store_string(JSON.stringify({"adopted": main.site_adopted, "counts": counts, "red_over_equipment": red,
+	f.store_string(JSON.stringify({"adopted": main.site_adopted, "counts": counts, "red_over_equipment": red, "spots": spots,
 		"deleted": not after_delete, "back_after_undo": main.entries.has(tree), "tree_rots": rots, "shapes": shapes,
 		"cash": sb._cash.text, "budget_total": float(sb._budget.get("total", -1.0)), "terrain": terrain_summary,
 		"effects": main.effects.events}))
@@ -1986,13 +3371,12 @@ func _run_props() -> void:
 	_key(KEY_ESCAPE)
 	_key(KEY_F1)
 	var sb: SiteBuilder = main.site_builder
-	_key(KEY_U)
+	await _site_category("My objects")
 	for i in 100:
 		if main.site_adopted:
 			break
 		await _wait(0.1)
 	await _wait(1.0)
-	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
 	await _wait(3.0)
 	var kind := ""
 	for e in sb._catalog:
@@ -2004,9 +3388,6 @@ func _run_props() -> void:
 	var had_picture := tile != null and tile.icon != null
 	await _shot("props_1_bar", false)
 	await _click(tile.get_global_rect().get_center())
-	await _wait(0.3)
-	# the grid of the bar out of the way (the tool stays in hand), as a user would close it
-	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
 	await _wait(0.3)
 	var tool_kept: bool = sb.kind == kind
 	# two places on the screen where the ground is free for it, away from the panels
@@ -2025,7 +3406,7 @@ func _run_props() -> void:
 	await _shot("props_2_built", false)
 
 	# the panel of the prop: a right click on its tile, with the grid open again
-	await _click((sb._cat_buttons["My objects"] as Button).get_global_rect().get_center())
+	await _site_category("My objects")
 	await _wait(1.0)
 	tile = sb._grid.get_node_or_null(tile_name) as Button
 	var at := tile.get_global_rect().get_center()

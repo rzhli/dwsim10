@@ -23,6 +23,8 @@ const _AssistantChat = preload("res://scripts/assistant_chat.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
 const _LiveView = preload("res://scripts/live.gd")
+const _Twin3D = preload("res://scripts/twin3d.gd")
+const _Dock = preload("res://scripts/dock.gd")
 ## The border of the equipment tags: a slate grey, so the study labels keep their colours.
 const TAG_ACCENT := Color(0.36, 0.43, 0.52)
 
@@ -30,45 +32,59 @@ const TAG_ACCENT := Color(0.36, 0.43, 0.52)
 const PANEL_W := 280.0
 const FONT_SIZE := 12
 
+## The keys and the mouse, in groups, for the help of the bottom bar (F1): two columns of groups.
 const SHORTCUTS := [
-	["1-4", "Isometric views"],
-	["5", "Plan"],
-	["6 / 7", "Front / right side"],
-	["Q / E", "Turn 90 degrees"],
-	["F", "Fit the plant"],
-	["L", "All labels (else the selected ones)"],
-	["I", "Insulation"],
-	["R", "Pipe rack"],
-	["G", "Grid"],
-	["F3", "Edit mode on / off (for P to U below)"],
-	["P", "Equipment palette"],
-	["C", "Connect nozzles"],
-	["Del", "Delete the selection"],
-	["Drag", "Move on a 0.5 m grid (Alt: free)"],
-	["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
-	["PgUp / PgDn", "Raise / lower 0.5 m"],
-	["T / Shift+T", "Turn the selection"],
-	["Ctrl+Z / Y", "Undo / redo"],
-	["U", "Build bar of the site"],
-	["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
-	["Drag the ground", "Move the view (Shift or Alt: turn it)"],
-	["Double click", "Open the editor (Enter too)"],
-	["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
-	["F12", "Chat with the DWSIM Assistant in this window"],
-	["Shift+F", "Frame the selection"],
-	["A", "Animation on / off"],
-	["V", "Values on the plant"],
-	["H", "Live gauges, twin labels and trends"],
-	["B", "Flyby of the plant (Esc stops)"],
-	["F2", "Walk the plant (field operator)"],
-	["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
-	["O", "The site around the plant"],
-	["K", "Rounds and maintenance log"],
-	["N", "Noon / night"],
-	["W", "Next weather"],
-	["M", "Sound on / off"],
-	["Esc", "Clear the selection"],
-	["F1", "This card"],
+	["View", [
+		["1-4", "Isometric views"],
+		["5", "Plan"],
+		["6 / 7", "Front / right side"],
+		["Q / E", "Turn 90 degrees"],
+		["F", "Fit the plant"],
+		["Shift+F", "Frame the selection"],
+		["Drag the ground", "Move the view (Shift or Alt: turn it)"],
+		["← → / ↑ ↓", "Move the plant / zoom, when the selection stays put (Shift: turn and tilt, Ctrl+↑↓: up and down)"],
+	]],
+	["Selection", [
+		["Double click", "Open the editor (Enter too)"],
+		["Shift+Enter", "Ask the DWSIM Assistant about the selection (or the plant)"],
+		["F12", "Chat with the DWSIM Assistant in this window"],
+		["Esc", "Clear the selection"],
+		["Ctrl+K", "Search the commands, the equipment and the tags"],
+	]],
+	["Edit mode (F3)", [
+		["F3", "Edit mode on / off"],
+		["P", "Equipment menu (the palette)"],
+		["U", "Site menu (build the site)"],
+		["C", "Connect nozzles"],
+		["Del", "Delete the selection"],
+		["Drag", "Move on a 0.5 m grid (Alt: free)"],
+		["Arrows", "Nudge the selection 0.5 m (Shift: 0.1 m)"],
+		["PgUp / PgDn", "Raise / lower 0.5 m"],
+		["T / Shift+T", "Turn the selection"],
+		["Ctrl+Z / Y", "Undo / redo"],
+	]],
+	["Modes", [
+		["F2", "Walk the plant (field operator)"],
+		["B", "Flyby of the plant (Esc stops)"],
+		["J / Shift+J", "Follow a person / first or third person (Esc: back)"],
+		["K", "Rounds and maintenance log"],
+	]],
+	["Layers", [
+		["L", "All labels (else the selected ones)"],
+		["V", "Values on the plant"],
+		["H", "Live gauges, twin labels and trends"],
+		["I", "Insulation"],
+		["R", "Pipe rack"],
+		["G", "Grid"],
+		["O", "The site around the plant"],
+		["A", "Animation on / off"],
+	]],
+	["Surroundings", [
+		["N", "Noon / night"],
+		["W", "Next weather"],
+		["M", "Sound on / off"],
+		["F1", "This help"],
+	]],
 ]
 const KEY_VIEWS := {KEY_1: "IsoSE", KEY_2: "IsoSW", KEY_3: "IsoNW", KEY_4: "IsoNE", KEY_5: "Plan", KEY_6: "Front", KEY_7: "Right"}
 
@@ -103,6 +119,10 @@ var surroundings: PlantEnvironment
 var life: PlantLife
 ## the gauges, machines and twin labels that follow the running plant (live.gd)
 var live
+## the digital twin's banner, rings, time bar, round and notes (twin3d.gd)
+var twin3d
+## "--focus=<id or tag>": the object the view goes to once the scene is in
+var _focus_arg := ""
 ## The physical effect of a release a process safety study shows (hazard.gd).
 var hazard: Node3D
 var alarms := {}
@@ -178,6 +198,8 @@ var selected: Array = []
 var hud: CanvasLayer
 var title_label: Label
 var status_label: Label
+## The second line of the title strip, while a plant model or a point cloud reports something.
+var title_note: Label
 var info_panel: PanelContainer
 var info_text: RichTextLabel
 var card: PanelContainer
@@ -185,6 +207,11 @@ var toast: Label
 ## The view cube and the button that folds and opens the panels, in the bottom right corner.
 var view_cube: ViewCube
 var panels_button: Button
+## The bars of icons on the left and at the bottom, with their menus (dock.gd).
+var dock
+## The search of the commands and of the plant (Ctrl+K).
+var command_search: CommandSearch
+var _dock_clock := 0.0
 ## The panels that fold under their title (_foldable): {panel, body, head, title, open}.
 var _folds: Array = []
 var _close_dialog: ConfirmationDialog
@@ -258,6 +285,10 @@ func _ready() -> void:
 		get_tree().quit(_ModelConvert.run(convert[0], convert[1]))
 		return
 	get_window().title = "DWSIM 3D Designer/Viewer"
+	# the language of DWSIM (--lang=pt-BR), from the files of res://locales
+	Locales.setup()
+	# the buttons of the panels show the icon of their text beside it (UiTheme.BUTTON_ICONS)
+	get_tree().node_added.connect(_on_node_added)
 	# closing the window asks first (_ask_close)
 	get_tree().auto_accept_quit = false
 	_build_world()
@@ -296,6 +327,7 @@ func _ready() -> void:
 	var env_panel := surroundings.build_panel(_panel_style())
 	_glass(env_panel)
 	env_panel.name = "environment_panel"
+	env_panel.set_meta("dock_match", true)
 	plant_model.add_rows(env_panel.get_child(0) as GridContainer, self)
 	point_cloud.add_rows(env_panel.get_child(0) as GridContainer, self)
 	field_station = _FieldStation.new()
@@ -336,10 +368,11 @@ func _ready() -> void:
 	hud.add_child(rounds)
 	tools = BuildTools.new(self)
 	add_child(tools)
-	var palette := tools.build_panel(_panel_style())
-	_glass(palette)
-	_foldable(palette, "Equipment palette", true)
-	hud.add_child(palette)
+	tools.build_panels(_panel_style())
+	_glass(tools.items_panel, 0.0)
+	hud.add_child(tools.items_panel)
+	_glass(tools.hint_panel, 0.0)
+	hud.add_child(tools.hint_panel)
 	site_builder = SiteBuilder.new(self)
 	add_child(site_builder)
 	effects = SiteEffects.new(self)
@@ -403,6 +436,11 @@ func _ready() -> void:
 	add_child(life)
 	live = _LiveView.new(self)
 	add_child(live)
+	twin3d = _Twin3D.new(self)
+	add_child(twin3d)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--focus="):
+			_focus_arg = arg.substr(8)
 	hazard = _Hazard.new(self)
 	add_child(hazard)
 	props = PlantProps.new(self)
@@ -659,12 +697,8 @@ func _on_message(m: Dictionary) -> void:
 				field_connect.visible = false
 			if link.is_field() or link.is_view():
 				# the field operator walks; building and editing are the board's
-				if tools != null and tools.palette_panel != null:
-					tools.palette_panel.visible = false
 				if edit_panel != null:
 					edit_panel.visible = false
-				# the keys of the layout editor do not apply here (F1 still shows the card)
-				card.visible = false
 				set_edit_mode(false)
 				_field_on_scene = true
 			if link.role == "window":
@@ -682,6 +716,12 @@ func _on_message(m: Dictionary) -> void:
 		"scene.full":
 			_load_scene(m.get("scene", {}))
 			_retint_highlight()
+			if _focus_arg != "":
+				var fid := find_entry(_focus_arg)
+				_focus_arg = ""
+				if fid != "":
+					_set_selection([fid], true)
+					fly_to(fid, 0.05)
 			if _field_on_scene:
 				_field_on_scene = false
 				field_mode.call_deferred("enter")
@@ -704,6 +744,8 @@ func _on_message(m: Dictionary) -> void:
 			_apply_values(m)
 			if live != null:
 				live.apply(m)
+			if twin3d != null:
+				twin3d.apply(m.get("twin", null))
 			if m.has("field"):
 				field_readings = m["field"]
 		"trend":
@@ -711,6 +753,8 @@ func _on_message(m: Dictionary) -> void:
 				live.on_trend(m)
 		"capture":
 			_capture_for_link(m)
+		"twin.at", "twin.span", "twin.read", "twin.round", "twin.maint":
+			twin3d.on_reply(m)
 		"camera":
 			_camera_from_link(m)
 		"env":
@@ -726,6 +770,9 @@ func _on_message(m: Dictionary) -> void:
 				_pending_select = str(m.get("id", ""))
 		"error":
 			var about := str(m.get("for", ""))
+			if about.begins_with("twin.") and twin3d != null:
+				twin3d.on_error(m)
+				return
 			if about == "file.info" or about == "file.get":
 				files.on_error(m)
 				return
@@ -779,10 +826,10 @@ func _on_message(m: Dictionary) -> void:
 				site_builder._adopt_sent = true
 				link.send({"type": "site.adopt", "items": props.auto_items()})
 		"site.bar":
-			# window-only, from a messages file of the offline mode: the build bar open on a category
+			# window-only, from a messages file of the offline mode: the Site menu open on a category
 			set_edit_mode(true)
-			site_builder.open()
-			site_builder._open_category(str(m.get("category", "Buildings")))
+			dock.open_row("site", str(m.get("category", "Buildings")))
+			dock.refresh()
 		"review.open":
 			# window-only, from a messages file of the offline mode: open the review on some groups
 			model_review.enter()
@@ -827,84 +874,189 @@ func _resolve_prop(path: String) -> String:
 var _declutter_clock := 0.0
 ## How many times a label may step aside (its own height each step) before it fades out.
 const LABEL_STEPS := 3
+## The labels drawn at a fixed size on the screen join this group: the tags, the values, the
+## twin's labels, the labels of the studies and the bubbles of the people. Meta "owner_id" names
+## the object a label belongs to, "declutter_rank" puts it before (0) or after (3) the others, and
+## "declutter_fixed" keeps a marker on its place (it shows there or fades).
+const SCREEN_LABELS := "screen_label"
+## The layers of controls drawn over the plant (the HUD and the legends of the studies) join this
+## group, so that the labels keep out from under their panels.
+const HUD_LAYERS := "hud_layer"
+## The labels the declutter faded out at its last look, as [{"text", "id", "at"}], for the counter
+## at the bottom.
+var hidden_labels: Array = []
+## The labels that had their place at the last look: they keep it before the others of their rank,
+## so two labels of the same rank don't swap places at every look.
+var _placed_before := {}
 
 
-## Labels that would cover each other on the screen step aside: the tags upward and the values
-## downward, by their own height, up to a few times; one that still finds no room fades out (its
-## transparency, so the choice of which labels show stays as the user set it). The selection's
-## labels claim their place first, then the equipment's, then the rest, so a crowd of objects
-## keeps the tags that matter readable. Looked at a few times a second.
+## Asks the declutter to look again on the next frame: new labels came (they wait faded out).
+func declutter_soon() -> void:
+	_declutter_clock = 0.0
+
+
+## The rectangles of the panels over the plant, in the points of the view: the visible controls at
+## the top of each layer, when they are more than a sliver and less than the whole view.
+func hud_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var view := _viewport_size()
+	for layer in get_tree().get_nodes_in_group(HUD_LAYERS):
+		if not (layer as CanvasLayer).visible:
+			continue
+		for c in layer.get_children():
+			var ctl := c as Control
+			if ctl == null or not ctl.is_visible_in_tree() or ctl.size.x <= 24.0 or ctl.size.y <= 12.0:
+				continue
+			var r := ctl.get_global_rect()
+			if r.get_area() > 400.0 and r.get_area() < 0.6 * view.x * view.y:
+				out.append(r)
+	return out
+
+
+## Pixels of the view per unit of a label of fixed size: half the height of the view with the
+## orthographic camera, and the height over twice the tangent of half the field of view with the
+## camera in perspective (the operator walking the plant).
+func _label_scale(cam: Camera3D) -> float:
+	var h := _viewport_size().y
+	if cam.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		return h / 2.0
+	return h * cam.get_camera_projection().y.y / 2.0
+
+
+## Labels that would cover each other or a panel on the screen step aside: the tags upward and
+## the values downward, by their own height, up to a few times; one that still finds no room fades
+## out (its transparency, so the choice of which labels show stays as the user set it), and the
+## counter at the bottom lists it. The selection's labels claim their place first, then the
+## equipment's, then the rest, so a crowd of objects keeps the tags that matter readable. While the
+## operator walks the plant the labels hide behind the walls. Looked at a few times a second.
 func _declutter_labels(delta: float) -> void:
 	_declutter_clock -= delta
 	if _declutter_clock > 0.0:
 		return
 	_declutter_clock = 0.2
-	var cam: Camera3D = rig.camera if rig != null else null
+	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	# a label of fixed size: one of its units is half the height of the view in pixels (orthographic)
-	var per_unit := float(get_viewport().get_visible_rect().size.y) / 2.0
-	var owner_of := {}
-	for id in entries.keys():
-		var lab = entries[id].get("label")
-		if lab != null and is_instance_valid(lab):
-			owner_of[lab] = id
+	var per_unit := _label_scale(cam)
+	var walls: bool = field_mode != null and field_mode.active
 	var all := []
-	for root in [labels_root, values_root]:
-		if root == null or not root.is_visible_in_tree():
+	for l in get_tree().get_nodes_in_group(SCREEN_LABELS):
+		var g := l as GeometryInstance3D
+		if g == null or g.is_queued_for_deletion() or g.get_viewport() != get_viewport():
 			continue
-		for l in root.get_children():
-			if (l is Label3D and (l as Label3D).fixed_size or l is Sprite3D and (l as Sprite3D).fixed_size) and (l as Node3D).visible:
-				all.append(l)
+		if l.no_depth_test == walls:
+			l.no_depth_test = not walls
+		if g.is_visible_in_tree():
+			all.append(l)
 	var rank := func(l: Node3D) -> int:
-		if l.get_parent() == values_root:
-			return 3
-		var id: String = owner_of.get(l, "")
-		if selected.has(id):
-			return 0
-		if id != "" and not entries[id]["data"].has("site"):
-			return 1
-		return 2
-	all.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
-	var taken: Array[Rect2] = []
+		var r := 2
+		if l.has_meta("declutter_rank"):
+			r = int(l.get_meta("declutter_rank"))
+		else:
+			var id := str(l.get_meta("owner_id", ""))
+			if id != "" and entries.has(id) and not entries[id]["data"].has("site"):
+				r = 1
+		if selected.has(str(l.get_meta("owner_id", ""))):
+			r = 0
+		return r * 2 + (0 if _placed_before.has(l.get_instance_id()) else 1)
+	var keyed := []
 	for l in all:
-		var node3d := l as Node3D
-		if cam.is_position_behind(node3d.global_position):
+		keyed.append([rank.call(l), l.get_instance_id(), l])
+	keyed.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var screen := Rect2(Vector2.ZERO, _viewport_size())
+	var taken: Array[Rect2] = hud_rects()
+	var hud_count := taken.size()
+	var placed_now := {}
+	hidden_labels = []
+	for k3 in keyed:
+		# untyped, for the offset and the transparency that Label3D and Sprite3D both have
+		var lab = k3[2]
+		var l: Node3D = lab
+		if not l.has_meta("base_offset"):
+			l.set_meta("base_offset", lab.offset)
+		var base: Vector2 = l.get_meta("base_offset")
+		if cam.is_position_behind(l.global_position):
 			continue
+		var gs := l.global_basis.get_scale()
 		var px: float
 		var size: Vector2
 		var centred := true
 		var down := false
+		var text := ""
 		if l is Label3D:
 			var l3 := l as Label3D
+			px = l3.pixel_size * per_unit * gs.y
+			# the width of its text (the box of a billboard grows with its offset, so it can't be
+			# used), and a line and a quarter of the font size for each line
 			var font: Font = l3.font if l3.font != null else ThemeDB.fallback_font
-			px = l3.pixel_size * per_unit
-			size = font.get_multiline_string_size(l3.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l3.font_size) * px
-			size += Vector2(l3.outline_size, l3.outline_size) * px
+			var lines := l3.text.count("\n") + 1
+			var w := font.get_multiline_string_size(l3.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l3.font_size).x + l3.outline_size
+			size = Vector2(w, l3.font_size * 1.25 * lines) * px
 			centred = l3.vertical_alignment == VERTICAL_ALIGNMENT_CENTER
 			down = l3.vertical_alignment == VERTICAL_ALIGNMENT_TOP
+			text = l3.text
 		else:
-			# a tag on a panel: the picture of the panel, at its pixel size
+			# a label on a panel: the picture of the panel, at its pixel size
 			var spr := l as Sprite3D
-			px = spr.pixel_size * per_unit
+			px = spr.pixel_size * per_unit * gs.y
 			size = (spr.texture.get_size() if spr.texture != null else Vector2.ZERO) * px
-		var lab = l
-		var at := cam.unproject_position(node3d.global_position)
+			text = str(spr.get_meta("text", ""))
+		var at := cam.unproject_position(l.global_position) + Vector2(base.x, -base.y) * px
 		var top := at.y - size.y / 2.0 if centred else at.y
+		if not screen.intersects(Rect2(at.x - size.x / 2.0, top, size.x, size.y)):
+			# out of the view: nothing to make room for
+			lab.offset = base
+			lab.transparency = 0.0
+			continue
 		var placed := false
-		for k in LABEL_STEPS + 1:
+		for k in (1 if l.has_meta("declutter_fixed") else LABEL_STEPS + 1):
 			var shift := size.y * k * (1.0 if down else -1.0)
-			var r := Rect2(at.x - size.x / 2.0, top + shift, size.x, size.y).grow(3.0)
-			if taken.any(func(t): return (t as Rect2).intersects(r)):
+			var r := Rect2(at.x - size.x / 2.0, top + shift, size.x, size.y)
+			var rg := r.grow(3.0)
+			var free := true
+			for i in taken.size():
+				# a panel only has to be cleared by the label itself, two labels keep a margin
+				if (taken[i].intersects(r) if i < hud_count else taken[i].intersects(rg)):
+					free = false
+					break
+			if not free:
 				continue
-			taken.append(r)
-			lab.offset = Vector2(0.0, -shift / maxf(px, 1e-6))
+			taken.append(rg)
+			lab.offset = base + Vector2(0.0, -shift / maxf(px, 1e-6))
 			lab.transparency = 0.0
 			placed = true
 			break
-		if not placed:
-			lab.offset = Vector2.ZERO
+		if placed:
+			placed_now[l.get_instance_id()] = true
+		else:
+			lab.offset = base
 			lab.transparency = 1.0
+			hidden_labels.append({"text": text.get_slice("\n", 0).strip_edges(), "id": str(l.get_meta("owner_id", "")), "at": l.global_position})
+	_placed_before = placed_now
+
+
+## The rows of the menu of the hidden labels: each one shows its label (the object is selected and
+## framed, or the view zooms in where the label is).
+func hidden_label_rows() -> Array:
+	var rows := []
+	for h in hidden_labels.slice(0, 20):
+		var t: String = h["text"] if h["text"] != "" else tr("(label)")
+		rows.append({"icon": "tag", "text": t.left(36), "action": show_hidden_label.bind(h)})
+	if hidden_labels.size() > 20:
+		rows.append({"icon": "dots", "text": tr("%d more: zoom in to see them") % (hidden_labels.size() - 20),
+			"action": func(): rig.zoom_at(0.5, _viewport_size() / 2.0, _viewport_size())})
+	return rows
+
+
+func show_hidden_label(h: Dictionary) -> void:
+	var id: String = h["id"]
+	if id != "" and entries.has(id):
+		_set_selection([id], true)
+		_focus(id)
+		return
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam != null and not cam.is_position_behind(h["at"]):
+		rig.zoom_at(0.5, cam.unproject_position(h["at"]), _viewport_size())
 
 
 const IMPOSTOR_PIXELS := 48.0
@@ -1136,6 +1288,8 @@ func _after_change() -> void:
 		life.refresh()
 	if live != null:
 		live.refresh()
+	if twin3d != null:
+		twin3d.refresh()
 	if props != null:
 		props.refresh()
 	if surroundings != null:
@@ -1164,6 +1318,7 @@ func _add_item(it: Dictionary) -> void:
 	var label := _LabelBox.make(str(it.get("tag", "")), TAG_ACCENT, 28, 0.0011, true)
 	var b := _node_bounds(node)
 	label.position = Vector3(b.get_center().x, b.end.y + 0.6, b.get_center().z)
+	label.set_meta("owner_id", id)
 	labels_root.add_child(label)
 	entries[id] = {"node": node, "data": it, "kind": "item", "label": label}
 	label.visible = _label_shown(id)
@@ -1479,7 +1634,7 @@ func _set_hover(id: String) -> void:
 	var size := "%.1f x %.1f x %.1f m" % [box.size.x, box.size.z, box.size.y] if entries[id]["kind"] == "item" else ""
 	if d.has("site"):
 		# an object of the site: its estimated cost instead of its bounds
-		size = "about " + SiteBuilder.money(SiteObjects.cost_of(d))
+		size = tr("about %s") % SiteBuilder.money(SiteObjects.cost_of(d))
 	_hover_tip.text = str(d.get("tag", "")) + ("
 " + size if size != "" else "")
 	_hover_tip.size = Vector2.ZERO
@@ -1542,6 +1697,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	# the keys move the view again
 	if event is InputEventMouseButton and event.pressed and get_viewport().gui_get_focus_owner() != null:
 		get_viewport().gui_get_focus_owner().release_focus()
+	# Ctrl+K opens the command search, and a click outside it closes it
+	if command_search != null and command_search.handle(event):
+		return
+	# a menu of the bars closes first (Esc, a click on the scene); F1 opens the help
+	if dock != null and dock.handle(event):
+		return
 	if flyby != null and flyby.active:
 		# during a flyby only B and Esc count: they stop it
 		if event is InputEventKey and event.pressed and (event.keycode == KEY_B or event.keycode == KEY_ESCAPE):
@@ -1681,7 +1842,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_I: insulation_root.visible = not insulation_root.visible
 				KEY_R: rack_root.visible = not rack_root.visible
 				KEY_G: grid.visible = not grid.visible
-				KEY_F1: card.visible = not card.visible
 				KEY_F3: set_edit_mode(not edit_mode)
 				KEY_F2:
 					if link != null and link.is_view():
@@ -1736,6 +1896,7 @@ func _apply_values(m: Dictionary) -> void:
 func _value_tags() -> void:
 	for c in values_root.get_children():
 		c.queue_free()
+	declutter_soon()
 	for id in entries.keys():
 		var e: Dictionary = entries[id]
 		var props = e["data"].get("props", {})
@@ -1779,6 +1940,11 @@ func _value_tags() -> void:
 		l.outline_render_priority = 8
 		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		l.position = at
+		l.set_meta("owner_id", id)
+		l.set_meta("declutter_rank", 3)
+		# faded out until the declutter finds it a place, so the new values don't flash over the others
+		l.transparency = 1.0
+		l.add_to_group(SCREEN_LABELS)
 		values_root.add_child(l)
 
 
@@ -1832,9 +1998,9 @@ func ask_assistant() -> void:
 	if assistant_chat != null and assistant_chat.available:
 		var tag := selection_tag()
 		if tag != "":
-			assistant_chat.open("Tell me what " + tag + " does in the process, how it is doing in the simulation and what I should check about it.")
+			assistant_chat.open(tr("Tell me what %s does in the process, how it is doing in the simulation and what I should check about it.") % tag)
 		else:
-			assistant_chat.open("Give me an overview of the plant and tell me what I should check.")
+			assistant_chat.open(tr("Give me an overview of the plant and tell me what I should check."))
 		return
 	ask_in_dwsim()
 
@@ -1855,11 +2021,14 @@ func _update_ask_button() -> void:
 		return
 	ask_button.visible = assistant_available or assistant_chat != null and assistant_chat.available
 	var tag := selection_tag()
-	ask_button.text = ("Ask the assistant about " + tag if tag != "" else "Ask the assistant about the plant") + " - Shift+Enter"
+	if ask_button.icon == null and dock != null:
+		ask_button.icon = dock.icon("sparkles")
 	if assistant_chat != null and assistant_chat.available:
-		ask_button.tooltip_text = "Asks the DWSIM Assistant about the selected item, or about the plant when nothing is selected, in a chat panel of this window (F12 opens it too)."
+		ask_button.tooltip_text = tr("Ask the assistant about %s (Shift+Enter), in a chat panel of this window (F12 opens it too).") % tag if tag != "" \
+			else tr("Ask the assistant about the plant (Shift+Enter), in a chat panel of this window (F12 opens it too).")
 	else:
-		ask_button.tooltip_text = "Opens the DWSIM Assistant in the DWSIM window with a question about the selected item, or about the plant when nothing is selected."
+		ask_button.tooltip_text = tr("Ask the assistant about %s (Shift+Enter), in the DWSIM window.") % tag if tag != "" \
+			else tr("Ask the assistant about the plant (Shift+Enter), in the DWSIM window.")
 
 
 ## The tag of the selected item, or "" when nothing is selected (a line belongs to its item).
@@ -1896,44 +2065,112 @@ func _focus(id: String) -> void:
 		rig.apply()
 
 
-## The panels down the left side (the title, the palette and the environment panel): as wide as the
-## widest of them, and shrunk all alike when the window is too short or too narrow for them.
-func _left_column(size: Vector2) -> void:
-	var col: Array = [title_panel]
-	if tools != null and tools.palette_panel != null:
-		col.append(tools.palette_panel)
-	var ep := hud.get_node_or_null("environment_panel") as Control
-	if ep != null:
-		col.append(ep)
-	var width := PANEL_W
-	for c in col:
-		var pc := c as PanelContainer
-		var st := pc.get_theme_stylebox("panel")
-		width = maxf(width, (pc.get_child(0) as Control).get_combined_minimum_size().x + (st.get_minimum_size().x if st != null else 0.0))
-	var tall := 0.0
-	var gaps := 12.0
-	for c in col:
-		var pc := c as PanelContainer
-		if pc.custom_minimum_size.x != width or pc.size.x != width:
-			pc.custom_minimum_size.x = width
-			pc.size = Vector2(width, 0.0)
-		elif pc.size.y > pc.get_combined_minimum_size().y + 0.5:
-			# wider, a wrapped text takes fewer lines: the panel comes down to its height
-			pc.size.y = pc.get_combined_minimum_size().y
-		if pc.visible:
-			tall += pc.size.y
-			gaps += 12.0
-	var s := clampf(minf((size.y - gaps) / maxf(tall, 1.0), size.x * 0.45 / width), 0.5, 1.0)
-	var y := 12.0
-	for c in col:
-		var pc := c as PanelContainer
-		pc.scale = Vector2(s, s)
-		if pc == ep:
-			pc.position = Vector2(12, size.y - pc.size.y * s - 12)
-		else:
-			pc.position = Vector2(12, y)
-			if pc.visible:
-				y += pc.size.y * s + 12.0
+## The entry of an object id or tag ("TT-101"), or "".
+func find_entry(name: String) -> String:
+	if entries.has(name):
+		return name
+	for id in entries.keys():
+		var d = entries[id].get("data", {})
+		if d is Dictionary and str(d.get("tag", "")) == name:
+			return id
+	return ""
+
+
+## The world bounds of an entry's solids (the item, or the path of a line).
+func entry_bounds(id: String) -> AABB:
+	var e: Dictionary = entries[id]
+	var box := AABB()
+	var first := true
+	if e["kind"] == "line":
+		for p in e["data"].get("path", []):
+			var v := SceneBuilder.vec(p)
+			box = AABB(v, Vector3.ZERO) if first else box.expand(v)
+			first = false
+		return box
+	for mi in e["node"].find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+
+## Glides the view to an object, closer than a plant overview, so the eye can follow where it goes.
+func fly_to(id: String, seconds := 1.2) -> void:
+	if not entries.has(id):
+		return
+	var box := entry_bounds(id)
+	if box.size == Vector3.ZERO and box.position == Vector3.ZERO:
+		return
+	var f: Array = rig.framing(box.grow(maxf(4.0, box.size.length() * 0.6)), _aspect())
+	rig.glide_to(f[0], f[1], seconds)
+
+
+## Which panel stands where; the dock places them on every frame (dock.gd, layout), in this order
+## within each region. The lists may hold nulls: a panel a module has not made yet.
+func dock_regions() -> Dictionary:
+	var tw = twin3d
+	return {
+		"title": title_panel,
+		"top": [tw.banner if tw != null else null],
+		"right": [info_panel,
+			model_review.panel if model_review != null else null,
+			cloud_tools.panel if cloud_tools != null else null,
+			cloud_bridge.panel if cloud_bridge != null else null,
+			cloud_check.panel if cloud_check != null else null],
+		"bottom_right": [editor.panel if editor != null else null,
+			site_builder.budget_panel if site_builder != null else null],
+		"bar": [tw.time_bar if tw != null else null],
+		"bottom": [site_builder.bar if site_builder != null else null,
+			tools.hint_panel if tools != null else null,
+			crew.panel if crew != null else null,
+			live.trend_panel if live != null else null],
+		"left": [tw.maint_panel if tw != null else null],
+		"left_bottom": [hazard.legend_panel if hazard != null else null,
+			hud.get_node_or_null("environment_panel")],
+	}
+
+
+## The title strip in a room of the window: the name gives up its width first (it trims), then the
+## counts; the strip is as narrow as what it shows.
+func fit_title(room: float) -> void:
+	var row := title_label.get_parent() as HBoxContainer
+	var font := title_label.get_theme_font("font")
+	var name_w := font.get_string_size(title_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title_label.get_theme_font_size("font_size")).x + 2.0
+	var sfont := status_label.get_theme_font("font")
+	var status_w := sfont.get_string_size(status_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, status_label.get_theme_font_size("font_size")).x + 2.0
+	var st := title_panel.get_theme_stylebox("panel")
+	var others := (st.get_minimum_size().x if st != null else 0.0)
+	var gap := float(row.get_theme_constant("separation"))
+	for c in [mode_button, ask_button]:
+		if (c as Control).visible:
+			others += (c as Control).get_combined_minimum_size().x + gap
+	others += gap
+	var left := maxf(room - others, 120.0)
+	var nw := minf(name_w, maxf(left * 0.6, left - status_w))
+	var sw := minf(status_w, maxf(left - nw, 0.0))
+	title_label.custom_minimum_size.x = roundf(nw)
+	status_label.custom_minimum_size.x = roundf(sw)
+	status_label.visible = sw > 24.0
+	var w := nw + sw + others
+	title_note.custom_minimum_size.x = maxf(w - (st.get_minimum_size().x if st != null else 0.0), 0.0) if title_note.visible else 0.0
+	title_panel.size = Vector2.ZERO
+
+
+## Where the panels of the left side start: right of the left bar.
+func left_x() -> float:
+	return (dock.left_edge() if dock != null else 0.0) + 12.0
+
+
+## Where a panel beside the left column starts (the chat): right of the column's panels.
+func beside_column_x() -> float:
+	return (dock.column_right if dock != null else 0.0) + 12.0
+
+
+## Where a panel that spans [x0, x1] stands on: above the bottom bar when it crosses it, else 12 above
+## the bottom of the window.
+func floor_y(x0: float, x1: float) -> float:
+	var size := _viewport_size()
+	return (dock.floor_at(x0, x1, size) if dock != null else size.y) - 12.0
 
 
 ## Shrinks a panel, all of it alike, so that it fits in a room of the window (down to half its size);
@@ -1957,30 +2194,12 @@ func _aspect() -> float:
 # --- heads-up display ------------------------------------------------------------------------
 
 func _panel_style(alpha := 1.0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.97, 0.98, 0.99, alpha)
-	s.border_color = Color(1, 1, 1, alpha)
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(8)
-	s.content_margin_left = 10
-	s.content_margin_right = 10
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	return s
+	return UiTheme.panel_style(alpha)
 
 
-## The background of a text that tells what the keys do, over the plant: a dark translucent
-## rectangle without a border, so the white text reads over the sky, the gravel and the night.
+## The background of a text that tells what the keys do, over the plant (UiTheme.hint_style).
 func hint_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.05, 0.07, 0.1, 0.62)
-	s.set_border_width_all(0)
-	s.set_corner_radius_all(6)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
-	return s
+	return UiTheme.hint_style()
 
 
 ## Puts the hint background on a label and takes off the outline its text had without it.
@@ -1990,7 +2209,6 @@ func as_hint(label: Label) -> void:
 
 
 var _glass_material: ShaderMaterial
-var _theme: Theme
 
 ## A panel of the window: the same width as the others, the shared light theme and a frosted,
 ## translucent background (shaders/glass.gdshader) through which the plant shows.
@@ -2003,83 +2221,68 @@ func _glass(panel: Control, width := PANEL_W) -> void:
 	panel.custom_minimum_size.x = width
 
 
-## Light input fields and buttons for the panels (Godot's own theme is dark), at the panels' font size.
+## The theme every panel shares: the light fields and buttons, the bars and the menus (ui_theme.gd).
 func _light_theme() -> Theme:
-	if _theme != null:
-		return _theme
-	var t := Theme.new()
-	_theme = t
-	t.default_font_size = FONT_SIZE
-	t.set_color("font_color", "Label", Color(0.11, 0.15, 0.2))
-	var dark := Color(0.11, 0.15, 0.2)
-	var box := func(bg: Color, border: Color) -> StyleBoxFlat:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = bg
-		sb.border_color = border
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(4)
-		sb.content_margin_left = 8
-		sb.content_margin_right = 8
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
-		return sb
-	t.set_stylebox("normal", "LineEdit", box.call(Color(1, 1, 1), Color(0.78, 0.81, 0.85)))
-	t.set_stylebox("focus", "LineEdit", box.call(Color(1, 1, 1), Color(0.24, 0.5, 0.84)))
-	t.set_color("font_color", "LineEdit", dark)
-	t.set_color("caret_color", "LineEdit", dark)
-	t.set_stylebox("normal", "Button", box.call(Color(0.95, 0.96, 0.97), Color(0.78, 0.81, 0.85)))
-	t.set_stylebox("hover", "Button", box.call(Color(0.9, 0.93, 0.97), Color(0.24, 0.5, 0.84)))
-	t.set_stylebox("pressed", "Button", box.call(Color(0.84, 0.89, 0.96), Color(0.24, 0.5, 0.84)))
-	t.set_stylebox("hover_pressed", "Button", box.call(Color(0.8, 0.86, 0.95), Color(0.24, 0.5, 0.84)))
-	t.set_stylebox("disabled", "Button", box.call(Color(0.93, 0.94, 0.95, 0.6), Color(0.85, 0.87, 0.9)))
-	t.set_color("font_disabled_color", "Button", Color(0.55, 0.58, 0.62))
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		t.set_color(c, "Button", dark)
-	# the arrows of a number field are white in Godot's own theme, and the panels are light
-	for c in ["up_icon_modulate", "up_hover_icon_modulate", "up_pressed_icon_modulate", "down_icon_modulate", "down_hover_icon_modulate", "down_pressed_icon_modulate"]:
-		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38))
-	for c in ["up_disabled_icon_modulate", "down_disabled_icon_modulate"]:
-		t.set_color(c, "SpinBox", Color(0.27, 0.32, 0.38, 0.35))
-	return t
+	return UiTheme.theme()
 
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
+	hud.add_to_group(HUD_LAYERS)
 	add_child(hud)
 
+	# the title strip: one line with the name, the counts, the mode and the assistant; a second line
+	# only while a plant model or a point cloud has something to say (loading, not found)
 	var top := PanelContainer.new()
 	title_panel = top
-	top.add_theme_stylebox_override("panel", _panel_style())
-	_glass(top)
-	top.position = Vector2(12, 12)
+	top.name = "title_panel"
+	var top_style := _panel_style()
+	top_style.content_margin_top = 5
+	top_style.content_margin_bottom = 5
+	top.add_theme_stylebox_override("panel", top_style)
+	_glass(top, 0.0)
 	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
 	top.add_child(vb)
+	var row := HBoxContainer.new()
+	row.name = "title_row"
+	row.add_theme_constant_override("separation", 10)
+	vb.add_child(row)
 	title_label = Label.new()
 	title_label.add_theme_font_size_override("font_size", 14)
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title_label.custom_minimum_size = Vector2(PANEL_W - 20, 0)
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title_label.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
-	vb.add_child(title_label)
+	row.add_child(title_label)
 	status_label = Label.new()
 	status_label.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
-	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.custom_minimum_size = Vector2(PANEL_W - 20, 0)
-	vb.add_child(status_label)
+	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(status_label)
 	mode_button = Button.new()
 	mode_button.name = "mode_button"
 	mode_button.focus_mode = Control.FOCUS_NONE
-	mode_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	mode_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mode_button.add_theme_constant_override("icon_max_width", 14)
+	mode_button.add_theme_constant_override("h_separation", 6)
 	mode_button.pressed.connect(func(): set_edit_mode(not edit_mode))
-	vb.add_child(mode_button)
+	row.add_child(mode_button)
 	ask_button = Button.new()
 	ask_button.name = "ask_button"
 	ask_button.focus_mode = Control.FOCUS_NONE
-	ask_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ask_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ask_button.visible = false
-	ask_button.add_theme_color_override("font_color", Color(0.05, 0.3, 0.6))
-	ask_button.add_theme_color_override("font_hover_color", Color(0.24, 0.5, 0.84))
+	ask_button.add_theme_constant_override("icon_max_width", 16)
+	ask_button.add_theme_color_override("icon_normal_color", Color(0.05, 0.3, 0.6))
+	ask_button.add_theme_color_override("icon_hover_color", Color(0.24, 0.5, 0.84))
 	ask_button.pressed.connect(ask_assistant)
-	vb.add_child(ask_button)
+	row.add_child(ask_button)
+	title_note = Label.new()
+	title_note.name = "title_note"
+	title_note.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	title_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_note.visible = false
+	vb.add_child(title_note)
 	hud.add_child(top)
 
 	info_panel = PanelContainer.new()
@@ -2097,26 +2300,44 @@ func _build_hud() -> void:
 	info_panel.add_child(info_text)
 	hud.add_child(info_panel)
 
+	# the help of the keys and the mouse (F1, or the keyboard at the bottom): closed until asked for
 	card = PanelContainer.new()
+	card.name = "keys_card"
 	card.add_theme_stylebox_override("panel", _panel_style())
-	_glass(card)
-	var gridc := GridContainer.new()
-	gridc.columns = 2
-	gridc.add_theme_constant_override("h_separation", 12)
-	gridc.add_theme_constant_override("v_separation", 1)
-	for row in SHORTCUTS:
-		for i in 2:
-			var l := Label.new()
-			l.text = row[i]
-			l.add_theme_font_size_override("font_size", 11)
-			l.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2) if i == 0 else Color(0.27, 0.32, 0.38))
-			if i == 1:
-				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				l.custom_minimum_size = Vector2(150, 0)
-			gridc.add_child(l)
-	card.add_child(gridc)
-	_foldable(card, "Keys", true)
+	_glass(card, 0.0)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 20)
+	card.add_child(columns)
+	var half := ceili(SHORTCUTS.size() / 2.0)
+	for c in 2:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 6)
+		columns.add_child(col)
+		for g in SHORTCUTS.slice(c * half, (c + 1) * half):
+			var head := Label.new()
+			head.text = g[0]
+			head.add_theme_font_size_override("font_size", 13)
+			head.add_theme_color_override("font_color", Color(0.05, 0.3, 0.6))
+			col.add_child(head)
+			var gridc := GridContainer.new()
+			gridc.columns = 2
+			gridc.add_theme_constant_override("h_separation", 12)
+			gridc.add_theme_constant_override("v_separation", 1)
+			for keys in g[1]:
+				for i in 2:
+					var l := Label.new()
+					l.text = keys[i]
+					l.add_theme_font_size_override("font_size", FONT_SIZE)
+					l.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2) if i == 0 else Color(0.27, 0.32, 0.38))
+					if i == 0:
+						# the keys are the same in every language; the words (Drag, Double click) are translated
+						l.custom_minimum_size = Vector2(96, 0)
+					else:
+						l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+						l.custom_minimum_size = Vector2(200, 0)
+					gridc.add_child(l)
+			col.add_child(gridc)
+	card.visible = false
 	hud.add_child(card)
 
 	_hover_tip = Label.new()
@@ -2140,14 +2361,43 @@ func _build_hud() -> void:
 	hud.add_child(toast)
 	view_cube = ViewCube.new(self)
 	hud.add_child(view_cube)
-	panels_button = Button.new()
-	panels_button.name = "panels_button"
-	panels_button.focus_mode = Control.FOCUS_NONE
-	panels_button.tooltip_text = "Folds every panel down to its title, to see more of the plant; click again to open them."
-	panels_button.pressed.connect(toggle_panels)
+	dock = _Dock.new(self)
+	dock.name = "dock"
+	add_child(dock)
+	dock.build(hud)
+	command_search = CommandSearch.new(self)
+	command_search.build(hud)
+	# the button that folds every panel down to its title, in the bottom row
+	panels_button = dock.buttons["fold"]
 	_update_panels_button()
-	hud.add_child(panels_button)
 	_update_title()
+
+
+
+## The plain buttons of the panels, which get the icon of their text (UiTheme.decorate) when they
+## come and again when their text changes (Start and Stop of one button), a few times a second.
+var _plain_buttons: Array = []
+var _decorate_clock := 0.0
+
+
+func _on_node_added(n: Node) -> void:
+	if n.get_class() == "Button":
+		_plain_buttons.append(weakref(n))
+
+
+func _decorate_buttons(delta: float) -> void:
+	_decorate_clock -= delta
+	if _decorate_clock > 0.0:
+		return
+	_decorate_clock = 0.3
+	var keep: Array = []
+	for w in _plain_buttons:
+		var b = (w as WeakRef).get_ref()
+		if b != null:
+			keep.append(w)
+			if (b as Button).is_visible_in_tree():
+				UiTheme.decorate(b)
+	_plain_buttons = keep
 
 
 ## Folds every panel that folds, or opens them all when one of them is folded.
@@ -2175,10 +2425,11 @@ func set_edit_mode(on: bool) -> void:
 		hazard.position = Vector3.ZERO
 	if tools != null:
 		tools.set_tool(BuildTools.Tool.SELECT)
-		if tools.palette_panel != null:
-			tools.palette_panel.visible = on and not (link != null and (link.is_field() or link.is_view()))
 	if site_builder != null and not on:
 		site_builder.close()
+	# locked, the palette and the build tools of the site do not stay open
+	if dock != null and not on and (dock.is_open("equipment") or dock.is_open("site")):
+		dock.close()
 	if editor != null:
 		editor.refresh()
 	_update_mode_button()
@@ -2187,16 +2438,22 @@ func set_edit_mode(on: bool) -> void:
 func _update_mode_button() -> void:
 	if mode_button == null:
 		return
+	if dock != null:
+		mode_button.icon = dock.icon("pencil" if edit_mode else "lock")
 	if edit_mode:
-		mode_button.text = "Edit mode - F3 locks the layout"
+		mode_button.text = "Edit mode"
 		mode_button.tooltip_text = "Equipment can be moved, turned, added, connected and deleted. Click (or F3) to go back to simulation mode."
 		mode_button.add_theme_color_override("font_color", Color(0.75, 0.33, 0.02))
 		mode_button.add_theme_color_override("font_hover_color", Color(0.85, 0.4, 0.05))
+		mode_button.add_theme_color_override("icon_normal_color", Color(0.75, 0.33, 0.02))
+		mode_button.add_theme_color_override("icon_hover_color", Color(0.85, 0.4, 0.05))
 	else:
-		mode_button.text = "Simulation mode - F3 to edit"
+		mode_button.text = "Simulation"
 		mode_button.tooltip_text = "The layout is locked, so that a drag moves the view and does not move the equipment. Click (or F3) to edit the layout."
 		mode_button.add_theme_color_override("font_color", Color(0.11, 0.35, 0.2))
 		mode_button.add_theme_color_override("font_hover_color", Color(0.05, 0.3, 0.6))
+		mode_button.add_theme_color_override("icon_normal_color", Color(0.11, 0.35, 0.2))
+		mode_button.add_theme_color_override("icon_hover_color", Color(0.05, 0.3, 0.6))
 
 
 ## In simulation mode, the keys that would move, build or delete something only say how to edit.
@@ -2215,8 +2472,10 @@ func _locked_key(event: InputEvent) -> bool:
 
 
 func _update_panels_button() -> void:
-	if panels_button != null:
-		panels_button.text = "Expand all" if _folds.any(func(f): return not f["open"]) else "Collapse all"
+	if panels_button != null and dock != null:
+		var folded := _folds.any(func(f): return not f["open"])
+		panels_button.icon = dock.icon("arrows-maximize" if folded else "arrows-minimize")
+		panels_button.tooltip_text = "Open every panel again" if folded else "Fold every panel down to its title, to see more of the plant"
 
 
 ## Puts the content of a panel under a title button that folds it. A folded panel shows only its
@@ -2244,7 +2503,7 @@ func _set_fold(f: Dictionary, open: bool) -> void:
 	f["open"] = open
 	(f["body"] as Control).visible = open
 	var head := f["head"] as Button
-	head.text = ("-  " if open else "+  ") + str(f["title"])
+	head.text = ("-  " if open else "+  ") + tr(str(f["title"]))
 	head.tooltip_text = "Fold this panel" if open else "Open this panel"
 	# the panel comes down to the height of what it shows, at the width it has (a panel with wrapped
 	# text would grow taller at its narrowest width)
@@ -2312,37 +2571,20 @@ func _process(delta: float) -> void:
 		SceneBuilder.advance_flow(delta)
 	_prop_impostors(delta)
 	_declutter_labels(delta)
+	_decorate_buttons(delta)
 	var size := _viewport_size()
-	if model_review != null and model_review.panel != null and model_review.panel.visible:
-		model_review.panel.position = Vector2(size.x - model_review.panel.size.x - 12, 12)
-	if cloud_tools != null and cloud_tools.panel != null and cloud_tools.panel.visible:
-		cloud_tools.panel.position = Vector2(size.x - cloud_tools.panel.size.x - 12, 12)
-	if cloud_bridge != null and cloud_bridge.panel != null and cloud_bridge.panel.visible:
-		cloud_bridge.panel.position = Vector2(size.x - cloud_bridge.panel.size.x - 12, 12)
-	if cloud_check != null and cloud_check.panel != null and cloud_check.panel.visible:
-		cloud_check.panel.position = Vector2(size.x - cloud_check.panel.size.x - 12, 12)
-	view_cube.position = Vector2(size.x - view_cube.size.x - 12, size.y - view_cube.size.y - 12)
-	panels_button.position = Vector2(size.x - panels_button.size.x - 12, view_cube.position.y - panels_button.size.y - 6)
-	# the card of the shortcuts, between the top and the button over the cube
-	# (and above the Place panel, when it shows)
-	var card_bottom := panels_button.position.y
-	if editor != null and editor.panel != null and editor.panel.visible:
-		card_bottom = minf(card_bottom, size.y - editor.panel.size.y - 12.0)
-	_fit(card, Vector2(size.x * 0.4, card_bottom - 24.0))
-	card.position = Vector2(size.x - card.size.x * card.scale.x - 12, 12)
-	# the panels of the bottom right corner stand to the left of the cube
-	var corner := view_cube.size.x + 24.0
-	# the properties of the selection, below the card and above the Place panel too
-	# (or to the left of the card, when the card leaves too little room below it)
-	var info_top: float = card.position.y + (card.size.y * card.scale.y + 12 if card.visible else 0)
-	var info_right: float = size.x - 12.0
-	if card.visible and card_bottom - info_top - 12.0 < info_panel.size.y * 0.75:
-		info_top = 12.0
-		info_right = card.position.x - 12.0
-	_fit(info_panel, Vector2(size.x, card_bottom - info_top - 12.0))
-	info_panel.position = Vector2(info_right - info_panel.size.x * info_panel.scale.x, info_top)
-	# the message at the top centre, over the panels (below the hint of the field operator)
-	toast.position = Vector2((size.x - toast.size.x) / 2.0, 100.0 if field_mode != null and field_mode.active else 12.0)
+	if dock != null:
+		dock.layout(size)
+		_dock_clock -= delta
+		if _dock_clock <= 0.0:
+			_dock_clock = 0.25
+			dock.refresh()
+	# the message at the top centre, under the title strip and the panels beside it (and below the hint
+	# of the field operator)
+	var toast_y: float = dock.top_band if dock != null else 12.0
+	if field_mode != null and field_mode.active:
+		toast_y = maxf(toast_y, 100.0)
+	toast.position = Vector2((size.x - toast.size.x) / 2.0, toast_y)
 	_update_hover()
 	# the waves of the flow are drawn by a shader, which the low-power mode does not redraw
 	OS.low_processor_usage_mode = not animate
@@ -2355,26 +2597,6 @@ func _process(delta: float) -> void:
 			(n as Node3D).rotate_object_local(n.get_meta("spin_axis", Vector3.UP), float(n.get_meta("spin", 1.0)) * delta)
 		for n in get_tree().get_nodes_in_group("blink"):
 			(n as Node3D).visible = fmod(t * float(n.get_meta("rate", 1.0)) + float(n.get_meta("phase", 0.0)), 1.0) < 0.6
-	if crew != null and crew.panel != null:
-		var above := 12.0
-		if site_builder != null and site_builder.bar.visible:
-			var sb := site_builder.bar
-			sb.position = Vector2((size.x - sb.size.x) / 2.0, size.y - sb.size.y - 12)
-			above = sb.size.y + 24.0
-			var fo := site_builder.flyout
-			fo.position = Vector2((size.x - fo.size.x) / 2.0, size.y - above - fo.size.y)
-			if fo.visible:
-				above += fo.size.y + 12.0
-		crew.panel.position = Vector2((size.x - crew.panel.size.x) / 2.0, size.y - crew.panel.size.y - above)
-	_left_column(size)
-	if editor != null and editor.panel != null:
-		editor.panel.position = Vector2(size.x - editor.panel.size.x - corner, size.y - editor.panel.size.y - 12)
-	if site_builder != null and site_builder.budget_panel != null:
-		var bp := site_builder.budget_panel
-		var below := 12.0
-		if editor != null and editor.panel != null and editor.panel.visible:
-			below += editor.panel.size.y + 12.0
-		bp.position = Vector2(size.x - bp.size.x - corner, size.y - bp.size.y - below)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		if _toast_time <= 0.0:
@@ -2392,9 +2614,9 @@ func _update_title() -> void:
 		return
 	title_label.text = scene_name if scene_name != "" else "DWSIM 3D"
 	if link != null and link.is_field():
-		title_label.text = "Field station: %s  (%s)" % [link.station_name, title_label.text]
+		title_label.text = tr("Field station: %s  (%s)") % [link.station_name, title_label.text]
 	elif link != null and link.is_view():
-		title_label.text = "Control room: %s  (%s)%s" % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
+		title_label.text = tr("Control room: %s  (%s)%s") % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
 	var n_items := 0
 	var n_lines := 0
 	for e in entries.values():
@@ -2405,27 +2627,30 @@ func _update_title() -> void:
 		else:
 			n_lines += 1
 	var state := link.state if link != null else "offline"
-	var text := "%d items, %d lines" % [n_items, n_lines]
+	var text := tr("%d items, %d lines") % [n_items, n_lines]
 	if plant_model != null and not plant_model.info.is_empty():
-		text += ", plant model " + str(plant_model.info.get("name", ""))
+		text += ", " + tr("plant model %s") % str(plant_model.info.get("name", ""))
 		if plant_model.loading:
-			text += " (loading)"
+			text += " " + tr("(loading)")
 		elif not bool(plant_model.info.get("found", true)) and str(plant_model.info.get("glb", "")) == "":
-			text += " (file not found)"
+			text += " " + tr("(file not found)")
 		var c: String = plant_model.counts()
 		if c != "":
 			text += " (" + c + ")"
 	if point_cloud != null and point_cloud.has_clouds():
 		text += ", " + point_cloud.summary()
-	if plant_model != null and plant_model.status != "":
-		text += "\n" + plant_model.status
-	if point_cloud != null and point_cloud.status != "":
-		text += "\n" + point_cloud.status
 	if state != "connected":
-		text += "  (" + state + ")"
+		text += "  (" + tr(state) + ")"
 	if warnings.size() > 0:
-		text += "  -  %d warnings" % warnings.size()
+		text += "  -  " + tr("%d warnings") % warnings.size()
 	status_label.text = text
+	var notes := []
+	if plant_model != null and plant_model.status != "":
+		notes.append(plant_model.status)
+	if point_cloud != null and point_cloud.status != "":
+		notes.append(point_cloud.status)
+	title_note.text = "\n".join(notes)
+	title_note.visible = not notes.is_empty()
 
 
 func _show_info() -> void:
@@ -2444,7 +2669,7 @@ func _show_info() -> void:
 			t += "[cell][color=#5d6b7a]%s[/color]  [/cell][cell]%s[/cell]" % [_esc(str(k)), _esc(str(props[k]))]
 		t += "[/table]"
 	if selected.size() > 1:
-		t += "\n[color=#5d6b7a]and %d more selected[/color]" % (selected.size() - 1)
+		t += "\n[color=#5d6b7a]%s[/color]" % (tr("and %d more selected") % (selected.size() - 1))
 	info_text.text = t
 	info_panel.size = Vector2.ZERO
 	info_panel.visible = true
@@ -2545,7 +2770,7 @@ func ui_state() -> Dictionary:
 		mode = "field"
 	elif flyby != null and flyby.active:
 		mode = "flyby"
-	elif site_builder != null and site_builder.bar != null and site_builder.bar.visible:
+	elif site_builder != null and (site_builder.active() or (dock != null and dock.is_open("site"))):
 		mode = "build"
 	var tool := ""
 	if mode == "build":
@@ -2720,8 +2945,8 @@ func _run_offline() -> void:
 			set_equipment_visible(false)
 			rig.fit_points(_corners(), _aspect())
 		elif arg == "--hide-keys":
-			# the card of the keys (F1) off, for a picture of the whole plant
-			card.visible = false
+			# the help of the keys (F1) closed, for a picture of the whole plant
+			dock.close()
 		elif arg.begins_with("--zoom="):
 			# the view this many times wider (a check of the plant seen from far)
 			rig.view_size *= float(arg.get_slice("=", 1))

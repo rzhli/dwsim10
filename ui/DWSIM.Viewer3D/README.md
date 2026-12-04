@@ -50,23 +50,91 @@ d3d12=no accesskit=no` (the platform defaults override those two in the profile)
 Godot's buildroot toolchain `godot-2023.08.x-4`, so the template needs glibc 2.28 like the
 official one.
 
+## Bars and panels
+
+A column of icons runs down the left edge and a row of icons along the bottom, and they meet at a
+button in the bottom left corner that hides and shows both. The column opens the menus of what goes
+in the scene or shows on it: Equipment, Site, Layers and Surroundings. The row holds the edit lock,
+the Selection and View menus, the walk, the flyby, following a person, the chat, the round of the
+digital twin (when it has one), the count of the labels hidden for lack of room (when there are
+any), a button that folds every panel, the search (Ctrl+K) and the help of the keys (F1). A
+row of a menu does what its key does, a switch stays in its menu so that the next one can change
+too, and Esc or a click on the scene closes the menu. The icons are Tabler Icons (MIT).
+
+The Equipment and Site menus work as the build menus of SimCity 4. Each lists its categories, and
+when you click a category, a panel of tiles opens beside the menu at the line of that row, with a
+picture and the name of each object (and its cost, on the site). When you pick a tile, the menus
+close, so that the next click goes to the ground, and a strip at the bottom of the window says what
+the tool in hand does until you put it down with Esc or the right button. P opens and closes the
+Equipment menu, and U the Site menu.
+
+Ctrl+K, or the magnifier in the bottom row, opens a search box at the top of the window. It finds
+every command of the menus (with its menu and its key), the categories and the objects of the
+Equipment menu, and the objects of the plant by their tags. When the box is empty, it lists the
+menus. The arrows move the lit row, Enter runs it and a click runs any row. If you choose a
+category, the Equipment menu opens on it; if you choose an object of the palette, it goes into
+your hand as its tile would put it; and if you choose a tag, the window selects that object and
+centres it. While the layout is locked, the commands that edit carry "(edit mode)" and only say
+how to unlock it. Esc clears the search and then closes the box, and a click outside closes it too.
+
+The title strip at the top left shows the name of the simulation, its counts, the mode and the
+assistant on one line. The panels stand in regions that `dock.gd` lays out on every frame: the
+properties of the selection and the tools of the point cloud down the right edge, the settings in
+the column beside the icons, the strip of the tool in hand, the rounds log and the trends at the
+bottom centre, and the banner of the digital twin beside the title strip. The banner shows one line
+with the source, the plant time and how far the model is off; its arrow opens the state, the
+reconciliation and the optimum, and it turns red while the reconciliation suspects a transmitter.
+
+## Look and language
+
+The colours, the font sizes and the styles of the panels, the fields, the buttons, the buttons of
+the bars ("BarButton") and the rows of the menus ("MenuRow") live in `scripts/ui_theme.gd`. A
+control takes a look by its `theme_type_variation`, so when you change the theme there, every panel
+changes with it. The plain buttons of the panels show an icon beside their text: `BUTTON_ICONS`
+maps the English text of a button to a Tabler icon in `assets/icons`, and the window puts it on
+the button when the button appears and again when its text changes (Start and Stop of one button).
+
+The window speaks the language of DWSIM. DWSIM passes its culture with `--lang=pt-BR`, and
+`scripts/locales.gd` loads every `.po` file of `locales/` and picks the one of that language (or of
+its base language), and English when it does not have one. The English text is the key, so the
+code keeps writing English: Godot translates the texts of the controls and of the 3D labels when it
+draws them, and a text that the code puts together from parts goes through `tr()`. Names that come
+from DWSIM (the equipment, the properties) stay as DWSIM sends them.
+
+To add a language, run `python tools/make_pot.py`, which writes `locales/messages.pot` with every
+text of the window, copy it to `locales/<code>.po` (for example `es.po`), fill in the `msgstr`
+lines and export again. The export takes every `.po` of `locales/`. When the code gains a text, run
+`make_pot.py` again and add the new entries to each `.po`. Run the window with `--lang=<code>` to
+see it in that language without DWSIM.
+
 ## Controls
 
 With the mouse over an item or a line, the window tints it, draws a box at its limits (seen
 through the other items too) and shows its tag and size (width x depth x height). Left click selects (Ctrl adds), a double click opens the item's editor, Shift+F frames it, right drag turns the view, middle
 drag (or Shift + right drag) moves the view, and the wheel zooms. Keys 1 to 4 are the isometric views,
 5 is the plan, 6 and 7 the front and right side, Q and E turn the view by 90 degrees, F fits the
-plant, I, R and G show or hide the insulation, pipe rack and grid, and F1 the card of shortcuts.
+plant, I, R and G show or hide the insulation, pipe rack and grid, and F1 opens the help of the keys.
 Only the selected items show their tags, so that the tags do not crowd the plant; L (or All labels
 in the panel, which the window keeps between runs) shows the tags of every item, and
 `--all-labels` does the same for one run (pictures).
 
+When labels would cover each other or a panel, the window moves them aside: a tag steps up and a
+value steps down, by its own height, up to three times. If a label still doesn't find room, it fades
+out, and a button with a count appears in the bottom row. Its menu lists the hidden labels, and when
+you click one, the window selects that object and centres it (or zooms in where the label stands),
+so that its label shows. The labels of the selection claim their room first, then the equipment's,
+then the rest, and the values last. This covers the tags, the values (V), the labels of the digital
+twin and of the flare study, and what the people say. While you walk the plant (F2), the labels hide
+behind walls and equipment. On the digital twin, each coloured halo carries an icon that says what
+its colour says: a triangle for an alarm, a circle with an exclamation mark for a warning, a check for a reading
+in range, a question mark for a missing reading and an arrow for a move of the what-if or the optimum.
+
 ## Editing the layout
 
 The window opens in simulation mode, where the layout is locked: a drag on an item moves the view
-as a drag on the ground does, the palette, the Place panel and the build bar of the site stay
-hidden, and the keys that move, build or delete only show a message. F3, or the mode button under
-the title, switches to edit mode and back. A field station and a screen of the control room stay in
+as a drag on the ground does, the categories of the Equipment and Site menus wait for edit mode,
+the Place panel stays hidden, and the keys that move, build or delete only show a message. F3, the lock of the bottom row or
+the mode button of the title strip switches to edit mode and back. A field station and a screen of the control room stay in
 simulation mode. Everything below works in edit mode.
 
 Dragging an item moves it over the ground on a 0.5 m grid (Alt drags freely), the arrow keys nudge
@@ -87,19 +155,20 @@ its own dimensions, and a tank takes the volume.
 
 ## Building the flowsheet
 
-The palette on the left (P shows or hides it) lists the built-in equipment that has a body in the
-plant model, with the icons and descriptions of the 2D palette, which DWSIM sends with the catalog.
-The search box above the list keeps the entries whose name, group or description has every word
-typed, and Enter adds the entry when only one is left. A click on an entry and then on the ground
-adds it there (Shift keeps the tool for more),
+The Equipment menu (P) is the palette. Its categories are the groups of the catalog DWSIM sends:
+the built-in equipment that has a body in the plant model, with the icons and descriptions of the
+2D palette, and the unit operations of the extensions, which join the group the 2D palette files
+them under (Exchangers, Reactors, Solids, Clean energy and so on). A category opens its tiles beside
+the menu. The search box at the top of the menu shows the tiles of every group whose name, group or
+description has every word typed, and Enter adds the entry when only one is left. A click on a tile
+and then on the ground adds it there (Shift keeps the tool for more),
 and the 2D drawing gets the new icon next to the others. The Connect tool (C) shows the nozzles of
 every item, green for outlets, blue for inlets and grey for the ones in use: a click on a nozzle and
 then on a nozzle of another item joins them with a new material stream, and a click on the ground
 instead makes a feed (on an inlet) or a product (on an outlet). Delete removes the selection, and
 the Tag field of the Place panel renames an item. Ctrl+Z takes back these changes too, one by one.
 The palette also lists the logical blocks (adjust, specification, recycle, energy recycle, PID
-controller) and, under Extensions, the unit operations of the extensions DWSIM loaded, which the
-plant model draws as a block of their size. Energy nozzles are orange: joining an energy outlet (an
+controller). The plant model draws a unit operation of an extension as a block of its size. Energy nozzles are orange: joining an energy outlet (an
 energy connector, or an outlet of the energy kind) to an energy inlet makes an energy stream, and
 DWSIM's own rules decide which units give or take energy.
 
@@ -187,7 +256,7 @@ W steps through the weather and M turns the sound off and on.
   drawing them far from the camera. When you change the style, the
   people out on the plant go back in, the next ones come out in the new style, and the field
   operator, the vehicles and the trees change at once. The Service Pickup, the Forklift, the Tanker
-  Truck and the Eucalyptus of the build bar only have realistic models, so they look the same in
+  Truck and the Eucalyptus of the Site menu only have realistic models, so they look the same in
   both styles.
 - Brightness: the slider makes the whole picture brighter or darker, from 50 % to 200 % of the
   exposure that the hour and the weather give, by day and by night.
@@ -499,10 +568,10 @@ in the pictures and `--capture-clean` leaves the panels out.
 
 ## Building the site
 
-U opens the build bar at the bottom of the window, in the manner of SimCity 3000. It has seven
-categories: Buildings, Roads, Fences, Nature, Vehicles, Safety and Utilities. When you click a
-category, a grid of its objects opens above the bar, each with a picture made in the window, its
-name and its estimated cost. When you pick an object, a ghost of it follows the mouse on a 1 m grid.
+U opens the Site menu, in the manner of SimCity 4. It has the categories Buildings, Roads and
+paving, Fences and barriers, Nature, Vehicles, Safety, Utilities, My objects and Terrain, then
+Demolish and the Site budget. When you click a category, a panel of its objects opens beside the
+menu, each with a picture made in the window, its name and its estimated cost. When you pick an object, a ghost of it follows the mouse on a 1 m grid.
 The ghost is green where the object fits and red where it would stand on the equipment (or within
 1 m of it) or on another object. R turns it a quarter turn and Shift+R turns it back. A click
 builds it, and the tool stays for the next one until you press Esc or click the right button.
@@ -538,8 +607,9 @@ then not asked to build it).
 Every object of the catalog has an estimated cost: each, per metre of a line, or per square metre
 of an area (a point object scaled up costs its scale squared, since it covers more ground). The
 grid shows the cost of each kind, the hint shows the cost of what you are about to build, and the
-tip over a built object shows its cost. The bar shows the cost of the whole site, as SimCity shows
-the funds of the city, and Budget opens a panel with the count and the cost of each category.
+tip over a built object shows its cost. The strip of the tool in hand and the Site budget row of
+the menu show the cost of the whole site, as SimCity shows the funds of the city, and the Site
+budget row opens a panel with the count and the cost of each category.
 DWSIM works the budget out (SiteCatalog.Budget) and sends it with the scene. The costs are rough
 estimates in US dollars of 2026, for planning, not a quote. The ground the terrain brushes moved
 counts too, as a line of earthworks (the cut and fill volume times a cost per m3), and the panel
@@ -570,7 +640,7 @@ Building and demolishing look and sound as in SimCity 3000. When something is bu
 the site, or equipment from the palette), it rises out of the ground with a small bounce, a cloud of
 dust and a thud. When it goes, it sinks into the ground under the sound of a bulldozer, with dust,
 rubble and a crunch. The terrain brushes rumble like earthmoving machines and throw up dust where
-they work, and the buttons of the build bar click. A change of many objects at once (a scene that
+they work, and the tiles of the Site menu click. A change of many objects at once (a scene that
 loads, the site adopted) passes quietly. The sounds are made in the window, like the other sounds
 of the plant, and follow the sound setting.
 

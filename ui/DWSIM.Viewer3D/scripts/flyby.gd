@@ -222,7 +222,7 @@ func _show_card(s: Dictionary, t: float, dur: float) -> void:
 		_title.text = str(d.get("tag", ""))
 		_title.set_meta("id", id)
 		_sub.text = str(d.get("desc", ""))
-		_step.text = "Unit %d of %d, in process order" % [int(s["k"]), int(s["n"])]
+		_step.text = tr("Unit %d of %d, in process order") % [int(s["k"]), int(s["n"])]
 		for c in _rows.get_children():
 			c.queue_free()
 		var props = d.get("props", {})
@@ -240,4 +240,6 @@ func _show_card(s: Dictionary, t: float, dur: float) -> void:
 		_card.visible = true
 	_card.modulate.a = clampf(minf(t / 0.6, (dur - t) / 0.5), 0.0, 1.0)
 	var vs: Vector2 = main.get_viewport().get_visible_rect().size
-	_card.position = Vector2(40, vs.y - _card.size.y - 40)
+	# in the bottom left corner, right of the column of icons and above the bottom row
+	var cx: float = main.left_x() + 28.0
+	_card.position = Vector2(cx, main.floor_y(cx, cx + _card.size.x) - _card.size.y - 28.0)

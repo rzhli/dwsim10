@@ -42,7 +42,7 @@ func build_ui(parent: Node) -> void:
 		b.text = p
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(func() -> void:
-			say(p)
+			say(tr(p))
 			close())
 		grid.add_child(b)
 	_edit = LineEdit.new()
@@ -91,12 +91,12 @@ func say(text: String) -> void:
 	sent.append(m)
 	if main.link != null:
 		main.link.send(m)
-	_add("You", text)
+	_add(tr("You"), text)
 
 
 ## A message of the board (or the instructor) on the radio.
 func receive(m: Dictionary) -> void:
-	_add(str(m.get("who", "Board")), str(m.get("text", "")))
+	_add(str(m.get("who", tr("Board"))), str(m.get("text", "")))
 	_flash = 4.0
 
 
@@ -123,4 +123,5 @@ func _process(delta: float) -> void:
 	else:
 		_log.add_theme_color_override("font_color", Color(1, 1, 1))
 	if _panel.visible:
-		_panel.position = Vector2((size.x - _panel.size.x) / 2.0, size.y - _panel.size.y - 140.0)
+		var qx := (size.x - _panel.size.x) / 2.0
+		_panel.position = Vector2(qx, minf(size.y - 140.0, main.floor_y(qx, qx + _panel.size.x) - 100.0) - _panel.size.y)

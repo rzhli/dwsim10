@@ -13,6 +13,7 @@ using Spec = DWSIM.UnitOperations.SpecialOps.Spec;
 using SpecialOpObjectInfo = DWSIM.UnitOperations.SpecialOps.Helpers.SpecialOpObjectInfo;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -109,7 +110,7 @@ namespace DWSIM.UI.Desktop.Editors
                 : objects.ElementAtOrDefault(index);
 
             var selected = objects.FindIndex(x => x.Name == info.ID);
-            var objectPicker = panel.CreateAndAddDropDownRow(label + " Object", tags,
+            var objectPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Object", label), tags,
                 optional ? selected + 1 : Math.Max(0, selected), null);
 
             void ReloadProperties()
@@ -177,7 +178,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             ReloadProperties();
 
-            propertyPicker = panel.CreateAndAddDropDownRow(label + " Property", captions.ToList(),
+            propertyPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Property", label), captions.ToList(),
                 Math.Max(0, properties.IndexOf(info.PropertyName ?? "")), (dd, e) => StoreProperty());
 
             if (withUnits) AddUnitPickers(panel, su, info, label, () => ShowValue());
@@ -242,7 +243,7 @@ namespace DWSIM.UI.Desktop.Editors
                 return units;
             }
 
-            var groupPicker = panel.CreateAndAddDropDownRow(label + " Units Group", groups,
+            var groupPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Units Group", label), groups,
                 Math.Max(0, groups.IndexOf(info.UnitsType.ToString())), (dd, e) =>
                 {
                     if (dd.SelectedIndex < 0) return;
@@ -257,7 +258,7 @@ namespace DWSIM.UI.Desktop.Editors
 
             var units0 = UnitsOf(info.UnitsType);
 
-            unitPicker = panel.CreateAndAddDropDownRow(label + " Units", units0,
+            unitPicker = panel.CreateAndAddDropDownRow(L10n.T("{0} Units", label), units0,
                 Math.Max(0, units0.IndexOf(info.Units ?? "")), (dd, e) =>
                 {
                     if (!(dd.SelectedItem is string picked)) return;
@@ -724,16 +725,30 @@ namespace DWSIM.UI.Desktop.Editors
                     panel.CreateAndAddTextBoxRow(nf, "Maximum Iterations", recycle.MaximumIterations,
                         (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) recycle.MaximumIterations = (int)v; });
 
-                    var broyden = panel.CreateAndAddCheckBoxRow("Global Convergence (Broyden)",
-                        recycle.AccelerationMethod == AccelMethod.GlobalBroyden, (cb, e) =>
-                        {
-                            var on = cb.IsChecked.GetValueOrDefault();
-                            recycle.AccelerationMethod = on ? AccelMethod.GlobalBroyden : AccelMethod.None;
+                    // the methods in the order of AccelMethod, as the Windows editor lists them
+                    static bool IsGlobal(AccelMethod m) => m == AccelMethod.GlobalBroyden || m == AccelMethod.GlobalAnderson || m == AccelMethod.Automatic;
+                    Control depth = null;
 
-                            // Broyden converges the whole loop, so neither of the two applies
+                    panel.CreateAndAddDropDownRow("Acceleration Method",
+                        new List<string> { "None", "Wegstein", "Dominant Eigenvalue", "Global Broyden", "Anderson", "Global Anderson", "Automatic" },
+                        (int)recycle.AccelerationMethod, (dd, e) =>
+                        {
+                            if (dd.SelectedIndex < 0) return;
+                            recycle.AccelerationMethod = (AccelMethod)dd.SelectedIndex;
+
+                            // a flowsheet-level method converges every recycle set to it at once, so neither
+                            // the legacy copy nor the smoothing of this block applies
+                            var on = IsGlobal(recycle.AccelerationMethod);
                             if (legacy != null) legacy.IsEnabled = !on;
-                            if (smoothing != null) smoothing.IsEnabled = !on;
+                            if (smoothing != null) smoothing.IsEnabled = !on && !recycle.LegacyMode;
+                            if (depth != null) depth.IsEnabled = recycle.AccelerationMethod == AccelMethod.Anderson;
                         });
+
+                    depth = panel.CreateAndAddTextBoxRow(nf, "Anderson Depth (passes combined)", recycle.AndersonDepth,
+                        (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v) && v >= 1 && v <= 20) recycle.AndersonDepth = (int)v; });
+
+                    panel.CreateAndAddCheckBoxRow("Stop at the Noise Floor", recycle.StopAtNoiseFloor,
+                        (cb, e) => recycle.StopAtNoiseFloor = cb.IsChecked.GetValueOrDefault());
 
                     legacy = panel.CreateAndAddCheckBoxRow("Legacy Mode", recycle.LegacyMode, (cb, e) =>
                     {
@@ -743,14 +758,26 @@ namespace DWSIM.UI.Desktop.Editors
 
                     smoothing = AddSmoothingRow(panel, recycle);
 
-                    var global = recycle.AccelerationMethod == AccelMethod.GlobalBroyden;
+                    var global = IsGlobal(recycle.AccelerationMethod);
                     legacy.IsEnabled = !global;
                     smoothing.IsEnabled = !global && !recycle.LegacyMode;
+                    depth.IsEnabled = recycle.AccelerationMethod == AccelMethod.Anderson;
                 },
                 results: panel =>
                 {
-                    panel.CreateAndAddTwoLabelsRow("Converged", recycle.Converged ? "Yes" : "No");
+                    panel.CreateAndAddTwoLabelsRow("Converged", recycle.Converged ? L10n.T("Yes") : L10n.T("No"));
                     panel.CreateAndAddResultRow("Iterations Taken", recycle.IterationsTaken.ToString());
+
+                    // what the convergence log of the last solve says
+                    var diag = recycle.Diagnose();
+                    if (!double.IsNaN(diag.Rate))
+                        panel.CreateAndAddResultRow("Error Reduction per Pass", diag.Rate.ToString("0.000"));
+                    if (!recycle.Converged && diag.PassesLeft > 0)
+                        panel.CreateAndAddResultRow("Passes Still Needed (estimate)", diag.PassesLeft.ToString());
+                    if (recycle.NoiseFloorFoundAtPass > 0)
+                        panel.CreateAndAddResultRow("Noise Floor Reached at Pass", recycle.NoiseFloorFoundAtPass.ToString());
+                    if (!string.IsNullOrEmpty(diag.Message))
+                        panel.CreateAndAddDescriptionRow(diag.Message);
                 },
                 propertyPackage: false,
                 extras: new[]

@@ -95,7 +95,7 @@ func build_ui(parent: Node) -> void:
 	_status = Label.new()
 	_status.name = "chat_status"
 	_status.add_theme_color_override("font_color", Color(0.4, 0.45, 0.5))
-	_status.add_theme_font_size_override("font_size", 11)
+	_status.add_theme_font_size_override("font_size", 12)
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(_status)
 
@@ -209,7 +209,7 @@ func on_endpoint(m: Dictionary) -> void:
 	if m.has("error") or str(m.get("url", "")) == "":
 		state = "off"
 		_queue.clear()
-		_add_note("The assistant can't be reached: " + str(m.get("error", "DWSIM didn't give its address")) + ". \"Open in DWSIM\" asks it in the DWSIM window.", true)
+		_add_note(tr("The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window.") % str(m.get("error", tr("DWSIM didn't give its address"))), true)
 		_update_status()
 		return
 	_language = str(m.get("language", "en"))
@@ -220,7 +220,7 @@ func on_endpoint(m: Dictionary) -> void:
 	var err := _ws.connect_to_url(str(m["url"]))
 	if err != OK:
 		state = "off"
-		_add_note("The assistant can't be reached (error %d)." % err, true)
+		_add_note(tr("The assistant can't be reached (error %d).") % err, true)
 	else:
 		state = "connecting"
 	_update_status()
@@ -299,15 +299,18 @@ func _process(delta: float) -> void:
 func _place() -> void:
 	var size: Vector2 = main._viewport_size()
 	var h := clampf(size.y - 160.0, 240.0, 620.0)
-	var tp: Control = main.title_panel
-	var x := tp.position.x + tp.size.x * tp.scale.x + 12.0
+	# beside the panels of the left column, under the title strip
+	var x: float = main.beside_column_x()
+	var top: float = main.dock.column_top if main.dock != null else 12.0
 	if x + PANEL_W > size.x - 12.0:
-		# a narrow window: the panel stands under the title panel
-		x = 12.0
-		h = minf(h, size.y - (tp.position.y + tp.size.y * tp.scale.y) - 24.0)
+		# a narrow window: the panel stands over the column
+		x = main.left_x()
+	# above the bottom bar, where the panel crosses it
+	var base: float = main.floor_y(x, x + PANEL_W)
+	h = minf(h, base - top)
 	panel.custom_minimum_size = Vector2(PANEL_W, h)
 	panel.size = Vector2(PANEL_W, h)
-	panel.position = Vector2(x, size.y - h - 12.0)
+	panel.position = Vector2(x, base - h)
 	# over the panels that open after it (the trend of the selection), so that the box stays free
 	if panel.get_index() != panel.get_parent().get_child_count() - 1:
 		panel.move_to_front()
@@ -320,7 +323,7 @@ func _on_message(m: Dictionary) -> void:
 			if bool(m.get("restore", false)) and not past.is_empty():
 				var n0 := _list.get_child_count()
 				var s0 := shown.size()
-				_add_note("This flowsheet's conversation continues here (%d messages before)." % past.size(), false)
+				_add_note(tr("This flowsheet's conversation continues here (%d messages before).") % past.size(), false)
 				for t in past.slice(maxi(0, past.size() - 4)):
 					if t is Dictionary:
 						if str(t.get("role", "")) == "user":
@@ -346,8 +349,8 @@ func _on_message(m: Dictionary) -> void:
 			_dirty = true
 		"tool_call":
 			var name := _tool_label(str(m.get("name", "")))
-			_add_note("Tool: " + name, false)
-			_status_text("Running " + name + "...")
+			_add_note(tr("Tool: %s") % name, false)
+			_status_text(tr("Running %s...") % name)
 			# the text after the tool goes in a new block, below the tool
 			if _answer_label != null:
 				_answer_label.text = md_to_bbcode(_answer)
@@ -359,11 +362,11 @@ func _on_message(m: Dictionary) -> void:
 					_add_picture(str(img.get("src", "")), str(img.get("caption", "")))
 			_status_text("Thinking...")
 		"confirm_file_write":
-			_confirm_label.text = "Save " + str(m.get("description", "a file")) + " to " + str(m.get("path", "?")) + "?"
+			_confirm_label.text = tr("Save %s to %s?") % [str(m.get("description", tr("a file"))), str(m.get("path", "?"))]
 			_confirm_row.visible = true
 			_status_text("The assistant asks before it saves a file.")
 		"error":
-			_add_note(str(m.get("content", m.get("message", "The assistant failed."))), true)
+			_add_note(str(m.get("content", m.get("message", tr("The assistant failed.")))), true)
 			_end_turn()
 		"cancelled":
 			_add_note("Stopped.", false)
@@ -434,7 +437,7 @@ func _strip_note(t: String) -> String:
 
 func _add_user(text: String) -> void:
 	var l := _rich(Color(0.05, 0.3, 0.6))
-	l.text = "[b]You:[/b] " + text.replace("[", "[lb]")
+	l.text = tr("[b]You:[/b] %s") % text.replace("[", "[lb]")
 	shown.append({"who": "user", "text": text})
 	_append(l)
 
@@ -451,7 +454,7 @@ func _add_note(text: String, bad: bool) -> void:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_font_size_override("font_size", 12)
 	l.add_theme_color_override("font_color", Color(0.65, 0.12, 0.12) if bad else Color(0.42, 0.46, 0.52))
 	shown.append({"who": "note", "text": text})
 	_append(l)

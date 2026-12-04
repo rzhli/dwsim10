@@ -200,6 +200,9 @@ func _spawn() -> void:
 	bubble.no_depth_test = true
 	bubble.render_priority = 11
 	bubble.visible = false
+	# what a person says claims its place on the screen before the labels
+	bubble.set_meta("declutter_rank", 0)
+	bubble.add_to_group("screen_label")
 	add_child(bubble)
 
 	# the units of this round: alarms first, then two or three others
@@ -235,7 +238,7 @@ func _spawn() -> void:
 	steps.append({"walk": at})
 	steps.append({"enter": true})
 	_people.append({"node": n, "clip": clip, "bubble": bubble, "steps": steps, "i": 0, "t": 0.0,
-		"name": "%s %d" % [role, _count[role]], "anim": ""})
+		"name": (tr("Engineer %d") if role == "Engineer" else tr("Operator %d")) % _count[role], "anim": ""})
 
 
 ## The ground plans of what a person cannot stand in: the items of the scene and the pieces of the
@@ -573,16 +576,18 @@ func _note(id: String) -> String:
 	var d: Dictionary = main.entries[id]["data"]
 	var tag := str(d.get("tag", id))
 	if main.alarms.has(id):
-		return "%s: alarm, reported to the control room" % tag
+		return tr("%s: alarm, reported to the control room") % tag
 	if main.errors.has(id):
-		return "%s: calculation error, to check" % tag
+		return tr("%s: calculation error, to check") % tag
 	var props = d.get("props", {})
 	var parts := []
 	if props is Dictionary:
 		for pair in [["Operating temperature (C)", "%s C"], ["Operating pressure (bar)", "%s bar"], ["Power (kW)", "%s kW"], ["Duty (kW)", "%s kW"]]:
 			if props.has(pair[0]) and parts.size() < 2:
 				parts.append(pair[1] % str(props[pair[0]]))
-	return "%s: %s" % [tag, (", ".join(parts) + ", normal") if not parts.is_empty() else "looked over, normal"]
+	if parts.is_empty():
+		return tr("%s: looked over, normal") % tag
+	return tr("%s: %s, normal") % [tag, ", ".join(parts)]
 
 
 func _write(who: String, note: String) -> void:
@@ -598,7 +603,7 @@ func _write(who: String, note: String) -> void:
 	for l in _log:
 		var lab := Label.new()
 		lab.text = l
-		lab.add_theme_font_size_override("font_size", 11)
+		lab.add_theme_font_size_override("font_size", 12)
 		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lab.custom_minimum_size = Vector2(main.PANEL_W * 1.6 - 20.0, 0)
 		lab.add_theme_color_override("font_color", Color(0.2, 0.26, 0.33))

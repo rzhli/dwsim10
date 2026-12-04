@@ -109,7 +109,7 @@ func enter() -> void:
 		main.cloud_check.leave()
 	active = true
 	panel.visible = true
-	main.card.visible = false
+	main.dock.close()
 	main.plant_model.visible = false
 	var path = info.get("islands")
 	_load(str(path) if path != null else "")
@@ -123,7 +123,6 @@ func enter() -> void:
 func leave() -> void:
 	active = false
 	panel.visible = false
-	main.card.visible = true
 	main.plant_model.visible = main.plant_model.show_model
 	if _root != null:
 		_root.visible = false
@@ -545,7 +544,7 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	_hint.text = "Click: a group. Ctrl+click: more groups. Alt+click: single islands. Double click: frame. Cut: the plane splits the selection."
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.custom_minimum_size = Vector2(320, 0)
-	_hint.add_theme_font_size_override("font_size", 11)
+	_hint.add_theme_font_size_override("font_size", 12)
 	_hint.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	v.add_child(_hint)
 	return panel
@@ -652,7 +651,7 @@ func _show_detail() -> void:
 	if selected_groups.is_empty():
 		var n_chosen := order.filter(func(id): return groups[id].get("object") != null).size()
 		var n_prop := order.filter(func(id): return groups[id].get("object") == null and groups[id].get("suggested") != null).size()
-		_detail.text = "%d equipment groups: %d chosen, %d proposed." % [order.size(), n_chosen, n_prop]
+		_detail.text = tr("%d equipment groups: %d chosen, %d proposed.") % [order.size(), n_chosen, n_prop]
 		return
 	var g: Dictionary = groups.get(selected_groups[0], {})
 	if g.is_empty():
@@ -660,15 +659,16 @@ func _show_detail() -> void:
 		return
 	var t := "[b]%s[/b]  %s, %s" % [_label_of(g), str(g.get("role", "")), str(g.get("kind", "-"))]
 	var n_isl: int = g.get("islands", []).size()
-	t += "\n%.1f m long, %.2f m across, %d %s" % [float(g.get("length", 0)), float(g.get("diameter", 0)), n_isl, "island" if n_isl == 1 else "islands"]
+	t += "\n" + (tr("%.1f m long, %.2f m across, %d island") if n_isl == 1 else tr("%.1f m long, %.2f m across, %d islands")) \
+		% [float(g.get("length", 0)), float(g.get("diameter", 0)), n_isl]
 	if g.get("object") != null:
-		t += "\nStands for [b]%s[/b]" % _objects_text(g, "object", "also")
+		t += "\n" + tr("Stands for [b]%s[/b]") % _objects_text(g, "object", "also")
 	if g.get("suggested") != null or g.get("suggestedAlso") != null:
-		t += "\nProposed: %s, %d %% sure (%s)" % [_objects_text(g, "suggested", "suggestedAlso"), int(round(float(g.get("score", 0)) * 100.0)), str(g.get("why", ""))]
+		t += "\n" + tr("Proposed: %s, %d %% sure (%s)") % [_objects_text(g, "suggested", "suggestedAlso"), int(round(float(g.get("score", 0)) * 100.0)), str(g.get("why", ""))]
 	if selected_groups.size() > 1:
-		t += "\n%d groups selected" % selected_groups.size()
+		t += "\n" + tr("%d groups selected") % selected_groups.size()
 	if not selected_islands.is_empty():
-		t += "\n%d %s picked to split off" % [selected_islands.size(), "island" if selected_islands.size() == 1 else "islands"]
+		t += "\n" + (tr("%d island picked to split off") if selected_islands.size() == 1 else tr("%d islands picked to split off")) % selected_islands.size()
 	_detail.text = t
 
 

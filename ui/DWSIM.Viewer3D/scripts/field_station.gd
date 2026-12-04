@@ -56,7 +56,7 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(200, 0)
-	_status.add_theme_font_size_override("font_size", 11)
+	_status.add_theme_font_size_override("font_size", 12)
 	_status.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	_status.text = "Stopped."
 	v.add_child(_status)
@@ -95,7 +95,7 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_view_status = Label.new()
 	_view_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_view_status.custom_minimum_size = Vector2(200, 0)
-	_view_status.add_theme_font_size_override("font_size", 11)
+	_view_status.add_theme_font_size_override("font_size", 12)
 	_view_status.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	_view_status.text = "Stopped."
 	vv.add_child(_view_status)
@@ -143,10 +143,10 @@ func on_view_status(m: Dictionary) -> void:
 	var addresses: Array = m.get("addresses", [])
 	var where := ", ".join(addresses.map(func(a): return "%s:%d" % [str(a), int(m.get("port", 0))]))
 	var names: Array = m.get("screens", [])
-	var text := "Screens connect at %s" % where
-	text += (": " + ", ".join(names) + " watching." if names.size() > 0 else "; none yet.")
+	var text := tr("Screens connect at %s: %s watching.") % [where, ", ".join(names)] if names.size() > 0 \
+		else tr("Screens connect at %s; none yet.") % where
 	if bool(m.get("tls", false)):
-		text += " TLS certificate %s, fingerprint %s." % [str(m.get("certificate", "")), str(m.get("fingerprint", "")).substr(0, 23) + "..."]
+		text += " " + tr("TLS certificate %s, fingerprint %s.") % [str(m.get("certificate", "")), str(m.get("fingerprint", "")).substr(0, 23) + "..."]
 	_view_status.text = text
 
 
@@ -171,6 +171,6 @@ func on_status(m: Dictionary) -> void:
 	var addresses: Array = m.get("addresses", [])
 	var where := ", ".join(addresses.map(func(a): return "%s:%d" % [str(a), int(m.get("port", 0))]))
 	if bool(m.get("connected", false)):
-		_status.text = "%s is in the field (connect at %s)." % [str(m.get("name", "The field operator")), where]
+		_status.text = tr("%s is in the field (connect at %s).") % [str(m.get("name", tr("The field operator"))), where]
 	else:
-		_status.text = "Waiting for the field operator at %s." % where
+		_status.text = tr("Waiting for the field operator at %s.") % where

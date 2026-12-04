@@ -28,6 +28,14 @@ var _rotors := {}
 var _burners := {}
 var _duty_max := {}
 var _twin_root: Node3D
+## the twin at another moment (twin.at in the past), drawn in place of the live one; {} shows the live twin
+var view_twin := {}
+## the other state over the live one (twin.at ahead, the what-if or the optimum): [{id, inst, label, units, now, value, change, limit?}]
+var ghost := []
+const GHOST_COLOR := Color(0.52, 0.27, 0.78)
+## The icon on a halo of the twin for each of its colours.
+const HALO_ICONS := {BAD_COLOR: "alert-triangle", WARN_COLOR: "alert-circle", OK_COLOR: "circle-check",
+	GREY: "help-circle", GHOST_COLOR: "arrow-move-right"}
 var _twin_labels := {}
 var _materials := {}
 var trend_panel: PanelContainer
@@ -272,6 +280,23 @@ static func _fmt(v) -> String:
 	return "%.3f" % x
 
 
+## Where a tag shows: on its transmitter or gauge when the scene draws the instruments (in the real place
+## when a plant model gives it one), else on the object it measures.
+## A transmitter that is also a unit of the flowsheet has two entries: the unit, and the instrument
+## drawn on the line it measures ("<id>#2"); the instrument wins.
+func instrument_of(t: Dictionary) -> String:
+	var inst := str(t.get("inst", ""))
+	if inst != "":
+		for key in [inst, inst + "#2", inst + "#3"]:
+			if main.entries.has(key):
+				var d = main.entries[key].get("data", {})
+				if d is Dictionary and bool(d.get("inst", false)):
+					return key
+		if main.entries.has(inst):
+			return inst
+	return str(t.get("id", ""))
+
+
 ## A tag the reconciliation found suspect comes first, then the most deviating.
 static func _twin_order(a: Dictionary, b: Dictionary) -> bool:
 	var sa := bool(a.get("suspect", false))
@@ -287,19 +312,20 @@ static func _twin_order(a: Dictionary, b: Dictionary) -> bool:
 ## drawn again only when its text or colour changed, since each one is a small picture.
 func _draw_twin() -> void:
 	var wanted := {}
-	if not twin.is_empty():
-		var mirror := bool(twin.get("mirror", false))
+	var tw: Dictionary = view_twin if not view_twin.is_empty() else twin
+	if not tw.is_empty():
+		var mirror := bool(tw.get("mirror", false))
 		var by_id := {}
-		for t in twin.get("tags", []):
+		for t in tw.get("tags", []):
 			if not (t is Dictionary):
 				continue
-			var id := str(t.get("id", ""))
+			var id := instrument_of(t)
 			if not by_id.has(id):
 				by_id[id] = []
 			by_id[id].append(t)
 		# the parameters the twin follows, on the equipment they describe
 		var params_by_id := {}
-		for pp in twin.get("params", []):
+		for pp in tw.get("params", []):
 			if pp is Dictionary:
 				var pid := str(pp.get("id", ""))
 				if not params_by_id.has(pid):
@@ -307,6 +333,38 @@ func _draw_twin() -> void:
 				params_by_id[pid].append(pp)
 				if not by_id.has(pid):
 					by_id[pid] = []
+		# the latest optimum on the objects it moves and on those whose limit holds it
+		var opt_by_id := {}
+		var opt = tw.get("opt", null)
+		if opt is Dictionary:
+			for v in opt.get("vars", []):
+				if v is Dictionary and bool(v.get("changes", false)):
+					var vid := instrument_of(v)
+					if not opt_by_id.has(vid):
+						opt_by_id[vid] = []
+					opt_by_id[vid].append(tr("%s  %s to %s %s at the optimum") % [str(v.get("tag", "")), _fmt(v.get("now", null)), _fmt(v.get("rec", null)), str(v.get("units", ""))])
+					if not by_id.has(vid):
+						by_id[vid] = []
+			for c in opt.get("active", []):
+				if c is Dictionary:
+					var cid := instrument_of(c)
+					if not opt_by_id.has(cid):
+						opt_by_id[cid] = []
+					var lim := (tr("max %s") % _fmt(c["max"])) if c.has("max") else (tr("min %s") % _fmt(c.get("min", null)))
+					opt_by_id[cid].append(tr("%s  at its limit (%s %s) at the optimum") % [str(c.get("target", "")), lim, str(c.get("units", ""))])
+					if not by_id.has(cid):
+						by_id[cid] = []
+		# the other state: "-> value" on the objects, in purple, and a purple halo where it moves
+		var ghost_by_id := {}
+		for g in ghost:
+			if not (g is Dictionary):
+				continue
+			var gid := instrument_of(g)
+			if not ghost_by_id.has(gid):
+				ghost_by_id[gid] = []
+			ghost_by_id[gid].append(g)
+			if not by_id.has(gid):
+				by_id[gid] = []
 		for id in by_id.keys():
 			if not main.entries.has(id):
 				continue
@@ -331,7 +389,7 @@ func _draw_twin() -> void:
 					continue
 				if str(t.get("role", "")) == "Output":
 					# a soft sensor: the model's value, which the plant doesn't measure
-					lines.append("%s  ~%s %s (model)" % [str(t.get("label", "")), _fmt(t.get("model", null)), str(t.get("units", ""))])
+					lines.append(tr("%s  ~%s %s (model)") % [str(t.get("label", "")), _fmt(t.get("model", null)), str(t.get("units", ""))])
 					continue
 				var text := "%s  %s" % [str(t.get("label", "")), _fmt(t.get("plant", null))]
 				if mirror:
@@ -341,25 +399,42 @@ func _draw_twin() -> void:
 					text += "  %+.1f %%" % float(t["rel"])
 				if str(t.get("q", "")) != "Good":
 					text += "  " + str(t.get("q", ""))
+				if t.has("norm") and (suspect or absf(float(t["norm"])) >= 2.0):
+					text += "  " + tr("reconciled %s (%.1f sigmas)") % [_fmt(t.get("rec", null)), absf(float(t["norm"]))]
 				if suspect:
-					text += "  suspect (reconciliation)"
+					text += "  " + tr("suspect (reconciliation)")
 				lines.append(text)
 			if tags.size() > 3:
-				lines.append("+%d more" % (tags.size() - 3))
+				lines.append(tr("+%d more") % (tags.size() - 3))
 			for pp in params_by_id.get(id, []):
 				var pct := float(pp.get("pct", 100.0))
-				lines.append("%s  %.0f %% of nominal%s" % [str(pp.get("label", "")), pct, "" if bool(pp.get("steady", true)) else " (waiting)"])
+				lines.append((tr("%s  %.0f %% of nominal") if bool(pp.get("steady", true)) else tr("%s  %.0f %% of nominal (waiting)")) % [str(pp.get("label", "")), pct])
 				var off := absf(pct - 100.0)
 				var pc := BAD_COLOR if off >= 25.0 else (WARN_COLOR if off >= 10.0 else OK_COLOR)
 				var prank := 2 if pc == BAD_COLOR else (1 if pc == WARN_COLOR else 0)
 				if prank > worst:
 					worst = prank
 					worst_color = pc
+			if ghost.is_empty():
+				for ol in opt_by_id.get(id, []):
+					lines.append(ol)
+			var moves := false
+			for g in ghost_by_id.get(id, []):
+				var gl := "%s  -> %s %s" % [str(g.get("label", "")), _fmt(g.get("value", null)), str(g.get("units", ""))]
+				if g.has("now") and bool(g.get("change", false)):
+					gl += "  " + tr("(now %s)") % _fmt(g["now"])
+				if bool(g.get("limit", false)):
+					gl += "  " + tr("at its limit")
+				lines.append(gl)
+				moves = moves or bool(g.get("change", false))
 			if lines.is_empty():
 				continue
 			if not mirror and not any_suspect:
 				worst_color = Color(0.15, 0.38, 0.62)
-			wanted[id] = {"text": "\n".join(lines), "color": worst_color, "halo": mirror}
+			if ghost_by_id.has(id):
+				wanted[id] = {"text": "\n".join(lines), "color": GHOST_COLOR if moves else worst_color, "halo": moves}
+				continue
+			wanted[id] = {"text": "\n".join(lines), "color": worst_color, "halo": mirror and ghost.is_empty()}
 	for id in _twin_labels.keys():
 		if not wanted.has(id) or not main.entries.has(id):
 			_drop_twin(id)
@@ -373,11 +448,13 @@ func _draw_twin() -> void:
 		if have.is_empty() or have["text"] != w["text"] or have["color"] != w["color"] or not is_instance_valid(have["label"]):
 			_drop_twin(id)
 			var label: Node3D = _LabelBox.make(w["text"], w["color"], 26, 0.0011, true, 520.0)
+			label.set_meta("owner_id", id)
 			_twin_root.add_child(label)
 			have = {"text": w["text"], "color": w["color"], "label": label, "halo": null}
 			if w["halo"] and e["kind"] != "line":
 				have["halo"] = _halo(main._node_bounds(e["node"]), w["color"])
 			_twin_labels[id] = have
+			main.declutter_soon()
 		have["label"].position = at
 
 
@@ -411,6 +488,16 @@ func _halo(b: AABB, c: Color) -> MeshInstance3D:
 	mi.material_override = _mat(Color(c.r, c.g, c.b, 0.16), 0.4)
 	mi.position = b.get_center()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# an icon on the top corner says what the colour says: an alarm, a warning, all good, no
+	# reading, or a move of the what-if
+	var badge := _LabelBox.make_icon(load("res://assets/icons/%s.svg" % HALO_ICONS.get(c, "circle-check")), c, 52.0)
+	badge.name = "halo_icon"
+	badge.position = mesh.size / 2.0
+	# it claims its place on the screen first and stays on its corner; the labels step around it
+	badge.set_meta("declutter_rank", 0)
+	badge.set_meta("declutter_fixed", true)
+	badge.add_to_group("screen_label")
+	mi.add_child(badge)
 	_twin_root.add_child(mi)
 	return mi
 
@@ -443,7 +530,7 @@ class Chart extends Control:
 		var axis := Color(0.35, 0.38, 0.44)
 		if series.is_empty():
 			draw_rect(area, Color(1, 1, 1, 0.55))
-			draw_string(font, area.position + Vector2(8, 20), "No history yet", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.4, 0.44, 0.5))
+			draw_string(font, area.position + Vector2(8, 20), tr("No history yet"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.4, 0.44, 0.5))
 			return
 		var t0 := INF
 		var t1 := -INF
@@ -499,11 +586,11 @@ class Chart extends Control:
 					c = c.lightened(0.4)
 				if pts.size() >= 2:
 					draw_polyline(pts, c, 2.0 if j == 1 else 1.5, true)
-				var caption := str(k) + ("  plant" if twin_mode and j == 1 else ("  model" if j == 2 else ""))
+				var caption := str(k) + ("  " + tr("plant") if twin_mode and j == 1 else ("  " + tr("model") if j == 2 else ""))
 				draw_string(font, Vector2(x_caption, r.position.y + 13), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, c)
 				x_caption += font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14
 			# the forecast and the what-if, dashed, from where they started
-			for pair in [[forecast, FORECAST_COLOR, "forecast"], [whatif, WHATIF_COLOR, "what-if"]]:
+			for pair in [[forecast, FORECAST_COLOR, tr("forecast")], [whatif, WHATIF_COLOR, tr("what-if")]]:
 				var pts_a: Array = pair[0].get(k, [])
 				if pts_a.size() < 2:
 					continue
@@ -594,13 +681,11 @@ func on_trend(m: Dictionary) -> void:
 		return
 	var e: Dictionary = main.entries.get(_trend_id, {})
 	var tag := str(e.get("data", {}).get("tag", _trend_id)) if not e.is_empty() else _trend_id
-	_trend_title.text = tag + ("  -  plant and model" if twin_mode else "  -  trend")
+	_trend_title.text = (tr("%s  -  plant and model") if twin_mode else tr("%s  -  trend")) % tag
 	_chart.series = chosen
 	_chart.twin_mode = twin_mode
 	_chart.forecast = tw.get("forecast", {}) if twin_mode and tw.get("forecast", {}) is Dictionary else {}
 	_chart.whatif = tw.get("whatif", {}) if twin_mode and tw.get("whatif", {}) is Dictionary else {}
 	_chart.queue_redraw()
-	var vs: Vector2 = main.get_viewport().get_visible_rect().size
-	# bottom middle: the info panel and the shortcut card hold the right side
-	trend_panel.position = Vector2((vs.x - 440.0) / 2.0, vs.y - 262.0)
+	# the dock places it at the bottom centre (dock.gd)
 	trend_panel.visible = true

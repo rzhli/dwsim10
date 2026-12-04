@@ -155,7 +155,7 @@ func rebuild() -> void:
 			# the bypass: a hand valve beside the control valve
 			var at := Vector3(box.end.x + 0.7, 0.0, box.get_center().z)
 			at.y = SiteObjects.ground_at(at.x, at.z)
-			_add_valve("bypass", str(v["id"]), str(v.get("tag", v["id"])) + " bypass", at, 50.0, true)
+			_add_valve("bypass", str(v["id"]), tr("%s bypass") % str(v.get("tag", v["id"])), at, 50.0, true)
 		else:
 			# the handwheel the valve has takes the red one that turns; on top of the valve otherwise
 			var top := Vector3(box.get_center().x, box.end.y, box.get_center().z)
@@ -572,6 +572,12 @@ func _needle(t: Dictionary, delta: float) -> void:
 	var value := lo
 	if gauges is Dictionary and gauges.has(t["id"]):
 		value = float(gauges[t["id"]])
+	if main.twin3d != null and main.twin3d.checks_gauge(str(t["id"])):
+		# the round of a digital twin reads the real gauge: the model's value would only be a guess
+		if bool(t["digital"]):
+			(t["number"] as Label3D).text = "?"
+			return
+		value = lo
 	var span := hi - lo
 	var shown: float = t["shown"]
 	shown += (value - shown) * minf(1.0, delta * 3.0)
@@ -591,24 +597,29 @@ func _show_prompt() -> void:
 		return
 	var text := ""
 	if not turning.is_empty():
-		text = "%s: %d %%   W / S turn it open or shut, E or Esc lets go" % [turning["tag"], roundi(opening)]
+		text = tr("%s: %d %%   W / S turn it open or shut, E or Esc lets go") % [turning["tag"], roundi(opening)]
 	elif not reading.is_empty():
 		text = ""
 	elif not near.is_empty():
-		text = "E: read %s" % near["tag"] if str(near["kind"]) == "gauge" else "E: turn %s" % near["tag"]
+		text = tr("E: read %s") % near["tag"] if str(near["kind"]) == "gauge" else tr("E: turn %s") % near["tag"]
 	_prompt.text = text
 	_prompt.visible = text != ""
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	_prompt.reset_size()
-	_prompt.position = Vector2((size.x - _prompt.size.x) / 2.0, size.y - 110.0)
+	# at the bottom centre, above the bottom row of icons where they cross it
+	var px := (size.x - _prompt.size.x) / 2.0
+	_prompt.position = Vector2(px, minf(size.y - 110.0, main.floor_y(px, px + _prompt.size.x) - _prompt.size.y - 40.0))
 	if _panel.visible:
-		_panel.position = Vector2((size.x - _panel.size.x) / 2.0, size.y - _panel.size.y - 40.0)
+		var qx := (size.x - _panel.size.x) / 2.0
+		_panel.position = Vector2(qx, minf(size.y - 40.0, main.floor_y(qx, qx + _panel.size.x) - 28.0) - _panel.size.y)
 
 
 # --- reading a dial -------------------------------------------------------------------------------
 func _start_reading(t: Dictionary) -> void:
 	reading = t
 	_title.text = "%s (%s)" % [t["tag"], t["units"]] if str(t["units"]) != "" else str(t["tag"])
+	if main.twin3d != null and main.twin3d.checks_gauge(str(t["id"])):
+		_title.text = tr("%s: type what the gauge in the plant reads") % _title.text
 	_edit.text = ""
 	_show_log()
 	_panel.visible = true
@@ -627,11 +638,13 @@ func _on_submit(text: String) -> void:
 		return
 	var t := text.strip_edges().replace(",", ".")
 	if not t.is_valid_float():
-		_title.text = "%s: type a number" % reading["tag"]
+		_title.text = tr("%s: type a number") % reading["tag"]
 		return
 	var value := t.to_float()
 	round_log.append({"time": Time.get_time_string_from_system().substr(0, 5), "tag": reading["tag"], "value": value, "units": reading["units"]})
 	var m := {"type": "field.read", "gauge": reading["id"], "value": value}
+	if main.twin3d != null:
+		main.twin3d.field_read(str(reading["id"]), value)
 	sent.append(m)
 	if main.link != null:
 		main.link.send(m)
