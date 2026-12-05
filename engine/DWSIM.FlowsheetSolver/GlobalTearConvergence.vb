@@ -1,5 +1,6 @@
-Imports DWSIM.Interfaces
+﻿Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Converges the tear streams of every recycle set to one flowsheet-level method - Global Broyden, Global
@@ -55,7 +56,7 @@ Public Class GlobalTearConvergence
 
     Public Sub New(method As AccelMethod)
         If method <> AccelMethod.GlobalBroyden AndAlso method <> AccelMethod.GlobalAnderson AndAlso method <> AccelMethod.Automatic Then
-            Throw New ArgumentException("not a flowsheet-level method: " & method.ToString())
+            Throw New ArgumentException(L10n.T("not a flowsheet-level method: {0}", method.ToString()))
         End If
         m_method = method
         m_phase = If(method = AccelMethod.Automatic, AccelMethod.GlobalAnderson, method)
@@ -135,6 +136,13 @@ Public Class GlobalTearConvergence
                     _SwitchedAtStep = m_steps
                     m_restart = True
                     m_broydenSteps = 0
+                    ' Broyden starts over from the starting state, and the recycles' iteration counts start over with
+                    ' it: counted on from Anderson's passes, a flowsheet that Global Broyden alone solves in 35-40 passes
+                    ' would reach the default limit of 50 under Automatic
+                    For Each rec In mine
+                        Dim counter = rec.GetType().GetProperty("IterationCount")
+                        If counter IsNot Nothing AndAlso counter.CanWrite Then counter.SetValue(rec, 0)
+                    Next
                     For i As Integer = 0 To n - 1
                         For j As Integer = 0 To n - 1
                             m_hess(i, j) = If(i = j, 1.0, 0.0)

@@ -5,6 +5,9 @@ English, and the English text is the key of each entry, so that a translator see
 translate and the code doesn't need a name for every text. The catalogs of the DWSIM 3D window
 are here too (the `viewer3d` domain), so that the same merge, check and glossary cover them.
 
+If you write code for DWSIM or for an extension, the short list of rules for the texts is in the
+section "Texts and translations" of `CONTRIBUTING.md`, at the root of the repository.
+
 ## Layout
 
 ```
@@ -42,7 +45,12 @@ The library is `engine/DWSIM.Localization`, and its entry point is the `L10n` cl
   interface, such as a report that the user wants in English.
 
 The host sets the language once at start, with `L10n.SetLanguage(Settings.UILanguage)`, so a
-change of language takes effect when DWSIM restarts. If the language is pt-BR, the translator looks
+change of language takes effect when DWSIM restarts. Until the user chooses a language in the
+settings, `Settings.UILanguageFollowsSystem` is true, and the host first sets `Settings.UILanguage`
+to `L10n.SystemLanguage()`: the display language of the system when a catalog serves it (pt-PT
+reads pt-BR, es-MX reads es), and English otherwise. The settings file keeps the choice in
+`[Localization] FollowSystemLanguage`; a file that an older version wrote follows the system when
+its language is English. If the language is pt-BR, the translator looks
 in the pt-BR catalogs first, then in the pt catalogs, and gives back the English text when neither
 has it. Fuzzy and empty entries count as missing.
 
@@ -151,11 +159,16 @@ and `templates/*.pot` to `locales/templates/`, where the pseudo-language reads t
 
 ### Machine translations
 
-The first catalogs of Spanish (`es`), German (`de`) and Simplified Chinese (`zh-CN`) were written
-by a language model with the glossary of each language, and they carry the header
+The first catalogs of Spanish (`es`), German (`de`), Simplified Chinese (`zh-CN`), Russian (`ru`),
+French (`fr`) and Indonesian (`id`) were written by a language model with the glossary of each
+language, and they carry the header
 `X-Translation-Review: machine`. While a catalog of a language has that header, the language lists
 of DWSIM show the language with the notice "machine translation" (`L10n.IsMachineTranslation`).
-Their entries aren't fuzzy, so DWSIM uses them. When a reviewer has gone through the catalogs of a
+Their entries aren't fuzzy, so DWSIM uses them. The Traditional Chinese (Taiwan) catalogs
+(`zh-TW`) and their glossary were converted from the `zh-CN` ones with OpenCC (`s2twp`, which also
+uses the terms of Taiwan, such as 軟體 and 檔案), and the quotes became 「」; they carry the same
+header. A Chinese catalog serves only the systems of its own script, so a system in zh-HK starts in
+`zh-TW`, and a system in zh-SG starts in `zh-CN`. When a reviewer has gone through the catalogs of a
 language, the header changes to `X-Translation-Review: reviewed` in all of them, and the notice
 goes away.
 
@@ -164,7 +177,7 @@ goes away.
 Corrections and new languages are welcome as pull requests on GitHub:
 
 1. Fork the repository and run `extract` and `merge` (`merge --language <code>` for a new
-   language, with the code of .NET: `fr`, `it`, `ja`, `zh-CN`).
+   language, with the code of .NET: `it`, `ja`, `ko`, `tr`).
 2. Translate or correct `locales/<language>/*.po` as above. For a new language, start
    `glossary.<language>.tsv` from another glossary. When you have reviewed every entry of a machine
    translation, change its header to `X-Translation-Review: reviewed`.
