@@ -2,22 +2,30 @@
 
 DWSIM keeps its translations in gettext catalogs (`.po` files). The code writes its texts in
 English, and the English text is the key of each entry, so that a translator sees what to
-translate and the code doesn't need a name for every text. The DWSIM 3D window uses the same
-format in `ui/DWSIM.Viewer3D/locales`.
+translate and the code doesn't need a name for every text. The catalogs of the DWSIM 3D window
+are here too (the `viewer3d` domain), so that the same merge, check and glossary cover them.
 
 ## Layout
 
 ```
 locales/
   l10n.json                 the domains: which sources feed which catalog
-  glossary.pt-BR.tsv        the agreed translation of the technical terms
+  glossary.<language>.tsv   the agreed translation of the technical terms
   templates/<domain>.pot    the texts of the sources, written by the tool
   <language>/<domain>.po    the translations of one language (pt-BR, es, de...)
 ```
 
 The domains of the core are `engine` (the strings that the engine reads by key: log messages,
-object and property names) and `avalonia` (the cross-platform interface). The classic edition and
-the extensions have their own `l10n.json` and their own domains.
+object and property names), `avalonia` (the cross-platform interface), `reports` (the report
+generator, whose documents have their own language), `extensions` (the CAD tools and the assistant
+in `extensions/`) and `viewer3d` (the 3D window). The classic edition and the Plus extensions have
+their own `l10n.json` and their own domains.
+
+The 3D window is a Godot program, so the tool can't read its scripts: `templateTool` in
+`l10n.json` names the script that writes its template (`ui/DWSIM.Viewer3D/tools/make_pot.py`), and
+extract leaves that template alone, while merge and check work on it as on the others. DWSIM itself
+doesn't load `viewer3d.po` (`L10n.OtherPrograms`), because its translations would take the place of
+DWSIM's own. DWSIM passes the folder of the catalogs to the window with `--locales=<folder>`.
 
 ## How the code uses the catalogs
 
@@ -72,6 +80,7 @@ repository:
 dotnet run --project tools/DWSIM.L10n -- extract
 dotnet run --project tools/DWSIM.L10n -- merge
 dotnet run --project tools/DWSIM.L10n -- check --verbose
+dotnet run --project tools/DWSIM.L10n -- extract --check
 ```
 
 - **extract:** Reads the sources of each domain and writes `templates/<domain>.pot`. It takes the
@@ -81,10 +90,27 @@ dotnet run --project tools/DWSIM.L10n -- check --verbose
   files and the entries of the English `.resx` files. A call may also name `listArgs`, the
   arguments that hold lists of options (`new List<string> { "Molar", "Mass" }`), and a domain may
   name `literalFiles`, the files whose every literal is a text (the options of the drop-downs, and
-  the names that the windows show but the engine keeps). It leaves out the texts that the code
+  the names that the windows show but the engine keeps). The configuration may also list
+  `textMembers`, the names of properties whose getter returns a text (`DisplayText => "..."` in C#,
+  or `Return "..."` in a VB `Property Description As String`), and the extractor then takes the
+  literal that the getter returns. It leaves out the texts that the code
   builds at run time (`$"..."` and concatenations), and it reports how many it left out. With
   `--verbose`, it lists each of them with its file and line, so that the code can pass the text
-  to `L10n.T("... {0}", value)` instead.
+  to `L10n.T("... {0}", value)` instead. With `--check`, it writes nothing: it compares the texts
+  of the sources with each template, lists the texts that a template lacks or still keeps after
+  the sources dropped them, and exits with 1 when it finds one. The order of the entries and their
+  references don't count, so the answer is the same on every system. The `translations` workflow
+  of the repository runs it, with `check`, on every push and pull request that touches the sources
+  or the catalogs.
+
+  The extractor joins the literals that `&` or `+` chain across lines, which is how the WinForms
+  designer writes a long text. If a literal is the argument of a call that `lookups` lists
+  (`GetString("key")`), it is a key and not a text built at run time, so the report doesn't count
+  it. A domain may name `formResx`, the globs of the `.resx` files of WinForms forms. For each
+  localizable form, the extractor takes the English texts of `Form.en.resx` over those of the
+  neutral `Form.resx`. It keeps only the entries of the controls that the form's designer file
+  still has, and it leaves out the values that are only a control's name (`Label1`). If a source
+  file isn't valid UTF-8, the extractor reads it as Latin-1, as old VB files are.
 - **merge:** Brings each `<language>/<domain>.po` up to date with the templates. The translations
   stay, and a new text comes in empty. When the English text of a keyed entry changes, the old
   translation stays for review and the entry becomes fuzzy. If a translated text left the
@@ -108,7 +134,8 @@ may list templates of other catalogs under `skipTemplates`, so that it leaves ou
 those catalogs already carry: the classic interface of DWSIM_Private reads most of its keys from
 the engine catalog and keeps only the rest in its `classic` domain.
 
-The apps copy `<language>/*.po` to `locales/<language>/` next to the executable when they build.
+The apps copy `<language>/*.po` to `locales/<language>/` next to the executable when they build,
+and `templates/*.pot` to `locales/templates/`, where the pseudo-language reads them.
 
 ## Translating
 
@@ -121,3 +148,29 @@ The apps copy `<language>/*.po` to `locales/<language>/` next to the executable 
 4. Use the words of `glossary.<language>.tsv`. If a term is missing there, add it.
 5. Run `check --verbose`, then copy the `.po` files to `%APPDATA%/DWSIM/locales/<language>` and
    start DWSIM in that language to see them in place.
+
+### Machine translations
+
+The first catalogs of Spanish (`es`), German (`de`) and Simplified Chinese (`zh-CN`) were written
+by a language model with the glossary of each language, and they carry the header
+`X-Translation-Review: machine`. While a catalog of a language has that header, the language lists
+of DWSIM show the language with the notice "machine translation" (`L10n.IsMachineTranslation`).
+Their entries aren't fuzzy, so DWSIM uses them. When a reviewer has gone through the catalogs of a
+language, the header changes to `X-Translation-Review: reviewed` in all of them, and the notice
+goes away.
+
+### Contributing a translation
+
+Corrections and new languages are welcome as pull requests on GitHub:
+
+1. Fork the repository and run `extract` and `merge` (`merge --language <code>` for a new
+   language, with the code of .NET: `fr`, `it`, `ja`, `zh-CN`).
+2. Translate or correct `locales/<language>/*.po` as above. For a new language, start
+   `glossary.<language>.tsv` from another glossary. When you have reviewed every entry of a machine
+   translation, change its header to `X-Translation-Review: reviewed`.
+3. Run `check --verbose` and fix what it reports, then open the pull request. Keep a pull request
+   to one language, so that a reviewer of that language can read it.
+
+The catalogs of the classic interface and of the Plus extensions (`classic.po`, `plus.po`) live in
+a private repository. If you find a wrong text there, open an issue with the English text, the
+current translation and the correction.

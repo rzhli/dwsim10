@@ -327,6 +327,37 @@ msgstr[1] ""{0} arquivos""
         }
 
         [Test]
+        public void TheCatalogsOfOtherProgramsStayOut()
+        {
+            // the 3D window has its own translation of a text that DWSIM translates too, and a
+            // language that only the 3D window has
+            Write("app/pt-BR/viewer3d.po", "msgid \"Pressure\"\nmsgstr \"Pressão (3D)\"\n\nmsgid \"Walk\"\nmsgstr \"Caminhar\"\n");
+            Write("app/fr/viewer3d.po", "msgid \"Walk\"\nmsgstr \"Marcher\"\n");
+            L10n.SetFolders(new[] { Path.Combine(_root, "app"), _user });
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.T("Pressure"), Is.EqualTo("Pressão"));
+            Assert.That(L10n.T("Walk"), Is.EqualTo("Walk"));
+            Assert.That(L10n.AvailableLanguages(), Is.EqualTo(new[] { "en", "pt", "pt-BR" }));
+        }
+
+        [Test]
+        public void AMachineTranslationIsNamedWithANotice()
+        {
+            // the German catalog says that a language model wrote it; the Brazilian one doesn't
+            Write("app/de/engine.po", "msgid \"\"\nmsgstr \"\"\n\"Language: de\\n\"\n\"X-Translation-Review: machine\\n\"\n\nmsgid \"Pressure\"\nmsgstr \"Druck\"\n");
+            Write("app/pt-BR/zz.po", "msgid \"machine translation\"\nmsgstr \"tradução automática\"\n");
+            L10n.SetFolders(new[] { Path.Combine(_root, "app") });
+            Assert.That(L10n.IsMachineTranslation("de"), Is.True);
+            Assert.That(L10n.IsMachineTranslation("pt-BR"), Is.False);
+            Assert.That(L10n.IsMachineTranslation("en"), Is.False);
+            // the machine translation is still used: it isn't fuzzy
+            Assert.That(L10n.For("de").T("Pressure"), Is.EqualTo("Druck"));
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.LanguageName("de"), Is.EqualTo("Deutsch (tradução automática)"));
+            Assert.That(L10n.LanguageName("pt-BR"), Is.EqualTo("Português (Brasil)"));
+        }
+
+        [Test]
         public void NormalizesLanguageCodes()
         {
             Assert.That(L10n.Normalize("pt_br"), Is.EqualTo("pt-BR"));

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: DWSIM 3D\n"
-"Language: pt_BR\n"
+"Language: pt-BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -376,10 +376,6 @@ msgstr "Diâmetro"
 #: scripts/cloud_bridge.gd
 msgid "Length"
 msgstr "Comprimento"
-
-#: scripts/layout_editor.gd
-msgid "Width"
-msgstr "Largura"
 
 #: scripts/cloud_bridge.gd
 msgid "Orientation"
@@ -1884,6 +1880,10 @@ msgid "The connection to DWSIM closed. Check the computer, the port and the pass
 msgstr "A conexão com o DWSIM foi fechada. Verifique o computador, a porta e a senha, e se a estação de campo está rodando lá."
 
 #: scripts/main.gd
+msgid "Settings"
+msgstr "Configurações"
+
+#: scripts/main.gd
 msgid "DWSIM 3D Designer/Viewer"
 msgstr "DWSIM 3D Designer/Viewer"
 
@@ -1944,6 +1944,10 @@ msgid "Move the plant / zoom, when the selection stays put (Shift: turn and tilt
 msgstr "Mover a planta / zoom, quando a seleção fica parada (Shift: girar e inclinar, Ctrl+↑↓: subir e descer)"
 
 #: scripts/main.gd
+msgid "Drag the ground"
+msgstr "Arrastar o chão"
+
+#: scripts/main.gd
 msgid "Open the editor (Enter too)"
 msgstr "Abrir o editor (Enter também)"
 
@@ -1954,6 +1958,10 @@ msgstr "Perguntar ao Assistente do DWSIM sobre a seleção (ou a planta)"
 #: scripts/main.gd
 msgid "Chat with the DWSIM Assistant in this window"
 msgstr "Conversar com o Assistente do DWSIM nesta janela"
+
+#: scripts/main.gd
+msgid "Double click"
+msgstr "Duplo clique"
 
 #: scripts/main.gd
 msgid "Edit mode (F3)"
@@ -1986,6 +1994,14 @@ msgstr "Subir / descer 0,5 m"
 #: scripts/main.gd
 msgid "Undo / redo"
 msgstr "Desfazer / refazer"
+
+#: scripts/main.gd
+msgid "Drag"
+msgstr "Arrastar"
+
+#: scripts/main.gd
+msgid "Arrows"
+msgstr "Setas"
 
 #: scripts/main.gd
 msgid "Modes"
@@ -3218,22 +3234,6 @@ msgstr "falhou"
 msgid "closed"
 msgstr "fechada"
 
-#: scripts/main.gd
-msgid "Arrows"
-msgstr "Setas"
-
-#: scripts/main.gd
-msgid "Double click"
-msgstr "Duplo clique"
-
-#: scripts/main.gd
-msgid "Drag"
-msgstr "Arrastar"
-
-#: scripts/main.gd
-msgid "Drag the ground"
-msgstr "Arrastar o chão"
-
-#: scripts/main.gd
-msgid "Settings"
-msgstr "Configurações"
+#: scripts/layout_editor.gd
+msgid "Width"
+msgstr "Largura"

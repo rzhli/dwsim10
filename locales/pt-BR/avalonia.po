@@ -1073,6 +1073,10 @@ msgstr ""
 "\n"
 "- Verifique a(s) corrente(s) de entrada"
 
+#: engine/DWSIM.Localization/L10n.cs
+msgid "machine translation"
+msgstr "tradução automática"
+
 #: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "About DWSIM"
 msgstr "Sobre o DWSIM"
@@ -5476,7 +5480,7 @@ msgstr "C_omparação de Pacotes de Propriedades..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Flowsheet _Analysis"
-msgstr "_Análise do Fluxograma"
+msgstr "A_nálise"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "_Sensitivity Analysis..."
@@ -5600,7 +5604,7 @@ msgstr "_Redefinir Zoom"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "_Help"
-msgstr "_Ajuda"
+msgstr "A_juda"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Help for the _Selection"
@@ -6188,8 +6192,8 @@ msgstr "Não foi possível abrir '{0}': {1}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format
-msgid "{0}(libwebkit2gtk-4.0-37), which is not installed."
-msgstr "{0}(libwebkit2gtk-4.0-37), que não está instalado."
+msgid "'{0}' opens in your web browser: the panel needs WebKitGTK 4.0 (libwebkit2gtk-4.0-37), which is not installed."
+msgstr "'{0}' abre no navegador: o painel precisa do WebKitGTK 4.0 (libwebkit2gtk-4.0-37), que não está instalado."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format

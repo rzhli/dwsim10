@@ -56,6 +56,11 @@ namespace DWSIM.Tools.L10n
         private readonly List<(CallSpec spec, Regex regex)> _calls;
         private readonly Regex _csAssign;
         private readonly Regex _vbAssign;
+        private readonly Regex _lookup;
+        private readonly Regex _csMember;
+        private readonly Regex _vbMember;
+        private static readonly Regex VbReturn = new Regex(@"\bReturn[ \t]+", RegexOptions.Compiled);
+        private static readonly Regex VbEndProperty = new Regex(@"\bEnd[ \t]+Property\b", RegexOptions.Compiled);
         private static readonly Regex Localize = new Regex(@"^\s*\.\s*Localize\s*\(\s*\)", RegexOptions.Compiled);
         private static readonly Regex Letter = new Regex(@"\p{L}", RegexOptions.Compiled);
         private static readonly Regex TranslatorNote = new Regex(@"(?://|')\s*L10n:\s*(.+?)\s*$", RegexOptions.Compiled);
@@ -72,6 +77,8 @@ namespace DWSIM.Tools.L10n
         {
             _config = config;
             _calls = config.Calls.Select(c => (c, CallRegex(c.Name))).ToList();
+            if (config.Lookups.Count > 0)
+                _lookup = new Regex(@"^(?:[\w()]+\s*\.\s*)*(?:" + string.Join("|", config.Lookups.Select(Regex.Escape)) + @")\s*\(", RegexOptions.Compiled);
             if (config.Properties.Count > 0)
             {
                 var names = string.Join("|", config.Properties.Select(Regex.Escape));
@@ -79,6 +86,15 @@ namespace DWSIM.Tools.L10n
                 _csAssign = new Regex(@"(?<![\w])(?:" + names + @")\s*=(?![=>])\s*", RegexOptions.Compiled);
                 // VB: only at the start of a statement, because "=" is also the comparison of VB
                 _vbAssign = new Regex(@"(?:^|:)[ \t]*(?:[\w()]*\.)*(?:" + names + @")[ \t]*=[ \t]*", RegexOptions.Compiled | RegexOptions.Multiline);
+            }
+            if (config.TextMembers.Count > 0)
+            {
+                var names = string.Join("|", config.TextMembers.Select(Regex.Escape));
+                // C#: "DisplayText => ", "DisplayText { get { return ", "DisplayText { get; } = ",
+                // "DisplayText { get => "
+                _csMember = new Regex(@"(?<![\w.])(?:" + names + @")\s*(?:=>|\{\s*get\s*(?:=>|\{\s*return\b)|\{\s*get\s*;\s*(?:(?:private\s+|protected\s+|internal\s+)?set\s*;\s*)?\}\s*=)\s*", RegexOptions.Compiled);
+                // VB: the declaration; the scan takes the first Return of its getter
+                _vbMember = new Regex(@"\bProperty[ \t]+(?:" + names + @")\b(?:\(\))?[ \t]+As[ \t]+String\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
             }
         }
 
@@ -125,12 +141,68 @@ namespace DWSIM.Tools.L10n
             var lineStarts = LineStarts(text);
             var used = new HashSet<int>();
 
+            int After(int pos, bool acrossLines)
+            {
+                // the next character that isn't a blank; VB goes to the next line only after a
+                // " _" continuation, or after an operator (acrossLines)
+                while (pos < masked.Length)
+                {
+                    var c = masked[pos];
+                    if (c == '\n' && vb && !acrossLines) return pos;
+                    if (vb && c == '_' && (pos + 1 >= masked.Length || char.IsWhiteSpace(masked[pos + 1])) && (pos == 0 || char.IsWhiteSpace(masked[pos - 1])))
+                    {
+                        pos++;
+                        while (pos < masked.Length && masked[pos] != '\n') pos++;
+                        if (pos < masked.Length) pos++;
+                        continue;
+                    }
+                    if (!char.IsWhiteSpace(c)) return pos;
+                    pos++;
+                }
+                return pos;
+            }
+
+            Literal Chain(Literal lit)
+            {
+                // "A" & "B" or "A" + "B": the Designer splits a long text into literals joined
+                // like this, and the form shows them as one text
+                Literal last = lit;
+                StringBuilder sb = null;
+                var extractable = lit.Extractable;
+                while (true)
+                {
+                    var op = After(last.End, false);
+                    if (op >= masked.Length || (masked[op] != '&' && masked[op] != '+')) break;
+                    if (op + 1 < masked.Length && masked[op + 1] == '=') break;
+                    var next = After(op + 1, true);
+                    if (!byStart.TryGetValue(next, out var n)) break;
+                    if (sb == null) sb = new StringBuilder(lit.Value);
+                    sb.Append(n.Value);
+                    extractable &= n.Extractable;
+                    used.Add(n.Start);
+                    last = n;
+                }
+                if (sb == null) return lit;
+                return new Literal { Start = lit.Start, End = last.End, Value = sb.ToString(), Extractable = extractable };
+            }
+
             Literal LiteralAt(int from, int to)
             {
-                // the span [from, to) holds exactly one literal and blanks around it
+                // the span [from, to) holds exactly one literal, or literals joined by & or +,
+                // and blanks around it
                 while (from < to && char.IsWhiteSpace(masked[from])) from++;
                 while (to > from && char.IsWhiteSpace(masked[to - 1])) to--;
-                return byStart.TryGetValue(from, out var lit) && lit.End == to ? lit : null;
+                if (!byStart.TryGetValue(from, out var lit)) return null;
+                if (lit.End == to) return lit;
+                var chain = Chain(lit);
+                return chain.End == to ? chain : null;
+            }
+
+            bool IsLookup(int from, int to)
+            {
+                if (_lookup == null) return false;
+                var span = masked.Substring(from, to - from).Trim();
+                return _lookup.IsMatch(span) && span.EndsWith(")", StringComparison.Ordinal);
             }
 
             void Skip(int at)
@@ -182,7 +254,7 @@ namespace DWSIM.Tools.L10n
                             if (i >= args.Count) continue;
                             var lit = Arg(i);
                             if (lit != null && lit.Extractable) Add(lit, null, lit.Value, null);
-                            else if (HasLiteral(literals, args[i].start, args[i].end)) Skip(args[i].start);
+                            else if (HasLiteral(literals, args[i].start, args[i].end) && !IsLookup(args[i].start, args[i].end)) Skip(args[i].start);
                         }
                     }
                     foreach (var i in spec.ListArgs)
@@ -202,11 +274,43 @@ namespace DWSIM.Tools.L10n
                 {
                     var at = m.Index + m.Length;
                     if (!byStart.TryGetValue(at, out var lit)) continue;
+                    if (used.Contains(lit.Start)) continue;
+                    lit = Chain(lit);
                     var next = NextNonBlank(masked, lit.End, vb);
                     var ends = vb ? next == '\0' || next == '\n' || next == ',' || next == ')' || next == '}'
                                   : next == ';' || next == ',' || next == '}' || next == ')' || next == ']';
                     if (lit.Extractable && ends) Add(lit, null, lit.Value, null);
                     else if (!used.Contains(lit.Start)) Skip(lit.Start);
+                }
+            }
+
+            // members that return a text: DisplayText => "..."
+            if (!vb && _csMember != null)
+            {
+                foreach (Match m in _csMember.Matches(masked))
+                {
+                    var at = m.Index + m.Length;
+                    if (!byStart.TryGetValue(at, out var lit) || used.Contains(lit.Start)) continue;
+                    lit = Chain(lit);
+                    var next = NextNonBlank(masked, lit.End, false);
+                    if (lit.Extractable && (next == ';' || next == '}')) Add(lit, null, lit.Value, null);
+                    else Skip(lit.Start);
+                }
+            }
+            if (vb && _vbMember != null)
+            {
+                foreach (Match m in _vbMember.Matches(masked))
+                {
+                    var end = VbEndProperty.Match(masked, m.Index + m.Length);
+                    var limit = end.Success ? end.Index : masked.Length;
+                    var ret = VbReturn.Match(masked, m.Index + m.Length);
+                    if (!ret.Success || ret.Index >= limit) continue;
+                    var at = ret.Index + ret.Length;
+                    if (!byStart.TryGetValue(at, out var lit) || used.Contains(lit.Start)) continue;
+                    lit = Chain(lit);
+                    var next = NextNonBlank(masked, lit.End, true);
+                    if (lit.Extractable && (next == '\0' || next == '\n')) Add(lit, null, lit.Value, null);
+                    else Skip(lit.Start);
                 }
             }
 
@@ -614,6 +718,88 @@ namespace DWSIM.Tools.L10n
         // ------------------------------------------------------------------------------------
         // resx
         // ------------------------------------------------------------------------------------
+
+        private static readonly Regex FormTextName = new Regex(@"^(\$this|\w+)\.(Text|ToolTipText|HeaderText|ToolTip\d*|TabText|Caption|Title)$", RegexOptions.Compiled);
+        private static readonly Regex DesignerName = new Regex(@"^[A-Za-z]+\d+$", RegexOptions.Compiled);
+        private static HashSet<string> _cultures;
+
+        /// <summary>True when a .resx file name ends with a culture, such as Form1.en.resx.</summary>
+        public static bool IsCultureResx(string path)
+        {
+            var parts = Path.GetFileNameWithoutExtension(path).Split('.');
+            if (parts.Length < 2) return false;
+            if (_cultures == null)
+                _cultures = new HashSet<string>(System.Globalization.CultureInfo.GetCultures(System.Globalization.CultureTypes.AllCultures)
+                    .Select(c => c.Name).Where(n => n.Length > 0), StringComparer.OrdinalIgnoreCase);
+            return _cultures.Contains(parts[parts.Length - 1]);
+        }
+
+        /// <summary>
+        /// The texts a WinForms form shows in English: the control texts of its neutral .resx, with
+        /// the entries of the English .resx beside it (Form1.en.resx) in their place. A form that
+        /// isn't localizable keeps its texts in the Designer code, so its .resx gives none.
+        /// </summary>
+        public static List<FoundText> ScanFormResx(string neutralPath)
+        {
+            var found = new List<FoundText>();
+            if (IsCultureResx(neutralPath)) return found;
+            var english = Path.Combine(Path.GetDirectoryName(neutralPath) ?? ".", Path.GetFileNameWithoutExtension(neutralPath) + ".en.resx");
+            var texts = FormTexts(neutralPath, out var localizable);
+            if (File.Exists(english))
+                foreach (var kv in FormTexts(english, out _)) texts[kv.Key] = kv.Value;
+            else if (!localizable) return found;
+            // the neutral file keeps the entries of controls that were renamed or removed: only
+            // the ones the Designer code reads are texts of the form
+            var designer = DesignerCode(neutralPath);
+            foreach (var kv in texts.OrderBy(k => k.Value.line))
+            {
+                var value = kv.Value.text;
+                var control = kv.Key.Substring(0, kv.Key.IndexOf('.'));
+                if (designer != null && control != "$this")
+                {
+                    var read = kv.Key.Contains(".ToolTip") && !kv.Key.EndsWith(".ToolTipText", StringComparison.Ordinal)
+                        ? designer.Contains("\"" + kv.Key + "\"")
+                        : designer.Contains("\"" + control + "\"");
+                    if (!read) continue;
+                }
+                // the name the Designer gave the control ("Label6", "ToolStrip1") isn't a text
+                if (value == control || DesignerName.IsMatch(value)) continue;
+                if (!Letter.IsMatch(value)) continue;
+                found.Add(new FoundText { Id = value, Line = kv.Value.line });
+            }
+            return found;
+        }
+
+        /// <summary>The code of the Designer file beside a form's .resx, or null when it doesn't have one.</summary>
+        private static string DesignerCode(string resxPath)
+        {
+            var dir = Path.GetDirectoryName(resxPath) ?? ".";
+            var stem = Path.GetFileNameWithoutExtension(resxPath);
+            foreach (var ext in new[] { ".Designer.vb", ".Designer.cs" })
+            {
+                var match = Directory.EnumerateFiles(dir, stem + ".*")
+                    .FirstOrDefault(f => string.Equals(Path.GetFileName(f), stem + ext, StringComparison.OrdinalIgnoreCase));
+                if (match != null) return File.ReadAllText(match);
+            }
+            return null;
+        }
+
+        private static Dictionary<string, (string text, int line)> FormTexts(string path, out bool localizable)
+        {
+            var texts = new Dictionary<string, (string, int)>(StringComparer.Ordinal);
+            localizable = false;
+            var doc = XDocument.Load(path, LoadOptions.SetLineInfo);
+            foreach (var data in doc.Root?.Elements("data") ?? Enumerable.Empty<XElement>())
+            {
+                var name = (string)data.Attribute("name") ?? "";
+                if (name == "$this.Localizable") localizable = true;
+                if (data.Attribute("type") != null || data.Attribute("mimetype") != null) continue;
+                if (!FormTextName.IsMatch(name)) continue;
+                var value = ((string)data.Element("value") ?? "").Replace("\r\n", "\n");
+                if (value.Length > 0) texts[name] = (value, ((IXmlLineInfo)data).LineNumber);
+            }
+            return texts;
+        }
 
         /// <summary>The string entries of a .resx file: the name becomes the context.</summary>
         public static List<FoundText> ScanResx(string path)

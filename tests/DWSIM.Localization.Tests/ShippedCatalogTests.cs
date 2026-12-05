@@ -93,6 +93,55 @@ namespace DWSIM.Localization.Tests
         }
 
         [Test]
+        public void ExtractLeavesATemplateThatAnotherScriptWrites()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "l10n-tool-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(dir, "locales", "templates"));
+            try
+            {
+                var pot = "msgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: DWSIM 3D\\n\"\n\nmsgid \"Walk\"\nmsgstr \"\"\n";
+                File.WriteAllText(Path.Combine(dir, "locales", "templates", "viewer3d.pot"), pot);
+                File.WriteAllText(Path.Combine(dir, "l10n.json"),
+                    "{ \"root\": \".\", \"locales\": \"locales\", \"domains\": [ { \"name\": \"viewer3d\", \"templateTool\": \"make_pot.py\" } ] }");
+                var config = Config.Load(Path.Combine(dir, "l10n.json"));
+                var output = new StringWriter();
+                Assert.That(Commands.Extract(config, new List<string>(), output), Is.EqualTo(0));
+                Assert.That(output.ToString(), Does.Contain("make_pot.py"));
+                Assert.That(File.ReadAllText(config.TemplatePath("viewer3d")), Is.EqualTo(pot));
+
+                Assert.That(Commands.Merge(config, new List<string>(), new List<string> { "pt-BR" }, TextWriter.Null), Is.EqualTo(0));
+                Assert.That(PoFile.Load(config.CatalogPath("pt-BR", "viewer3d")).Entries.Select(e => e.Id), Does.Contain("Walk"));
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        [Test]
+        public void ExtractCheckFindsAnOutdatedTemplate()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "l10n-check-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(dir, "src"));
+            try
+            {
+                File.WriteAllText(Path.Combine(dir, "src", "A.cs"), "class A { string a = L10n.T(\"Pressure\"); string b = L10n.T(\"Walk\"); }");
+                File.WriteAllText(Path.Combine(dir, "l10n.json"),
+                    "{ \"root\": \".\", \"locales\": \"locales\", \"calls\": [ { \"name\": \"L10n.T\" } ], \"domains\": [ { \"name\": \"app\", \"sources\": [ \"src/*.cs\" ] } ] }");
+                var config = Config.Load(Path.Combine(dir, "l10n.json"));
+                Assert.That(Commands.Extract(config, new List<string>(), TextWriter.Null), Is.EqualTo(0));
+                Assert.That(Commands.Extract(config, new List<string>(), TextWriter.Null, false, true), Is.EqualTo(0));
+
+                // a new text in the sources, and one that left them
+                File.WriteAllText(Path.Combine(dir, "src", "A.cs"), "class A { string a = L10n.T(\"Pressure\"); string c = L10n.T(\"Run\"); }");
+                var output = new StringWriter();
+                Assert.That(Commands.Extract(config, new List<string>(), output, false, true), Is.EqualTo(1));
+                Assert.That(output.ToString(), Does.Contain("not in the template: \"Run\""));
+                Assert.That(output.ToString(), Does.Contain("no longer in the sources: \"Walk\""));
+                // the check doesn't write the template
+                Assert.That(PoFile.Load(config.TemplatePath("app")).Entries.Select(e => e.Id), Does.Contain("Walk"));
+            }
+            finally { Directory.Delete(dir, true); }
+        }
+
+        [Test]
         public void SeedAndSkipTemplates()
         {
             var dir = Path.Combine(Path.GetTempPath(), "l10n-seed-" + Guid.NewGuid().ToString("N"));

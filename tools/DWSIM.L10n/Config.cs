@@ -18,6 +18,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 
 namespace DWSIM.Tools.L10n
@@ -71,8 +72,30 @@ namespace DWSIM.Tools.L10n
         /// </summary>
         public List<string> LiteralFiles { get; set; } = new List<string>();
 
+        /// <summary>
+        /// The members whose declaration returns a text in this domain only, beside the ones of
+        /// the whole file (see Config.TextMembers): the report sections name themselves with a
+        /// DisplayName, a member that other domains use for data.
+        /// </summary>
+        public List<string> TextMembers { get; set; } = new List<string>();
+
+        /// <summary>
+        /// The script, relative to the root, that writes the template of a domain whose texts this
+        /// tool can't read (the GDScript of the 3D window). When it is set, extract leaves the
+        /// template alone, and merge and check work on it as on any other.
+        /// </summary>
+        public string TemplateTool { get; set; } = "";
+
         /// <summary>The English .resx files whose entries the code reads by key.</summary>
         public List<ResxSource> Resx { get; set; } = new List<ResxSource>();
+
+        /// <summary>
+        /// The globs, relative to the root, of the .resx files of WinForms forms and controls. The
+        /// tool reads the neutral file of each form and the English one beside it (Form1.en.resx),
+        /// whose entries win, and takes the texts of the controls (Text, ToolTipText, HeaderText,
+        /// the tooltips): the texts the form shows when the interface is in English.
+        /// </summary>
+        public List<string> FormResx { get; set; } = new List<string>();
 
         /// <summary>
         /// Templates of other catalogs, relative to the root, whose entries this domain leaves out:
@@ -84,6 +107,14 @@ namespace DWSIM.Tools.L10n
 
     public class Config
     {
+        /// <summary>A copy of the settings with more members whose declaration returns a text.</summary>
+        public Config WithTextMembers(IEnumerable<string> members)
+        {
+            var copy = (Config)MemberwiseClone();
+            copy.TextMembers = TextMembers.Concat(members).Distinct(StringComparer.Ordinal).ToList();
+            return copy;
+        }
+
         /// <summary>The folder the other paths start from, relative to the l10n.json file.</summary>
         public string Root { get; set; } = "..";
 
@@ -94,8 +125,22 @@ namespace DWSIM.Tools.L10n
 
         public List<CallSpec> Calls { get; set; } = new List<CallSpec>();
 
+        /// <summary>
+        /// The methods whose literal argument is the key of a text and not a text, such as
+        /// resources.GetString("Label1.Text"): when a text argument of a call is one of these, the
+        /// scan doesn't report it as a text built at run time.
+        /// </summary>
+        public List<string> Lookups { get; set; } = new List<string>();
+
         /// <summary>The properties whose assignment to a literal is a text ("Text", "Header").</summary>
         public List<string> Properties { get; set; } = new List<string>();
+
+        /// <summary>
+        /// The properties whose declaration returns a text: C# <c>DisplayText =&gt; "..."</c>,
+        /// <c>{ get { return "..."; } }</c> or <c>{ get; } = "..."</c>, and VB <c>Property DisplayText
+        /// As String</c> with <c>Return "..."</c> in its getter (the menu texts of the extensions).
+        /// </summary>
+        public List<string> TextMembers { get; set; } = new List<string>();
 
         /// <summary>The AXAML attributes that hold texts ("Text", "ToolTip.Tip").</summary>
         public List<string> XamlAttributes { get; set; } = new List<string>();
