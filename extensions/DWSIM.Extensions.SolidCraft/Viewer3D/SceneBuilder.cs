@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using Newtonsoft.Json.Linq;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D
@@ -103,7 +104,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     ["id"] = run.Name,
                     ["owner"] = run.Name == null && run.From == run.To && run.From != null && owners.TryGetValue(run.From, out var owner) ? owner : null,
                     ["tag"] = run.Tag,
-                    ["desc"] = "Line " + run.Tag + " (" + run.Size + ", " + (run.Phase ?? "").ToLowerInvariant() + "), " + run.From + " to " + run.To,
+                    ["desc"] = L10n.T("Line {0} ({1}, {2}), {3} to {4}", run.Tag, run.Size, (run.Phase ?? "").ToLowerInvariant(), run.From, run.To),
                     ["c"] = run.Color,
                     ["od"] = run.OuterDiameter,
                     ["ins"] = run.Insulation,
@@ -434,7 +435,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 {
                     ["id"] = Unique(ids, b.Id),
                     ["tag"] = SiteLayout.NameOf(b.Kind),
-                    ["desc"] = SiteLayout.NameOf(b.Kind) + " (site)",
+                    ["desc"] = L10n.T("{0} (site)", SiteLayout.NameOf(b.Kind)),
                     ["type"] = "Site",
                     ["site"] = b.Kind,
                     ["o"] = WebViewer.V(new Vec3(b.X, b.Y, b.Z)),
@@ -612,7 +613,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 {
                     ["id"] = Unique(ids, obj.Name),
                     ["tag"] = es.Tag,
-                    ["desc"] = "Energy stream" + (source != null ? " from " + source.Tag : "") + (sink != null ? " to " + sink.Tag : ""),
+                    ["desc"] = source != null && sink != null ? L10n.T("Energy stream from {0} to {1}", source.Tag, sink.Tag)
+                        : source != null ? L10n.T("Energy stream from {0}", source.Tag)
+                        : sink != null ? L10n.T("Energy stream to {0}", sink.Tag)
+                        : L10n.T("Energy stream"),
                     ["type"] = "EnergyStream",
                     ["o"] = WebViewer.V(origin),
                     ["rot"] = 0,

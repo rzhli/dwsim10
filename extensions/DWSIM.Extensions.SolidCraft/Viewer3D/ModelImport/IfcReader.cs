@@ -21,6 +21,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 {
@@ -207,7 +208,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             {
                 _model = new ImportedModel { SourcePath = _source, Format = "ifc", Up = UpAxis.Z, Units = ModelUnits.Meters };
                 Index();
-                if (_e.Count == 0) throw new InvalidDataException("The file is not an IFC file (it does not have a DATA section).");
+                if (_e.Count == 0) throw new InvalidDataException(L10n.T("The file is not an IFC file (it does not have a DATA section)."));
                 Units();
                 foreach (var e in _e.Values.Where(x => x.Type == "IFCSTYLEDITEM")) Style(e);
 
@@ -275,7 +276,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                     }
                     catch (Exception ex) when (!(ex is OutOfMemoryException))
                     {
-                        Warn("an element that could not be drawn (" + e.Type + ")");
+                        Warn("element", e.Type);
                     }
                     var k2 = 0;
                     foreach (var pair in byStyle)
@@ -303,16 +304,33 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                     }
                 }
                 foreach (var u in _unsupported.OrderByDescending(x => x.Value))
-                    _model.Warnings.Add(u.Value + " " + u.Key + " left out.");
-                if (_model.Parts.Count == 0) _model.Warnings.Add("The IFC file does not have any element with a body DWSIM can draw.");
+                    _model.Warnings.Add(LeftOut(u.Key, u.Value));
+                if (_model.Parts.Count == 0) _model.Warnings.Add(L10n.T("The IFC file does not have any element with a body DWSIM can draw."));
                 return _model;
             }
 
-            void Warn(string what)
+            /// <summary>Counts a thing left out: its kind (element, items, profiles or curves) and its IFC type.</summary>
+            void Warn(string kind, string type)
             {
+                var what = kind + "|" + type;
                 int n;
                 _unsupported.TryGetValue(what, out n);
                 _unsupported[what] = n + 1;
+            }
+
+            /// <summary>The warning for the things of one kind and type that were left out.</summary>
+            static string LeftOut(string what, int n)
+            {
+                var bar = what.IndexOf('|');
+                var kind = what.Substring(0, bar);
+                var type = what.Substring(bar + 1);
+                switch (kind)
+                {
+                    case "element": return L10n.N("{0} element that could not be drawn ({1}) was left out.", "{0} elements that could not be drawn ({1}) were left out.", n, n, type);
+                    case "items": return L10n.N("{0} {1} item left out.", "{0} {1} items left out.", n, n, type);
+                    case "profiles": return L10n.N("{0} {1} profile left out.", "{0} {1} profiles left out.", n, n, type);
+                    default: return L10n.N("{0} {1} curve left out.", "{0} {1} curves left out.", n, n, type);
+                }
             }
 
             // ---------------------------------------------------------------- the file
@@ -841,7 +859,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                 var mesh = Solid(item);
                 if (mesh == null)
                 {
-                    Warn(Char(item.Type.Substring(Math.Min(3, item.Type.Length))) + " items");
+                    Warn("items", Char(item.Type.Substring(Math.Min(3, item.Type.Length))));
                     return;
                 }
                 mesh.FaceOut();
@@ -1330,7 +1348,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                             break;
                         }
                     default:
-                        Warn(Char(e.Type.Substring(Math.Min(3, e.Type.Length))) + " profiles");
+                        Warn("profiles", Char(e.Type.Substring(Math.Min(3, e.Type.Length))));
                         return list;
                 }
                 if (profile.Outer.Count < 3) return list;
@@ -1420,7 +1438,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                         pts.AddRange(AsList(At(a, 1)).Select(x => Point(Get(x))));
                         break;
                     default:
-                        Warn(Char(e.Type.Substring(Math.Min(3, e.Type.Length))) + " curves");
+                        Warn("curves", Char(e.Type.Substring(Math.Min(3, e.Type.Length))));
                         break;
                 }
                 return pts;

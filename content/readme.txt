@@ -105,7 +105,11 @@ Version 11.0.0
 - [NEW] FluentAPI and MCP server: Flowsheet.GenerateReport and the dwsim_report_options and dwsim_report_generate tools write the simulation report
 - [NEW] AI assistant in the DWSIM 3D window: the Ask button or Shift+Enter asks about the selected item, and F12 opens a chat panel that talks to the same assistant as DWSIM
 - [NEW] AI assistant: routes a pipe from directions in words, with an elbow at each new corner, lists its fittings and draws a picture of the route
-- [CHG] Recycle, Global Broyden: the tear vector now carries each compound's flow and is scaled, so the flowsheet's flow and composition converge too; flowsheets saved on Global Broyden converge in a different number of passes than before
+- [NEW] Interface languages: both interfaces, the Plus extensions, the reports, the AI assistant and DWSIM 3D in Portuguese (Brazil), Spanish, German, Simplified and Traditional Chinese, Russian, French and Indonesian (machine translations except Portuguese); DWSIM starts in the system language until the user picks one
+- [NEW] Recycle: Anderson, Global Anderson and Automatic acceleration methods, listed in the Recycle editors of both interfaces
+- [NEW] Recycle: a convergence log that reports the rate, the passes still needed and the noise floor of a loop, with an option to stop at the noise floor
+- [NEW] Rigorous columns: initial estimates predicted from earlier converged solutions (secant, nearest neighbour or both), solved again from the default estimates when a prediction fails
+- [CHG] Recycle, Global Broyden: the tear vector now carries each compound's flow and is scaled, so the flowsheet's flow and composition converge too; flowsheets saved on Global Broyden converge in a different number of passes than before; Broyden starts its matrix over when a step is more than 100 times longer than the residual
 - [CHG] Equilibrium Reactor: a new reactor starts with an internal loop tolerance of 1e-7 (it was 1e-3, which left the outlet up to a few 1e-3 mole fraction away from equilibrium at the same cost); files saved before keep their tolerances and their results
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
 - [CHG] Help and Tutorials site: the forum links point to the GitHub Discussions
@@ -120,12 +124,18 @@ Version 11.0.0
 - [CHG] Update 3D Plant Model Data: a line whose size the current flow changes keeps its drawn size, with the new size in its data and a message
 - [CHG] 3D plant model: the pipe rack uses standard steel sections (SHS columns, PFC beams), listed with their mass in the material take-off
 - [CHG] Drawings: the title block logo can be a PNG, JPEG or BMP picture
+- [CHG] CAD Tools: when SolidCraft or CADCraft is not installed, the window shows a link to the download page (getartcraft.com/apps), and the DXF and DWG imports and the messages about the missing program name the page too
 - [CHG] Chlorine: critical pressure 79.914 bar (IUPAC) and acentric factor 0.090, so Peng-Robinson gives its vapour pressure within 0.9 % from 240 to 380 K
 - [CHG] Evaporator Train: a Boiling point option takes the bubble point of the property package instead of the black liquor boiling point rise
 - [CHG] Calcium Oxide, Silicon Dioxide (Quartz) and Iron(III) Oxide (Hematite): heat capacities fitted to the Robie and Hemingway tables up to 1800 K
 - [CHG] Lime Kiln: burns limestone and dolomite as well as lime mud, with lime dust and the heat rate and CO2 per tonne of lime
 - [CHG] Life Cycle Assessment: the CO2 of a mined limestone or dolomite and of the cement raw meal counts as a process emission
 - [CHG] Sensitivity Analysis and Optimization: the results of the last run are saved in the simulation file
+- [CHG] Material stream editor (classic interface): the unit lists next to the temperature, pressure, flows, enthalpy and entropy explain in a tooltip that they set the unit of the number you typed, which DWSIM converts to the units of the flowsheet
+- [CHG] Object palette and simulation wizard: new Wastewater Treatment, Fertilizers and Inorganics, and Power and Utilities industries, and Alumina and Minerals is now Minerals and Cement
+- [CHG] AI-Assisted Convergence Enhancer: the extension was removed, and flashes and reactors converge with their own methods
+- [CHG] Naphtali-Sandholm columns and Gibbs reactor: the Newton solver reuses the evaluation at the accepted point and keeps the matrix for a few steps (Shamanskii steps)
+- [CHG] Fluent API guide: all sixteen examples run as printed in Python, C# and VB.NET
 - [FIX] SRK and the Peng-Robinson family: a fugacity coefficient that overflowed came back as infinity and failed the flash or the Gibbs reactor
 - [FIX] PT flash: a two-phase split that didn't add up to the feed was returned with a mass balance error; it is now solved again with three phases
 - [FIX] Conversion reactor: parallel reactions that asked for more of a compound than the feed had gave it a negative outlet flow
@@ -151,10 +161,13 @@ Version 11.0.0
 - [FIX] Life Cycle Assessment: the contribution analysis counted the raw materials twice, once in the row of their feed stream and once in an Upstream (Raw Materials) row, so the shares added up to more than 100 %; the dominant category of each row is now picked from the normalized impacts
 - [FIX] Techno-Economic Analysis: the product stream chosen in the settings was ignored, so every product stream without a price of its own was sold at the product selling price, the by-products and the bottoms included; the selling price now applies to the chosen product stream only
 - [FIX] Equilibrium Reactor with Use Previous Solution: a solve that the previous solution led nowhere could run for minutes without returning; the reactor now stops a loop that doesn't make progress and solves again from the default estimates
-- [CHG] Material stream editor (classic interface): the unit lists next to the temperature, pressure, flows, enthalpy and entropy explain in a tooltip that they set the unit of the number you typed, which DWSIM converts to the units of the flowsheet
-- [CHG] Object palette and simulation wizard: new Wastewater Treatment, Fertilizers and Inorganics, and Power and Utilities industries, and Alumina and Minerals is now Minerals and Cement
-- [CHG] AI-Assisted Convergence Enhancer: the extension was removed, and flashes and reactors converge with their own methods
+- [FIX] Vapour-liquid PT flash with an equation of state (nested loops and inside-out): a gas with a little water (0.44 % water, 55 % nitrogen, Peng-Robinson, 30.65 bar) came out all vapour below 40 C although it is below its water dew point; the flash now tests such a vapour for stability and finds the water-rich liquid (discussion #173)
 - [FIX] Phase envelope of a single compound with Peng-Robinson or SRK: near the critical point the bubble line took the enthalpy of the vapour, so on a P-h diagram it ran into the dew line some bar below the critical point (3.9 bar for propane), and the dew line went past Tc; the saturation pressure now comes from the equation of state, and both lines meet at its critical point
+- [FIX] Adiabatic Equilibrium and Gibbs reactors: a shift bed of an ammonia plant stopped at an extent of 0.0074 mol/s instead of about 81 and other beds took a minute for a wrong answer; both reactors now solve the reactions at a fixed temperature inside a secant loop on the energy balance
+- [FIX] Shortcut column: the products didn't close the mass balance, because their compositions came from the previous pass of the distillate loop (2.7e-3 mol/s of benzene lost in a hydrodealkylation column)
+- [FIX] UNIQUAC: a compound that a stream didn't carry got an invalid (NaN) activity coefficient; it now takes its value at infinite dilution
+- [FIX] Compounds loaded from JSON files (addcomps folder and FluentAPI) were marked as User compounds whatever database the file named
+- [FIX] Compound Creator: a ChemSep or KDB compound imported from JSON kept its liquid density coefficients in kmol/m3, although DWSIM reads those of a User compound in kg/m3
 
 Version 10.3.0
 

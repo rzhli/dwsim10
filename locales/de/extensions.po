@@ -45,6 +45,11 @@ msgstr "Einstellungen des DWSIM-Assistenten"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "Die Fließbild-Brücke lauscht auf http://localhost:5002/."
 
+#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
+#, csharp-format
+msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
+msgstr "{0} wurde nicht gefunden: Laden Sie es von {1} herunter und installieren Sie es, oder wählen Sie seinen Ordner in einem Dialog des Menüs CAD."
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
 msgid "... (the flowsheet messages have all of it)"
 msgstr "... (die Fließbildmeldungen enthalten den vollständigen Text)"
@@ -89,13 +94,18 @@ msgstr "Nach Abschluss in {0} öffnen"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found on this computer: choose the folder that holds {1}."
-msgstr "{0} wurde auf diesem Computer nicht gefunden: Wählen Sie den Ordner aus, der {1} enthält."
+msgid "CADCraft is not installed on this computer. DWSIM uses it to make the drawings of the plant (PFD, P&ID, equipment, isometrics, data sheets and plot plan). Download and install it, or choose the folder that holds {0}."
+msgstr "CADCraft ist auf diesem Computer nicht installiert. DWSIM erstellt damit die Zeichnungen der Anlage (PFD, P&ID, Apparate, Isometrien, Datenblätter und Aufstellungsplan). Laden Sie es herunter und installieren Sie es, oder wählen Sie den Ordner, der {0} enthält."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} is not in this folder."
-msgstr "{0} befindet sich nicht in diesem Ordner."
+msgid "SolidCraft is not installed on this computer. DWSIM uses it to build the 3D model of the plant. Download and install it, or choose the folder that holds {0}."
+msgstr "SolidCraft ist auf diesem Computer nicht installiert. DWSIM erstellt damit das 3D-Modell der Anlage. Laden Sie es herunter und installieren Sie es, oder wählen Sie den Ordner, der {0} enthält."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not in this folder. If {1} is not installed, download and install it."
+msgstr "{0} ist nicht in diesem Ordner. Wenn {1} nicht installiert ist, laden Sie es herunter und installieren Sie es."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
@@ -111,6 +121,11 @@ msgstr "{0} {1} wurde in diesem Ordner gefunden."
 #, csharp-format
 msgid "{0} found in this folder."
 msgstr "{0} wurde in diesem Ordner gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Download {0}..."
+msgstr "{0} herunterladen..."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
@@ -259,6 +274,15 @@ msgid "Plan, from above"
 msgstr "Grundriss, von oben"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not installed on this computer: download and install it from {1}."
+msgstr "{0} ist auf diesem Computer nicht installiert: Laden Sie es von {1} herunter und installieren Sie es."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "DWSIM reads DXF and DWG drawings through CADCraft, which is not installed on this computer. Download and install CADCraft, or export the drawing as PDF or PNG."
+msgstr "DWSIM liest DXF- und DWG-Zeichnungen über CADCraft, das auf diesem Computer nicht installiert ist. Laden Sie CADCraft herunter und installieren Sie es, oder exportieren Sie die Zeichnung als PDF oder PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Render Preview"
 msgstr "Renderingvorschau"
 
@@ -294,13 +318,13 @@ msgstr "{0} und {1} weitere"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found in the folder given: choose the folder that holds {1}."
-msgstr "{0} wurde im angegebenen Ordner nicht gefunden: Wählen Sie den Ordner aus, der {1} enthält."
+msgid "{0} is not installed on this computer: download and install it, or choose the folder that holds {1}."
+msgstr "{0} ist auf diesem Computer nicht installiert: Laden Sie es herunter und installieren Sie es, oder wählen Sie den Ordner, der {1} enthält."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found in {1}: choose the folder that holds {2}."
-msgstr "{0} wurde in {1} nicht gefunden: Wählen Sie den Ordner aus, der {2} enthält."
+msgid "{0} was not found in {1}: choose the folder that holds {2}, or download and install {0}."
+msgstr "{0} wurde in {1} nicht gefunden: Wählen Sie den Ordner, der {2} enthält, oder laden Sie {0} herunter und installieren Sie es."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Choose where to save the output."
@@ -338,6 +362,11 @@ msgstr[1] "{0} Dateien eines früheren Exports werden ersetzt: {1}. Änderungen,
 #, csharp-format
 msgid "CADCraft: data sheet {0} of {1}, {2}"
 msgstr "CADCraft: Datenblatt {0} von {1}, {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingImportClient.cs
+#, csharp-format
+msgid "Reading a DXF or DWG drawing needs CADCraft: download and install it from {0}, or export the drawing as PDF or PNG."
+msgstr "Zum Lesen einer DXF- oder DWG-Zeichnung braucht DWSIM CADCraft: Laden Sie es von {0} herunter und installieren Sie es, oder exportieren Sie die Zeichnung als PDF oder PNG."
 
 #: extensions/DWSIM.Extensions.SolidCraft/DrawingSheets.cs
 #, csharp-format
@@ -984,10 +1013,6 @@ msgid "Title block"
 msgstr "Schriftfeld"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
-msgid "3D model"
-msgstr "3D-Modell"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Photorealistic picture"
 msgstr "Fotorealistisches Bild"
 
@@ -1070,6 +1095,11 @@ msgstr "Ersetzen"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
 msgid "The equipment changes only when the changes are made on the last step."
 msgstr "Das Gerät ändert sich erst, wenn die Änderungen im letzten Schritt vorgenommen werden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+#, csharp-format
+msgid "{0} The download page was opened in the browser."
+msgstr "{0} Die Download-Seite wurde im Browser geöffnet."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 msgid "Checking the AI Assistant's model"
@@ -1198,11 +1228,6 @@ msgstr "Verfahrensfließbild (PFD)"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
 msgid "Piping and instrumentation diagram (P&ID)"
 msgstr "Rohrleitungs- und Instrumentenfließbild (P&ID)"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
-#, csharp-format
-msgid "{0} The download page was opened in the browser."
-msgstr "{0} Die Download-Seite wurde im Browser geöffnet."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 msgid "Reading the DEXPI model"
@@ -1480,6 +1505,10 @@ msgid "Installed in"
 msgstr "Installiert in"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Download..."
+msgstr "Herunterladen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Open it when finished"
 msgstr "Nach Abschluss öffnen"
 
@@ -1575,6 +1604,11 @@ msgstr "Vergangen: 0 s"
 msgid "All files"
 msgstr "Alle Dateien"
 
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0}Open the download page?"
+msgstr "{0}Download-Seite öffnen?"
+
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
 msgid "Data sheet"
 msgstr "Datenblatt"
@@ -1659,11 +1693,6 @@ msgstr "Aus dem Blatt"
 msgid "Where"
 msgstr "Wo"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
-#, csharp-format
-msgid "{0}Open the download page?"
-msgstr "{0}Download-Seite öffnen?"
-
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."
 msgstr "Wählen Sie das PFD oder P&ID aus: ein Bild, ein PDF, eine DXF/DWG-Zeichnung oder ein oder mehrere DEXPI-Modelle. Der KI-Assistent liest eine Zeichnung mit dem in seinen Einstellungen festgelegten Modell, und dwsim-dexpi liest ein DEXPI-Modell."
@@ -1679,10 +1708,6 @@ msgstr "Leitungen"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "The lines between the items, with the stream table's values. Correct where each line comes from and goes to; the sketch shows the connections."
 msgstr "Die Leitungen zwischen den Elementen mit den Werten der Stromtabelle. Korrigieren Sie, woher jede Leitung kommt und wohin sie führt; die Skizze zeigt die Verbindungen."
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
-msgid "Process"
-msgstr "Prozess"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "The kind of process, inferred from the drawing's text, and the compounds, property package and units of the flowsheet."
@@ -1840,6 +1865,1590 @@ msgstr "Höhenunterschied (m)"
 msgid "OD / ID (in)"
 msgstr "AD / ID (in)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "an opening must lie between 0 and 100 %"
+msgstr "eine Öffnung muss zwischen 0 und 100 % liegen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no valve '{0}'"
+msgstr "es gibt kein Ventil „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is moved by its controller; in the field, open its bypass"
+msgstr "{0} wird von seinem Regler bewegt; öffnen Sie im Feld seinen Bypass"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} does not have a controller, so it does not have a bypass; turn the valve itself"
+msgstr "{0} hat keinen Regler und daher auch keinen Bypass; drehen Sie das Ventil selbst"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no field valve '{0}'"
+msgstr "es gibt kein Feldventil „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the field valve {0} acts on '{1}', which the flowsheet does not have"
+msgstr "das Feldventil {0} wirkt auf „{1}“, das im Fließbild nicht vorhanden ist"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "unknown field operation '{0}'"
+msgstr "unbekannte Feldoperation „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the operation: {0}"
+msgstr "die Schulungssitzung hat die Operation nicht angenommen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a reading must be a number"
+msgstr "ein Ablesewert muss eine Zahl sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no gauge '{0}'"
+msgstr "es gibt keine Messanzeige „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the reading: {0}"
+msgstr "die Schulungssitzung hat den Ablesewert nicht angenommen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a radio message needs some text"
+msgstr "eine Funknachricht braucht einen Text"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the message: {0}"
+msgstr "die Schulungssitzung hat die Nachricht nicht angenommen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is hot ({1} C): keep your hands off without gloves"
+msgstr "{0} ist heiß ({1} C): ohne Handschuhe nicht anfassen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the window did not say hello with the right token"
+msgstr "das Fenster hat sich nicht mit dem richtigen Token angemeldet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password is not right"
+msgstr "das Passwort ist nicht richtig"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the window speaks version {0}, DWSIM speaks {1}"
+msgstr "das Fenster verwendet die Version {0}, DWSIM die Version {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "not a message: {0}"
+msgstr "keine Nachricht: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this flowsheet doesn't have a digital twin"
+msgstr "dieses Fließbild hat keinen digitalen Zwilling"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks; it cannot {0}"
+msgstr "ein Bildschirm des Leitstands kann nur ansehen; er kann nicht {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "3D window"
+msgstr "3D-Fenster"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the model file '{0}' was not found"
+msgstr "die Modelldatei „{0}“ wurde nicht gefunden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a plant model is being imported already"
+msgstr "es wird bereits ein Anlagenmodell importiert"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not import {0}: {1}"
+msgstr "DWSIM konnte {0} nicht importieren: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is busy"
+msgstr "das Anlagenmodell ist beschäftigt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a plant model"
+msgstr "das Fließbild hat kein Anlagenmodell"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not ready yet"
+msgstr "das Anlagenmodell ist noch nicht bereit"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Matching the plant model with the flowsheet..."
+msgstr "Anlagenmodell wird mit dem Fließbild abgeglichen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not match the plant model: {0}"
+msgstr "DWSIM konnte das Anlagenmodell nicht abgleichen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no flowsheet object '{0}' to choose"
+msgstr "es gibt kein Fließbildobjekt „{0}“ zur Auswahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "there is no group '{0}'"
+msgstr "es gibt keine Gruppe „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown command '{0}'"
+msgstr "unbekannter Befehl „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be changed: {0}"
+msgstr "das Anlagenmodell konnte nicht geändert werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "pick the islands to cut"
+msgstr "wählen Sie die zu schneidenden Inseln aus"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the cut needs a point and a normal of the plane"
+msgstr "der Schnitt braucht einen Punkt und eine Normale der Ebene"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file is not found, so it cannot be cut"
+msgstr "die Modelldatei wurde nicht gefunden und kann daher nicht geschnitten werden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model does not have those islands"
+msgstr "das Modell hat diese Inseln nicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Cutting the plant model..."
+msgstr "Anlagenmodell wird geschnitten..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file changed; import it again"
+msgstr "die Modelldatei hat sich geändert; importieren Sie sie erneut"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plane does not cross those islands"
+msgstr "die Ebene schneidet diese Inseln nicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not cut the plant model: {0}"
+msgstr "DWSIM konnte das Anlagenmodell nicht schneiden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be cut: {0}"
+msgstr "das Anlagenmodell konnte nicht geschnitten werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' was not found"
+msgstr "die Datei „{0}“ wurde nicht gefunden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no prop '{0}' in the library"
+msgstr "es gibt kein Requisit „{0}“ in der Bibliothek"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a cost must be a number of 0 or more"
+msgstr "die Kosten müssen eine Zahl von 0 oder mehr sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a height must lie between 0 and 500 m"
+msgstr "eine Höhe muss zwischen 0 und 500 m liegen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the prop could not be taken out of the library"
+msgstr "das Requisit konnte nicht aus der Bibliothek entfernt werden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was taken out of the library."
+msgstr "{0} wurde aus der Bibliothek entfernt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a prop is being read already"
+msgstr "es wird bereits ein Requisit gelesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} is in My objects: {1} m by {2} m, {3} m high, {4} triangles."
+msgstr "{0} ist in „Meine Objekte“: {1} m × {2} m, {3} m hoch, {4} Dreiecke."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It is a heavy model: close up, many copies of it slow the 3D window down (far away they show as pictures)."
+msgstr "Es ist ein aufwendiges Modell: Aus der Nähe verlangsamen viele Kopien davon das 3D-Fenster (aus der Ferne werden sie als Bilder angezeigt)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was changed."
+msgstr "{0} wurde geändert."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the prop: {0}"
+msgstr "DWSIM konnte das Requisit nicht lesen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not change the prop: {0}"
+msgstr "DWSIM konnte das Requisit nicht ändern: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plant model {0} changed; reading it again..."
+msgstr "Das Anlagenmodell {0} hat sich geändert; es wird erneut gelesen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "Preparing {0}..."
+msgstr "{0} wird vorbereitet..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the plant model {0}: {1}"
+msgstr "DWSIM konnte das Anlagenmodell {0} nicht lesen: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud file '{0}' was not found"
+msgstr "die Punktwolkendatei „{0}“ wurde nicht gefunden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not read '{0}' as a point cloud; it reads {1} (export E57 from the scanner's program)"
+msgstr "DWSIM liest „{0}“ nicht als Punktwolke; es liest {1} (exportieren Sie E57 aus dem Programm des Scanners)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud is being indexed already"
+msgstr "es wird bereits eine Punktwolke indiziert"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The flowsheet has the point cloud {0} already."
+msgstr "Das Fließbild hat die Punktwolke {0} bereits."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file does not have any points"
+msgstr "die Datei enthält keine Punkte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud {0}: {1}"
+msgstr "DWSIM konnte die Punktwolke {0} nicht lesen: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is not running"
+msgstr "es läuft keine Extraktion"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the extraction needs the id of a point cloud"
+msgstr "die Extraktion braucht die ID einer Punktwolke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the flowsheet does not have the point cloud '{0}'"
+msgstr "das Fließbild hat die Punktwolke „{0}“ nicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud is not indexed on this computer yet"
+msgstr "die Punktwolke ist auf diesem Computer noch nicht indiziert"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet has a plant model already, and the extraction would take its place; send replace to go on"
+msgstr "das Fließbild hat bereits ein Anlagenmodell, und die Extraktion würde es ersetzen; senden Sie replace, um fortzufahren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is running already"
+msgstr "es läuft bereits eine Extraktion"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the points..."
+msgstr "{0}: Punkte werden gelesen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Writing the class of each point..."
+msgstr "Die Klasse jedes Punkts wird geschrieben..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The extraction of {0} was cancelled."
+msgstr "Die Extraktion von {0} wurde abgebrochen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not find the plant in {0}: {1}"
+msgstr "DWSIM konnte die Anlage in {0} nicht finden: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hidden volume is a box: its two corners, six lengths"
+msgstr "ein ausgeblendetes Volumen ist ein Quader: seine zwei Ecken, sechs Längen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume needs a size along its three axes"
+msgstr "der Quader eines ausgeblendeten Volumens braucht eine Größe entlang seiner drei Achsen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume is too far away"
+msgstr "der Quader eines ausgeblendeten Volumens ist zu weit entfernt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a point cloud takes {0} hidden volumes at most; restore one first"
+msgstr "eine Punktwolke nimmt höchstens {0} ausgeblendete Volumen auf; stellen Sie zuerst eines wieder her"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud does not have hidden volumes"
+msgstr "die Punktwolke hat keine ausgeblendeten Volumen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud does not have the hidden volume {0}"
+msgstr "die Punktwolke hat das ausgeblendete Volumen {0} nicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the tolerance of the clash list is a length from 0 to 5 m"
+msgstr "die Toleranz der Kollisionsliste ist eine Länge von 0 bis 5 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have a point cloud that is shown and indexed on this computer."
+msgstr "Das Fließbild hat keine Punktwolke, die angezeigt wird und auf diesem Computer indiziert ist."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have new equipment or lines to test against the point cloud."
+msgstr "Das Fließbild hat keine neuen Apparate oder Leitungen, die gegen die Punktwolke geprüft werden können."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested has points of the cloud inside it (tolerance {0} mm)."
+msgstr "Das geprüfte Objekt enthält Punkte der Wolke (Toleranz {0} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not test the flowsheet against the point cloud: {0}"
+msgstr "DWSIM konnte das Fließbild nicht gegen die Punktwolke prüfen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the deviation map needs the id of a point cloud"
+msgstr "die Abweichungskarte braucht die ID einer Punktwolke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written"
+msgstr "es wird eine Abweichungskarte erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the deviation map could not be taken away: {0}"
+msgstr "die Abweichungskarte konnte nicht entfernt werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the range of the deviation map is a length from 5 mm to 10 m"
+msgstr "der Bereich der Abweichungskarte ist eine Länge von 5 mm bis 10 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is made against the flowsheet or the model"
+msgstr "eine Abweichungskarte wird gegen das Fließbild oder das Modell erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model of the flowsheet came from the cloud itself; compare with the flowsheet"
+msgstr "das Anlagenmodell des Fließbilds stammt aus der Wolke selbst; vergleichen Sie mit dem Fließbild"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file of the plant model was not found"
+msgstr "die Datei des Anlagenmodells wurde nicht gefunden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written already"
+msgstr "es wird bereits eine Abweichungskarte erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the plant model..."
+msgstr "{0}: Anlagenmodell wird gelesen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the equipment of the flowsheet..."
+msgstr "{0}: Apparate des Fließbilds werden gelesen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model does not have triangles"
+msgstr "das Anlagenmodell hat keine Dreiecke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have equipment in the plant"
+msgstr "das Fließbild hat keine Apparate in der Anlage"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: measuring the distance of each point..."
+msgstr "{0}: Abstand jedes Punkts wird gemessen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a click on the cloud needs the origin and the direction of its ray"
+msgstr "ein Klick auf die Wolke braucht den Ursprung und die Richtung seines Strahls"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fit needs the point it starts from"
+msgstr "eine Anpassung braucht den Punkt, von dem sie ausgeht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have that point cloud, or its cache is not made yet."
+msgstr "Das Fließbild hat diese Punktwolke nicht, oder ihr Cache ist noch nicht erstellt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud: {0}"
+msgstr "DWSIM konnte die Punktwolke nicht lesen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place of a point cloud is three lengths and a turn"
+msgstr "die Lage einer Punktwolke besteht aus drei Längen und einer Drehung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud cannot be moved that far"
+msgstr "eine Punktwolke kann nicht so weit verschoben werden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object is made from a fitted cylinder or sphere"
+msgstr "ein Objekt wird aus einem angepassten Zylinder oder einer angepassten Kugel erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted cylinder has two ends"
+msgstr "ein angepasster Zylinder hat zwei Enden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted sphere has a centre"
+msgstr "eine angepasste Kugel hat einen Mittelpunkt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a size must lie between {0} and {1} m"
+msgstr "eine Größe muss zwischen {0} und {1} m liegen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the shape lies below the ground of the plant; move the point cloud first"
+msgstr "die Form liegt unter dem Boden der Anlage; verschieben Sie zuerst die Punktwolke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the object"
+msgstr "DWSIM hat das Objekt nicht hinzugefügt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object '{0}'"
+msgstr "es gibt kein Objekt „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to give it a fit"
+msgstr "{0} steht dort, wo das Anlagenmodell es platziert; heben Sie seine Gruppe in der Überprüfung auf, um es anzupassen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an elevation must lie between {0} and {1} m"
+msgstr "eine Höhenlage muss zwischen {0} und {1} m liegen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the sphere: {1} m across."
+msgstr "{0} wurde aus der Kugel erstellt: {1} m Durchmesser."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the sphere: {1} m across."
+msgstr "{0} hat die Kugel übernommen: {1} m Durchmesser."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the cylinder: {1} m across, {2} m long."
+msgstr "{0} wurde aus dem Zylinder erstellt: {1} m Durchmesser, {2} m lang."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the cylinder: {1} m across, {2} m long."
+msgstr "{0} hat den Zylinder übernommen: {1} m Durchmesser, {2} m lang."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model does not size this kind of object, so it only took the place."
+msgstr "Das 3D-Modell bemisst diese Art von Objekt nicht und hat daher nur die Position übernommen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It came from the flowsheet, so the 3D model took the size and the unit operation keeps its own."
+msgstr "Es stammt aus dem Fließbild, daher hat das 3D-Modell die Größe übernommen, und die Grundoperation behält ihre eigene."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model turns an item by quarter turns, so it does not lie along the scan."
+msgstr "Das 3D-Modell dreht ein Element in Vierteldrehungen, daher liegt es nicht entlang des Scans."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a point cloud"
+msgstr "das Fließbild hat keine Punktwolke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "find the plant in the point cloud first"
+msgstr "suchen Sie zuerst die Anlage in der Punktwolke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the extraction does not have the line '{0}'"
+msgstr "die Extraktion hat die Leitung „{0}“ nicht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a profile goes to a Pipe Segment or to a material stream"
+msgstr "ein Profil geht an ein Rohrsegment oder an einen Stoffstrom"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the insulation is a thickness between 0 and 500 mm"
+msgstr "die Isolierung ist eine Dicke zwischen 0 und 500 mm"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the line does not have a leg to make a profile from"
+msgstr "die Leitung hat keinen Abschnitt, aus dem ein Profil erstellt werden kann"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} and {1}"
+msgstr "{0} und {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}, {7}."
+msgstr "{0} wurde anstelle von {1} mit dem Profil von {2} erstellt: {3} m {4}, {5} m Steigung, {6}, {7}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}."
+msgstr "{0} wurde anstelle von {1} mit dem Profil von {2} erstellt: {3} m {4}, {5} m Steigung, {6}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}, {6}."
+msgstr "{0} hat das Profil von {1} übernommen: {2} m {3}, {4} m Steigung, {5}, {6}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}."
+msgstr "{0} hat das Profil von {1} übernommen: {2} m {3}, {4} m Steigung, {5}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Solve the flowsheet to see its pressure drop."
+msgstr "Berechnen Sie das Fließbild, um seinen Druckverlust zu sehen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field does not have a shape for the object '{0}'"
+msgstr "das Feld hat keine Form für das Objekt „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} does not keep any of the quantities that were accepted"
+msgstr "{0} speichert keine der übernommenen Größen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} did not take the field values"
+msgstr "{0} hat die Feldwerte nicht übernommen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took from the field: {1}."
+msgstr "{0} hat aus dem Feld übernommen: {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file changed since the flowsheet took it; remove the cloud and import it again"
+msgstr "die Datei hat sich geändert, seit das Fließbild sie übernommen hat; entfernen Sie die Wolke und importieren Sie sie erneut"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts a field station"
+msgstr "nur das 3D-Fenster auf dem Computer von DWSIM startet eine Feldstation"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts the screens"
+msgstr "nur das 3D-Fenster auf dem Computer von DWSIM startet die Bildschirme"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant can't be reached from this window"
+msgstr "der DWSIM-Assistent ist von diesem Fenster aus nicht erreichbar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks, selects and shows trends; it cannot {0}"
+msgstr "ein Bildschirm des Leitstands kann ansehen, auswählen und Trends anzeigen; er kann nicht {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a field station turns valves in the field, selects and looks; it cannot {0}"
+msgstr "eine Feldstation dreht Ventile im Feld, wählt aus und sieht an; sie kann nicht {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the opening is not a number"
+msgstr "die Öffnung ist keine Zahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the reading is not a number"
+msgstr "der Ablesewert ist keine Zahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the position is not a number"
+msgstr "die Position ist keine Zahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to move it"
+msgstr "{0} steht dort, wo das Anlagenmodell es platziert; heben Sie seine Gruppe in der Überprüfung auf, um es zu verschieben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of '{0}' is not a number"
+msgstr "die Position von „{0}“ ist keine Zahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to place"
+msgstr "nichts zu platzieren"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no size to take from the flowsheet"
+msgstr "{0} hat keine Größe, die aus dem Fließbild übernommen werden kann"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the size of {0} is not a number"
+msgstr "die Größe von {0} ist keine Zahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} cannot be sized"
+msgstr "{0} kann nicht bemessen werden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to size"
+msgstr "nichts zu bemessen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to undo"
+msgstr "es gibt nichts rückgängig zu machen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to redo"
+msgstr "es gibt nichts wiederherzustellen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no extension unit operation '{0}'"
+msgstr "es gibt keine Erweiterungs-Grundoperation „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this interface cannot add extension unit operations from the 3D view"
+msgstr "diese Oberfläche kann keine Erweiterungs-Grundoperationen aus der 3D-Ansicht hinzufügen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown object type '{0}'"
+msgstr "unbekannter Objekttyp „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM did not add a {0}"
+msgstr "DWSIM hat {0} nicht hinzugefügt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the ends must be objects of the flowsheet"
+msgstr "die Enden müssen Objekte des Fließbilds sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object cannot connect to itself"
+msgstr "ein Objekt kann sich nicht mit sich selbst verbinden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free outlet"
+msgstr "{0} hat keinen freien Austritt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free inlet"
+msgstr "{0} hat keinen freien Eintritt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the stream"
+msgstr "DWSIM hat den Strom nicht hinzugefügt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a stream needs a unit operation at its other end"
+msgstr "ein Strom braucht eine Grundoperation an seinem anderen Ende"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "that nozzle of {0} is taken"
+msgstr "dieser Stutzen von {0} ist belegt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an energy stream joins unit operations"
+msgstr "ein Energiestrom verbindet Grundoperationen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy outlet there"
+msgstr "{0} hat dort keinen freien Energieaustritt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy inlet there"
+msgstr "{0} hat dort keinen freien Energieeintritt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the energy stream"
+msgstr "DWSIM hat den Energiestrom nicht hinzugefügt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "both ends must be objects of the flowsheet"
+msgstr "beide Enden müssen Objekte des Fließbilds sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no building '{0}'"
+msgstr "es gibt kein Gebäude „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to delete"
+msgstr "nichts zu löschen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a tag cannot be empty"
+msgstr "ein Tag darf nicht leer sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "another object is already called {0}"
+msgstr "ein anderes Objekt heißt bereits {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown building '{0}'"
+msgstr "unbekanntes Gebäude „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown site object '{0}'"
+msgstr "unbekanntes Geländeobjekt „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a scale must lie between 0.1 and 10"
+msgstr "ein Maßstab muss zwischen 0.1 und 10 liegen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of the {0} is not a number"
+msgstr "die Position von {0} ist keine Zahl"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place lies too far away"
+msgstr "die Position liegt zu weit entfernt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs points"
+msgstr "{0} braucht Punkte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point is not a pair of numbers"
+msgstr "ein Punkt ist kein Zahlenpaar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point lies too far away"
+msgstr "ein Punkt liegt zu weit entfernt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an object of the site may have at most {0} points"
+msgstr "ein Geländeobjekt darf höchstens {0} Punkte haben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs two points apart"
+msgstr "{0} braucht zwei getrennte Punkte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an area of {0} needs three points round at least 1 m2"
+msgstr "eine Fläche von {0} braucht drei Punkte, die mindestens 1 m2 umschließen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to build"
+msgstr "nichts zu bauen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the rectangle must be four numbers: x0, y0, x1, y1"
+msgstr "das Rechteck muss aus vier Zahlen bestehen: x0, y0, x1, y1"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object of the site '{0}'"
+msgstr "es gibt kein Geländeobjekt „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the site is already made of objects"
+msgstr "das Gelände besteht bereits aus Objekten"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the mascot's id and name may have at most 40 characters"
+msgstr "ID und Name des Maskottchens dürfen höchstens 40 Zeichen haben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the terrain does not read"
+msgstr "das Terrain lässt sich nicht lesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a building of the site has no editor"
+msgstr "ein Gebäude des Geländes hat keinen Editor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM cannot open this editor from the 3D view"
+msgstr "DWSIM kann diesen Editor nicht aus der 3D-Ansicht öffnen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant isn't installed in this DWSIM"
+msgstr "der DWSIM-Assistent ist in diesem DWSIM nicht installiert"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant didn't give its address"
+msgstr "der DWSIM-Assistent hat seine Adresse nicht angegeben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hazard.move needs an id and a place"
+msgstr "ein hazard.move braucht eine ID und eine Position"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "nothing in DWSIM moves '{0}'"
+msgstr "nichts in DWSIM bewegt „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not give the file '{0}'"
+msgstr "DWSIM gibt die Datei „{0}“ nicht heraus"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' could not be sent: {1}"
+msgstr "die Datei „{0}“ konnte nicht gesendet werden: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a port must be a whole number from 1024 to 65535"
+msgstr "ein Port muss eine ganze Zahl von 1024 bis 65535 sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the station must have at least 4 characters"
+msgstr "das Passwort der Station muss mindestens 4 Zeichen haben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field station could not start: {0}"
+msgstr "die Feldstation konnte nicht starten: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the port of the screens must be a whole number from 1024 to 65535"
+msgstr "der Port der Bildschirme muss eine ganze Zahl von 1024 bis 65535 sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the screens must have at least 4 characters"
+msgstr "das Passwort der Bildschirme muss mindestens 4 Zeichen haben"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the screens could not start: {0}"
+msgstr "die Bildschirme konnten nicht starten: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plane cut {0} new island off the model."
+msgid_plural "The plane cut {0} new islands off the model."
+msgstr[0] "Die Ebene hat {0} neue Insel vom Modell abgetrennt."
+msgstr[1] "Die Ebene hat {0} neue Inseln vom Modell abgetrennt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: {1} triangles in {2} part."
+msgid_plural "{0}: {1} triangles in {2} parts."
+msgstr[0] "{0}: {1} Dreiecke in {2} Teil."
+msgstr[1] "{0}: {1} Dreiecke in {2} Teilen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested is clear of the point cloud (tolerance {1} mm)."
+msgid_plural "The {0} objects that were tested are clear of the point cloud (tolerance {1} mm)."
+msgstr[0] "Das geprüfte Objekt kollidiert nicht mit der Punktwolke (Toleranz {1} mm)."
+msgstr[1] "Die {0} geprüften Objekte kollidieren nicht mit der Punktwolke (Toleranz {1} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} of the {1} objects that were tested has points of the cloud inside (tolerance {2} mm)."
+msgid_plural "{0} of the {1} objects that were tested have points of the cloud inside (tolerance {2} mm)."
+msgstr[0] "{0} der {1} geprüften Objekte enthält Punkte der Wolke (Toleranz {2} mm)."
+msgstr[1] "{0} der {1} geprüften Objekte enthalten Punkte der Wolke (Toleranz {2} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} elbow"
+msgid_plural "{0} elbows"
+msgstr[0] "{0} Bogen"
+msgstr[1] "{0} Bögen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} tee"
+msgid_plural "{0} tees"
+msgstr[0] "{0} T-Stück"
+msgstr[1] "{0} T-Stücke"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx)."
+msgstr "Die DWF-Datei ist kein Paket, das DWSIM lesen kann (DWF 6 oder neuer, oder DWFx)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The W3D stream of the DWF file is not compressed as DWSIM expects."
+msgstr "Der W3D-Stream der DWF-Datei ist nicht so komprimiert, wie DWSIM es erwartet."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "{0} shell DWSIM could not decode was left out."
+msgid_plural "{0} shells DWSIM could not decode were left out."
+msgstr[0] "{0} Shell, die DWSIM nicht dekodieren konnte, wurde ausgelassen."
+msgstr[1] "{0} Shells, die DWSIM nicht dekodieren konnte, wurden ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "Records DWSIM does not read were skipped {0} time ({1})."
+msgid_plural "Records DWSIM does not read were skipped {0} times ({1})."
+msgstr[0] "Datensätze, die DWSIM nicht liest, wurden {0} Mal übersprungen ({1})."
+msgstr[1] "Datensätze, die DWSIM nicht liest, wurden {0} Mal übersprungen ({1})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file is cut short."
+msgstr "Die GLB-Datei ist abgeschnitten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file does not have a JSON chunk."
+msgstr "Die GLB-Datei hat keinen JSON-Chunk."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The glTF file uses {0}, which DWSIM cannot read. Export it again without mesh compression."
+msgstr "Die glTF-Datei verwendet {0}, das DWSIM nicht lesen kann. Exportieren Sie sie erneut ohne Netzkomprimierung."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Points and lines of {0} were left out."
+msgstr "Punkte und Linien von {0} wurden ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A primitive of {0} has indices out of range and was left out."
+msgstr "Ein Primitiv von {0} hat Indizes außerhalb des Bereichs und wurde ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture could not be read: {0}"
+msgstr "Eine Textur konnte nicht gelesen werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture that is not PNG or JPEG was left out ({0})."
+msgstr "Eine Textur, die weder PNG noch JPEG ist, wurde ausgelassen ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Accessor {0} has a component type DWSIM does not read ({1})."
+msgstr "Der Accessor {0} hat einen Komponententyp, den DWSIM nicht liest ({1})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "A sparse accessor was read without its sparse values."
+msgstr "Ein Sparse-Accessor wurde ohne seine Sparse-Werte gelesen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The indices of accessor {0} have a type DWSIM does not read ({1})."
+msgstr "Die Indizes des Accessors {0} haben einen Typ, den DWSIM nicht liest ({1})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The file is not an IFC file (it does not have a DATA section)."
+msgstr "Die Datei ist keine IFC-Datei (sie hat keinen DATA-Abschnitt)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The IFC file does not have any element with a body DWSIM can draw."
+msgstr "Die IFC-Datei hat kein Element mit einem Körper, den DWSIM zeichnen kann."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} element that could not be drawn ({1}) was left out."
+msgid_plural "{0} elements that could not be drawn ({1}) were left out."
+msgstr[0] "{0} Element, das nicht gezeichnet werden konnte ({1}), wurde ausgelassen."
+msgstr[1] "{0} Elemente, die nicht gezeichnet werden konnten ({1}), wurden ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} item left out."
+msgid_plural "{0} {1} items left out."
+msgstr[0] "{0} Element vom Typ {1} ausgelassen."
+msgstr[1] "{0} Elemente vom Typ {1} ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} profile left out."
+msgid_plural "{0} {1} profiles left out."
+msgstr[0] "{0} Profil vom Typ {1} ausgelassen."
+msgstr[1] "{0} Profile vom Typ {1} ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} curve left out."
+msgid_plural "{0} {1} curves left out."
+msgstr[0] "{0} Kurve vom Typ {1} ausgelassen."
+msgstr[1] "{0} Kurven vom Typ {1} ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects, {3} chosen."
+msgstr "{0} Apparate, {1} Rohrleitungsgruppen; {2} als Fließbildobjekte vorgeschlagen, {3} ausgewählt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects."
+msgstr "{0} Apparate, {1} Rohrleitungsgruppen; {2} als Fließbildobjekte vorgeschlagen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "the group does not have a proposal"
+msgstr "die Gruppe hat keinen Vorschlag"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "unknown role '{0}'"
+msgstr "unbekannte Rolle „{0}“"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "join needs two groups or more of the model"
+msgstr "join braucht zwei oder mehr Gruppen des Modells"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "split needs some of the group's islands, and not all of them"
+msgstr "split braucht einige der Inseln der Gruppe, aber nicht alle"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "The model file was not found."
+msgstr "Die Modelldatei wurde nicht gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Download and install SolidCraft from {0} and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ."
+msgstr "DWSIM liest STEP-, IGES-, Rhino- und FreeCAD-Dateien über SolidCraft, und SolidCraft konnte diese Datei nicht konvertieren (oder ist nicht installiert). Laden Sie SolidCraft von {0} herunter, installieren Sie es und legen Sie seinen Ordner in den Optionen fest, oder exportieren Sie das Modell als glTF (GLB), FBX oder OBJ."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "DWSIM could not convert the FBX file. Open it in the program it came from and export it as glTF (GLB) or OBJ."
+msgstr "DWSIM konnte die FBX-Datei nicht konvertieren. Öffnen Sie sie in dem Programm, aus dem sie stammt, und exportieren Sie sie als glTF (GLB) oder OBJ."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files. Export the model as glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES or 3D DWF."
+msgstr "DWSIM liest keine {0}-Dateien. Exportieren Sie das Modell als glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES oder 3D-DWF."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "A continuous surface (a scan or a fused mesh) was split into regions at its creases; cut what stays together with a plane in the review."
+msgstr "Eine zusammenhängende Oberfläche (ein Scan oder ein verschmolzenes Netz) wurde an ihren Kanten in Bereiche geteilt; schneiden Sie in der Überprüfung mit einer Ebene, was noch zusammenhängt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} groups made by hand kept"
+msgstr "{0} von {1} von Hand erstellten Gruppen beibehalten"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again: {1}."
+msgstr "Das Anlagenmodell {0} hat sich geändert und wurde erneut gelesen: {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again."
+msgstr "Das Anlagenmodell {0} hat sich geändert und wurde erneut gelesen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+msgid "Check the rest in the review."
+msgstr "Prüfen Sie den Rest in der Überprüfung."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} object kept its group"
+msgid_plural "{0} of {1} objects kept their groups"
+msgstr[0] "{0} von {1} Objekt hat seine Gruppe behalten"
+msgstr[1] "{0} von {1} Objekten haben ihre Gruppen behalten"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} cut made again"
+msgid_plural "{0} of {1} cuts made again"
+msgstr[0] "{0} von {1} Schnitt erneut ausgeführt"
+msgstr[1] "{0} von {1} Schnitten erneut ausgeführt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} was not found."
+msgstr "Die Textur {0} wurde nicht gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} is not PNG or JPEG and was left out."
+msgstr "Die Textur {0} ist weder PNG noch JPEG und wurde ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have a header."
+msgstr "Die PLY-Datei hat keinen Header."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file is cut short."
+msgstr "Die PLY-Datei ist abgeschnitten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs
+#, csharp-format
+msgid "The PLY file has a property type DWSIM does not read ({0})."
+msgstr "Die PLY-Datei hat einen Eigenschaftstyp, den DWSIM nicht liest ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0}\" {1} with {2} mm of insulation"
+msgstr "{0}\" {1} mit {2} mm Isolierung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The pipe table does not have the size {0}\", so the wall is taken as 3 % of the diameter."
+msgstr "Die Rohrtabelle hat die Größe {0}\" nicht, daher wird die Wand mit 3 % des Durchmessers angenommen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The scan measured {0} mm, which is read as {1}; give the insulation thickness if it is another."
+msgstr "Der Scan hat {0} mm gemessen, was als {1} gelesen wird; geben Sie die Isolierdicke an, wenn sie anders ist."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} m of the line were not seen by the scan and are taken as straight pipe."
+msgstr "{0} m der Leitung wurden vom Scan nicht erfasst und werden als gerades Rohr angenommen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "The line does not have a leg to make a profile from."
+msgstr "Die Leitung hat keinen Abschnitt, aus dem ein Profil erstellt werden kann."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "There is no object '{0}' in the flowsheet."
+msgstr "Im Fließbild gibt es kein Objekt „{0}“."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "A profile goes to a Pipe Segment or to a material stream."
+msgstr "Ein Profil geht an ein Rohrsegment oder an einen Stoffstrom."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "DWSIM did not add the Pipe Segment."
+msgstr "DWSIM hat das Rohrsegment nicht hinzugefügt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} fitting on the line is not in the profile, because the scan does not tell a valve from a flange or a support."
+msgid_plural "{0} fittings on the line are not in the profile, because the scan does not tell a valve from a flange or a support."
+msgstr[0] "{0} Formstück an der Leitung ist nicht im Profil, weil der Scan ein Ventil nicht von einem Flansch oder einer Halterung unterscheiden kann."
+msgstr[1] "{0} Formstücke an der Leitung sind nicht im Profil, weil der Scan ein Ventil nicht von einem Flansch oder einer Halterung unterscheiden kann."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "A tank keeps its volume, which is written from the diameter and the length."
+msgstr "Ein Tank behält sein Volumen, das aus dem Durchmesser und der Länge berechnet wird."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "The simulation does not keep a shell for this object, so the table is only to be read."
+msgstr "Die Simulation speichert für dieses Objekt keinen Mantel, daher ist die Tabelle schreibgeschützt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the plant model."
+msgstr "Die Punktwolke hat keine Punkte innerhalb von {0} mm um das Anlagenmodell."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the equipment of the flowsheet."
+msgstr "Die Punktwolke hat keine Punkte innerhalb von {0} mm um die Apparate des Fließbilds."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] "{0} Punkt innerhalb von {1} mm um das Anlagenmodell: im Mittel {2} mm entfernt, und 95 % davon innerhalb von {3} mm."
+msgstr[1] "{0} Punkte innerhalb von {1} mm um das Anlagenmodell: im Mittel {2} mm entfernt, und 95 % davon innerhalb von {3} mm."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] "{0} Punkt innerhalb von {1} mm um die Apparate des Fließbilds: im Mittel {2} mm entfernt, und 95 % davon innerhalb von {3} mm."
+msgstr[1] "{0} Punkte innerhalb von {1} mm um die Apparate des Fließbilds: im Mittel {2} mm entfernt, und 95 % davon innerhalb von {3} mm."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+#, csharp-format
+msgid "Fitting pipes and shells ({0} found)..."
+msgstr "Rohre und Mäntel werden angepasst ({0} gefunden)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Reading the points..."
+msgstr "Punkte werden gelesen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "The point cloud has too few points for an extraction."
+msgstr "Die Punktwolke hat zu wenige Punkte für eine Extraktion."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding where the surfaces face..."
+msgstr "Ausrichtung der Oberflächen wird ermittelt..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding the ground..."
+msgstr "Boden wird gesucht..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding walls and platforms..."
+msgstr "Wände und Bühnen werden gesucht..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Putting the lines together..."
+msgstr "Leitungen werden zusammengesetzt..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Gathering what is left into bodies..."
+msgstr "Der Rest wird zu Körpern zusammengefasst..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "The extraction found {0}, {1}, {2} ({3} m of pipe) and {4} in {5} s."
+msgstr "Die Extraktion hat {0}, {1}, {2} ({3} m Rohr) und {4} in {5} s gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The file is not an extraction of a point cloud that this DWSIM reads."
+msgstr "Die Datei ist keine Extraktion einer Punktwolke, die dieses DWSIM liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The extraction did not find anything in the point cloud."
+msgstr "Die Extraktion hat in der Punktwolke nichts gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The classes are written by the extraction that has just run."
+msgstr "Die Klassen werden von der gerade ausgeführten Extraktion geschrieben."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} vessel"
+msgid_plural "{0} vessels"
+msgstr[0] "{0} Behälter"
+msgstr[1] "{0} Behälter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} body"
+msgid_plural "{0} bodies"
+msgstr[0] "{0} Körper"
+msgstr[1] "{0} Körper"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} line"
+msgid_plural "{0} lines"
+msgstr[0] "{0} Leitung"
+msgstr[1] "{0} Leitungen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} wall or platform"
+msgid_plural "{0} walls and platforms"
+msgstr[0] "{0} Wand oder Bühne"
+msgstr[1] "{0} Wände und Bühnen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudFit.cs
+#, csharp-format
+msgid "{0} with {1} mm of insulation"
+msgstr "{0} mit {1} mm Isolierung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a cylinder. Click on the side of a pipe or of a shell."
+msgstr "Die Punkte um den Klick bilden keinen Zylinder. Klicken Sie auf die Seite eines Rohrs oder eines Mantels."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a pipe. Click on the side of a straight stretch of the line."
+msgstr "Die Punkte um den Klick bilden kein Rohr. Klicken Sie auf die Seite eines geraden Abschnitts der Leitung."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a plane."
+msgstr "Die Punkte um den Klick bilden keine Ebene."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a sphere."
+msgstr "Die Punkte um den Klick bilden keine Kugel."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "DWSIM fits a cylinder, a line, a plane or a sphere."
+msgstr "DWSIM passt einen Zylinder, eine Linie, eine Ebene oder eine Kugel an."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud was made by another version of DWSIM."
+msgstr "Der Cache der Punktwolke wurde von einer anderen DWSIM-Version erstellt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud is cut short."
+msgstr "Der Cache der Punktwolke ist abgeschnitten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Reading the cloud"
+msgstr "Wolke wird gelesen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The point cloud does not have any point."
+msgstr "Die Punktwolke hat keinen Punkt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Done"
+msgstr "Fertig"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Counting the points"
+msgstr "Punkte werden gezählt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Sorting the points"
+msgstr "Punkte werden sortiert"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Indexing the points"
+msgstr "Punkte werden indiziert"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with colour."
+msgstr "{0}: {1}, mit Farbe."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with intensity."
+msgstr "{0}: {1}, mit Intensität."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point from {1} scanner positions"
+msgid_plural "{0} points from {1} scanner positions"
+msgstr[0] "{0} Punkt von {1} Scannerpositionen"
+msgstr[1] "{0} Punkte von {1} Scannerpositionen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point"
+msgid_plural "{0} points"
+msgstr[0] "{0} Punkt"
+msgstr[1] "{0} Punkte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudStore.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The point cloud file was not found."
+msgstr "Die Punktwolkendatei wurde nicht gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a field ({0}) whose range is upside down."
+msgstr "Die E57-Datei hat ein Feld ({0}), dessen Bereich umgekehrt ist."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a point field ({0}) of a type DWSIM does not read."
+msgstr "Die E57-Datei hat ein Punktfeld ({0}) eines Typs, den DWSIM nicht liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The file is not an E57 file."
+msgstr "Die Datei ist keine E57-Datei."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has pages of {0} bytes, which DWSIM does not read."
+msgstr "Die E57-Datei hat Seiten von {0} Byte, die DWSIM nicht liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have its XML tree."
+msgstr "Die E57-Datei hat keinen XML-Baum."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file is cut short in its XML tree."
+msgstr "Die E57-Datei ist in ihrem XML-Baum abgeschnitten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have any scan."
+msgstr "Die E57-Datei hat keinen Scan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "DWSIM did not find any point in the E57 file."
+msgstr "DWSIM hat in der E57-Datei keinen Punkt gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" does not have point coordinates and was left out."
+msgstr "Der Scan „{0}“ hat keine Punktkoordinaten und wurde ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file does not have the points of the scan \"{0}\" where it says they are."
+msgstr "Die E57-Datei hat die Punkte des Scans „{0}“ nicht dort, wo sie es angibt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet DWSIM does not read in the scan \"{0}\"."
+msgstr "Die E57-Datei hat im Scan „{0}“ ein Paket, das DWSIM nicht liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet that does not fit the fields of the scan \"{0}\"."
+msgstr "Die E57-Datei hat ein Paket, das nicht zu den Feldern des Scans „{0}“ passt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a damaged packet in the scan \"{0}\"."
+msgstr "Die E57-Datei hat ein beschädigtes Paket im Scan „{0}“."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" is cut short: {1} of its points are not in the file."
+msgstr "Der Scan „{0}“ ist abgeschnitten: {1} seiner Punkte sind nicht in der Datei."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM does not read compressed LAS (LAZ) files yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr "DWSIM liest noch keine komprimierten LAS-Dateien (LAZ). Speichern Sie die Wolke als LAS oder E57 in dem Programm, aus dem sie stammt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files, which only the program that wrote them opens. Export the cloud as E57 from that program."
+msgstr "DWSIM liest keine {0}-Dateien, die nur das Programm öffnet, das sie geschrieben hat. Exportieren Sie die Wolke aus diesem Programm als E57."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files as a point cloud. Export the cloud as E57, LAS, PTS, PTX, XYZ or PLY."
+msgstr "DWSIM liest {0}-Dateien nicht als Punktwolke. Exportieren Sie die Wolke als E57, LAS, PTS, PTX, XYZ oder PLY."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The file has a value type DWSIM does not read ({0})."
+msgstr "Die Datei hat einen Werttyp, den DWSIM nicht liest ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the file: it expects one point per line, as x y z and then the intensity and the colour."
+msgstr "DWSIM hat in der Datei keinen Punkt gefunden: Es erwartet einen Punkt pro Zeile, als x y z und dann die Intensität und die Farbe."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file is cut short in the header of a scan."
+msgstr "Die PTX-Datei ist im Header eines Scans abgeschnitten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file has a scan header DWSIM does not read."
+msgstr "Die PTX-Datei hat einen Scan-Header, den DWSIM nicht liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the PTX file."
+msgstr "DWSIM hat in der PTX-Datei keinen Punkt gefunden."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a LAS file."
+msgstr "Die Datei ist keine LAS-Datei."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file holds compressed points (LAZ), which DWSIM does not read yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr "Die Datei enthält komprimierte Punkte (LAZ), die DWSIM noch nicht liest. Speichern Sie die Wolke als LAS oder E57 in dem Programm, aus dem sie stammt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file has point format {0}, which DWSIM does not read."
+msgstr "Die LAS-Datei hat das Punktformat {0}, das DWSIM nicht liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file says its points are {0} bytes long, which is too short for point format {1}."
+msgstr "Die LAS-Datei gibt an, dass ihre Punkte {0} Byte lang sind, was für das Punktformat {1} zu kurz ist."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is shorter than its header says; DWSIM read the points that are there."
+msgstr "Die LAS-Datei ist kürzer, als ihr Header angibt; DWSIM hat die vorhandenen Punkte gelesen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is cut short."
+msgstr "Die LAS-Datei ist abgeschnitten."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a PLY file."
+msgstr "Die Datei ist keine PLY-Datei."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have vertices."
+msgstr "Die PLY-Datei hat keine Vertices."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list in its vertices, which DWSIM does not read."
+msgstr "Die PLY-Datei hat eine Liste in ihren Vertices, die DWSIM nicht liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have x, y and z in its vertices."
+msgstr "Die PLY-Datei hat kein x, y und z in ihren Vertices."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list before its vertices, which DWSIM does not read."
+msgstr "Die PLY-Datei hat eine Liste vor ihren Vertices, die DWSIM nicht liest."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudWriter.cs
+msgid "DWSIM writes a point cloud as E57, LAS, PLY, PTS or XYZ."
+msgstr "DWSIM schreibt eine Punktwolke als E57, LAS, PLY, PTS oder XYZ."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Line {0} ({1}, {2}), {3} to {4}"
+msgstr "Leitung {0} ({1}, {2}), {3} nach {4}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "{0} (site)"
+msgstr "{0} (Gelände)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0} to {1}"
+msgstr "Energiestrom von {0} nach {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0}"
+msgstr "Energiestrom von {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream to {0}"
+msgstr "Energiestrom zu {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Energy stream"
+msgstr "Energiestrom"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"
 msgstr "3D-Designer/-Viewer"
@@ -1851,6 +3460,35 @@ msgstr "3D-Überflugvideo aufnehmen (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "The 3D view of this flowsheet is open already."
 msgstr "Die 3D-Ansicht dieses Fließbilds ist bereits geöffnet."
+
+#~ msgid "3D model"
+#~ msgstr "3D-Modell"
+
+#~ msgid "Process"
+#~ msgstr "Prozess"
+
+#, csharp-format
+#~ msgid "Reading {0}..."
+#~ msgstr "{0} wird gelesen..."
+
+#, csharp-format
+#~ msgid "{0} was not found on this computer: choose the folder that holds {1}."
+#~ msgstr "{0} wurde auf diesem Computer nicht gefunden: Wählen Sie den Ordner aus, der {1} enthält."
+
+#, csharp-format
+#~ msgid "{0} is not in this folder."
+#~ msgstr "{0} befindet sich nicht in diesem Ordner."
+
+#, csharp-format
+#~ msgid "{0} was not found in the folder given: choose the folder that holds {1}."
+#~ msgstr "{0} wurde im angegebenen Ordner nicht gefunden: Wählen Sie den Ordner aus, der {1} enthält."
+
+#, csharp-format
+#~ msgid "{0} was not found in {1}: choose the folder that holds {2}."
+#~ msgstr "{0} wurde in {1} nicht gefunden: Wählen Sie den Ordner aus, der {2} enthält."
+
+#~ msgid "DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Install SolidCraft and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ."
+#~ msgstr "DWSIM liest STEP-, IGES-, Rhino- und FreeCAD-Dateien über SolidCraft, und SolidCraft konnte diese Datei nicht konvertieren (oder ist nicht installiert). Installieren Sie SolidCraft und legen Sie seinen Ordner in den Optionen fest, oder exportieren Sie das Modell als glTF (GLB), FBX oder OBJ."
 
 #~ msgid "Line"
 #~ msgstr "Leitung"

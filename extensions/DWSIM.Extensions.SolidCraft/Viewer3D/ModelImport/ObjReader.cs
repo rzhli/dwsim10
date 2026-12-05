@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 {
@@ -207,14 +208,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             if (file == null) return;
             if (!File.Exists(file))
             {
-                model.Warnings.Add("The texture " + Path.GetFileName(file) + " was not found.");
+                model.Warnings.Add(L10n.T("The texture {0} was not found.", Path.GetFileName(file)));
                 return;
             }
             var data = File.ReadAllBytes(file);
             var mime = GltfReader.ImageMime(data);
             if (mime == null)
             {
-                model.Warnings.Add("The texture " + Path.GetFileName(file) + " is not PNG or JPEG and was left out.");
+                model.Warnings.Add(L10n.T("The texture {0} is not PNG or JPEG and was left out.", Path.GetFileName(file)));
                 return;
             }
             m.Texture = data;

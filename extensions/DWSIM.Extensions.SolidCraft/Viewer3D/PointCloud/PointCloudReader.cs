@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -43,14 +44,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// <summary>The file as a source that can be read more than once.</summary>
         public static ICloudSource Open(string path)
         {
-            if (!File.Exists(path)) throw new FileNotFoundException("The point cloud file was not found.", path);
+            if (!File.Exists(path)) throw new FileNotFoundException(L10n.T("The point cloud file was not found."), path);
             return new FileSource(path);
         }
 
         /// <summary>Reads the file once, hands every point to the sink (which may be null) and says what the file holds.</summary>
         public static CloudInfo Read(string path, CloudSink sink)
         {
-            if (!File.Exists(path)) throw new FileNotFoundException("The point cloud file was not found.", path);
+            if (!File.Exists(path)) throw new FileNotFoundException(L10n.T("The point cloud file was not found."), path);
             var ext = Path.GetExtension(path).ToLowerInvariant();
             switch (ext)
             {
@@ -64,15 +65,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case ".asc":
                 case ".csv": return TextCloudReader.Read(path, sink);
                 case ".laz":
-                    throw new NotSupportedException("DWSIM does not read compressed LAS (LAZ) files yet. Save the cloud as LAS or E57 in the program it came from.");
+                    throw new NotSupportedException(L10n.T("DWSIM does not read compressed LAS (LAZ) files yet. Save the cloud as LAS or E57 in the program it came from."));
                 case ".rcp":
                 case ".rcs":
                 case ".lfd":
                 case ".lgs":
                 case ".fls":
-                    throw new NotSupportedException("DWSIM does not read " + ext + " files, which only the program that wrote them opens. Export the cloud as E57 from that program.");
+                    throw new NotSupportedException(L10n.T("DWSIM does not read {0} files, which only the program that wrote them opens. Export the cloud as E57 from that program.", ext));
                 default:
-                    throw new NotSupportedException("DWSIM does not read " + ext + " files as a point cloud. Export the cloud as E57, LAS, PTS, PTX, XYZ or PLY.");
+                    throw new NotSupportedException(L10n.T("DWSIM does not read {0} files as a point cloud. Export the cloud as E57, LAS, PTS, PTX, XYZ or PLY.", ext));
             }
         }
 
@@ -97,7 +98,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case "uint": case "uint32": return U32(b, at, big);
                 case "float": case "float32": return Single(b, at, big);
                 case "double": case "float64": return BitConverter.Int64BitsToDouble((long)U64(b, at, big));
-                default: throw new InvalidDataException("The file has a value type DWSIM does not read (" + type + ").");
+                default: throw new InvalidDataException(L10n.T("The file has a value type DWSIM does not read ({0}).", type));
             }
         }
 
@@ -109,7 +110,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case "short": case "int16": case "ushort": case "uint16": return 2;
                 case "int": case "int32": case "uint": case "uint32": case "float": case "float32": return 4;
                 case "double": case "float64": return 8;
-                default: throw new InvalidDataException("The file has a value type DWSIM does not read (" + type + ").");
+                default: throw new InvalidDataException(L10n.T("The file has a value type DWSIM does not read ({0}).", type));
             }
         }
 
@@ -294,7 +295,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 }
             }
             block.Flush();
-            if (info.Count == 0) throw new InvalidDataException("DWSIM did not find any point in the file: it expects one point per line, as x y z and then the intensity and the colour.");
+            if (info.Count == 0) throw new InvalidDataException(L10n.T("DWSIM did not find any point in the file: it expects one point per line, as x y z and then the intensity and the colour."));
             return info;
         }
 
@@ -329,9 +330,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     var head = new double[8][];
                     for (var k = 0; k < 8; k++)
                     {
-                        if ((line = reader.ReadLine()) == null) throw new InvalidDataException("The PTX file is cut short in the header of a scan.");
+                        if ((line = reader.ReadLine()) == null) throw new InvalidDataException(L10n.T("The PTX file is cut short in the header of a scan."));
                         var n = Tokens(line, v, whole);
-                        if (n < 3) throw new InvalidDataException("The PTX file has a scan header DWSIM does not read.");
+                        if (n < 3) throw new InvalidDataException(L10n.T("The PTX file has a scan header DWSIM does not read."));
                         head[k] = new[] { v[0], v[1], v[2] };
                     }
                     double[] mx = head[4], my = head[5], mz = head[6], mt = head[7];
@@ -362,7 +363,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 }
             }
             block.Flush();
-            if (info.Count == 0) throw new InvalidDataException("DWSIM did not find any point in the PTX file.");
+            if (info.Count == 0) throw new InvalidDataException(L10n.T("DWSIM did not find any point in the PTX file."));
             return info;
         }
     }
@@ -381,12 +382,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 var h = new byte[375];
                 var got = PointCloudReader.Fill(f, h, h.Length);
                 if (got < 227 || h[0] != 'L' || h[1] != 'A' || h[2] != 'S' || h[3] != 'F')
-                    throw new InvalidDataException("The file is not a LAS file.");
+                    throw new InvalidDataException(L10n.T("The file is not a LAS file."));
                 int major = h[24], minor = h[25];
                 var dataAt = PointCloudReader.U32(h, 96);
                 var format = h[104];
                 if ((format & 0x80) != 0)
-                    throw new NotSupportedException("The file holds compressed points (LAZ), which DWSIM does not read yet. Save the cloud as LAS or E57 in the program it came from.");
+                    throw new NotSupportedException(L10n.T("The file holds compressed points (LAZ), which DWSIM does not read yet. Save the cloud as LAS or E57 in the program it came from."));
                 format &= 0x3F;
                 int record = PointCloudReader.U16(h, 105);
                 long count = PointCloudReader.U32(h, 107);
@@ -404,15 +405,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     case 3: case 5: rgbAt = 28; break;
                     case 7: case 8: case 10: rgbAt = 30; break;
                     case 0: case 1: case 4: case 6: case 9: rgbAt = -1; break;
-                    default: throw new NotSupportedException("The LAS file has point format " + format + ", which DWSIM does not read.");
+                    default: throw new NotSupportedException(L10n.T("The LAS file has point format {0}, which DWSIM does not read.", format));
                 }
                 var least = rgbAt >= 0 ? rgbAt + 6 : 14;
-                if (record < least) throw new InvalidDataException("The LAS file says its points are " + record + " bytes long, which is too short for point format " + format + ".");
+                if (record < least) throw new InvalidDataException(L10n.T("The LAS file says its points are {0} bytes long, which is too short for point format {1}.", record, format));
                 info.HasColor = rgbAt >= 0;
                 var room = (f.Length - dataAt) / record;
                 if (count <= 0 || count > room)
                 {
-                    if (count > room) info.Warnings.Add("The LAS file is shorter than its header says; DWSIM read the points that are there.");
+                    if (count > room) info.Warnings.Add(L10n.T("The LAS file is shorter than its header says; DWSIM read the points that are there."));
                     count = room;
                 }
 
@@ -447,7 +448,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 for (long done = 0; done < count;)
                 {
                     var n = (int)Math.Min(per, count - done);
-                    if (PointCloudReader.Fill(f, buf, n * record) < n * record) throw new InvalidDataException("The LAS file is cut short.");
+                    if (PointCloudReader.Fill(f, buf, n * record) < n * record) throw new InvalidDataException(L10n.T("The LAS file is cut short."));
                     for (var i = 0; i < n; i++)
                     {
                         var at = i * record;
@@ -501,11 +502,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 line.Clear();
                 int c;
                 while ((c = s.ReadByte()) >= 0 && c != '\n') if (c != '\r') line.Append((char)c);
-                if (c < 0) throw new InvalidDataException("The PLY file does not have a header.");
+                if (c < 0) throw new InvalidDataException(L10n.T("The PLY file does not have a header."));
                 var t = line.ToString().Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                 if (first)
                 {
-                    if (t.Length == 0 || t[0] != "ply") throw new InvalidDataException("The file is not a PLY file.");
+                    if (t.Length == 0 || t[0] != "ply") throw new InvalidDataException(L10n.T("The file is not a PLY file."));
                     first = false;
                     continue;
                 }
@@ -564,10 +565,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 string format;
                 var elements = Header(f, out format);
                 var vertex = elements.FirstOrDefault(e => e.Name == "vertex");
-                if (vertex == null || vertex.Count == 0) throw new InvalidDataException("The PLY file does not have vertices.");
-                if (vertex.Lists) throw new InvalidDataException("The PLY file has a list in its vertices, which DWSIM does not read.");
+                if (vertex == null || vertex.Count == 0) throw new InvalidDataException(L10n.T("The PLY file does not have vertices."));
+                if (vertex.Lists) throw new InvalidDataException(L10n.T("The PLY file has a list in its vertices, which DWSIM does not read."));
                 Property px = Find(vertex, "x"), py = Find(vertex, "y"), pz = Find(vertex, "z");
-                if (px == null || py == null || pz == null) throw new InvalidDataException("The PLY file does not have x, y and z in its vertices.");
+                if (px == null || py == null || pz == null) throw new InvalidDataException(L10n.T("The PLY file does not have x, y and z in its vertices."));
                 Property pr = Find(vertex, "red", "r", "diffuse_red"), pg = Find(vertex, "green", "g", "diffuse_green"), pb = Find(vertex, "blue", "b", "diffuse_blue");
                 var pi = Find(vertex, "intensity", "scalar_intensity", "reflectance", "scalar_reflectance");
                 info.HasColor = pr != null && pg != null && pb != null;
@@ -592,7 +593,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                         for (long i = 0; i < vertex.Count; i++)
                         {
                             var line = reader.ReadLine();
-                            if (line == null) throw new InvalidDataException("The PLY file is cut short.");
+                            if (line == null) throw new InvalidDataException(L10n.T("The PLY file is cut short."));
                             if (TextCloudReader.Tokens(line, v, whole) < vertex.Properties.Count) continue;
                             p.X = v[index[px]]; p.Y = v[index[py]]; p.Z = v[index[pz]];
                             if (info.HasColor)
@@ -612,7 +613,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     foreach (var e in elements)
                     {
                         if (e == vertex) break;
-                        if (e.Lists) throw new InvalidDataException("The PLY file has a list before its vertices, which DWSIM does not read.");
+                        if (e.Lists) throw new InvalidDataException(L10n.T("The PLY file has a list before its vertices, which DWSIM does not read."));
                         f.Position += e.Count * e.Size;
                     }
                     var at = 0;
@@ -623,7 +624,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     for (long done = 0; done < vertex.Count;)
                     {
                         var n = (int)Math.Min(per, vertex.Count - done);
-                        if (PointCloudReader.Fill(f, buf, n * record) < n * record) throw new InvalidDataException("The PLY file is cut short.");
+                        if (PointCloudReader.Fill(f, buf, n * record) < n * record) throw new InvalidDataException(L10n.T("The PLY file is cut short."));
                         for (var i = 0; i < n; i++)
                         {
                             var o = i * record;

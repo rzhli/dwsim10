@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -50,7 +51,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case ".txt":
                 case ".asc":
                 case ".csv": return WriteText(path, source, false);
-                default: throw new NotSupportedException("DWSIM writes a point cloud as E57, LAS, PLY, PTS or XYZ.");
+                default: throw new NotSupportedException(L10n.T("DWSIM writes a point cloud as E57, LAS, PLY, PTS or XYZ."));
             }
         }
 

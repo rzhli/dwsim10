@@ -23,6 +23,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -254,7 +255,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         public static CloudReference Reference(string path, string flowsheetPath = null)
         {
             var info = new FileInfo(path);
-            if (!info.Exists) throw new FileNotFoundException("The point cloud file was not found.", path);
+            if (!info.Exists) throw new FileNotFoundException(L10n.T("The point cloud file was not found."), path);
             return new CloudReference
             {
                 Id = Guid.NewGuid().ToString("N").Substring(0, 8),
@@ -306,7 +307,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             if (!CloudOctree.Exists(folder))
             {
                 path = path ?? r.Path;
-                if (path == null || !File.Exists(path)) throw new FileNotFoundException("The point cloud file was not found.", path ?? "");
+                if (path == null || !File.Exists(path)) throw new FileNotFoundException(L10n.T("The point cloud file was not found."), path ?? "");
                 var builder = new CloudOctreeBuilder { Progress = progress, Cancel = cancel };
                 try { builder.Build(PointCloudReader.Open(path), folder, r.Fingerprint); }
                 catch

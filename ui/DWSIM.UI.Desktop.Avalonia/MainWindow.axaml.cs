@@ -40,6 +40,10 @@ public partial class MainWindow : Window
         GlobalSettings.Settings.DpiScale = GetTopLevel(this)?.RenderScaling ?? 1.0;
 
         InitializeComponent();
+        // the names of the files, samples and cases are their own titles: a sample called like an
+        // interface text ("Gibbs Reactor (Reaktoro)") must not be translated
+        foreach (var list in new Control[] { RecentFilesList, SamplesList, CaseLibraryList, FosseeList })
+            DWSIM.UI.Shared.Avalonia.UiTranslator.SetNoTranslate(list, true);
         IconHelper.ApplyWindowIcon(this);
 
         InitializeSupport();

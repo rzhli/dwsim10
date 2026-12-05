@@ -45,6 +45,11 @@ msgstr "DWSIM 助手設定"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "流程圖橋接正在監聽 http://localhost:5002/。"
 
+#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
+#, csharp-format
+msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
+msgstr "找不到 {0}：請從 {1} 下載並安裝，或在 CAD 選單的對話方塊中選擇其資料夾。"
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
 msgid "... (the flowsheet messages have all of it)"
 msgstr "...（完整內容見流程圖訊息）"
@@ -89,13 +94,18 @@ msgstr "完成後在 {0} 中開啟"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found on this computer: choose the folder that holds {1}."
-msgstr "在此計算機上未找到 {0}：請選擇包含 {1} 的資料夾。"
+msgid "CADCraft is not installed on this computer. DWSIM uses it to make the drawings of the plant (PFD, P&ID, equipment, isometrics, data sheets and plot plan). Download and install it, or choose the folder that holds {0}."
+msgstr "此電腦上未安裝 CADCraft。DWSIM 用它繪製工廠圖面（PFD、P&ID、設備、等角圖、資料表和配置圖）。請下載並安裝它，或選擇包含 {0} 的資料夾。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} is not in this folder."
-msgstr "{0} 不在此資料夾中。"
+msgid "SolidCraft is not installed on this computer. DWSIM uses it to build the 3D model of the plant. Download and install it, or choose the folder that holds {0}."
+msgstr "此電腦上未安裝 SolidCraft。DWSIM 用它建立工廠的 3D 模型。請下載並安裝它，或選擇包含 {0} 的資料夾。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not in this folder. If {1} is not installed, download and install it."
+msgstr "{0} 不在此資料夾中。如果未安裝 {1}，請下載並安裝。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
@@ -111,6 +121,11 @@ msgstr "在此資料夾中找到 {0} {1}。"
 #, csharp-format
 msgid "{0} found in this folder."
 msgstr "在此資料夾中找到 {0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Download {0}..."
+msgstr "下載 {0}..."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
@@ -259,6 +274,15 @@ msgid "Plan, from above"
 msgstr "平面，俯視"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not installed on this computer: download and install it from {1}."
+msgstr "此電腦上未安裝 {0}：請從 {1} 下載並安裝。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "DWSIM reads DXF and DWG drawings through CADCraft, which is not installed on this computer. Download and install CADCraft, or export the drawing as PDF or PNG."
+msgstr "DWSIM 透過 CADCraft 讀取 DXF 和 DWG 圖面，但此電腦上未安裝 CADCraft。請下載並安裝 CADCraft，或將圖面匯出為 PDF 或 PNG。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Render Preview"
 msgstr "渲染預覽"
 
@@ -294,13 +318,13 @@ msgstr "{0} 和另外 {1} 項"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found in the folder given: choose the folder that holds {1}."
-msgstr "在指定的資料夾中未找到 {0}：請選擇包含 {1} 的資料夾。"
+msgid "{0} is not installed on this computer: download and install it, or choose the folder that holds {1}."
+msgstr "此電腦上未安裝 {0}：請下載並安裝，或選擇包含 {1} 的資料夾。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found in {1}: choose the folder that holds {2}."
-msgstr "在 {1} 中未找到 {0}：請選擇包含 {2} 的資料夾。"
+msgid "{0} was not found in {1}: choose the folder that holds {2}, or download and install {0}."
+msgstr "在 {1} 中找不到 {0}：請選擇包含 {2} 的資料夾，或下載並安裝 {0}。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Choose where to save the output."
@@ -337,6 +361,11 @@ msgstr[0] "將替換上次匯出的 {0} 個檔案：{1}。除非保留舊檔案�
 #, csharp-format
 msgid "CADCraft: data sheet {0} of {1}, {2}"
 msgstr "CADCraft：資料表 {0}/{1}，{2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingImportClient.cs
+#, csharp-format
+msgid "Reading a DXF or DWG drawing needs CADCraft: download and install it from {0}, or export the drawing as PDF or PNG."
+msgstr "讀取 DXF 或 DWG 圖面需要 CADCraft：請從 {0} 下載並安裝，或將圖面匯出為 PDF 或 PNG。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/DrawingSheets.cs
 #, csharp-format
@@ -981,10 +1010,6 @@ msgid "Title block"
 msgstr "標題欄"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
-msgid "3D model"
-msgstr "3D 模型"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Photorealistic picture"
 msgstr "寫實圖片"
 
@@ -1067,6 +1092,11 @@ msgstr "替換"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
 msgid "The equipment changes only when the changes are made on the last step."
 msgstr "只有在最後一步進行更改時，裝置才會發生變化。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+#, csharp-format
+msgid "{0} The download page was opened in the browser."
+msgstr "{0} 下載頁面已在瀏覽器中開啟。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 msgid "Checking the AI Assistant's model"
@@ -1195,11 +1225,6 @@ msgstr "工藝流程圖 (PFD)"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
 msgid "Piping and instrumentation diagram (P&ID)"
 msgstr "管道及儀表流程圖 (P&ID)"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
-#, csharp-format
-msgid "{0} The download page was opened in the browser."
-msgstr "{0} 下載頁面已在瀏覽器中開啟。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 msgid "Reading the DEXPI model"
@@ -1477,6 +1502,10 @@ msgid "Installed in"
 msgstr "安裝位置"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Download..."
+msgstr "下載..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Open it when finished"
 msgstr "完成後開啟"
 
@@ -1572,6 +1601,11 @@ msgstr "已用時間：0 s"
 msgid "All files"
 msgstr "所有檔案"
 
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0}Open the download page?"
+msgstr "{0}是否開啟下載頁面？"
+
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
 msgid "Data sheet"
 msgstr "資料表"
@@ -1656,11 +1690,6 @@ msgstr "來自資料表"
 msgid "Where"
 msgstr "位置"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
-#, csharp-format
-msgid "{0}Open the download page?"
-msgstr "{0}是否開啟下載頁面？"
-
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."
 msgstr "請選擇 PFD 或 P&ID：圖片、PDF、DXF/DWG 圖紙，或一個或多個 DEXPI 模型。AI 助手使用其設定中配置的模型讀取圖紙，dwsim-dexpi 讀取 DEXPI 模型。"
@@ -1676,10 +1705,6 @@ msgstr "管線"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "The lines between the items, with the stream table's values. Correct where each line comes from and goes to; the sketch shows the connections."
 msgstr "專案之間的管線，附有物流表中的值。請更正每條管線的來源和去向；草圖顯示連線關係。"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
-msgid "Process"
-msgstr "工藝"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "The kind of process, inferred from the drawing's text, and the compounds, property package and units of the flowsheet."
@@ -1837,6 +1862,1567 @@ msgstr "高差 (m)"
 msgid "OD / ID (in)"
 msgstr "外徑 / 內徑 (in)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "an opening must lie between 0 and 100 %"
+msgstr "開度必須在 0 到 100 % 之間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no valve '{0}'"
+msgstr "不存在閥門「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is moved by its controller; in the field, open its bypass"
+msgstr "{0} 由其控制器調節；在現場請開啟其旁路"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} does not have a controller, so it does not have a bypass; turn the valve itself"
+msgstr "{0} 沒有控制器，因此也沒有旁路；請直接轉動該閥門"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no field valve '{0}'"
+msgstr "不存在現場閥門「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the field valve {0} acts on '{1}', which the flowsheet does not have"
+msgstr "現場閥門 {0} 作用於「{1}」，但流程圖中沒有該物件"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "unknown field operation '{0}'"
+msgstr "未知的現場操作「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the operation: {0}"
+msgstr "培訓會話未接受該操作：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a reading must be a number"
+msgstr "讀數必須是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no gauge '{0}'"
+msgstr "不存在現場儀表「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the reading: {0}"
+msgstr "培訓會話未接受該讀數：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a radio message needs some text"
+msgstr "無線電訊息需要包含文本"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the message: {0}"
+msgstr "培訓會話未接受該訊息：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is hot ({1} C): keep your hands off without gloves"
+msgstr "{0} 很燙（{1} C）：未戴手套請勿觸控"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the window did not say hello with the right token"
+msgstr "視窗握手時未使用正確的令牌"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password is not right"
+msgstr "密碼不正確"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the window speaks version {0}, DWSIM speaks {1}"
+msgstr "視窗使用版本 {0}，DWSIM 使用版本 {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "not a message: {0}"
+msgstr "不是訊息：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this flowsheet doesn't have a digital twin"
+msgstr "此流程圖沒有數字孿生"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks; it cannot {0}"
+msgstr "控制室畫面只能檢視；它不能{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "3D window"
+msgstr "3D 視窗"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the model file '{0}' was not found"
+msgstr "未找到模型檔案「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a plant model is being imported already"
+msgstr "已有裝置模型正在匯入"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not import {0}: {1}"
+msgstr "DWSIM 無法匯入 {0}：{1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is busy"
+msgstr "裝置模型正忙"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a plant model"
+msgstr "流程圖沒有裝置模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not ready yet"
+msgstr "裝置模型尚未就緒"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Matching the plant model with the flowsheet..."
+msgstr "正在將裝置模型與流程圖匹配..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not match the plant model: {0}"
+msgstr "DWSIM 無法匹配裝置模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no flowsheet object '{0}' to choose"
+msgstr "沒有可選擇的流程圖物件「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "there is no group '{0}'"
+msgstr "不存在組「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown command '{0}'"
+msgstr "未知命令「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be changed: {0}"
+msgstr "無法更改裝置模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "pick the islands to cut"
+msgstr "請選擇要切割的孤島"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the cut needs a point and a normal of the plane"
+msgstr "切割需要平面上的一個點和平面的法向"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file is not found, so it cannot be cut"
+msgstr "未找到模型檔案，因此無法切割"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model does not have those islands"
+msgstr "模型中沒有這些孤島"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Cutting the plant model..."
+msgstr "正在切割裝置模型..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file changed; import it again"
+msgstr "模型檔案已更改；請重新匯入"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plane does not cross those islands"
+msgstr "該平面不穿過這些孤島"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not cut the plant model: {0}"
+msgstr "DWSIM 無法切割裝置模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be cut: {0}"
+msgstr "無法切割裝置模型：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' was not found"
+msgstr "未找到檔案「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no prop '{0}' in the library"
+msgstr "庫中沒有道具「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a cost must be a number of 0 or more"
+msgstr "費用必須是大於或等於 0 的數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a height must lie between 0 and 500 m"
+msgstr "高度必須在 0 到 500 m 之間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the prop could not be taken out of the library"
+msgstr "無法從庫中移除該道具"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was taken out of the library."
+msgstr "{0} 已從庫中移除。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a prop is being read already"
+msgstr "已有道具正在讀取"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} is in My objects: {1} m by {2} m, {3} m high, {4} triangles."
+msgstr "{0} 已加入「我的物件」：{1} m × {2} m，高 {3} m，{4} 個三角形。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It is a heavy model: close up, many copies of it slow the 3D window down (far away they show as pictures)."
+msgstr "這是一個複雜的模型：近距離時，大量副本會拖慢 3D 視窗（遠距離時它們顯示為圖片）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was changed."
+msgstr "{0} 已更改。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the prop: {0}"
+msgstr "DWSIM 無法讀取道具：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not change the prop: {0}"
+msgstr "DWSIM 無法更改道具：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plant model {0} changed; reading it again..."
+msgstr "裝置模型 {0} 已更改；正在重新讀取..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "Preparing {0}..."
+msgstr "正在準備 {0}..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the plant model {0}: {1}"
+msgstr "DWSIM 無法讀取裝置模型 {0}：{1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud file '{0}' was not found"
+msgstr "未找到點雲檔案「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not read '{0}' as a point cloud; it reads {1} (export E57 from the scanner's program)"
+msgstr "DWSIM 不能將「{0}」作為點雲讀取；它可以讀取 {1}（請從掃描器的程式中匯出 E57）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud is being indexed already"
+msgstr "已有點雲正在建立索引"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The flowsheet has the point cloud {0} already."
+msgstr "流程圖中已有點雲 {0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file does not have any points"
+msgstr "該檔案不包含任何點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud {0}: {1}"
+msgstr "DWSIM 無法讀取點雲 {0}：{1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is not running"
+msgstr "沒有正在執行的提取"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the extraction needs the id of a point cloud"
+msgstr "提取需要點雲的 ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the flowsheet does not have the point cloud '{0}'"
+msgstr "流程圖中沒有點雲「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud is not indexed on this computer yet"
+msgstr "該點雲尚未在此計算機上建立索引"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet has a plant model already, and the extraction would take its place; send replace to go on"
+msgstr "流程圖已有裝置模型，提取將替換它；傳送 replace 以繼續"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is running already"
+msgstr "已有提取正在執行"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the points..."
+msgstr "{0}：正在讀取點..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Writing the class of each point..."
+msgstr "正在寫入每個點的類別..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The extraction of {0} was cancelled."
+msgstr "{0} 的提取已取消。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not find the plant in {0}: {1}"
+msgstr "DWSIM 無法在 {0} 中找到裝置：{1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hidden volume is a box: its two corners, six lengths"
+msgstr "隱藏體積是一個長方體：其兩個角點，共六個長度"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume needs a size along its three axes"
+msgstr "隱藏體積的長方體需要沿三個軸的尺寸"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume is too far away"
+msgstr "隱藏體積的長方體距離太遠"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a point cloud takes {0} hidden volumes at most; restore one first"
+msgstr "一個點雲最多可有 {0} 個隱藏體積；請先恢復一個"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud does not have hidden volumes"
+msgstr "該點雲沒有隱藏體積"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud does not have the hidden volume {0}"
+msgstr "該點雲沒有隱藏體積 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the tolerance of the clash list is a length from 0 to 5 m"
+msgstr "碰撞列表的容差是 0 到 5 m 之間的長度"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have a point cloud that is shown and indexed on this computer."
+msgstr "流程圖中沒有已顯示且已在此計算機上建立索引的點雲。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have new equipment or lines to test against the point cloud."
+msgstr "流程圖中沒有可與點雲進行檢測的新裝置或管線。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested has points of the cloud inside it (tolerance {0} mm)."
+msgstr "被檢測的物件內部有點雲中的點（容差 {0} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not test the flowsheet against the point cloud: {0}"
+msgstr "DWSIM 無法將流程圖與點雲進行檢測：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the deviation map needs the id of a point cloud"
+msgstr "偏差圖需要點雲的 ID"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written"
+msgstr "正在生成偏差圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the deviation map could not be taken away: {0}"
+msgstr "無法移除偏差圖：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the range of the deviation map is a length from 5 mm to 10 m"
+msgstr "偏差圖的範圍是 5 mm 到 10 m 之間的長度"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is made against the flowsheet or the model"
+msgstr "偏差圖是相對於流程圖或模型生成的"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model of the flowsheet came from the cloud itself; compare with the flowsheet"
+msgstr "流程圖的裝置模型來自該點雲本身；請與流程圖進行比較"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file of the plant model was not found"
+msgstr "未找到裝置模型的檔案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written already"
+msgstr "已有偏差圖正在生成"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the plant model..."
+msgstr "{0}：正在讀取裝置模型..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the equipment of the flowsheet..."
+msgstr "{0}：正在讀取流程圖的裝置..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model does not have triangles"
+msgstr "裝置模型沒有三角形"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have equipment in the plant"
+msgstr "流程圖在裝置中沒有裝置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: measuring the distance of each point..."
+msgstr "{0}：正在測量每個點的距離..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a click on the cloud needs the origin and the direction of its ray"
+msgstr "在點雲上的點選需要其射線的起點和方向"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fit needs the point it starts from"
+msgstr "擬合需要其起始點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have that point cloud, or its cache is not made yet."
+msgstr "流程圖中沒有該點雲，或其快取尚未生成。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud: {0}"
+msgstr "DWSIM 無法讀取點雲：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place of a point cloud is three lengths and a turn"
+msgstr "點雲的位置由三個長度和一個旋轉角組成"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud cannot be moved that far"
+msgstr "點雲不能移動這麼遠"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object is made from a fitted cylinder or sphere"
+msgstr "物件由擬合的圓柱或球體生成"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted cylinder has two ends"
+msgstr "擬合的圓柱有兩個端點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted sphere has a centre"
+msgstr "擬合的球體有一個球心"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a size must lie between {0} and {1} m"
+msgstr "尺寸必須在 {0} 到 {1} m 之間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the shape lies below the ground of the plant; move the point cloud first"
+msgstr "該形狀位於裝置地面以下；請先移動點雲"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the object"
+msgstr "DWSIM 未新增該物件"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object '{0}'"
+msgstr "不存在物件「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to give it a fit"
+msgstr "{0} 位於裝置模型放置的位置；請在審查中清除其組，以便對其進行擬合"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an elevation must lie between {0} and {1} m"
+msgstr "標高必須在 {0} 到 {1} m 之間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the sphere: {1} m across."
+msgstr "{0} 已由球體生成：直徑 {1} m。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the sphere: {1} m across."
+msgstr "{0} 已採用該球體：直徑 {1} m。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the cylinder: {1} m across, {2} m long."
+msgstr "{0} 已由圓柱生成：直徑 {1} m，長 {2} m。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the cylinder: {1} m across, {2} m long."
+msgstr "{0} 已採用該圓柱：直徑 {1} m，長 {2} m。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model does not size this kind of object, so it only took the place."
+msgstr "3D 模型不對此類物件確定尺寸，因此只採用了位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It came from the flowsheet, so the 3D model took the size and the unit operation keeps its own."
+msgstr "它來自流程圖，因此 3D 模型採用了該尺寸，而單元操作保留其自身的尺寸。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model turns an item by quarter turns, so it does not lie along the scan."
+msgstr "3D 模型按四分之一圈旋轉專案，因此它沒有沿掃描方向放置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a point cloud"
+msgstr "流程圖沒有點雲"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "find the plant in the point cloud first"
+msgstr "請先在點雲中找到裝置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the extraction does not have the line '{0}'"
+msgstr "提取結果中沒有管線「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a profile goes to a Pipe Segment or to a material stream"
+msgstr "剖面圖只能用於管段或物流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the insulation is a thickness between 0 and 500 mm"
+msgstr "保溫層厚度必須在 0 到 500 mm 之間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the line does not have a leg to make a profile from"
+msgstr "該管線沒有可用於生成剖面圖的管段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} and {1}"
+msgstr "{0}和{1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}, {7}."
+msgstr "已在 {1} 的位置按 {2} 的剖面圖生成 {0}：{3} m {4}，爬升 {5} m，{6}，{7}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}."
+msgstr "已在 {1} 的位置按 {2} 的剖面圖生成 {0}：{3} m {4}，爬升 {5} m，{6}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}, {6}."
+msgstr "{0} 已採用 {1} 的剖面圖：{2} m {3}，爬升 {4} m，{5}，{6}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}."
+msgstr "{0} 已採用 {1} 的剖面圖：{2} m {3}，爬升 {4} m，{5}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Solve the flowsheet to see its pressure drop."
+msgstr "求解流程圖以檢視其壓降。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field does not have a shape for the object '{0}'"
+msgstr "現場沒有物件「{0}」的形狀"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} does not keep any of the quantities that were accepted"
+msgstr "{0} 不儲存任何已接受的量"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} did not take the field values"
+msgstr "{0} 未接受現場值"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took from the field: {1}."
+msgstr "{0} 從現場採用了：{1}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file changed since the flowsheet took it; remove the cloud and import it again"
+msgstr "自流程圖讀取該檔案以來，檔案已更改；請移除點雲並重新匯入"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts a field station"
+msgstr "只有 DWSIM 所在計算機上的 3D 視窗可以啟動現場站"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts the screens"
+msgstr "只有 DWSIM 所在計算機上的 3D 視窗可以啟動畫面"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant can't be reached from this window"
+msgstr "無法從此視窗訪問 DWSIM 助手"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks, selects and shows trends; it cannot {0}"
+msgstr "控制室畫面可以檢視、選擇和顯示趨勢；它不能{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a field station turns valves in the field, selects and looks; it cannot {0}"
+msgstr "現場站可以在現場轉動閥門、選擇和檢視；它不能{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the opening is not a number"
+msgstr "開度不是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the reading is not a number"
+msgstr "讀數不是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the position is not a number"
+msgstr "位置不是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to move it"
+msgstr "{0} 位於裝置模型放置的位置；請在審查中清除其組，以便移動它"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of '{0}' is not a number"
+msgstr "「{0}」的位置不是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to place"
+msgstr "沒有可放置的內容"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no size to take from the flowsheet"
+msgstr "{0} 沒有可從流程圖獲取的尺寸"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the size of {0} is not a number"
+msgstr "{0} 的尺寸不是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} cannot be sized"
+msgstr "無法確定 {0} 的尺寸"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to size"
+msgstr "沒有可確定尺寸的內容"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to undo"
+msgstr "沒有可撤銷的操作"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to redo"
+msgstr "沒有可重做的操作"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no extension unit operation '{0}'"
+msgstr "不存在擴充套件單元操作「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this interface cannot add extension unit operations from the 3D view"
+msgstr "此介面無法從 3D 檢視新增擴充套件單元操作"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown object type '{0}'"
+msgstr "未知物件型別「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM did not add a {0}"
+msgstr "DWSIM 未新增 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the ends must be objects of the flowsheet"
+msgstr "兩端必須是流程圖中的物件"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object cannot connect to itself"
+msgstr "物件不能與自身連線"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free outlet"
+msgstr "{0} 沒有空閒的出口"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free inlet"
+msgstr "{0} 沒有空閒的入口"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the stream"
+msgstr "DWSIM 未新增該物流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a stream needs a unit operation at its other end"
+msgstr "物流的另一端需要一個單元操作"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "that nozzle of {0} is taken"
+msgstr "{0} 的該管口已被佔用"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an energy stream joins unit operations"
+msgstr "能流用於連線單元操作"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy outlet there"
+msgstr "{0} 在該處沒有空閒的能量出口"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy inlet there"
+msgstr "{0} 在該處沒有空閒的能量入口"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the energy stream"
+msgstr "DWSIM 未新增該能流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "both ends must be objects of the flowsheet"
+msgstr "兩端都必須是流程圖中的物件"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no building '{0}'"
+msgstr "不存在建築物「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to delete"
+msgstr "沒有可刪除的內容"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a tag cannot be empty"
+msgstr "標籤不能為空"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "another object is already called {0}"
+msgstr "已有另一個物件名為 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown building '{0}'"
+msgstr "未知建築物「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown site object '{0}'"
+msgstr "未知場地物件「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a scale must lie between 0.1 and 10"
+msgstr "比例必須在 0.1 到 10 之間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of the {0} is not a number"
+msgstr "{0} 的位置不是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place lies too far away"
+msgstr "該位置太遠"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs points"
+msgstr "{0} 需要點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point is not a pair of numbers"
+msgstr "點不是一對數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point lies too far away"
+msgstr "某個點太遠"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an object of the site may have at most {0} points"
+msgstr "場地物件最多可有 {0} 個點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs two points apart"
+msgstr "{0} 需要兩個不重合的點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an area of {0} needs three points round at least 1 m2"
+msgstr "{0} 區域需要三個點，圍成至少 1 m2 的面積"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to build"
+msgstr "沒有可建造的內容"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the rectangle must be four numbers: x0, y0, x1, y1"
+msgstr "矩形必須是四個數字：x0, y0, x1, y1"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object of the site '{0}'"
+msgstr "不存在場地物件「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the site is already made of objects"
+msgstr "場地已由物件構成"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the mascot's id and name may have at most 40 characters"
+msgstr "吉祥物的 ID 和名稱最多可有 40 個字元"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the terrain does not read"
+msgstr "無法讀取地形"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a building of the site has no editor"
+msgstr "場地建築物沒有編輯器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM cannot open this editor from the 3D view"
+msgstr "DWSIM 無法從 3D 檢視開啟此編輯器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant isn't installed in this DWSIM"
+msgstr "此 DWSIM 未安裝 DWSIM 助手"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant didn't give its address"
+msgstr "DWSIM 助手未提供其地址"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hazard.move needs an id and a place"
+msgstr "hazard.move 需要 ID 和位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "nothing in DWSIM moves '{0}'"
+msgstr "DWSIM 中沒有任何內容會移動「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not give the file '{0}'"
+msgstr "DWSIM 不提供檔案「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' could not be sent: {1}"
+msgstr "無法傳送檔案「{0}」：{1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a port must be a whole number from 1024 to 65535"
+msgstr "埠必須是 1024 到 65535 之間的整數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the station must have at least 4 characters"
+msgstr "現場站的密碼必須至少有 4 個字元"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field station could not start: {0}"
+msgstr "現場站無法啟動：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the port of the screens must be a whole number from 1024 to 65535"
+msgstr "畫面的埠必須是 1024 到 65535 之間的整數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the screens must have at least 4 characters"
+msgstr "畫面的密碼必須至少有 4 個字元"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the screens could not start: {0}"
+msgstr "畫面無法啟動：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plane cut {0} new island off the model."
+msgid_plural "The plane cut {0} new islands off the model."
+msgstr[0] "該平面從模型上切出了 {0} 個新孤島。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: {1} triangles in {2} part."
+msgid_plural "{0}: {1} triangles in {2} parts."
+msgstr[0] "{0}：{1} 個三角形，分為 {2} 個部分。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested is clear of the point cloud (tolerance {1} mm)."
+msgid_plural "The {0} objects that were tested are clear of the point cloud (tolerance {1} mm)."
+msgstr[0] "被檢測的 {0} 個物件均未與點雲衝突（容差 {1} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} of the {1} objects that were tested has points of the cloud inside (tolerance {2} mm)."
+msgid_plural "{0} of the {1} objects that were tested have points of the cloud inside (tolerance {2} mm)."
+msgstr[0] "被檢測的 {1} 個物件中有 {0} 個內部含有點雲中的點（容差 {2} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} elbow"
+msgid_plural "{0} elbows"
+msgstr[0] "{0} 個彎頭"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} tee"
+msgid_plural "{0} tees"
+msgstr[0] "{0} 個三通"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx)."
+msgstr "該 DWF 檔案不是 DWSIM 可以讀取的包（DWF 6 或更高版本，或 DWFx）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The W3D stream of the DWF file is not compressed as DWSIM expects."
+msgstr "該 DWF 檔案的 W3D 流未按 DWSIM 預期的方式壓縮。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "{0} shell DWSIM could not decode was left out."
+msgid_plural "{0} shells DWSIM could not decode were left out."
+msgstr[0] "DWSIM 無法解碼的 {0} 個殼體已被忽略。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "Records DWSIM does not read were skipped {0} time ({1})."
+msgid_plural "Records DWSIM does not read were skipped {0} times ({1})."
+msgstr[0] "DWSIM 無法讀取的記錄被跳過了 {0} 次（{1}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file is cut short."
+msgstr "該 GLB 檔案不完整。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file does not have a JSON chunk."
+msgstr "該 GLB 檔案沒有 JSON 塊。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The glTF file uses {0}, which DWSIM cannot read. Export it again without mesh compression."
+msgstr "該 glTF 檔案使用了 DWSIM 無法讀取的 {0}。請在不使用網格壓縮的情況下重新匯出。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Points and lines of {0} were left out."
+msgstr "{0} 的點和線已被忽略。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A primitive of {0} has indices out of range and was left out."
+msgstr "{0} 的一個圖元的索引超出範圍，已被忽略。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture could not be read: {0}"
+msgstr "無法讀取紋理：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture that is not PNG or JPEG was left out ({0})."
+msgstr "一個非 PNG 或 JPEG 格式的紋理已被忽略（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Accessor {0} has a component type DWSIM does not read ({1})."
+msgstr "訪問器 {0} 的分量型別 DWSIM 無法讀取（{1}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "A sparse accessor was read without its sparse values."
+msgstr "讀取了一個稀疏訪問器，但未讀取其稀疏值。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The indices of accessor {0} have a type DWSIM does not read ({1})."
+msgstr "訪問器 {0} 的索引型別 DWSIM 無法讀取（{1}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The file is not an IFC file (it does not have a DATA section)."
+msgstr "該檔案不是 IFC 檔案（它沒有 DATA 段）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The IFC file does not have any element with a body DWSIM can draw."
+msgstr "該 IFC 檔案中沒有任何帶有 DWSIM 可繪製幾何體的元素。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} element that could not be drawn ({1}) was left out."
+msgid_plural "{0} elements that could not be drawn ({1}) were left out."
+msgstr[0] "{0} 個無法繪製的元素（{1}）已被忽略。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} item left out."
+msgid_plural "{0} {1} items left out."
+msgstr[0] "已忽略 {0} 個 {1} 項。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} profile left out."
+msgid_plural "{0} {1} profiles left out."
+msgstr[0] "已忽略 {0} 個 {1} 剖面。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} curve left out."
+msgid_plural "{0} {1} curves left out."
+msgstr[0] "已忽略 {0} 條 {1} 曲線。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects, {3} chosen."
+msgstr "{0} 個裝置，{1} 個管道組；{2} 個被建議為流程圖物件，{3} 個已選擇。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects."
+msgstr "{0} 個裝置，{1} 個管道組；{2} 個被建議為流程圖物件。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "the group does not have a proposal"
+msgstr "該組沒有建議"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "unknown role '{0}'"
+msgstr "未知角色「{0}」"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "join needs two groups or more of the model"
+msgstr "join 需要模型中的兩個或更多組"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "split needs some of the group's islands, and not all of them"
+msgstr "split 需要該組的部分孤島，但不能是全部"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "The model file was not found."
+msgstr "未找到模型檔案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Download and install SolidCraft from {0} and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ."
+msgstr "DWSIM 透過 SolidCraft 讀取 STEP、IGES、Rhino 和 FreeCAD 檔案，而 SolidCraft 無法轉換此檔案（或未安裝）。請從 {0} 下載並安裝 SolidCraft，並在選項中設定其資料夾，或將模型匯出為 glTF (GLB)、FBX 或 OBJ。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "DWSIM could not convert the FBX file. Open it in the program it came from and export it as glTF (GLB) or OBJ."
+msgstr "DWSIM 無法轉換該 FBX 檔案。請在生成它的程式中開啟它，並匯出為 glTF (GLB) 或 OBJ。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files. Export the model as glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES or 3D DWF."
+msgstr "DWSIM 不能讀取 {0} 檔案。請將模型匯出為 glTF (GLB)、FBX、OBJ、STL、PLY、IFC、STEP、IGES 或 3D DWF。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "A continuous surface (a scan or a fused mesh) was split into regions at its creases; cut what stays together with a plane in the review."
+msgstr "一個連續表面（掃描或融合網格）已在其摺痕處被分割成多個區域；請在審查中用平面切開仍連在一起的部分。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} groups made by hand kept"
+msgstr "保留了 {1} 個手動建立的組中的 {0} 個"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again: {1}."
+msgstr "裝置模型 {0} 已更改並已重新讀取：{1}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again."
+msgstr "裝置模型 {0} 已更改並已重新讀取。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+msgid "Check the rest in the review."
+msgstr "請在審查中檢查其餘部分。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} object kept its group"
+msgid_plural "{0} of {1} objects kept their groups"
+msgstr[0] "{1} 個物件中有 {0} 個保留了其組"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} cut made again"
+msgid_plural "{0} of {1} cuts made again"
+msgstr[0] "{1} 個切割中有 {0} 個已重新執行"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} was not found."
+msgstr "未找到紋理 {0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} is not PNG or JPEG and was left out."
+msgstr "紋理 {0} 不是 PNG 或 JPEG 格式，已被忽略。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have a header."
+msgstr "該 PLY 檔案沒有檔案頭。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file is cut short."
+msgstr "該 PLY 檔案不完整。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs
+#, csharp-format
+msgid "The PLY file has a property type DWSIM does not read ({0})."
+msgstr "該 PLY 檔案的屬性型別 DWSIM 無法讀取（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0}\" {1} with {2} mm of insulation"
+msgstr "{0}\" {1}，保溫層 {2} mm"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The pipe table does not have the size {0}\", so the wall is taken as 3 % of the diameter."
+msgstr "管道表中沒有尺寸 {0}\"，因此壁厚按直徑的 3 % 計。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The scan measured {0} mm, which is read as {1}; give the insulation thickness if it is another."
+msgstr "掃描測得 {0} mm，被識別為 {1}；如果不是，請輸入保溫層厚度。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} m of the line were not seen by the scan and are taken as straight pipe."
+msgstr "該管線有 {0} m 未被掃描到，按直管處理。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "The line does not have a leg to make a profile from."
+msgstr "該管線沒有可用於生成剖面圖的管段。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "There is no object '{0}' in the flowsheet."
+msgstr "流程圖中不存在物件「{0}」。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "A profile goes to a Pipe Segment or to a material stream."
+msgstr "剖面圖只能用於管段或物流。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "DWSIM did not add the Pipe Segment."
+msgstr "DWSIM 未新增管段。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} fitting on the line is not in the profile, because the scan does not tell a valve from a flange or a support."
+msgid_plural "{0} fittings on the line are not in the profile, because the scan does not tell a valve from a flange or a support."
+msgstr[0] "管線上的 {0} 個管件未包含在剖面圖中，因為掃描無法區分閥門與法蘭或支架。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "A tank keeps its volume, which is written from the diameter and the length."
+msgstr "儲罐保留其體積，該體積由直徑和長度計算得出。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "The simulation does not keep a shell for this object, so the table is only to be read."
+msgstr "模擬不為此物件儲存殼體，因此該表格只讀。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the plant model."
+msgstr "點雲在裝置模型 {0} mm 範圍內沒有點。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the equipment of the flowsheet."
+msgstr "點雲在流程圖裝置 {0} mm 範圍內沒有點。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] "裝置模型 {1} mm 範圍內有 {0} 個點：平均距離 {2} mm，其中 95 % 在 {3} mm 以內。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] "流程圖裝置 {1} mm 範圍內有 {0} 個點：平均距離 {2} mm，其中 95 % 在 {3} mm 以內。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+#, csharp-format
+msgid "Fitting pipes and shells ({0} found)..."
+msgstr "正在擬合管道和殼體（已找到 {0} 個）..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Reading the points..."
+msgstr "正在讀取點..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "The point cloud has too few points for an extraction."
+msgstr "點雲中的點太少，無法進行提取。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding where the surfaces face..."
+msgstr "正在確定表面朝向..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding the ground..."
+msgstr "正在查詢地面..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding walls and platforms..."
+msgstr "正在查詢牆體和平臺..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Putting the lines together..."
+msgstr "正在組合管線..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Gathering what is left into bodies..."
+msgstr "正在將剩餘部分歸為實體..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "The extraction found {0}, {1}, {2} ({3} m of pipe) and {4} in {5} s."
+msgstr "提取在 {5} s 內找到了 {0}、{1}、{2}（{3} m 管道）和 {4}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The file is not an extraction of a point cloud that this DWSIM reads."
+msgstr "該檔案不是此 DWSIM 可讀取的點雲提取檔案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The extraction did not find anything in the point cloud."
+msgstr "提取未在點雲中找到任何內容。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The classes are written by the extraction that has just run."
+msgstr "類別由剛剛執行的提取寫入。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} vessel"
+msgid_plural "{0} vessels"
+msgstr[0] "{0} 個容器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} body"
+msgid_plural "{0} bodies"
+msgstr[0] "{0} 個實體"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} line"
+msgid_plural "{0} lines"
+msgstr[0] "{0} 條管線"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} wall or platform"
+msgid_plural "{0} walls and platforms"
+msgstr[0] "{0} 個牆體和平臺"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudFit.cs
+#, csharp-format
+msgid "{0} with {1} mm of insulation"
+msgstr "{0}，保溫層 {1} mm"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a cylinder. Click on the side of a pipe or of a shell."
+msgstr "點選處周圍的點不構成圓柱。請點選管道或殼體的側面。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a pipe. Click on the side of a straight stretch of the line."
+msgstr "點選處周圍的點不構成管道。請點選管線直段的側面。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a plane."
+msgstr "點選處周圍的點不構成平面。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a sphere."
+msgstr "點選處周圍的點不構成球體。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "DWSIM fits a cylinder, a line, a plane or a sphere."
+msgstr "DWSIM 可擬合圓柱、直線、平面或球體。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud was made by another version of DWSIM."
+msgstr "點雲的快取由其他版本的 DWSIM 生成。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud is cut short."
+msgstr "點雲的快取不完整。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Reading the cloud"
+msgstr "正在讀取點雲"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The point cloud does not have any point."
+msgstr "點雲中沒有任何點。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Done"
+msgstr "完成"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Counting the points"
+msgstr "正在統計點數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Sorting the points"
+msgstr "正在排序點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Indexing the points"
+msgstr "正在為點建立索引"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with colour."
+msgstr "{0}：{1}，帶顏色。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with intensity."
+msgstr "{0}：{1}，帶強度。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point from {1} scanner positions"
+msgid_plural "{0} points from {1} scanner positions"
+msgstr[0] "{0} 個點，來自 {1} 個掃描器位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point"
+msgid_plural "{0} points"
+msgstr[0] "{0} 個點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudStore.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The point cloud file was not found."
+msgstr "未找到點雲檔案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a field ({0}) whose range is upside down."
+msgstr "該 E57 檔案中有一個欄位（{0}）的範圍上下顛倒。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a point field ({0}) of a type DWSIM does not read."
+msgstr "該 E57 檔案中有一個點欄位（{0}）的型別 DWSIM 無法讀取。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The file is not an E57 file."
+msgstr "該檔案不是 E57 檔案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has pages of {0} bytes, which DWSIM does not read."
+msgstr "該 E57 檔案的頁大小為 {0} 位元組，DWSIM 無法讀取。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have its XML tree."
+msgstr "該 E57 檔案沒有 XML 樹。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file is cut short in its XML tree."
+msgstr "該 E57 檔案的 XML 樹不完整。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have any scan."
+msgstr "該 E57 檔案中沒有任何掃描。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "DWSIM did not find any point in the E57 file."
+msgstr "DWSIM 在該 E57 檔案中未找到任何點。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" does not have point coordinates and was left out."
+msgstr "掃描「{0}」沒有點座標，已被忽略。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file does not have the points of the scan \"{0}\" where it says they are."
+msgstr "該 E57 檔案中掃描「{0}」的點不在檔案所宣告的位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet DWSIM does not read in the scan \"{0}\"."
+msgstr "該 E57 檔案的掃描「{0}」中有一個 DWSIM 無法讀取的資料包。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet that does not fit the fields of the scan \"{0}\"."
+msgstr "該 E57 檔案中有一個數據包與掃描「{0}」的欄位不符。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a damaged packet in the scan \"{0}\"."
+msgstr "該 E57 檔案的掃描「{0}」中有一個損壞的資料包。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" is cut short: {1} of its points are not in the file."
+msgstr "掃描「{0}」不完整：其中 {1} 個點不在檔案中。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM does not read compressed LAS (LAZ) files yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr "DWSIM 暫不能讀取壓縮的 LAS（LAZ）檔案。請在生成該點雲的程式中將其儲存為 LAS 或 E57。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files, which only the program that wrote them opens. Export the cloud as E57 from that program."
+msgstr "DWSIM 不能讀取 {0} 檔案，這類檔案只有寫入它們的程式才能開啟。請從該程式中將點雲匯出為 E57。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files as a point cloud. Export the cloud as E57, LAS, PTS, PTX, XYZ or PLY."
+msgstr "DWSIM 不能將 {0} 檔案作為點雲讀取。請將點雲匯出為 E57、LAS、PTS、PTX、XYZ 或 PLY。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The file has a value type DWSIM does not read ({0})."
+msgstr "該檔案的值型別 DWSIM 無法讀取（{0}）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the file: it expects one point per line, as x y z and then the intensity and the colour."
+msgstr "DWSIM 在該檔案中未找到任何點：它要求每行一個點，依次為 x y z，然後是強度和顏色。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file is cut short in the header of a scan."
+msgstr "該 PTX 檔案在某個掃描的檔案頭處不完整。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file has a scan header DWSIM does not read."
+msgstr "該 PTX 檔案有一個 DWSIM 無法讀取的掃描檔案頭。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the PTX file."
+msgstr "DWSIM 在該 PTX 檔案中未找到任何點。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a LAS file."
+msgstr "該檔案不是 LAS 檔案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file holds compressed points (LAZ), which DWSIM does not read yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr "該檔案包含壓縮的點（LAZ），DWSIM 暫不能讀取。請在生成該點雲的程式中將其儲存為 LAS 或 E57。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file has point format {0}, which DWSIM does not read."
+msgstr "該 LAS 檔案的點格式為 {0}，DWSIM 無法讀取。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file says its points are {0} bytes long, which is too short for point format {1}."
+msgstr "該 LAS 檔案宣告其每個點長 {0} 位元組，這對點格式 {1} 來說太短。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is shorter than its header says; DWSIM read the points that are there."
+msgstr "該 LAS 檔案比其檔案頭宣告的短；DWSIM 已讀取現有的點。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is cut short."
+msgstr "該 LAS 檔案不完整。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a PLY file."
+msgstr "該檔案不是 PLY 檔案。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have vertices."
+msgstr "該 PLY 檔案沒有頂點。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list in its vertices, which DWSIM does not read."
+msgstr "該 PLY 檔案的頂點中有一個列表，DWSIM 無法讀取。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have x, y and z in its vertices."
+msgstr "該 PLY 檔案的頂點中沒有 x、y 和 z。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list before its vertices, which DWSIM does not read."
+msgstr "該 PLY 檔案在頂點之前有一個列表，DWSIM 無法讀取。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudWriter.cs
+msgid "DWSIM writes a point cloud as E57, LAS, PLY, PTS or XYZ."
+msgstr "DWSIM 可將點雲寫為 E57、LAS、PLY、PTS 或 XYZ。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Line {0} ({1}, {2}), {3} to {4}"
+msgstr "管線 {0}（{1}，{2}），{3} 至 {4}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "{0} (site)"
+msgstr "{0}（場地）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0} to {1}"
+msgstr "從 {0} 到 {1} 的能流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0}"
+msgstr "來自 {0} 的能流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream to {0}"
+msgstr "去往 {0} 的能流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Energy stream"
+msgstr "能流"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"
 msgstr "3D 設計器/檢視器"
@@ -1848,6 +3434,35 @@ msgstr "錄製 3D 飛越影片 (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "The 3D view of this flowsheet is open already."
 msgstr "此流程圖的 3D 檢視已經開啟。"
+
+#~ msgid "3D model"
+#~ msgstr "3D 模型"
+
+#~ msgid "Process"
+#~ msgstr "工藝"
+
+#, csharp-format
+#~ msgid "Reading {0}..."
+#~ msgstr "正在讀取 {0}..."
+
+#, csharp-format
+#~ msgid "{0} was not found on this computer: choose the folder that holds {1}."
+#~ msgstr "在此計算機上未找到 {0}：請選擇包含 {1} 的資料夾。"
+
+#, csharp-format
+#~ msgid "{0} is not in this folder."
+#~ msgstr "{0} 不在此資料夾中。"
+
+#, csharp-format
+#~ msgid "{0} was not found in the folder given: choose the folder that holds {1}."
+#~ msgstr "在指定的資料夾中未找到 {0}：請選擇包含 {1} 的資料夾。"
+
+#, csharp-format
+#~ msgid "{0} was not found in {1}: choose the folder that holds {2}."
+#~ msgstr "在 {1} 中未找到 {0}：請選擇包含 {2} 的資料夾。"
+
+#~ msgid "DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Install SolidCraft and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ."
+#~ msgstr "DWSIM 通過 SolidCraft 讀取 STEP、IGES、Rhino 和 FreeCAD 檔案，而 SolidCraft 無法轉換此檔案（或未安裝）。請安裝 SolidCraft 並在選項中設定其資料夾，或將模型匯出為 glTF (GLB)、FBX 或 OBJ。"
 
 #~ msgid "Line"
 #~ msgstr "管线"

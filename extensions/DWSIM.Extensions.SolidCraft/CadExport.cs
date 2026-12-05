@@ -19,6 +19,7 @@ using System;
 using System.IO;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -53,9 +54,9 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>The folder of cadcraft-cli; null when CADCraft is not installed.</summary>
         public static string CADCraftFolder => CADCraftSession.FindInstallFolder();
 
-        static string SolidCraft() => SolidCraftFolder ?? throw new InvalidOperationException("SolidCraft was not found: install it, or choose its folder in a CAD Tools dialog.");
+        static string SolidCraft() => SolidCraftFolder ?? throw new InvalidOperationException(L10n.T("{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog.", "SolidCraft", CadTools.DownloadPage));
 
-        static string CADCraft() => CADCraftFolder ?? throw new InvalidOperationException("CADCraft was not found: install it, or choose its folder in a CAD Tools dialog.");
+        static string CADCraft() => CADCraftFolder ?? throw new InvalidOperationException(L10n.T("{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog.", "CADCraft", CadTools.DownloadPage));
 
         static string Base(string dxf) => dxf == null ? null : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(dxf)), Path.GetFileNameWithoutExtension(dxf));
 

@@ -7133,7 +7133,19 @@ msgid ""
 "\n"
 "- This implementation doesn't contain the association term!\n"
 "- The calculated Cp/Cv is actually Cp/(Cp-R)"
-msgstr "Модель Perturbed Chain SAFT — это современное уравнение состояния инженерного типа. Оно предназначено для моделирования смесей веществ всех типов: газов, растворителей и полимеров.\n\nPerturbed-Chain SAFT подходит для расчета фазовых равновесий и теплофизических свойств чистых компонентов и смесей. Модель проверена на экспериментальных данных для множества систем и показала отличные результаты. По сравнению с другими уравнениями состояния Perturbed-Chain SAFT точнее коррелирует экспериментальные данные и обладает большей предсказательной способностью для смесей. Модель очень надежна при экстраполяции за пределы областей, в которых были подобраны параметры.\n\n* Общие сведения *\n\nРеализация в DWSIM основана на программе на FORTRAN, которую можно загрузить по адресу http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n\n*** Важно ***\n\n- Эта реализация не содержит ассоциативного члена!\n- Рассчитываемое Cp/Cv на самом деле равно Cp/(Cp-R)"
+msgstr ""
+"Модель Perturbed Chain SAFT — это современное уравнение состояния инженерного типа. Оно предназначено для моделирования смесей веществ всех типов: газов, растворителей и полимеров.\n"
+"\n"
+"Perturbed-Chain SAFT подходит для расчета фазовых равновесий и теплофизических свойств чистых компонентов и смесей. Модель проверена на экспериментальных данных для множества систем и показала отличные результаты. По сравнению с другими уравнениями состояния Perturbed-Chain SAFT точнее коррелирует экспериментальные данные и обладает большей предсказательной способностью для смесей. Модель очень надежна при экстраполяции за пределы областей, в которых были подобраны параметры.\n"
+"\n"
+"* Общие сведения *\n"
+"\n"
+"Реализация в DWSIM основана на программе на FORTRAN, которую можно загрузить по адресу http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n"
+"\n"
+"*** Важно ***\n"
+"\n"
+"- Эта реализация не содержит ассоциативного члена!\n"
+"- Рассчитываемое Cp/Cv на самом деле равно Cp/(Cp-R)"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DescPRSV2PP"
@@ -7143,7 +7155,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Margules (kij и kji).\n\nМодификация притягивающего члена уравнения состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 г. (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 г. (PRSV2), еще больше повысила точность модели за счет введения двух дополнительных параметров чистого компонента в предыдущую модификацию притягивающего члена.\n\nPRSV2 особенно эффективна для расчетов VLE. Хотя PRSV1 и имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом она все же недостаточно точна для расчетов фазового равновесия."
+msgstr ""
+"Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Margules (kij и kji).\n"
+"\n"
+"Модификация притягивающего члена уравнения состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 г. (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 г. (PRSV2), еще больше повысила точность модели за счет введения двух дополнительных параметров чистого компонента в предыдущую модификацию притягивающего члена.\n"
+"\n"
+"PRSV2 особенно эффективна для расчетов VLE. Хотя PRSV1 и имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом она все же недостаточно точна для расчетов фазового равновесия."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DescPRSV2VLPP"
@@ -7153,7 +7170,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Van Laar (kij и kji).\n\nМодификация притягивающего члена уравнения состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 г. (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 г. (PRSV2), еще больше повысила точность модели за счет введения двух дополнительных параметров чистого компонента в предыдущую модификацию притягивающего члена.\n\nPRSV2 особенно эффективна для расчетов VLE. Хотя PRSV1 и имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом она все же недостаточно точна для расчетов фазового равновесия."
+msgstr ""
+"Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Van Laar (kij и kji).\n"
+"\n"
+"Модификация притягивающего члена уравнения состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 г. (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 г. (PRSV2), еще больше повысила точность модели за счет введения двух дополнительных параметров чистого компонента в предыдущую модификацию притягивающего члена.\n"
+"\n"
+"PRSV2 особенно эффективна для расчетов VLE. Хотя PRSV1 и имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом она все же недостаточно точна для расчетов фазового равновесия."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/MasterTable"
@@ -7206,7 +7228,10 @@ msgid ""
 "FPROPS is a free open-source C-based library for high-accuracy evaluation of thermodynamic properties for a number of pure substances. It makes use of published data for the Helmholtz fundamental equation for those substances.\n"
 "\n"
 "FPROPS is Copyright (C) 2011 - Carnegie Mellon University"
-msgstr "FPROPS — свободная библиотека с открытым исходным кодом на языке C для высокоточного расчета термодинамических свойств ряда чистых веществ. Она использует опубликованные данные фундаментального уравнения Гельмгольца для этих веществ.\n\nFPROPS — Copyright (C) 2011 - Carnegie Mellon University"
+msgstr ""
+"FPROPS — свободная библиотека с открытым исходным кодом на языке C для высокоточного расчета термодинамических свойств ряда чистых веществ. Она использует опубликованные данные фундаментального уравнения Гельмгольца для этих веществ.\n"
+"\n"
+"FPROPS — Copyright (C) 2011 - Carnegie Mellon University"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/FPP"
@@ -8379,7 +8404,10 @@ msgid ""
 "The Sour Water Property Package is based on the SWEQ model described in the USEPA Report EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', by Wilson, Grant M., available online at http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
 "\n"
 "In this model, chemical and physical equilibria of NH3, CO2, and H2S in sour water systems including the effects of release by caustic (NaOH) addition are considered. The original model is applicable for temperatures between 20°C (68°F) and 140°C (285°F), and pressures up to 50 psi. in DWSIM, use of the PR EOS to correct vapour phase non-idealities extends this range but, due to lack of experimental data, exact ranges cannot be specified."
-msgstr "Пакет свойств кислой воды основан на модели SWEQ, описанной в отчете USEPA EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', автор Wilson, Grant M., доступном по адресу http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n\nВ этой модели учитываются химические и физические равновесия NH3, CO2 и H2S в системах кислой воды, включая влияние высвобождения при добавлении щелочи (NaOH). Исходная модель применима при температурах от 20°C (68°F) до 140°C (285°F) и давлениях до 50 psi. В DWSIM использование уравнения состояния PR для учета неидеальности паровой фазы расширяет этот диапазон, однако из-за нехватки экспериментальных данных точные пределы указать нельзя."
+msgstr ""
+"Пакет свойств кислой воды основан на модели SWEQ, описанной в отчете USEPA EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', автор Wilson, Grant M., доступном по адресу http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
+"\n"
+"В этой модели учитываются химические и физические равновесия NH3, CO2 и H2S в системах кислой воды, включая влияние высвобождения при добавлении щелочи (NaOH). Исходная модель применима при температурах от 20°C (68°F) до 140°C (285°F) и давлениях до 50 psi. В DWSIM использование уравнения состояния PR для учета неидеальности паровой фазы расширяет этот диапазон, однако из-за нехватки экспериментальных данных точные пределы указать нельзя."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/SourWaterPP"
@@ -12600,7 +12628,10 @@ msgid ""
 "FPROPS is a free open-source C-based library for high-accuracy evaluation of thermodynamic properties for a number of pure substances. It makes use of published data for the Helmholtz fundamental equation for those substances.\n"
 "\n"
 "FPROPS is Copyright (C) 2011 - Carnegie Mellon University"
-msgstr "FPROPS — это бесплатная библиотека на C с открытым исходным кодом для высокоточного расчета термодинамических свойств ряда чистых веществ. Она использует опубликованные данные фундаментального уравнения Гельмгольца для этих веществ.\n\nАвторские права на FPROPS (C) 2011 - Carnegie Mellon University"
+msgstr ""
+"FPROPS — это бесплатная библиотека на C с открытым исходным кодом для высокоточного расчета термодинамических свойств ряда чистых веществ. Она использует опубликованные данные фундаментального уравнения Гельмгольца для этих веществ.\n"
+"\n"
+"Авторские права на FPROPS (C) 2011 - Carnegie Mellon University"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescGSLKPP"
@@ -12642,7 +12673,19 @@ msgid ""
 "\n"
 "- This implementation doesn't contain the association term!\n"
 "- The calculated Cp/Cv is actually Cp/(Cp-R)"
-msgstr "Модель Perturbed Chain SAFT — это современное уравнение состояния инженерного типа. Она предназначена для моделирования смесей веществ всех типов: газов, растворителей и полимеров.\n\nPerturbed-Chain SAFT подходит для расчета фазовых равновесий и теплофизических свойств чистых компонентов и смесей. Модель проверена на экспериментальных данных для многочисленных систем и показала отличные результаты. По сравнению с другими уравнениями состояния Perturbed-Chain SAFT точнее коррелирует экспериментальные данные и лучше предсказывает свойства смесей. Она очень надежна при экстраполяции за пределы областей, в которых были подобраны параметры.\n\n* Общие сведения *\n\nРеализация в DWSIM основана на программе на FORTRAN, которую можно скачать по адресу http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n\n*** Важно ***\n\n- Эта реализация не содержит ассоциативного члена!\n- Рассчитанное Cp/Cv на самом деле равно Cp/(Cp-R)"
+msgstr ""
+"Модель Perturbed Chain SAFT — это современное уравнение состояния инженерного типа. Она предназначена для моделирования смесей веществ всех типов: газов, растворителей и полимеров.\n"
+"\n"
+"Perturbed-Chain SAFT подходит для расчета фазовых равновесий и теплофизических свойств чистых компонентов и смесей. Модель проверена на экспериментальных данных для многочисленных систем и показала отличные результаты. По сравнению с другими уравнениями состояния Perturbed-Chain SAFT точнее коррелирует экспериментальные данные и лучше предсказывает свойства смесей. Она очень надежна при экстраполяции за пределы областей, в которых были подобраны параметры.\n"
+"\n"
+"* Общие сведения *\n"
+"\n"
+"Реализация в DWSIM основана на программе на FORTRAN, которую можно скачать по адресу http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n"
+"\n"
+"*** Важно ***\n"
+"\n"
+"- Эта реализация не содержит ассоциативного члена!\n"
+"- Рассчитанное Cp/Cv на самом деле равно Cp/(Cp-R)"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescPengRobinsonIWVTPP"
@@ -12672,7 +12715,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Margules (kij и kji).\n\nМодификация члена притяжения в уравнении состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 году (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 году (PRSV2), еще больше повысила точность модели, добавив два параметра чистого компонента к предыдущей модификации члена притяжения.\n\nPRSV2 особенно выгодно для расчетов VLE. Хотя PRSV1 имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом его точность все еще недостаточна для расчетов фазового равновесия."
+msgstr ""
+"Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Margules (kij и kji).\n"
+"\n"
+"Модификация члена притяжения в уравнении состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 году (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 году (PRSV2), еще больше повысила точность модели, добавив два параметра чистого компонента к предыдущей модификации члена притяжения.\n"
+"\n"
+"PRSV2 особенно выгодно для расчетов VLE. Хотя PRSV1 имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом его точность все еще недостаточна для расчетов фазового равновесия."
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescPRSV2VLPP"
@@ -12682,7 +12730,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Van Laar (kij и kji).\n\nМодификация члена притяжения в уравнении состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 году (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 году (PRSV2), еще больше повысила точность модели, добавив два параметра чистого компонента к предыдущей модификации члена притяжения.\n\nPRSV2 особенно выгодно для расчетов VLE. Хотя PRSV1 имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом его точность все еще недостаточна для расчетов фазового равновесия."
+msgstr ""
+"Уравнение состояния PRSV2 с тремя параметрами чистого компонента (k1, k2 и k3) и двумя параметрами бинарного взаимодействия типа Van Laar (kij и kji).\n"
+"\n"
+"Модификация члена притяжения в уравнении состояния Peng-Robinson, опубликованная Stryjek и Vera в 1986 году (PRSV), значительно повысила точность модели за счет введения настраиваемого параметра чистого компонента и изменения полиномиальной аппроксимации ацентрического фактора. Последующая модификация, опубликованная в 1986 году (PRSV2), еще больше повысила точность модели, добавив два параметра чистого компонента к предыдущей модификации члена притяжения.\n"
+"\n"
+"PRSV2 особенно выгодно для расчетов VLE. Хотя PRSV1 имеет преимущество перед моделью Peng-Robinson при описании термодинамического поведения, в целом его точность все еще недостаточна для расчетов фазового равновесия."
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescPRWSPP"
@@ -12715,7 +12768,10 @@ msgid ""
 "The Sour Water Property Package is based on the SWEQ model described in the USEPA Report EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', by Wilson, Grant M., available online at http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
 "\n"
 "In this model, chemical and physical equilibria of NH3, CO2, and H2S in sour water systems including the effects of release by caustic (NaOH) addition are considered. The original model is applicable for temperatures between 20°C (68°F) and 140°C (285°F), and pressures up to 50 psi. in DWSIM, use of the PR EOS to correct vapour phase non-idealities extends this range but, due to lack of experimental data, exact ranges cannot be specified."
-msgstr "Пакет свойств для кислой воды (Sour Water) основан на модели SWEQ, описанной в отчете USEPA EPA-600/2-80-067 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems' (автор Wilson, Grant M.), доступном по адресу http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n\nВ этой модели учитываются химические и физические равновесия NH3, CO2 и H2S в системах кислой воды, включая влияние высвобождения при добавлении щелочи (NaOH). Исходная модель применима при температурах от 20°C (68°F) до 140°C (285°F) и давлениях до 50 psi. В DWSIM использование уравнения состояния PR для коррекции неидеальности паровой фазы расширяет этот диапазон, но из-за отсутствия экспериментальных данных точные границы указать нельзя."
+msgstr ""
+"Пакет свойств для кислой воды (Sour Water) основан на модели SWEQ, описанной в отчете USEPA EPA-600/2-80-067 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems' (автор Wilson, Grant M.), доступном по адресу http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
+"\n"
+"В этой модели учитываются химические и физические равновесия NH3, CO2 и H2S в системах кислой воды, включая влияние высвобождения при добавлении щелочи (NaOH). Исходная модель применима при температурах от 20°C (68°F) до 140°C (285°F) и давлениях до 50 psi. В DWSIM использование уравнения состояния PR для коррекции неидеальности паровой фазы расширяет этот диапазон, но из-за отсутствия экспериментальных данных точные границы указать нельзя."
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescSRKMP"
@@ -13636,6 +13692,11 @@ msgstr "Расчет схемы остановлен пользователем.
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
 #, csharp-format
+msgid "Error in '{0}': {1}"
+msgstr "Ошибка в '{0}': {1}"
+
+#: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
+#, csharp-format
 msgid "{0}: Iteration #{1}, NSSE: {2}"
 msgstr "{0}: итерация #{1}, NSSE: {2}"
 
@@ -13752,6 +13813,14 @@ msgstr "Объем"
 msgid "The Case Library could not be reached: {0}."
 msgstr "Не удалось подключиться к библиотеке кейсов: {0}."
 
+#: engine/DWSIM.SharedClasses/Misc/CaseLibraryFlowsheets.vb
+msgid "[needs a newer DWSIM Patreon Edition]"
+msgstr "[нужна более новая версия DWSIM Patreon Edition]"
+
+#: engine/DWSIM.SharedClasses/Misc/CaseLibraryFlowsheets.vb
+msgid "[needs DWSIM Patreon Edition]"
+msgstr "[нужна DWSIM Patreon Edition]"
+
 #: engine/DWSIM.SharedClasses/Misc/ExpressionEvaluator.vb
 msgid "A logical value cannot be used as a number."
 msgstr "Логическое значение нельзя использовать как число."
@@ -13777,9 +13846,35 @@ msgid "invalid double"
 msgstr "недопустимое значение double"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Category"
+msgstr "Категория"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 #, csharp-format
 msgid "The case description couldn't be downloaded ({0})."
 msgstr "Не удалось загрузить описание кейса ({0})."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "This case needs a newer DWSIM Patreon Edition ({0}) and doesn't open here."
+msgstr "Для этого примера нужна более новая версия DWSIM Patreon Edition ({0}), здесь он не откроется."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "This case needs DWSIM Patreon Edition ({0}) and doesn't open here."
+msgstr "Для этого примера нужна DWSIM Patreon Edition ({0}), здесь он не откроется."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Institution"
+msgstr "Организация"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Built with DWSIM"
+msgstr "Создано в DWSIM"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Reference"
+msgstr "Ссылка"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "The file doesn't exist."
@@ -13796,6 +13891,130 @@ msgstr "Файл не содержит моделирования."
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "The file is protected with a password."
 msgstr "Файл защищен паролем."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Physical separation"
+msgstr "Физическое разделение"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Chemical separation"
+msgstr "Химическое разделение"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Transformation"
+msgstr "Превращение"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Transportation"
+msgstr "Транспорт"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Refrigeration cycle"
+msgstr "Холодильный цикл"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "3D model"
+msgstr "3D-модель"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "saved {0}"
+msgstr "сохранено {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Classic UI"
+msgstr "Классический интерфейс"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Cross-Platform UI"
+msgstr "Кроссплатформенный интерфейс"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "About"
+msgstr "Сведения"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Patreon Edition components"
+msgstr "Компоненты Patreon Edition"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Process"
+msgstr "Процесс"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Key compounds"
+msgstr "Основные компоненты"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Reactants"
+msgstr "Реагенты"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Products"
+msgstr "Продукты"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "+{0} more"
+msgstr "+ещё {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "Compounds ({0})"
+msgstr "Компоненты ({0})"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Flowsheet"
+msgstr "Схема"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "modified {0}"
+msgstr "изменено {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "Saved with DWSIM {0}"
+msgstr "Сохранено в DWSIM {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} item placed in the 3D window"
+msgid_plural "{0} items placed in the 3D window"
+msgstr[0] "{0} объект размещён в окне 3D"
+msgstr[1] "{0} объекта размещены в окне 3D"
+msgstr[2] "{0} объектов размещено в окне 3D"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} site object"
+msgid_plural "{0} site objects"
+msgstr[0] "{0} объект площадки"
+msgstr[1] "{0} объекта площадки"
+msgstr[2] "{0} объектов площадки"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
+msgid "Property package"
+msgid_plural "Property packages"
+msgstr[0] "Пакет свойств"
+msgstr[1] ""
+msgstr[2] ""
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} material stream"
+msgid_plural "{0} material streams"
+msgstr[0] "{0} материальный поток"
+msgstr[1] "{0} материальных потока"
+msgstr[2] "{0} материальных потоков"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} energy stream"
+msgid_plural "{0} energy streams"
+msgstr[0] "{0} энергетический поток"
+msgstr[1] "{0} энергетических потока"
+msgstr[2] "{0} энергетических потоков"
 
 #: engine/DWSIM.SharedClasses/Misc/LightEnds.vb
 msgid "There aren't any pseudocomponents to combine the light ends with."
@@ -19671,6 +19890,15 @@ msgstr "Выбранный базис реакции не поддерживае
 msgid "{0}: the convergence tolerances were too loose for the solver to move from its starting point and were reset to 0.001 (internal) and 0.01 (external)."
 msgstr "{0}: допуски сходимости были слишком большими, чтобы решатель сдвинулся с начальной точки, и были сброшены до 0.001 (внутренний) и 0.01 (внешний)."
 
+#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
+msgid "Invalid solution"
+msgstr "Недопустимое решение"
+
+#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
+#, csharp-format
+msgid "The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K)."
+msgstr "Цикл по адиабатической температуре на выходе не сошелся за {0} итераций (последнее изменение температуры: {1:F2} K)."
+
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
 msgid "Enthalpy of Formation data for compound '{0}' is missing or equal to 0, may impact equilibrium/composition calculations."
@@ -19684,10 +19912,6 @@ msgstr "Данные об энергии Гиббса образования к�
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
 msgid "Solution led to negative mole fractions."
 msgstr "Решение привело к отрицательным мольным долям."
-
-#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
-msgid "Invalid solution"
-msgstr "Недопустимое решение"
 
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
@@ -19733,11 +19957,6 @@ msgstr "Матрица элементов пуста, потому что фор
 #: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 msgid "The Element Matrix is invalid. Check reacting components with zero flow at the reactor inlet."
 msgstr "Матрица элементов недопустима. Проверьте реагирующие компоненты с нулевым расходом на входе реактора."
-
-#: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
-#, csharp-format
-msgid "The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K)."
-msgstr "Цикл по адиабатической температуре на выходе не сошелся за {0} итераций (последнее изменение температуры: {1:F2} K)."
 
 #: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
@@ -21721,10 +21940,6 @@ msgstr "Источник растворимости"
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Correlation (A, B, C)"
 msgstr "Корреляция (A, B, C)"
-
-#: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
-msgid "Property package"
-msgstr "Пакет свойств"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Solute Compound"

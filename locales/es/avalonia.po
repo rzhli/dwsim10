@@ -5839,8 +5839,25 @@ msgid "Error loading simulation: {0}"
 msgstr "Error al cargar la simulación: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading Simulation"
+msgstr "Cargando la simulación"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "Reading {0}..."
+msgstr "Leyendo {0}..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Script execution complete."
 msgstr "Ejecución del script finalizada."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New Simulation"
+msgstr "Nueva simulación"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading databases..."
+msgstr "Cargando las bases de datos..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "New simulation created."
@@ -5880,6 +5897,14 @@ msgstr "Cálculo iniciado (orden de cálculo personalizado)."
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve started."
 msgstr "Cálculo iniciado."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Solving Flowsheet"
+msgstr "Resolviendo el diagrama de flujo"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Running calculation order. This may take a while for large flowsheets."
+msgstr "Ejecutando el orden de cálculo. Esto puede tardar en diagramas de flujo grandes."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve complete."
@@ -6853,8 +6878,8 @@ msgid "Quick Create New Black Oil"
 msgstr "Creación rápida de nuevo Black Oil"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New (with Wizard)"
-msgstr "Crear nuevo (con el asistente)"
+msgid "Create New Compound with Wizard"
+msgstr "Crear un compuesto nuevo con el asistente"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Manage User Databases..."
@@ -15434,3 +15459,6 @@ msgstr "Convertir desde [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Copiar como [{0}]"
+
+#~ msgid "Create New (with Wizard)"
+#~ msgstr "Crear nuevo (con el asistente)"

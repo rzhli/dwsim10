@@ -45,6 +45,11 @@ msgstr "Pengaturan Asisten DWSIM"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "Jembatan diagram alir mendengarkan di http://localhost:5002/."
 
+#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
+#, csharp-format
+msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
+msgstr "{0} tidak ditemukan: unduh dan pasang dari {1}, atau pilih foldernya di dialog menu CAD."
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
 msgid "... (the flowsheet messages have all of it)"
 msgstr "... (pesan diagram alir memuat teks lengkapnya)"
@@ -89,13 +94,18 @@ msgstr "Buka di {0} setelah selesai"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found on this computer: choose the folder that holds {1}."
-msgstr "{0} tidak ditemukan di komputer ini: pilih folder yang berisi {1}."
+msgid "CADCraft is not installed on this computer. DWSIM uses it to make the drawings of the plant (PFD, P&ID, equipment, isometrics, data sheets and plot plan). Download and install it, or choose the folder that holds {0}."
+msgstr "CADCraft tidak terpasang di komputer ini. DWSIM memakainya untuk membuat gambar pabrik (PFD, P&ID, peralatan, isometrik, lembar data, dan plot plan). Unduh dan pasang CADCraft, atau pilih folder yang berisi {0}."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} is not in this folder."
-msgstr "{0} tidak ada di folder ini."
+msgid "SolidCraft is not installed on this computer. DWSIM uses it to build the 3D model of the plant. Download and install it, or choose the folder that holds {0}."
+msgstr "SolidCraft tidak terpasang di komputer ini. DWSIM memakainya untuk membangun model 3D pabrik. Unduh dan pasang SolidCraft, atau pilih folder yang berisi {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not in this folder. If {1} is not installed, download and install it."
+msgstr "{0} tidak ada di folder ini. Jika {1} belum terpasang, unduh dan pasang terlebih dahulu."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
@@ -111,6 +121,11 @@ msgstr "{0} {1} ditemukan di folder ini."
 #, csharp-format
 msgid "{0} found in this folder."
 msgstr "{0} ditemukan di folder ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Download {0}..."
+msgstr "Unduh {0}..."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
@@ -259,6 +274,15 @@ msgid "Plan, from above"
 msgstr "Denah, dari atas"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not installed on this computer: download and install it from {1}."
+msgstr "{0} tidak terpasang di komputer ini: unduh dan pasang dari {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "DWSIM reads DXF and DWG drawings through CADCraft, which is not installed on this computer. Download and install CADCraft, or export the drawing as PDF or PNG."
+msgstr "DWSIM membaca gambar DXF dan DWG melalui CADCraft, yang tidak terpasang di komputer ini. Unduh dan pasang CADCraft, atau ekspor gambar sebagai PDF atau PNG."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Render Preview"
 msgstr "Pratinjau Render"
 
@@ -294,13 +318,13 @@ msgstr "{0} dan {1} lainnya"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found in the folder given: choose the folder that holds {1}."
-msgstr "{0} tidak ditemukan di folder yang diberikan: pilih folder yang berisi {1}."
+msgid "{0} is not installed on this computer: download and install it, or choose the folder that holds {1}."
+msgstr "{0} tidak terpasang di komputer ini: unduh dan pasang, atau pilih folder yang berisi {1}."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
-msgid "{0} was not found in {1}: choose the folder that holds {2}."
-msgstr "{0} tidak ditemukan di {1}: pilih folder yang berisi {2}."
+msgid "{0} was not found in {1}: choose the folder that holds {2}, or download and install {0}."
+msgstr "{0} tidak ditemukan di {1}: pilih folder yang berisi {2}, atau unduh dan pasang {0}."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Choose where to save the output."
@@ -337,6 +361,11 @@ msgstr[0] "{0} berkas dari ekspor sebelumnya akan diganti: {1}. Perubahan yang d
 #, csharp-format
 msgid "CADCraft: data sheet {0} of {1}, {2}"
 msgstr "CADCraft: lembar data {0} dari {1}, {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingImportClient.cs
+#, csharp-format
+msgid "Reading a DXF or DWG drawing needs CADCraft: download and install it from {0}, or export the drawing as PDF or PNG."
+msgstr "Untuk membaca gambar DXF atau DWG, DWSIM memerlukan CADCraft: unduh dan pasang dari {0}, atau ekspor gambar sebagai PDF atau PNG."
 
 #: extensions/DWSIM.Extensions.SolidCraft/DrawingSheets.cs
 #, csharp-format
@@ -981,10 +1010,6 @@ msgid "Title block"
 msgstr "Blok judul"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
-msgid "3D model"
-msgstr "Model 3D"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Photorealistic picture"
 msgstr "Gambar fotorealistis"
 
@@ -1067,6 +1092,11 @@ msgstr "Ganti"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
 msgid "The equipment changes only when the changes are made on the last step."
 msgstr "Peralatan hanya berubah ketika perubahan diterapkan pada langkah terakhir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+#, csharp-format
+msgid "{0} The download page was opened in the browser."
+msgstr "{0} Halaman unduhan telah dibuka di peramban."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 msgid "Checking the AI Assistant's model"
@@ -1195,11 +1225,6 @@ msgstr "Diagram alir proses (PFD)"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
 msgid "Piping and instrumentation diagram (P&ID)"
 msgstr "Diagram perpipaan dan instrumentasi (P&ID)"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
-#, csharp-format
-msgid "{0} The download page was opened in the browser."
-msgstr "{0} Halaman unduhan telah dibuka di peramban."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 msgid "Reading the DEXPI model"
@@ -1365,7 +1390,9 @@ msgstr "Sesuaikan dengan tabel"
 msgid ""
 "Fit what the drawing does not give\n"
 "to the stream table:"
-msgstr "Sesuaikan dengan tabel aliran nilai yang\ntidak diberikan oleh gambar:"
+msgstr ""
+"Sesuaikan dengan tabel aliran nilai yang\n"
+"tidak diberikan oleh gambar:"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
 msgid "Building the flowsheet..."
@@ -1475,6 +1502,10 @@ msgid "Installed in"
 msgstr "Terpasang di"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Download..."
+msgstr "Unduh..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Open it when finished"
 msgstr "Buka setelah selesai"
 
@@ -1570,6 +1601,11 @@ msgstr "Berlalu: 0 s"
 msgid "All files"
 msgstr "Semua berkas"
 
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0}Open the download page?"
+msgstr "{0}Buka halaman unduhan?"
+
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
 msgid "Data sheet"
 msgstr "Lembar data"
@@ -1654,11 +1690,6 @@ msgstr "Dari lembar"
 msgid "Where"
 msgstr "Lokasi"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
-#, csharp-format
-msgid "{0}Open the download page?"
-msgstr "{0}Buka halaman unduhan?"
-
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."
 msgstr "Pilih PFD atau P&ID: citra, PDF, gambar DXF/DWG, atau satu atau beberapa model DEXPI. Asisten AI membaca gambar dengan model yang diatur di pengaturannya, dan dwsim-dexpi membaca model DEXPI."
@@ -1674,10 +1705,6 @@ msgstr "Jalur"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "The lines between the items, with the stream table's values. Correct where each line comes from and goes to; the sketch shows the connections."
 msgstr "Jalur di antara item, dengan nilai dari tabel aliran. Perbaiki asal dan tujuan setiap jalur; sketsa menunjukkan sambungannya."
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
-msgid "Process"
-msgstr "Proses"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "The kind of process, inferred from the drawing's text, and the compounds, property package and units of the flowsheet."
@@ -1835,6 +1862,1567 @@ msgstr "Kenaikan (m)"
 msgid "OD / ID (in)"
 msgstr "OD / ID (in)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "an opening must lie between 0 and 100 %"
+msgstr "bukaan harus berada antara 0 dan 100 %"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no valve '{0}'"
+msgstr "katup '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is moved by its controller; in the field, open its bypass"
+msgstr "{0} digerakkan oleh pengendalinya; di lapangan, buka bypass-nya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} does not have a controller, so it does not have a bypass; turn the valve itself"
+msgstr "{0} tidak memiliki pengendali, sehingga tidak memiliki bypass; putar katup itu sendiri"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no field valve '{0}'"
+msgstr "katup lapangan '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the field valve {0} acts on '{1}', which the flowsheet does not have"
+msgstr "katup lapangan {0} bekerja pada '{1}', yang tidak ada di diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "unknown field operation '{0}'"
+msgstr "operasi lapangan '{0}' tidak dikenal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the operation: {0}"
+msgstr "sesi pelatihan tidak menerima operasi: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a reading must be a number"
+msgstr "pembacaan harus berupa angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no gauge '{0}'"
+msgstr "instrumen '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the reading: {0}"
+msgstr "sesi pelatihan tidak menerima pembacaan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a radio message needs some text"
+msgstr "pesan radio memerlukan teks"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the message: {0}"
+msgstr "sesi pelatihan tidak menerima pesan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is hot ({1} C): keep your hands off without gloves"
+msgstr "{0} panas ({1} C): jangan menyentuhnya tanpa sarung tangan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the window did not say hello with the right token"
+msgstr "jendela tidak menyapa dengan token yang benar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password is not right"
+msgstr "kata sandi tidak benar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the window speaks version {0}, DWSIM speaks {1}"
+msgstr "jendela menggunakan versi {0}, DWSIM menggunakan versi {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "not a message: {0}"
+msgstr "bukan pesan: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this flowsheet doesn't have a digital twin"
+msgstr "diagram alir ini tidak memiliki kembaran digital"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks; it cannot {0}"
+msgstr "layar ruang kendali hanya mengamati; layar tidak dapat menjalankan {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "3D window"
+msgstr "jendela 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the model file '{0}' was not found"
+msgstr "file model '{0}' tidak ditemukan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a plant model is being imported already"
+msgstr "model pabrik sedang diimpor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not import {0}: {1}"
+msgstr "DWSIM tidak dapat mengimpor {0}: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is busy"
+msgstr "model pabrik sedang sibuk"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a plant model"
+msgstr "diagram alir tidak memiliki model pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not ready yet"
+msgstr "model pabrik belum siap"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Matching the plant model with the flowsheet..."
+msgstr "Mencocokkan model pabrik dengan diagram alir..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not match the plant model: {0}"
+msgstr "DWSIM tidak dapat mencocokkan model pabrik: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no flowsheet object '{0}' to choose"
+msgstr "objek diagram alir '{0}' yang akan dipilih tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "there is no group '{0}'"
+msgstr "grup '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown command '{0}'"
+msgstr "perintah '{0}' tidak dikenal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be changed: {0}"
+msgstr "model pabrik tidak dapat diubah: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "pick the islands to cut"
+msgstr "pilih pulau yang akan dipotong"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the cut needs a point and a normal of the plane"
+msgstr "pemotongan memerlukan satu titik dan normal bidang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file is not found, so it cannot be cut"
+msgstr "file model tidak ditemukan, sehingga tidak dapat dipotong"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model does not have those islands"
+msgstr "model tidak memiliki pulau-pulau tersebut"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Cutting the plant model..."
+msgstr "Memotong model pabrik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file changed; import it again"
+msgstr "file model telah berubah; impor ulang file tersebut"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plane does not cross those islands"
+msgstr "bidang tidak memotong pulau-pulau tersebut"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not cut the plant model: {0}"
+msgstr "DWSIM tidak dapat memotong model pabrik: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be cut: {0}"
+msgstr "model pabrik tidak dapat dipotong: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' was not found"
+msgstr "file '{0}' tidak ditemukan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no prop '{0}' in the library"
+msgstr "objek dekorasi '{0}' tidak ada di pustaka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a cost must be a number of 0 or more"
+msgstr "biaya harus berupa angka 0 atau lebih"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a height must lie between 0 and 500 m"
+msgstr "tinggi harus berada antara 0 dan 500 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the prop could not be taken out of the library"
+msgstr "objek dekorasi tidak dapat dikeluarkan dari pustaka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was taken out of the library."
+msgstr "{0} telah dikeluarkan dari pustaka."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a prop is being read already"
+msgstr "objek dekorasi sedang dibaca"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} is in My objects: {1} m by {2} m, {3} m high, {4} triangles."
+msgstr "{0} ada di Objek saya: {1} m kali {2} m, tinggi {3} m, {4} segitiga."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It is a heavy model: close up, many copies of it slow the 3D window down (far away they show as pictures)."
+msgstr "Ini model yang berat: dari dekat, banyak salinannya memperlambat jendela 3D (dari jauh, salinan ditampilkan sebagai gambar)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was changed."
+msgstr "{0} telah diubah."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the prop: {0}"
+msgstr "DWSIM tidak dapat membaca objek dekorasi: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not change the prop: {0}"
+msgstr "DWSIM tidak dapat mengubah objek dekorasi: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plant model {0} changed; reading it again..."
+msgstr "Model pabrik {0} telah berubah; membaca ulang..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "Preparing {0}..."
+msgstr "Menyiapkan {0}..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the plant model {0}: {1}"
+msgstr "DWSIM tidak dapat membaca model pabrik {0}: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud file '{0}' was not found"
+msgstr "file awan titik '{0}' tidak ditemukan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not read '{0}' as a point cloud; it reads {1} (export E57 from the scanner's program)"
+msgstr "DWSIM tidak membaca '{0}' sebagai awan titik; DWSIM membaca {1} (ekspor E57 dari program pemindai)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud is being indexed already"
+msgstr "awan titik sedang diindeks"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The flowsheet has the point cloud {0} already."
+msgstr "Diagram alir sudah memiliki awan titik {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file does not have any points"
+msgstr "file tidak memiliki titik apa pun"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud {0}: {1}"
+msgstr "DWSIM tidak dapat membaca awan titik {0}: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is not running"
+msgstr "ekstraksi tidak sedang berjalan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the extraction needs the id of a point cloud"
+msgstr "ekstraksi memerlukan id awan titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the flowsheet does not have the point cloud '{0}'"
+msgstr "diagram alir tidak memiliki awan titik '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud is not indexed on this computer yet"
+msgstr "awan titik belum diindeks di komputer ini"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet has a plant model already, and the extraction would take its place; send replace to go on"
+msgstr "diagram alir sudah memiliki model pabrik, dan ekstraksi akan menggantikannya; kirim replace untuk melanjutkan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is running already"
+msgstr "ekstraksi sudah berjalan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the points..."
+msgstr "{0}: membaca titik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Writing the class of each point..."
+msgstr "Menulis kelas setiap titik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The extraction of {0} was cancelled."
+msgstr "Ekstraksi {0} dibatalkan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not find the plant in {0}: {1}"
+msgstr "DWSIM tidak dapat menemukan pabrik di {0}: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hidden volume is a box: its two corners, six lengths"
+msgstr "volume tersembunyi adalah kotak: dua sudutnya, enam panjang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume needs a size along its three axes"
+msgstr "kotak volume tersembunyi memerlukan ukuran pada ketiga sumbunya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume is too far away"
+msgstr "kotak volume tersembunyi terlalu jauh"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a point cloud takes {0} hidden volumes at most; restore one first"
+msgstr "awan titik menampung paling banyak {0} volume tersembunyi; pulihkan satu terlebih dahulu"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud does not have hidden volumes"
+msgstr "awan titik tidak memiliki volume tersembunyi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud does not have the hidden volume {0}"
+msgstr "awan titik tidak memiliki volume tersembunyi {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the tolerance of the clash list is a length from 0 to 5 m"
+msgstr "toleransi daftar benturan adalah panjang dari 0 hingga 5 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have a point cloud that is shown and indexed on this computer."
+msgstr "Diagram alir tidak memiliki awan titik yang ditampilkan dan diindeks di komputer ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have new equipment or lines to test against the point cloud."
+msgstr "Diagram alir tidak memiliki peralatan atau jalur baru untuk diuji terhadap awan titik."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested has points of the cloud inside it (tolerance {0} mm)."
+msgstr "Objek yang diuji memiliki titik awan di dalamnya (toleransi {0} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not test the flowsheet against the point cloud: {0}"
+msgstr "DWSIM tidak dapat menguji diagram alir terhadap awan titik: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the deviation map needs the id of a point cloud"
+msgstr "peta deviasi memerlukan id awan titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written"
+msgstr "peta deviasi sedang dibuat"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the deviation map could not be taken away: {0}"
+msgstr "peta deviasi tidak dapat dihapus: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the range of the deviation map is a length from 5 mm to 10 m"
+msgstr "jangkauan peta deviasi adalah panjang dari 5 mm hingga 10 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is made against the flowsheet or the model"
+msgstr "peta deviasi dibuat terhadap diagram alir atau model"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model of the flowsheet came from the cloud itself; compare with the flowsheet"
+msgstr "model pabrik diagram alir berasal dari awan itu sendiri; bandingkan dengan diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file of the plant model was not found"
+msgstr "file model pabrik tidak ditemukan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written already"
+msgstr "peta deviasi sudah sedang dibuat"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the plant model..."
+msgstr "{0}: membaca model pabrik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the equipment of the flowsheet..."
+msgstr "{0}: membaca peralatan diagram alir..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model does not have triangles"
+msgstr "model pabrik tidak memiliki segitiga"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have equipment in the plant"
+msgstr "diagram alir tidak memiliki peralatan di pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: measuring the distance of each point..."
+msgstr "{0}: mengukur jarak setiap titik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a click on the cloud needs the origin and the direction of its ray"
+msgstr "klik pada awan memerlukan titik asal dan arah sinarnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fit needs the point it starts from"
+msgstr "pencocokan memerlukan titik awalnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have that point cloud, or its cache is not made yet."
+msgstr "Diagram alir tidak memiliki awan titik itu, atau cache-nya belum dibuat."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud: {0}"
+msgstr "DWSIM tidak dapat membaca awan titik: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place of a point cloud is three lengths and a turn"
+msgstr "posisi awan titik terdiri dari tiga panjang dan satu putaran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud cannot be moved that far"
+msgstr "awan titik tidak dapat dipindahkan sejauh itu"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object is made from a fitted cylinder or sphere"
+msgstr "objek dibuat dari silinder atau bola yang dicocokkan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted cylinder has two ends"
+msgstr "silinder yang dicocokkan memiliki dua ujung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted sphere has a centre"
+msgstr "bola yang dicocokkan memiliki pusat"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a size must lie between {0} and {1} m"
+msgstr "ukuran harus berada antara {0} dan {1} m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the shape lies below the ground of the plant; move the point cloud first"
+msgstr "bentuk berada di bawah tanah pabrik; pindahkan awan titik terlebih dahulu"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the object"
+msgstr "DWSIM tidak menambahkan objek"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object '{0}'"
+msgstr "objek '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to give it a fit"
+msgstr "{0} berdiri di tempat yang ditentukan model pabrik; kosongkan grupnya di tinjauan untuk memberinya pencocokan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an elevation must lie between {0} and {1} m"
+msgstr "elevasi harus berada antara {0} dan {1} m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the sphere: {1} m across."
+msgstr "{0} dibuat dari bola: diameter {1} m."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the sphere: {1} m across."
+msgstr "{0} mengambil bola: diameter {1} m."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the cylinder: {1} m across, {2} m long."
+msgstr "{0} dibuat dari silinder: diameter {1} m, panjang {2} m."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the cylinder: {1} m across, {2} m long."
+msgstr "{0} mengambil silinder: diameter {1} m, panjang {2} m."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model does not size this kind of object, so it only took the place."
+msgstr "Model 3D tidak menentukan ukuran jenis objek ini, sehingga model hanya mengambil posisinya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It came from the flowsheet, so the 3D model took the size and the unit operation keeps its own."
+msgstr "Objek ini berasal dari diagram alir, sehingga model 3D mengambil ukurannya dan operasi unit mempertahankan ukurannya sendiri."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model turns an item by quarter turns, so it does not lie along the scan."
+msgstr "Model 3D memutar item per seperempat putaran, sehingga item tidak sejajar dengan pindaian."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a point cloud"
+msgstr "diagram alir tidak memiliki awan titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "find the plant in the point cloud first"
+msgstr "cari pabrik di awan titik terlebih dahulu"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the extraction does not have the line '{0}'"
+msgstr "ekstraksi tidak memiliki jalur '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a profile goes to a Pipe Segment or to a material stream"
+msgstr "profil diberikan ke segmen pipa atau aliran material"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the insulation is a thickness between 0 and 500 mm"
+msgstr "isolasi adalah ketebalan antara 0 dan 500 mm"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the line does not have a leg to make a profile from"
+msgstr "jalur tidak memiliki ruas untuk membuat profil"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} and {1}"
+msgstr "{0} dan {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}, {7}."
+msgstr "{0} dibuat di tempat {1} dengan profil {2}: {3} m {4}, kenaikan {5} m, {6}, {7}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}."
+msgstr "{0} dibuat di tempat {1} dengan profil {2}: {3} m {4}, kenaikan {5} m, {6}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}, {6}."
+msgstr "{0} mengambil profil {1}: {2} m {3}, kenaikan {4} m, {5}, {6}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}."
+msgstr "{0} mengambil profil {1}: {2} m {3}, kenaikan {4} m, {5}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Solve the flowsheet to see its pressure drop."
+msgstr "Jalankan diagram alir untuk melihat penurunan tekanannya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field does not have a shape for the object '{0}'"
+msgstr "data lapangan tidak memiliki bentuk untuk objek '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} does not keep any of the quantities that were accepted"
+msgstr "{0} tidak menyimpan satu pun besaran yang diterima"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} did not take the field values"
+msgstr "{0} tidak menerima nilai lapangan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took from the field: {1}."
+msgstr "{0} mengambil dari lapangan: {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file changed since the flowsheet took it; remove the cloud and import it again"
+msgstr "file telah berubah sejak diagram alir mengambilnya; hapus awan titik dan impor ulang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts a field station"
+msgstr "hanya jendela 3D di komputer DWSIM yang dapat memulai stasiun lapangan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts the screens"
+msgstr "hanya jendela 3D di komputer DWSIM yang dapat memulai layar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant can't be reached from this window"
+msgstr "Asisten DWSIM tidak dapat dijangkau dari jendela ini"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks, selects and shows trends; it cannot {0}"
+msgstr "layar ruang kendali mengamati, memilih, dan menampilkan tren; layar tidak dapat menjalankan {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a field station turns valves in the field, selects and looks; it cannot {0}"
+msgstr "stasiun lapangan memutar katup di lapangan, memilih, dan mengamati; stasiun tidak dapat menjalankan {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the opening is not a number"
+msgstr "bukaan bukan angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the reading is not a number"
+msgstr "pembacaan bukan angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the position is not a number"
+msgstr "posisi bukan angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to move it"
+msgstr "{0} berdiri di tempat yang ditentukan model pabrik; kosongkan grupnya di tinjauan untuk memindahkannya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of '{0}' is not a number"
+msgstr "posisi '{0}' bukan angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to place"
+msgstr "tidak ada yang perlu ditempatkan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no size to take from the flowsheet"
+msgstr "{0} tidak memiliki ukuran yang dapat diambil dari diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the size of {0} is not a number"
+msgstr "ukuran {0} bukan angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} cannot be sized"
+msgstr "{0} tidak dapat diberi ukuran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to size"
+msgstr "tidak ada yang perlu diberi ukuran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to undo"
+msgstr "tidak ada yang dapat dibatalkan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to redo"
+msgstr "tidak ada yang dapat diulang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no extension unit operation '{0}'"
+msgstr "operasi unit ekstensi '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this interface cannot add extension unit operations from the 3D view"
+msgstr "antarmuka ini tidak dapat menambahkan operasi unit ekstensi dari tampilan 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown object type '{0}'"
+msgstr "jenis objek '{0}' tidak dikenal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM did not add a {0}"
+msgstr "DWSIM tidak menambahkan {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the ends must be objects of the flowsheet"
+msgstr "ujung-ujungnya harus berupa objek diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object cannot connect to itself"
+msgstr "objek tidak dapat terhubung ke dirinya sendiri"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free outlet"
+msgstr "{0} tidak memiliki keluaran yang bebas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free inlet"
+msgstr "{0} tidak memiliki masukan yang bebas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the stream"
+msgstr "DWSIM tidak menambahkan aliran"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a stream needs a unit operation at its other end"
+msgstr "aliran memerlukan operasi unit di ujung lainnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "that nozzle of {0} is taken"
+msgstr "nozzle {0} itu sudah terpakai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an energy stream joins unit operations"
+msgstr "aliran energi menghubungkan operasi unit"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy outlet there"
+msgstr "{0} tidak memiliki keluaran energi yang bebas di sana"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy inlet there"
+msgstr "{0} tidak memiliki masukan energi yang bebas di sana"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the energy stream"
+msgstr "DWSIM tidak menambahkan aliran energi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "both ends must be objects of the flowsheet"
+msgstr "kedua ujung harus berupa objek diagram alir"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no building '{0}'"
+msgstr "bangunan '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to delete"
+msgstr "tidak ada yang perlu dihapus"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a tag cannot be empty"
+msgstr "tag tidak boleh kosong"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "another object is already called {0}"
+msgstr "objek lain sudah bernama {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown building '{0}'"
+msgstr "bangunan '{0}' tidak dikenal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown site object '{0}'"
+msgstr "objek lokasi '{0}' tidak dikenal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a scale must lie between 0.1 and 10"
+msgstr "skala harus berada antara 0.1 dan 10"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of the {0} is not a number"
+msgstr "posisi {0} bukan angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place lies too far away"
+msgstr "posisi terlalu jauh"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs points"
+msgstr "{0} memerlukan titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point is not a pair of numbers"
+msgstr "titik bukan pasangan angka"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point lies too far away"
+msgstr "titik terlalu jauh"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an object of the site may have at most {0} points"
+msgstr "objek lokasi dapat memiliki paling banyak {0} titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs two points apart"
+msgstr "{0} memerlukan dua titik yang berjauhan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an area of {0} needs three points round at least 1 m2"
+msgstr "area {0} memerlukan tiga titik yang melingkupi paling sedikit 1 m2"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to build"
+msgstr "tidak ada yang perlu dibangun"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the rectangle must be four numbers: x0, y0, x1, y1"
+msgstr "persegi panjang harus berupa empat angka: x0, y0, x1, y1"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object of the site '{0}'"
+msgstr "objek lokasi '{0}' tidak ada"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the site is already made of objects"
+msgstr "lokasi sudah terdiri dari objek"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the mascot's id and name may have at most 40 characters"
+msgstr "id dan nama maskot dapat memiliki paling banyak 40 karakter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the terrain does not read"
+msgstr "medan tidak dapat dibaca"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a building of the site has no editor"
+msgstr "bangunan lokasi tidak memiliki editor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM cannot open this editor from the 3D view"
+msgstr "DWSIM tidak dapat membuka editor ini dari tampilan 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant isn't installed in this DWSIM"
+msgstr "Asisten DWSIM tidak terpasang di DWSIM ini"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant didn't give its address"
+msgstr "Asisten DWSIM tidak memberikan alamatnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hazard.move needs an id and a place"
+msgstr "hazard.move memerlukan id dan posisi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "nothing in DWSIM moves '{0}'"
+msgstr "tidak ada bagian DWSIM yang memindahkan '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not give the file '{0}'"
+msgstr "DWSIM tidak menyediakan file '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' could not be sent: {1}"
+msgstr "file '{0}' tidak dapat dikirim: {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a port must be a whole number from 1024 to 65535"
+msgstr "port harus berupa bilangan bulat dari 1024 hingga 65535"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the station must have at least 4 characters"
+msgstr "kata sandi stasiun harus memiliki paling sedikit 4 karakter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field station could not start: {0}"
+msgstr "stasiun lapangan tidak dapat dimulai: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the port of the screens must be a whole number from 1024 to 65535"
+msgstr "port layar harus berupa bilangan bulat dari 1024 hingga 65535"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the screens must have at least 4 characters"
+msgstr "kata sandi layar harus memiliki paling sedikit 4 karakter"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the screens could not start: {0}"
+msgstr "layar tidak dapat dimulai: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plane cut {0} new island off the model."
+msgid_plural "The plane cut {0} new islands off the model."
+msgstr[0] "Bidang memotong {0} pulau baru dari model."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: {1} triangles in {2} part."
+msgid_plural "{0}: {1} triangles in {2} parts."
+msgstr[0] "{0}: {1} segitiga dalam {2} bagian."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested is clear of the point cloud (tolerance {1} mm)."
+msgid_plural "The {0} objects that were tested are clear of the point cloud (tolerance {1} mm)."
+msgstr[0] "{0} objek yang diuji bebas dari awan titik (toleransi {1} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} of the {1} objects that were tested has points of the cloud inside (tolerance {2} mm)."
+msgid_plural "{0} of the {1} objects that were tested have points of the cloud inside (tolerance {2} mm)."
+msgstr[0] "{0} dari {1} objek yang diuji memiliki titik awan di dalamnya (toleransi {2} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} elbow"
+msgid_plural "{0} elbows"
+msgstr[0] "{0} elbow"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} tee"
+msgid_plural "{0} tees"
+msgstr[0] "{0} tee"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx)."
+msgstr "File DWF bukan paket yang dapat dibaca DWSIM (DWF 6 atau lebih baru, atau DWFx)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The W3D stream of the DWF file is not compressed as DWSIM expects."
+msgstr "Aliran W3D pada file DWF tidak dikompresi seperti yang diharapkan DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "{0} shell DWSIM could not decode was left out."
+msgid_plural "{0} shells DWSIM could not decode were left out."
+msgstr[0] "{0} shell yang tidak dapat didekode DWSIM diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "Records DWSIM does not read were skipped {0} time ({1})."
+msgid_plural "Records DWSIM does not read were skipped {0} times ({1})."
+msgstr[0] "Rekaman yang tidak dibaca DWSIM dilewati {0} kali ({1})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file is cut short."
+msgstr "File GLB terpotong."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file does not have a JSON chunk."
+msgstr "File GLB tidak memiliki chunk JSON."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The glTF file uses {0}, which DWSIM cannot read. Export it again without mesh compression."
+msgstr "File glTF menggunakan {0}, yang tidak dapat dibaca DWSIM. Ekspor ulang tanpa kompresi mesh."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Points and lines of {0} were left out."
+msgstr "Titik dan garis {0} diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A primitive of {0} has indices out of range and was left out."
+msgstr "Sebuah primitif {0} memiliki indeks di luar jangkauan dan diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture could not be read: {0}"
+msgstr "Sebuah tekstur tidak dapat dibaca: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture that is not PNG or JPEG was left out ({0})."
+msgstr "Sebuah tekstur yang bukan PNG atau JPEG diabaikan ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Accessor {0} has a component type DWSIM does not read ({1})."
+msgstr "Accessor {0} memiliki jenis komponen yang tidak dibaca DWSIM ({1})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "A sparse accessor was read without its sparse values."
+msgstr "Sebuah accessor sparse dibaca tanpa nilai sparse-nya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The indices of accessor {0} have a type DWSIM does not read ({1})."
+msgstr "Indeks accessor {0} memiliki jenis yang tidak dibaca DWSIM ({1})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The file is not an IFC file (it does not have a DATA section)."
+msgstr "File ini bukan file IFC (tidak memiliki bagian DATA)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The IFC file does not have any element with a body DWSIM can draw."
+msgstr "File IFC tidak memiliki elemen dengan bodi yang dapat digambar DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} element that could not be drawn ({1}) was left out."
+msgid_plural "{0} elements that could not be drawn ({1}) were left out."
+msgstr[0] "{0} elemen yang tidak dapat digambar ({1}) diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} item left out."
+msgid_plural "{0} {1} items left out."
+msgstr[0] "{0} item {1} diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} profile left out."
+msgid_plural "{0} {1} profiles left out."
+msgstr[0] "{0} profil {1} diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} curve left out."
+msgid_plural "{0} {1} curves left out."
+msgstr[0] "{0} kurva {1} diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects, {3} chosen."
+msgstr "{0} peralatan, {1} grup perpipaan; {2} diusulkan untuk objek diagram alir, {3} dipilih."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects."
+msgstr "{0} peralatan, {1} grup perpipaan; {2} diusulkan untuk objek diagram alir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "the group does not have a proposal"
+msgstr "grup tidak memiliki usulan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "unknown role '{0}'"
+msgstr "peran '{0}' tidak dikenal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "join needs two groups or more of the model"
+msgstr "penggabungan memerlukan dua grup model atau lebih"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "split needs some of the group's islands, and not all of them"
+msgstr "pemisahan memerlukan sebagian pulau grup, tetapi tidak semuanya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "The model file was not found."
+msgstr "File model tidak ditemukan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Download and install SolidCraft from {0} and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ."
+msgstr "DWSIM membaca file STEP, IGES, Rhino, dan FreeCAD melalui SolidCraft, dan SolidCraft tidak dapat mengonversi file ini (atau SolidCraft tidak terpasang). Unduh dan pasang SolidCraft dari {0} lalu atur foldernya di opsi, atau ekspor model sebagai glTF (GLB), FBX, atau OBJ."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "DWSIM could not convert the FBX file. Open it in the program it came from and export it as glTF (GLB) or OBJ."
+msgstr "DWSIM tidak dapat mengonversi file FBX. Buka file di program asalnya dan ekspor sebagai glTF (GLB) atau OBJ."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files. Export the model as glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES or 3D DWF."
+msgstr "DWSIM tidak membaca file {0}. Ekspor model sebagai glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES, atau 3D DWF."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "A continuous surface (a scan or a fused mesh) was split into regions at its creases; cut what stays together with a plane in the review."
+msgstr "Permukaan kontinu (hasil pindaian atau mesh yang menyatu) dibagi menjadi beberapa wilayah pada lipatannya; potong bagian yang masih menyatu dengan bidang di tinjauan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} groups made by hand kept"
+msgstr "{0} dari {1} grup buatan tangan dipertahankan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again: {1}."
+msgstr "Model pabrik {0} berubah dan dibaca ulang: {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again."
+msgstr "Model pabrik {0} berubah dan dibaca ulang."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+msgid "Check the rest in the review."
+msgstr "Periksa sisanya di tinjauan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} object kept its group"
+msgid_plural "{0} of {1} objects kept their groups"
+msgstr[0] "{0} dari {1} objek mempertahankan grupnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} cut made again"
+msgid_plural "{0} of {1} cuts made again"
+msgstr[0] "{0} dari {1} pemotongan dibuat ulang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} was not found."
+msgstr "Tekstur {0} tidak ditemukan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} is not PNG or JPEG and was left out."
+msgstr "Tekstur {0} bukan PNG atau JPEG dan diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have a header."
+msgstr "File PLY tidak memiliki header."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file is cut short."
+msgstr "File PLY terpotong."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs
+#, csharp-format
+msgid "The PLY file has a property type DWSIM does not read ({0})."
+msgstr "File PLY memiliki jenis properti yang tidak dibaca DWSIM ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0}\" {1} with {2} mm of insulation"
+msgstr "{0}\" {1} dengan isolasi {2} mm"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The pipe table does not have the size {0}\", so the wall is taken as 3 % of the diameter."
+msgstr "Tabel pipa tidak memiliki ukuran {0}\", sehingga dinding diambil sebesar 3 % dari diameter."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The scan measured {0} mm, which is read as {1}; give the insulation thickness if it is another."
+msgstr "Pindaian mengukur {0} mm, yang dibaca sebagai {1}; berikan ketebalan isolasi jika berbeda."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} m of the line were not seen by the scan and are taken as straight pipe."
+msgstr "{0} m jalur tidak terlihat oleh pindaian dan dianggap sebagai pipa lurus."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "The line does not have a leg to make a profile from."
+msgstr "Jalur tidak memiliki ruas untuk membuat profil."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "There is no object '{0}' in the flowsheet."
+msgstr "Objek '{0}' tidak ada di diagram alir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "A profile goes to a Pipe Segment or to a material stream."
+msgstr "Profil diberikan ke segmen pipa atau aliran material."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "DWSIM did not add the Pipe Segment."
+msgstr "DWSIM tidak menambahkan segmen pipa."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} fitting on the line is not in the profile, because the scan does not tell a valve from a flange or a support."
+msgid_plural "{0} fittings on the line are not in the profile, because the scan does not tell a valve from a flange or a support."
+msgstr[0] "{0} fiting pada jalur tidak masuk ke profil, karena pindaian tidak dapat membedakan katup dari flensa atau penyangga."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "A tank keeps its volume, which is written from the diameter and the length."
+msgstr "Tangki mempertahankan volumenya, yang dihitung dari diameter dan panjang."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "The simulation does not keep a shell for this object, so the table is only to be read."
+msgstr "Simulasi tidak menyimpan shell untuk objek ini, sehingga tabel hanya dapat dibaca."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the plant model."
+msgstr "Awan titik tidak memiliki titik dalam jarak {0} mm dari model pabrik."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the equipment of the flowsheet."
+msgstr "Awan titik tidak memiliki titik dalam jarak {0} mm dari peralatan diagram alir."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] "{0} titik dalam jarak {1} mm dari model pabrik: rata-rata berjarak {2} mm, dan 95 % di antaranya dalam jarak {3} mm."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] "{0} titik dalam jarak {1} mm dari peralatan diagram alir: rata-rata berjarak {2} mm, dan 95 % di antaranya dalam jarak {3} mm."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+#, csharp-format
+msgid "Fitting pipes and shells ({0} found)..."
+msgstr "Mencocokkan pipa dan shell ({0} ditemukan)..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Reading the points..."
+msgstr "Membaca titik..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "The point cloud has too few points for an extraction."
+msgstr "Awan titik memiliki terlalu sedikit titik untuk ekstraksi."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding where the surfaces face..."
+msgstr "Menentukan arah hadap permukaan..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding the ground..."
+msgstr "Mencari tanah..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding walls and platforms..."
+msgstr "Mencari dinding dan platform..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Putting the lines together..."
+msgstr "Menggabungkan jalur..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Gathering what is left into bodies..."
+msgstr "Mengumpulkan sisanya menjadi badan..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "The extraction found {0}, {1}, {2} ({3} m of pipe) and {4} in {5} s."
+msgstr "Ekstraksi menemukan {0}, {1}, {2} ({3} m pipa), dan {4} dalam {5} s."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The file is not an extraction of a point cloud that this DWSIM reads."
+msgstr "File ini bukan ekstraksi awan titik yang dapat dibaca DWSIM ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The extraction did not find anything in the point cloud."
+msgstr "Ekstraksi tidak menemukan apa pun di awan titik."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The classes are written by the extraction that has just run."
+msgstr "Kelas ditulis oleh ekstraksi yang baru saja dijalankan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} vessel"
+msgid_plural "{0} vessels"
+msgstr[0] "{0} bejana"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} body"
+msgid_plural "{0} bodies"
+msgstr[0] "{0} badan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} line"
+msgid_plural "{0} lines"
+msgstr[0] "{0} jalur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} wall or platform"
+msgid_plural "{0} walls and platforms"
+msgstr[0] "{0} dinding dan platform"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudFit.cs
+#, csharp-format
+msgid "{0} with {1} mm of insulation"
+msgstr "{0} dengan isolasi {1} mm"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a cylinder. Click on the side of a pipe or of a shell."
+msgstr "Titik-titik di sekitar klik tidak membentuk silinder. Klik pada sisi pipa atau shell."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a pipe. Click on the side of a straight stretch of the line."
+msgstr "Titik-titik di sekitar klik tidak membentuk pipa. Klik pada sisi bagian lurus jalur."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a plane."
+msgstr "Titik-titik di sekitar klik tidak membentuk bidang."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a sphere."
+msgstr "Titik-titik di sekitar klik tidak membentuk bola."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "DWSIM fits a cylinder, a line, a plane or a sphere."
+msgstr "DWSIM mencocokkan silinder, garis, bidang, atau bola."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud was made by another version of DWSIM."
+msgstr "Cache awan titik dibuat oleh versi DWSIM yang lain."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud is cut short."
+msgstr "Cache awan titik terpotong."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Reading the cloud"
+msgstr "Membaca awan titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The point cloud does not have any point."
+msgstr "Awan titik tidak memiliki titik apa pun."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Done"
+msgstr "Selesai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Counting the points"
+msgstr "Menghitung titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Sorting the points"
+msgstr "Mengurutkan titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Indexing the points"
+msgstr "Mengindeks titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with colour."
+msgstr "{0}: {1}, dengan warna."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with intensity."
+msgstr "{0}: {1}, dengan intensitas."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point from {1} scanner positions"
+msgid_plural "{0} points from {1} scanner positions"
+msgstr[0] "{0} titik dari {1} posisi pemindai"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point"
+msgid_plural "{0} points"
+msgstr[0] "{0} titik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudStore.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The point cloud file was not found."
+msgstr "File awan titik tidak ditemukan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a field ({0}) whose range is upside down."
+msgstr "File E57 memiliki field ({0}) yang rentangnya terbalik."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a point field ({0}) of a type DWSIM does not read."
+msgstr "File E57 memiliki field titik ({0}) dengan jenis yang tidak dibaca DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The file is not an E57 file."
+msgstr "File ini bukan file E57."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has pages of {0} bytes, which DWSIM does not read."
+msgstr "File E57 memiliki halaman berukuran {0} byte, yang tidak dibaca DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have its XML tree."
+msgstr "File E57 tidak memiliki pohon XML-nya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file is cut short in its XML tree."
+msgstr "File E57 terpotong di pohon XML-nya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have any scan."
+msgstr "File E57 tidak memiliki pindaian apa pun."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "DWSIM did not find any point in the E57 file."
+msgstr "DWSIM tidak menemukan titik apa pun di file E57."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" does not have point coordinates and was left out."
+msgstr "Pindaian \"{0}\" tidak memiliki koordinat titik dan diabaikan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file does not have the points of the scan \"{0}\" where it says they are."
+msgstr "File E57 tidak memiliki titik-titik pindaian \"{0}\" di tempat yang disebutkannya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet DWSIM does not read in the scan \"{0}\"."
+msgstr "File E57 memiliki paket yang tidak dibaca DWSIM pada pindaian \"{0}\"."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet that does not fit the fields of the scan \"{0}\"."
+msgstr "File E57 memiliki paket yang tidak sesuai dengan field pindaian \"{0}\"."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a damaged packet in the scan \"{0}\"."
+msgstr "File E57 memiliki paket yang rusak pada pindaian \"{0}\"."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" is cut short: {1} of its points are not in the file."
+msgstr "Pindaian \"{0}\" terpotong: {1} titiknya tidak ada di file."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM does not read compressed LAS (LAZ) files yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr "DWSIM belum membaca file LAS terkompresi (LAZ). Simpan awan titik sebagai LAS atau E57 di program asalnya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files, which only the program that wrote them opens. Export the cloud as E57 from that program."
+msgstr "DWSIM tidak membaca file {0}, yang hanya dapat dibuka oleh program yang menulisnya. Ekspor awan titik sebagai E57 dari program tersebut."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files as a point cloud. Export the cloud as E57, LAS, PTS, PTX, XYZ or PLY."
+msgstr "DWSIM tidak membaca file {0} sebagai awan titik. Ekspor awan titik sebagai E57, LAS, PTS, PTX, XYZ, atau PLY."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The file has a value type DWSIM does not read ({0})."
+msgstr "File memiliki jenis nilai yang tidak dibaca DWSIM ({0})."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the file: it expects one point per line, as x y z and then the intensity and the colour."
+msgstr "DWSIM tidak menemukan titik apa pun di file: DWSIM mengharapkan satu titik per baris, sebagai x y z lalu intensitas dan warna."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file is cut short in the header of a scan."
+msgstr "File PTX terpotong di header sebuah pindaian."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file has a scan header DWSIM does not read."
+msgstr "File PTX memiliki header pindaian yang tidak dibaca DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the PTX file."
+msgstr "DWSIM tidak menemukan titik apa pun di file PTX."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a LAS file."
+msgstr "File ini bukan file LAS."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file holds compressed points (LAZ), which DWSIM does not read yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr "File berisi titik terkompresi (LAZ), yang belum dibaca DWSIM. Simpan awan titik sebagai LAS atau E57 di program asalnya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file has point format {0}, which DWSIM does not read."
+msgstr "File LAS memiliki format titik {0}, yang tidak dibaca DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file says its points are {0} bytes long, which is too short for point format {1}."
+msgstr "File LAS menyatakan panjang titiknya {0} byte, yang terlalu pendek untuk format titik {1}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is shorter than its header says; DWSIM read the points that are there."
+msgstr "File LAS lebih pendek daripada yang dinyatakan header-nya; DWSIM membaca titik yang ada."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is cut short."
+msgstr "File LAS terpotong."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a PLY file."
+msgstr "File ini bukan file PLY."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have vertices."
+msgstr "File PLY tidak memiliki verteks."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list in its vertices, which DWSIM does not read."
+msgstr "File PLY memiliki daftar dalam verteksnya, yang tidak dibaca DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have x, y and z in its vertices."
+msgstr "File PLY tidak memiliki x, y, dan z dalam verteksnya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list before its vertices, which DWSIM does not read."
+msgstr "File PLY memiliki daftar sebelum verteksnya, yang tidak dibaca DWSIM."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudWriter.cs
+msgid "DWSIM writes a point cloud as E57, LAS, PLY, PTS or XYZ."
+msgstr "DWSIM menulis awan titik sebagai E57, LAS, PLY, PTS, atau XYZ."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Line {0} ({1}, {2}), {3} to {4}"
+msgstr "Jalur {0} ({1}, {2}), {3} ke {4}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "{0} (site)"
+msgstr "{0} (lokasi)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0} to {1}"
+msgstr "Aliran energi dari {0} ke {1}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0}"
+msgstr "Aliran energi dari {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream to {0}"
+msgstr "Aliran energi ke {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Energy stream"
+msgstr "Aliran energi"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"
 msgstr "Desainer/Penampil 3D"
@@ -1846,3 +3434,32 @@ msgstr "Rekam Video Terbang Lintas 3D (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "The 3D view of this flowsheet is open already."
 msgstr "Tampilan 3D diagram alir ini sudah terbuka."
+
+#~ msgid "3D model"
+#~ msgstr "Model 3D"
+
+#~ msgid "Process"
+#~ msgstr "Proses"
+
+#, csharp-format
+#~ msgid "Reading {0}..."
+#~ msgstr "Membaca {0}..."
+
+#, csharp-format
+#~ msgid "{0} was not found on this computer: choose the folder that holds {1}."
+#~ msgstr "{0} tidak ditemukan di komputer ini: pilih folder yang berisi {1}."
+
+#, csharp-format
+#~ msgid "{0} is not in this folder."
+#~ msgstr "{0} tidak ada di folder ini."
+
+#, csharp-format
+#~ msgid "{0} was not found in the folder given: choose the folder that holds {1}."
+#~ msgstr "{0} tidak ditemukan di folder yang diberikan: pilih folder yang berisi {1}."
+
+#, csharp-format
+#~ msgid "{0} was not found in {1}: choose the folder that holds {2}."
+#~ msgstr "{0} tidak ditemukan di {1}: pilih folder yang berisi {2}."
+
+#~ msgid "DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Install SolidCraft and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ."
+#~ msgstr "DWSIM membaca file STEP, IGES, Rhino, dan FreeCAD melalui SolidCraft, dan SolidCraft tidak dapat mengonversi file ini (atau SolidCraft tidak terpasang). Pasang SolidCraft dan atur foldernya di opsi, atau ekspor model sebagai glTF (GLB), FBX, atau OBJ."

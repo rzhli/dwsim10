@@ -1,8 +1,9 @@
 """Writes locales/templates/viewer3d.pot of DWSIMCore: every text of the DWSIM 3D window that a language file translates.
 
 Run it from anywhere (python tools/make_pot.py); it reads the scripts of the window and the C# files
-of DWSIM that name the texts the window gets from DWSIM (the palette groups and the categories of the
-site), and writes the template of the viewer3d domain. The catalogs live with the other ones of DWSIM
+of DWSIM that name the texts the window gets from DWSIM (the palette groups and names, the categories
+and names of the site, the names of the properties of the items and their fixed values), and writes the
+template of the viewer3d domain. The catalogs live with the other ones of DWSIM
 (locales/<language>/viewer3d.po), so that the same merge, check and glossary cover them:
 
     dotnet run --project tools/DWSIM.L10n -- merge --config locales/l10n.json --domain viewer3d
@@ -66,7 +67,7 @@ CONSTS = {
     'field_radio.gd': {'PHRASES': 'all'},
     'main.gd': {'SHORTCUTS': 'shortcuts'},
     'maintenance.gd': {'TASKS': 'all', 'WHAT': 'values'},
-    'model_review.gd': {'ROLES': 'all'},
+    'model_review.gd': {'ROLES': 'all', 'KINDS': 'values'},
     'point_cloud.gd': {'COLOR_NAMES': 'all'},
     'site_builder.gd': {'CATEGORIES': 'all', 'SHORT': 'values', 'BRUSHES': (1, 2), 'SIZES': (0,)},
     'site_objects.gd': {'SIGNS': 'values'},
@@ -337,9 +338,13 @@ def dwsim_texts(add):
     for lit in re.findall(r'return (' + STR + r');', body):
         add(unescape(lit), ref)
     start = src.index('Entries =')
-    for lit in re.findall(r'\(\s*(' + STR + r')\s*,', src[start:src.index('};', start)]):
+    entries = src[start:src.index('};', start)]
+    for lit in re.findall(r'\(\s*(' + STR + r')\s*,', entries):
         add(unescape(lit), ref)
     for lit in re.findall(r'\["group"\]\s*=\s*(' + STR + r')', src):
+        add(unescape(lit), ref)
+    # the names of the entries (build_tools.gd shows them with tr(name))
+    for lit in re.findall(r'\(\s*' + STR + r'\s*,\s*(' + STR + r')\s*,', entries):
         add(unescape(lit), ref)
     catalog = os.path.join(SOLIDCRAFT, 'SiteCatalog.cs')
     with open(catalog, encoding='utf-8-sig') as f:
@@ -351,6 +356,52 @@ def dwsim_texts(add):
         add(unescape(lit), ref)
     m = re.search(r'public const string Earthworks = (' + STR + r');', src)
     add(unescape(m.group(1)), ref)
+    # the names of the objects of the site: P/L/A("kind", "Name", ...) in the catalog; they are also
+    # the tags of the site's objects (SceneBuilder.cs), which the window shows with tr()
+    start = src.index('public static readonly Entry[] Entries')
+    for lit in re.findall(r'\b[PLA]\(\s*' + STR + r'\s*,\s*(' + STR + r')\s*,', src[start:src.index('};', start)]):
+        add(unescape(lit), ref)
+    property_texts(add)
+
+
+def property_texts(add):
+    """The names of the properties of an item or a line (the keys of its "props") and their fixed values.
+
+    The code of the window compares the English keys (live.gd TREND_PRIORITY, crew.gd, flyby.gd), so
+    DWSIM sends them in English; main.gd prop_label and prop_value show them through tr().
+    """
+    root = os.path.dirname(SOLIDCRAFT)
+    files = sorted(n for n in os.listdir(root) if re.fullmatch(r'PlantModelBuilder(?:\.\w+)?\.cs', n))
+    files += ['Instruments.cs', 'PlantModel.cs', os.path.join('Viewer3D', 'SceneBuilder.cs')]
+    key = re.compile(r'Properties\[\s*(' + STR + r')\s*\]\s*=\s*([^;]*);')
+    described = re.compile(r'\bDescribe\(\s*\w+\s*,\s*(' + STR + r')')
+    dyn = re.compile(r'\bprops\[\s*(' + STR + r')\s*\]\s*=')
+    badge = re.compile(r'\["props"\]\s*=\s*new JObject\s*\{\s*\[\s*(' + STR + r')\s*\]\s*=')
+    # the values that are fixed words: a literal, "a ?? b" with a literal last, or "c ? a : b"
+    only = re.compile(r'^(?:[^"+]*\?\?\s*)?(' + STR + r')$')
+    either = re.compile(r'^[^"+?]+\?\s*(' + STR + r')\s*:\s*(' + STR + r')$')
+    words = [re.compile(r'\bphase = (' + STR + r');'),
+             re.compile(r'\.Description = [^;\n]*?\?\s*(' + STR + r')\s*:\s*(' + STR + r');'),
+             re.compile(r'\bOtherCompounds = (' + STR + r');')]
+    for name in files:
+        path = os.path.join(root, name)
+        with open(path, encoding='utf-8-sig') as f:
+            src = f.read()
+        ref = 'extensions/DWSIM.Extensions.SolidCraft/' + name.replace(os.sep, '/')
+        for m in key.finditer(src):
+            add(unescape(m.group(1)), ref)
+            rhs = m.group(2).strip()
+            v = only.match(rhs) or either.match(rhs)
+            if v:
+                for lit in v.groups():
+                    add(unescape(lit), ref)
+        for rx in (described, dyn, badge):
+            for lit in rx.findall(src):
+                add(unescape(lit), ref)
+        for rx in words:
+            for m in rx.finditer(src):
+                for lit in m.groups():
+                    add(unescape(lit), ref)
 
 
 # --- the template ----------------------------------------------------------------------------------

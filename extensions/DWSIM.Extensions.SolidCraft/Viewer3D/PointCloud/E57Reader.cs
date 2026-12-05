@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -227,11 +228,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                             field.Max = Long(f.Attribute("maximum"), long.MaxValue);
                             field.Scale = Dbl(f.Attribute("scale"), 1);
                             field.Offset = Dbl(f.Attribute("offset"), 0);
-                            if (field.Max < field.Min) throw new InvalidDataException("The E57 file has a field (" + field.Name + ") whose range is upside down.");
+                            if (field.Max < field.Min) throw new InvalidDataException(L10n.T("The E57 file has a field ({0}) whose range is upside down.", field.Name));
                             field.Bits = BitsFor(field.Min, field.Max);
                             break;
                         default:
-                            throw new NotSupportedException("The E57 file has a point field (" + field.Name + ") of a type DWSIM does not read.");
+                            throw new NotSupportedException(L10n.T("The E57 file has a point field ({0}) of a type DWSIM does not read.", field.Name));
                     }
                     scan.Fields.Add(field);
                 }
@@ -281,25 +282,25 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 var pages = new E57Pages(f);
                 var h = new byte[48];
                 if (pages.Read(h, 0, 48) < 48 || Encoding.ASCII.GetString(h, 0, 8) != "ASTM-E57")
-                    throw new InvalidDataException("The file is not an E57 file.");
+                    throw new InvalidDataException(L10n.T("The file is not an E57 file."));
                 var xmlAt = (long)PointCloudReader.U64(h, 24);
                 var xmlLength = (long)PointCloudReader.U64(h, 32);
                 var pageSize = (long)PointCloudReader.U64(h, 40);
-                if (pageSize != E57Pages.PageSize) throw new NotSupportedException("The E57 file has pages of " + pageSize + " bytes, which DWSIM does not read.");
-                if (xmlLength <= 0 || xmlLength > int.MaxValue / 2) throw new InvalidDataException("The E57 file does not have its XML tree.");
+                if (pageSize != E57Pages.PageSize) throw new NotSupportedException(L10n.T("The E57 file has pages of {0} bytes, which DWSIM does not read.", pageSize));
+                if (xmlLength <= 0 || xmlLength > int.MaxValue / 2) throw new InvalidDataException(L10n.T("The E57 file does not have its XML tree."));
                 var xmlBytes = new byte[xmlLength];
                 pages.Position = xmlAt;
-                if (pages.Read(xmlBytes, 0, xmlBytes.Length) < xmlBytes.Length) throw new InvalidDataException("The E57 file is cut short in its XML tree.");
+                if (pages.Read(xmlBytes, 0, xmlBytes.Length) < xmlBytes.Length) throw new InvalidDataException(L10n.T("The E57 file is cut short in its XML tree."));
                 XDocument xml;
                 using (var ms = new MemoryStream(xmlBytes)) xml = XDocument.Load(ms);
 
                 var scans = Scans(xml, info);
-                if (scans.Count == 0) throw new InvalidDataException("The E57 file does not have any scan.");
+                if (scans.Count == 0) throw new InvalidDataException(L10n.T("The E57 file does not have any scan."));
                 var block = new CloudBlock(sink, info);
                 foreach (var scan in scans) ReadScan(pages, scan, info, block);
                 block.Flush();
             }
-            if (info.Count == 0) throw new InvalidDataException("DWSIM did not find any point in the E57 file.");
+            if (info.Count == 0) throw new InvalidDataException(L10n.T("DWSIM did not find any point in the E57 file."));
             return info;
         }
 
@@ -316,7 +317,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             int iI = at("intensity"), cr = at("colorRed"), cg = at("colorGreen"), cb = at("colorBlue");
             var cartesian = ix >= 0 && iy >= 0 && iz >= 0;
             var spherical = ir >= 0 && ia >= 0 && ie >= 0;
-            if (!cartesian && !spherical) { info.Warnings.Add("The scan \"" + station.Name + "\" does not have point coordinates and was left out."); return; }
+            if (!cartesian && !spherical) { info.Warnings.Add(L10n.T("The scan \"{0}\" does not have point coordinates and was left out.", station.Name)); return; }
             var colour = cr >= 0 && cg >= 0 && cb >= 0;
             if (colour) info.HasColor = true;
             if (iI >= 0) info.HasIntensity = true;
@@ -326,7 +327,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             // the section header: its length, and where its first data packet is
             var sh = new byte[32];
             pages.Position = scan.FileOffset;
-            if (pages.Read(sh, 0, 32) < 32 || sh[0] != 1) throw new InvalidDataException("The E57 file does not have the points of the scan \"" + station.Name + "\" where it says they are.");
+            if (pages.Read(sh, 0, 32) < 32 || sh[0] != 1) throw new InvalidDataException(L10n.T("The E57 file does not have the points of the scan \"{0}\" where it says they are.", station.Name));
             pages.Position = (long)PointCloudReader.U64(sh, 16);
 
             var fields = scan.Fields;
@@ -342,14 +343,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 if (pages.Read(packet, 4, length - 4) < length - 4) break;
                 var type = packet[0];
                 if (type == 0 || type == 2) continue; // an index packet or an empty one
-                if (type != 1) throw new InvalidDataException("The E57 file has a packet DWSIM does not read in the scan \"" + station.Name + "\".");
+                if (type != 1) throw new InvalidDataException(L10n.T("The E57 file has a packet DWSIM does not read in the scan \"{0}\".", station.Name));
                 int streams = PointCloudReader.U16(packet, 4);
-                if (streams != fields.Count) throw new InvalidDataException("The E57 file has a packet that does not fit the fields of the scan \"" + station.Name + "\".");
+                if (streams != fields.Count) throw new InvalidDataException(L10n.T("The E57 file has a packet that does not fit the fields of the scan \"{0}\".", station.Name));
                 var dataAt = 6 + 2 * streams;
                 for (var k = 0; k < streams; k++)
                 {
                     int n = PointCloudReader.U16(packet, 6 + 2 * k);
-                    if (dataAt + n > length) throw new InvalidDataException("The E57 file has a damaged packet in the scan \"" + station.Name + "\".");
+                    if (dataAt + n > length) throw new InvalidDataException(L10n.T("The E57 file has a damaged packet in the scan \"{0}\".", station.Name));
                     fields[k].Append(packet, dataAt, n);
                     fields[k].Decode();
                     dataAt += n;
@@ -387,7 +388,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 foreach (var f in fields) f.Drop(count);
                 remaining -= count;
             }
-            if (remaining > 0) info.Warnings.Add("The scan \"" + station.Name + "\" is cut short: " + remaining.ToString(CultureInfo.InvariantCulture) + " of its points are not in the file.");
+            if (remaining > 0) info.Warnings.Add(L10n.T("The scan \"{0}\" is cut short: {1} of its points are not in the file.", station.Name, remaining.ToString(CultureInfo.InvariantCulture)));
         }
     }
 }

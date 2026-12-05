@@ -192,7 +192,7 @@ func commands() -> Array:
 			var type: String = p["type"]
 			var pname: String = p["name"]
 			var external: String = p["external"]
-			out.append({"icon": BuildTools.GROUP_ICONS.get(p["group"], "box"), "text": tr("Place %s") % pname, "where": "Equipment, " + str(p["group"]),
+			out.append({"icon": BuildTools.GROUP_ICONS.get(p["group"], "box"), "text": tr("Place %s") % tr(pname), "where": "Equipment, " + str(p["group"]),
 				"where_text": tr("Equipment, %s") % tr(str(p["group"])),
 				"hint": "", "edit": true, "find": str(p["text"]),
 				"run": tools.start_place.bind(type, pname, external)})
@@ -206,7 +206,7 @@ func commands() -> Array:
 		var where := "Line on the plant" if kind == "line" else "On the plant"
 		var where_text := tr("Line on the plant") if kind == "line" else tr("On the plant")
 		var obj_id := str(oid)
-		out.append({"icon": "line" if kind == "line" else "cube", "text": tag, "where": where, "where_text": where_text, "hint": "",
+		out.append({"icon": "line" if kind == "line" else "cube", "text": main.shown_tag(en["data"]), "where": where, "where_text": where_text, "hint": "",
 			"run": _select.bind(obj_id)})
 	return out
 

@@ -42,6 +42,7 @@ namespace DWSIM.Extensions.SolidCraft
         TextBox programFolder, output, owner, clearance, rackHeight, itemGap;
         TextBox projectNumber, department, preparedBy, area, checkedBy, revision, approvedBy, revisionText, logo;
         TextBlock programStatus, problem, renderTime, overwriteText;
+        HyperlinkButton programDownload;
         CheckBox openInApp, labels, flowAnimation, insulation, platforms, instruments, dynamicReplay, gltf, arrangement, render, keepCopy;
         CheckBox dwg, pdf, png, drawingSet, readMoves;
         List<CheckBox> itemChecks;
@@ -149,7 +150,10 @@ namespace DWSIM.Extensions.SolidCraft
                 programFolder = new TextBox { Text = r.ProgramFolder ?? "" };
                 programFolder.TextChanged += (_, _) => UpdateProgramStatus();
                 programStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = UiScale.Font(12) };
-                root.Children.Add(Group(r.Program, Rows(("Installed in", PathRow(programFolder, BrowseProgram)), (null, programStatus))));
+                // missing or too old: the download page (DWSIM cannot ship the program)
+                programDownload = new HyperlinkButton { Content = r.DownloadText, Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Left, IsVisible = false };
+                programDownload.Click += (_, _) => CadTools.OpenDownloadPage();
+                root.Children.Add(Group(r.Program, Rows(("Installed in", PathRow(programFolder, BrowseProgram)), (null, new StackPanel { Spacing = 2, Children = { programStatus, programDownload } }))));
             }
 
             output = new TextBox { Text = r.Output ?? "" };
@@ -401,6 +405,9 @@ namespace DWSIM.Extensions.SolidCraft
             if (programStatus == null) return;
             programStatus.Text = Request.ProgramStatus(programFolder.Text, out var level);
             programStatus.Foreground = level == 0 ? Brushes.SeaGreen : level == 1 ? Brushes.DarkOrange : Brushes.Firebrick;
+            programDownload.IsVisible = level > 0;
+            // the tool cannot run until the program is found
+            if (run != null) run.IsEnabled = level < 2;
         }
 
         IStorageProvider Storage => TopLevel.GetTopLevel(this)?.StorageProvider;

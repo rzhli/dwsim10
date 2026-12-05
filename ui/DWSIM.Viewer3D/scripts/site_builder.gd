@@ -343,7 +343,9 @@ func _fill(c: String) -> void:
 		b.name = "site_" + k.replace(":", "_")
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(118, 124)
-		b.text = "%s\n%s%s" % [str(e.get("name", k)), money(float(e.get("cost", 0.0))), "" if unit == "each" else "/" + unit]
+		# the names of the catalog are English keys of SiteCatalog.cs; the props of the user keep theirs
+		var shown_name: String = str(e.get("name", k)) if user else tr(str(e.get("name", k)))
+		b.text = "%s\n%s%s" % [shown_name, money(float(e.get("cost", 0.0))), "" if unit == "each" else "/" + unit]
 		if user:
 			b.tooltip_text = tr("%s, %.1f m high. Right-click to change it or take it out of the library.") % [str(e.get("name", k)), float(e.get("h", 0.0))]
 			if bool(e.get("missing", false)):
@@ -468,7 +470,8 @@ func _update_hint() -> void:
 	if bar != null:
 		bar.visible = active()
 		bar.reset_size.call_deferred()
-	var name := str(SiteObjects.entry(kind).get("name", kind))
+	var picked := SiteObjects.entry(kind)
+	var name: String = str(picked.get("name", kind)) if bool(picked.get("user", false)) else tr(str(picked.get("name", kind)))
 	if brush != "":
 		var what := ""
 		var named := brush

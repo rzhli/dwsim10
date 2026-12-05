@@ -97,6 +97,60 @@ static func hint_style() -> StyleBoxFlat:
 	return s
 
 
+## The widest a tooltip grows: a longer text wraps onto more lines (fit_tooltip).
+const TOOLTIP_W := 360.0
+
+
+## The box of a tooltip: opaque and light with a grey border, so that its dark text reads the same
+## over the plant, the sky and the panels.
+static func tooltip_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.99, 0.99, 0.98)
+	s.border_color = Color(0.7, 0.74, 0.79)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(5)
+	s.content_margin_left = 10
+	s.content_margin_right = 10
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
+	return s
+
+
+## Gives the tooltips of a theme the light box and the dark text. The theme of the panels needs it
+## because its dark Label text would otherwise win over the light text of Godot's own tooltip, and
+## Godot's own theme needs it for the controls that sit outside the panels.
+static func style_tooltips(t: Theme) -> void:
+	t.set_stylebox("panel", "TooltipPanel", tooltip_style())
+	t.set_color("font_color", "TooltipLabel", INK)
+	t.set_color("font_outline_color", "TooltipLabel", Color(1, 1, 1, 0))
+	t.set_color("font_shadow_color", "TooltipLabel", Color(0, 0, 0, 0))
+	t.set_constant("outline_size", "TooltipLabel", 0)
+	t.set_constant("line_spacing", "TooltipLabel", 2)
+	t.set_font_size("font_size", "TooltipLabel", FONT_SIZE)
+
+
+## When Godot builds the label of a tooltip (main._on_node_added), a text wider than TOOLTIP_W
+## wraps at that width. The label gets the width before Godot measures the box, so that the box
+## takes the height of the wrapped lines.
+static func fit_tooltip(label: Label) -> void:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	if font == null:
+		return
+	# the label translates its text itself, so the width is measured on the translated text
+	var widest := 0.0
+	for line in label.atr(label.text).split("\n"):
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	if widest <= TOOLTIP_W:
+		return
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = TOOLTIP_W
+	# the box places the label itself, so the anchors of the whole box can go (Godot warns about a
+	# size given to a label anchored on both sides)
+	label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	label.size = Vector2(TOOLTIP_W, label.size.y)
+
+
 ## A rounded fill without a border: the states of the buttons of the bars and of the rows of the
 ## menus. `margin` is the room around the content on every side.
 static func fill_box(bg: Color, margin := (BAR_BUTTON - BAR_ICON) / 2.0) -> StyleBoxFlat:
@@ -193,6 +247,8 @@ static func theme() -> Theme:
 	t.set_color("icon_disabled_color", "MenuRow", Color(DARK, 0.35))
 	t.set_constant("icon_max_width", "MenuRow", 18)
 	t.set_constant("h_separation", "MenuRow", 10)
+	# the tooltips: a light box with dark text
+	style_tooltips(t)
 	return t
 
 

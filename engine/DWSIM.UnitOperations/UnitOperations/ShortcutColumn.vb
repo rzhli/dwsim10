@@ -435,6 +435,10 @@ Namespace UnitOperations
                 Loop Until i >= lnk.Count
             End If
 
+            ' each pass fixes the distillate rate D, splits every compound between the products for that D
+            ' (Fenske for the non-keys) and sums the distillate flows into the next D
+            Dim passes As Integer = 0
+
 restart:    B = F - D
 
             xd(hki) = Me.m_heavykeymolarfrac
@@ -477,7 +481,29 @@ restart:    B = F - D
 
             If Double.IsNaN(D) Or D = 0.0# Then Throw New ArgumentOutOfRangeException("D", L10n.T("Invalid value for Distillate Rate: {0}", D))
 
-            If Not Math.Abs((D - Dant) / D) < 0.0001 Then GoTo restart
+            passes += 1
+
+            If Math.Abs((D - Dant) / D) > 0.0000000001 AndAlso passes < 1000 Then GoTo restart
+
+            ' the fractions of the last pass are relative to the rate it started from (Dant), so their sums are not
+            ' exactly one; the product flows of each compound come from that rate, the bottoms take the rest of the
+            ' feed, and the rates and fractions written are taken from these flows, which close the balance exactly
+            Dim dflow(n), bflow(n) As Double
+            D = 0.0
+            B = 0.0
+            For i = 0 To n
+                If z(i) = 0.0 OrElse Double.IsNaN(xd(i)) Then dflow(i) = 0.0 Else dflow(i) = Dant * xd(i)
+                bflow(i) = F * z(i) - dflow(i)
+                D += dflow(i)
+                B += bflow(i)
+            Next
+
+            If Double.IsNaN(D) Or D <= 0.0# Then Throw New ArgumentOutOfRangeException("D", L10n.T("Invalid value for Distillate Rate: {0}", D))
+
+            For i = 0 To n
+                xd(i) = dflow(i) / D
+                xb(i) = bflow(i) / B
+            Next
 
             R = m_refluxratio
             L = R * D

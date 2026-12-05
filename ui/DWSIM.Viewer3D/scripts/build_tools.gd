@@ -119,8 +119,10 @@ func set_palette(entries: Array) -> void:
 		var name := str(e.get("name", type))
 		var group := str(e.get("group", ""))
 		var tip := str(e.get("tip", ""))
+		# the search finds an entry by its English name and group and by the ones shown
 		_entries.append({"group": group, "name": name, "type": type, "external": str(e.get("external", "")),
-			"tip": tip, "icon": _icon(str(e.get("icon", ""))), "text": (name + " " + group + " " + tip).to_lower()})
+			"tip": tip, "icon": _icon(str(e.get("icon", ""))),
+			"text": (name + " " + group + " " + tr(name) + " " + tr(group) + " " + tip).to_lower()})
 	if items_panel != null and items_panel.visible:
 		main.dock.close()
 	main.dock.refresh()
@@ -219,7 +221,7 @@ func _fill(heading: String, list: Array) -> void:
 		box.add_child(pic)
 		var label := Label.new()
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		label.text = name
+		label.text = tr(name)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.max_lines_visible = 3
@@ -271,7 +273,7 @@ func _update_label() -> void:
 	hint_panel.visible = tool != Tool.SELECT
 	match tool:
 		Tool.PLACE:
-			_tool_label.text = tr("Click on the ground to place the %s (Esc cancels).") % place_name
+			_tool_label.text = tr("Click on the ground to place the %s (Esc cancels).") % tr(place_name)
 		Tool.CONNECT:
 			if _start.is_empty():
 				_tool_label.text = "Click a nozzle (green: outlet, blue: inlet, orange: energy), then another nozzle, or the ground for a feed or a product stream."

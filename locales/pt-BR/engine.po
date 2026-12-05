@@ -13691,6 +13691,11 @@ msgstr "Cálculo do fluxograma interrompido pelo usuário."
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
 #, csharp-format
+msgid "Error in '{0}': {1}"
+msgstr "Erro em '{0}': {1}"
+
+#: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
+#, csharp-format
 msgid "{0}: Iteration #{1}, NSSE: {2}"
 msgstr "{0}: Iteração #{1}, NSSE: {2}"
 
@@ -13807,6 +13812,14 @@ msgstr "Volume"
 msgid "The Case Library could not be reached: {0}."
 msgstr "Não foi possível acessar a Biblioteca de Casos: {0}."
 
+#: engine/DWSIM.SharedClasses/Misc/CaseLibraryFlowsheets.vb
+msgid "[needs a newer DWSIM Patreon Edition]"
+msgstr "[precisa de uma versão mais nova do DWSIM Patreon Edition]"
+
+#: engine/DWSIM.SharedClasses/Misc/CaseLibraryFlowsheets.vb
+msgid "[needs DWSIM Patreon Edition]"
+msgstr "[precisa do DWSIM Patreon Edition]"
+
 #: engine/DWSIM.SharedClasses/Misc/ExpressionEvaluator.vb
 msgid "A logical value cannot be used as a number."
 msgstr "Um valor lógico não pode ser usado como número."
@@ -13832,9 +13845,35 @@ msgid "invalid double"
 msgstr "double inválido"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Category"
+msgstr "Categoria"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 #, csharp-format
 msgid "The case description couldn't be downloaded ({0})."
 msgstr "Não foi possível baixar a descrição do caso ({0})."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "This case needs a newer DWSIM Patreon Edition ({0}) and doesn't open here."
+msgstr "Este caso precisa de uma versão mais nova do DWSIM Patreon Edition ({0}) e não abre aqui."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "This case needs DWSIM Patreon Edition ({0}) and doesn't open here."
+msgstr "Este caso precisa do DWSIM Patreon Edition ({0}) e não abre aqui."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Institution"
+msgstr "Instituição"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Built with DWSIM"
+msgstr "Feito com o DWSIM"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Reference"
+msgstr "Referência"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "The file doesn't exist."
@@ -13851,6 +13890,125 @@ msgstr "O arquivo não contém uma simulação."
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "The file is protected with a password."
 msgstr "O arquivo está protegido por senha."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Physical separation"
+msgstr "Separação física"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Chemical separation"
+msgstr "Separação química"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Transformation"
+msgstr "Transformação"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Transportation"
+msgstr "Transporte"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Refrigeration cycle"
+msgstr "Ciclo de refrigeração"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "3D model"
+msgstr "Modelo 3D"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "saved {0}"
+msgstr "salvo em {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Classic UI"
+msgstr "Interface Clássica"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Cross-Platform UI"
+msgstr "Interface Multiplataforma"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "About"
+msgstr "Sobre"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Patreon Edition components"
+msgstr "Componentes do Patreon Edition"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Process"
+msgstr "Processo"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Key compounds"
+msgstr "Componentes principais"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Reactants"
+msgstr "Reagentes"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Products"
+msgstr "Produtos"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "+{0} more"
+msgstr "+{0} outros"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "Compounds ({0})"
+msgstr "Componentes ({0})"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Flowsheet"
+msgstr "Fluxograma"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "modified {0}"
+msgstr "modificado em {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "Saved with DWSIM {0}"
+msgstr "Salvo com o DWSIM {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} item placed in the 3D window"
+msgid_plural "{0} items placed in the 3D window"
+msgstr[0] "{0} item colocado na janela 3D"
+msgstr[1] "{0} itens colocados na janela 3D"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} site object"
+msgid_plural "{0} site objects"
+msgstr[0] "{0} objeto do site"
+msgstr[1] "{0} objetos do site"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
+msgid "Property package"
+msgid_plural "Property packages"
+msgstr[0] "Pacote de propriedades"
+msgstr[1] ""
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} material stream"
+msgid_plural "{0} material streams"
+msgstr[0] "{0} corrente de matéria"
+msgstr[1] "{0} correntes de matéria"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} energy stream"
+msgid_plural "{0} energy streams"
+msgstr[0] "{0} corrente de energia"
+msgstr[1] "{0} correntes de energia"
 
 #: engine/DWSIM.SharedClasses/Misc/LightEnds.vb
 msgid "There aren't any pseudocomponents to combine the light ends with."
@@ -19726,6 +19884,15 @@ msgstr "A Base de Reação selecionada não é suportada."
 msgid "{0}: the convergence tolerances were too loose for the solver to move from its starting point and were reset to 0.001 (internal) and 0.01 (external)."
 msgstr "{0}: as tolerâncias de convergência estavam folgadas demais para que o solver saísse do ponto inicial e foram redefinidas para 0.001 (interna) e 0.01 (externa)."
 
+#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
+msgid "Invalid solution"
+msgstr "Solução inválida"
+
+#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
+#, csharp-format
+msgid "The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K)."
+msgstr "O laço da temperatura de saída adiabática não convergiu após {0} iterações (última variação de temperatura: {1:F2} K)."
+
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
 msgid "Enthalpy of Formation data for compound '{0}' is missing or equal to 0, may impact equilibrium/composition calculations."
@@ -19739,10 +19906,6 @@ msgstr "Os dados de Energia de Gibbs de Formação do componente '{0}' estão au
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
 msgid "Solution led to negative mole fractions."
 msgstr "A solução levou a frações molares negativas."
-
-#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
-msgid "Invalid solution"
-msgstr "Solução inválida"
 
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
@@ -19788,11 +19951,6 @@ msgstr "A matriz de elementos está vazia porque os componentes reagentes não t
 #: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 msgid "The Element Matrix is invalid. Check reacting components with zero flow at the reactor inlet."
 msgstr "A Matriz de Elementos é inválida. Verifique os componentes reagentes com vazão zero na entrada do reator."
-
-#: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
-#, csharp-format
-msgid "The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K)."
-msgstr "O laço da temperatura de saída adiabática não convergiu após {0} iterações (última variação de temperatura: {1:F2} K)."
 
 #: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
@@ -21776,10 +21934,6 @@ msgstr "Solubilidade a partir de"
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Correlation (A, B, C)"
 msgstr "Correlação (A, B, C)"
-
-#: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
-msgid "Property package"
-msgstr "Pacote de propriedades"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Solute Compound"

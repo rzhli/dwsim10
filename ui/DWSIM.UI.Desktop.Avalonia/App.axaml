@@ -390,6 +390,8 @@
     <Style Selector="TextBlock.welcomeHeader">
       <Setter Property="FontSize" Value="15" />
       <Setter Property="FontWeight" Value="SemiBold" />
+      <!-- a translated header can be wider than the panel -->
+      <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <!-- Welcome screen details panel: picture card, section headers and tags. -->
     <Style Selector="Border.detailsCard">

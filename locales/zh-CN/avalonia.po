@@ -5832,8 +5832,25 @@ msgid "Error loading simulation: {0}"
 msgstr "加载模拟出错：{0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading Simulation"
+msgstr "正在加载模拟"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "Reading {0}..."
+msgstr "正在读取 {0}..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Script execution complete."
 msgstr "脚本执行完成。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New Simulation"
+msgstr "新建模拟"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading databases..."
+msgstr "正在加载数据库..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "New simulation created."
@@ -5873,6 +5890,14 @@ msgstr "已开始求解(自定义计算顺序)。"
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve started."
 msgstr "已开始求解。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Solving Flowsheet"
+msgstr "正在求解流程图"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Running calculation order. This may take a while for large flowsheets."
+msgstr "正在执行计算顺序。对于大型流程图，这可能需要一些时间。"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve complete."
@@ -6846,8 +6871,8 @@ msgid "Quick Create New Black Oil"
 msgstr "快速新建黑油"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New (with Wizard)"
-msgstr "新建(使用向导)"
+msgid "Create New Compound with Wizard"
+msgstr "使用向导创建新组分"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Manage User Databases..."
@@ -15427,3 +15452,6 @@ msgstr "从 [{0}] 转换"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "复制为 [{0}]"
+
+#~ msgid "Create New (with Wizard)"
+#~ msgstr "新建(使用向导)"

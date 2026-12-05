@@ -23,6 +23,7 @@ using System.Linq;
 using System.Threading;
 using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -153,9 +154,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             var shells = Equipment.Count(e => e.Kind != "body");
             var bodies = Equipment.Count - shells;
             var inv = CultureInfo.InvariantCulture;
-            return "The extraction found " + shells + (shells == 1 ? " vessel" : " vessels") + ", " + bodies + (bodies == 1 ? " body" : " bodies") + ", "
-                + Lines.Count + (Lines.Count == 1 ? " line" : " lines") + " (" + PipeLength.ToString("0.#", inv) + " m of pipe) and "
-                + Planes.Count + (Planes.Count == 1 ? " wall or platform" : " walls and platforms") + " in " + Seconds.ToString("0.#", inv) + " s.";
+            return L10n.T("The extraction found {0}, {1}, {2} ({3} m of pipe) and {4} in {5} s.",
+                L10n.N("{0} vessel", "{0} vessels", shells, shells),
+                L10n.N("{0} body", "{0} bodies", bodies, bodies),
+                L10n.N("{0} line", "{0} lines", Lines.Count, Lines.Count),
+                PipeLength.ToString("0.#", inv),
+                L10n.N("{0} wall or platform", "{0} walls and platforms", Planes.Count, Planes.Count),
+                Seconds.ToString("0.#", inv));
         }
 
         public void Save(string path)
@@ -166,7 +171,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         public static CloudExtraction Load(string path)
         {
             var x = JsonConvert.DeserializeObject<CloudExtraction>(File.ReadAllText(path));
-            if (x == null || x.Version != 1) throw new InvalidDataException("The file is not an extraction of a point cloud that this DWSIM reads.");
+            if (x == null || x.Version != 1) throw new InvalidDataException(L10n.T("The file is not an extraction of a point cloud that this DWSIM reads."));
             return x;
         }
 
@@ -304,7 +309,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 Sheet(b, Ground);
                 add(b, "Ground", ground, "Civil", "scenery");
             }
-            if (m.Parts.Count == 0) m.Warnings.Add("The extraction did not find anything in the point cloud.");
+            if (m.Parts.Count == 0) m.Warnings.Add(L10n.T("The extraction did not find anything in the point cloud."));
             return m;
         }
 
@@ -326,7 +331,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// </summary>
         public void WriteClasses(CloudOctree tree, Action<double> progress = null, CancellationToken cancel = default(CancellationToken))
         {
-            if (Labels == null) throw new InvalidOperationException("The classes are written by the extraction that has just run.");
+            if (Labels == null) throw new InvalidOperationException(L10n.T("The classes are written by the extraction that has just run."));
             var path = Path.Combine(tree.Folder, ClassesName);
             var temp = path + ".tmp";
             long total = 0;

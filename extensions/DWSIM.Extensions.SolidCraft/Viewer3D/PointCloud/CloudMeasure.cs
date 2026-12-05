@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -140,8 +141,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 ["od"] = match.OD,
                 ["insulated"] = match.Insulated,
                 ["insulation"] = match.Insulation,
-                ["text"] = match.Text(),
-                ["others"] = new JArray(match.Others.Select(o => o.Text()))
+                ["text"] = match.Shown(),
+                ["others"] = new JArray(match.Others.Select(o => o.Shown()))
             };
         }
 
@@ -177,7 +178,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case "cylinder":
                     {
                         var fit = CloudFit.Cylinder(q, seed);
-                        if (fit == null) return Failed(kind, "The points round the click do not make a cylinder. Click on the side of a pipe or of a shell.");
+                        if (fit == null) return Failed(kind, L10n.T("The points round the click do not make a cylinder. Click on the side of a pipe or of a shell."));
                         Cylinder(answer, r, q, fit);
                         answer["nominal"] = Nominal(fit.Radius * scale);
                         return answer;
@@ -185,7 +186,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case "line":
                     {
                         var line = CloudFit.Follow(q, seed);
-                        if (line == null) return Failed(kind, "The points round the click do not make a pipe. Click on the side of a straight stretch of the line.");
+                        if (line == null) return Failed(kind, L10n.T("The points round the click do not make a pipe. Click on the side of a straight stretch of the line."));
                         answer["path"] = new JArray(line.Path.Select(p => Array(Plant(r, q, p))));
                         answer["radius"] = Math.Round(line.Radius * scale, 5);
                         answer["length"] = Math.Round(line.Length * scale, 4);
@@ -203,7 +204,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case "plane":
                     {
                         var fit = CloudFit.Plane(q, seed);
-                        if (fit == null) return Failed(kind, "The points round the click do not make a plane.");
+                        if (fit == null) return Failed(kind, L10n.T("The points round the click do not make a plane."));
                         answer["point"] = Array(Plant(r, q, fit.Point));
                         answer["normal"] = Array(Turn(r.Place, fit.Normal, true));
                         answer["tilt"] = Math.Round(fit.Tilt, 2);
@@ -215,7 +216,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 case "sphere":
                     {
                         var fit = CloudFit.Sphere(q, seed);
-                        if (fit == null) return Failed(kind, "The points round the click do not make a sphere.");
+                        if (fit == null) return Failed(kind, L10n.T("The points round the click do not make a sphere."));
                         answer["centre"] = Array(Plant(r, q, fit.Centre));
                         answer["radius"] = Math.Round(fit.Radius * scale, 5);
                         answer["rms"] = Math.Round(fit.Rms * scale, 5);
@@ -223,7 +224,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                         return answer;
                     }
                 default:
-                    return Failed(kind, "DWSIM fits a cylinder, a line, a plane or a sphere.");
+                    return Failed(kind, L10n.T("DWSIM fits a cylinder, a line, a plane or a sphere."));
             }
         }
     }

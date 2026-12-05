@@ -24,6 +24,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 {
@@ -78,7 +79,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
         /// <summary>Reads a model file in the frame of the file, by its extension.</summary>
         public static ImportedModel Read(string path)
         {
-            if (!File.Exists(path)) throw new FileNotFoundException("The model file was not found.", path);
+            if (!File.Exists(path)) throw new FileNotFoundException(L10n.T("The model file was not found."), path);
             var ext = Path.GetExtension(path).ToLowerInvariant();
             switch (ext)
             {
@@ -103,7 +104,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                         try
                         {
                             if (CadConverter == null || !CadConverter(path, glb) || !File.Exists(glb))
-                                throw new InvalidOperationException("DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Install SolidCraft and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ.");
+                                throw new InvalidOperationException(L10n.T("DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Download and install SolidCraft from {0} and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ.", CadTools.DownloadPage));
                             var model = GltfReader.Read(glb);
                             model.SourcePath = path;
                             model.Format = ext.TrimStart('.');
@@ -118,7 +119,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                         try
                         {
                             if (FbxConverter == null || !FbxConverter(path, glb) || !File.Exists(glb))
-                                throw new InvalidOperationException("DWSIM could not convert the FBX file. Open it in the program it came from and export it as glTF (GLB) or OBJ.");
+                                throw new InvalidOperationException(L10n.T("DWSIM could not convert the FBX file. Open it in the program it came from and export it as glTF (GLB) or OBJ."));
                             var model = GltfReader.Read(glb);
                             model.SourcePath = path;
                             model.Format = "fbx";
@@ -127,7 +128,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                         finally { try { if (File.Exists(glb)) File.Delete(glb); } catch { } }
                     }
                 default:
-                    throw new NotSupportedException("DWSIM does not read " + ext + " files. Export the model as glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES or 3D DWF.");
+                    throw new NotSupportedException(L10n.T("DWSIM does not read {0} files. Export the model as glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES or 3D DWF.", ext));
             }
         }
 
@@ -243,7 +244,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             if (!normalized) ModelGeometry.Normalize(model, reference.Place);
             int surfaces;
             var islands = IslandsOf(model, reference, true, out surfaces);
-            if (surfaces > 0) result.Warnings.Add("A continuous surface (a scan or a fused mesh) was split into regions at its creases; cut what stays together with a plane in the review.");
+            if (surfaces > 0) result.Warnings.Add(L10n.T("A continuous surface (a scan or a fused mesh) was split into regions at its creases; cut what stays together with a plane in the review."));
             var shapes = IslandShapes.Classify(model, islands);
             for (var i = 0; i < islands.Count; i++) islands[i].Shape = shapes[i];
             ModelSurface.FindTubes(model, islands);

@@ -793,7 +793,10 @@ msgid ""
 "DISCLAIMER\n"
 "\n"
 "The data and information within DWSIM has been obtained from a wide variety of literature sources."
-msgstr "PENAFIAN\n\nData dan informasi dalam DWSIM diperoleh dari berbagai sumber literatur."
+msgstr ""
+"PENAFIAN\n"
+"\n"
+"Data dan informasi dalam DWSIM diperoleh dari berbagai sumber literatur."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "While reasonable care has been exercised in the collection of data and testing of this software, the author and contributors of the DWSIM Project"
@@ -830,7 +833,12 @@ msgid ""
 "COMPOUND DATABASE\n"
 "\n"
 "DWSIM uses the Standard Compound Database "
-msgstr "konsekuensial, atau insidental yang timbul akibat penggunaan data atau perhitungan.\n\nBASIS DATA KOMPONEN\n\nDWSIM menggunakan Basis Data Komponen Standar "
+msgstr ""
+"konsekuensial, atau insidental yang timbul akibat penggunaan data atau perhitungan.\n"
+"\n"
+"BASIS DATA KOMPONEN\n"
+"\n"
+"DWSIM menggunakan Basis Data Komponen Standar "
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "from ChemSep LITE (http://www.chemsep.org), distributed under the Perl Artistic License v2 (https://opensource.org/licenses/Artistic-2.0)."
@@ -843,7 +851,12 @@ msgid ""
 "COOLPROP COMPOUND DATABASE\n"
 "\n"
 "For CoolProp compound database licensing terms, please visit http://www.coolprop.org"
-msgstr "\n\nBASIS DATA KOMPONEN COOLPROP\n\nUntuk ketentuan lisensi basis data komponen CoolProp, kunjungi http://www.coolprop.org"
+msgstr ""
+"\n"
+"\n"
+"BASIS DATA KOMPONEN COOLPROP\n"
+"\n"
+"Untuk ketentuan lisensi basis data komponen CoolProp, kunjungi http://www.coolprop.org"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -852,14 +865,22 @@ msgid ""
 "ChEDL THERMO COMPOUND DATABASE\n"
 "\n"
 "For ChEDL Thermo compound database licensing terms, please visit https://github.com/CalebBell/thermo"
-msgstr "\n\nBASIS DATA KOMPONEN ChEDL THERMO\n\nUntuk ketentuan lisensi basis data komponen ChEDL Thermo, kunjungi https://github.com/CalebBell/thermo"
+msgstr ""
+"\n"
+"\n"
+"BASIS DATA KOMPONEN ChEDL THERMO\n"
+"\n"
+"Untuk ketentuan lisensi basis data komponen ChEDL Thermo, kunjungi https://github.com/CalebBell/thermo"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
 "Splash Screen design by Wendel Marcus.\n"
 "\n"
 "Flowsheet Object icon design by Gustavo León."
-msgstr "Desain layar pembuka oleh Wendel Marcus.\n\nDesain ikon objek diagram alir oleh Gustavo León."
+msgstr ""
+"Desain layar pembuka oleh Wendel Marcus.\n"
+"\n"
+"Desain ikon objek diagram alir oleh Gustavo León."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Create New"
@@ -870,7 +891,10 @@ msgid ""
 "Welcome to DWSIM Simulator!\n"
 "\n"
 "After this tutorial is complete, you can click on the first button on the top bar to create a new simulation, erasing the contents of the current flowsheet."
-msgstr "Selamat datang di Simulator DWSIM!\n\nSetelah tutorial ini selesai, Anda dapat mengeklik tombol pertama pada bilah atas untuk membuat simulasi baru, yang akan menghapus isi diagram alir saat ini."
+msgstr ""
+"Selamat datang di Simulator DWSIM!\n"
+"\n"
+"Setelah tutorial ini selesai, Anda dapat mengeklik tombol pertama pada bilah atas untuk membuat simulasi baru, yang akan menghapus isi diagram alir saat ini."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "Load Data"
@@ -963,7 +987,16 @@ msgid ""
 "- Perturb one or more input parameters(change them a little bit)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Kesalahan ini umumnya terjadi karena parameter masukan yang tidak valid atau aliran masuk yang salah dihitung. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n\n- Periksa parameter masukan\n\n- Periksa aliran masuk\n\n- Ubah sedikit satu atau beberapa parameter masukan\n\n- Coba Paket Properti yang lain"
+msgstr ""
+"Kesalahan ini umumnya terjadi karena parameter masukan yang tidak valid atau aliran masuk yang salah dihitung. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n"
+"\n"
+"- Periksa parameter masukan\n"
+"\n"
+"- Periksa aliran masuk\n"
+"\n"
+"- Ubah sedikit satu atau beberapa parameter masukan\n"
+"\n"
+"- Coba Paket Properti yang lain"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -978,7 +1011,18 @@ msgid ""
 "- Try relaxing the flash convergence parameters at the Property Package settings panel(Basis -&gt; Configure Property Package)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Kesalahan flash terjadi selama perhitungan kesetimbangan fasa dan berarti ada yang salah saat melakukan neraca massa dan/atau energi. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n\n- Periksa parameter masukan\n\n- Periksa aliran masuk\n\n- Ubah sedikit satu atau beberapa parameter masukan\n\n- Coba longgarkan parameter konvergensi flash pada panel pengaturan Paket Properti (Basis -&gt; Konfigurasi Paket Properti)\n\n- Coba Paket Properti yang lain"
+msgstr ""
+"Kesalahan flash terjadi selama perhitungan kesetimbangan fasa dan berarti ada yang salah saat melakukan neraca massa dan/atau energi. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n"
+"\n"
+"- Periksa parameter masukan\n"
+"\n"
+"- Periksa aliran masuk\n"
+"\n"
+"- Ubah sedikit satu atau beberapa parameter masukan\n"
+"\n"
+"- Coba longgarkan parameter konvergensi flash pada panel pengaturan Paket Properti (Basis -&gt; Konfigurasi Paket Properti)\n"
+"\n"
+"- Coba Paket Properti yang lain"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -991,7 +1035,16 @@ msgid ""
 "- Perturb one or more input parameters(change them a little bit)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Kesalahan ini umumnya terjadi karena parameter masukan yang tidak valid atau aliran masuk yang salah dihitung. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n\n- Periksa parameter masukan untuk melihat apakah solusi yang layak mungkin dicapai\n\n- Periksa aliran masuk\n\n- Ubah sedikit satu atau beberapa parameter masukan\n\n- Coba Paket Properti yang lain"
+msgstr ""
+"Kesalahan ini umumnya terjadi karena parameter masukan yang tidak valid atau aliran masuk yang salah dihitung. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n"
+"\n"
+"- Periksa parameter masukan untuk melihat apakah solusi yang layak mungkin dicapai\n"
+"\n"
+"- Periksa aliran masuk\n"
+"\n"
+"- Ubah sedikit satu atau beberapa parameter masukan\n"
+"\n"
+"- Coba Paket Properti yang lain"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -1000,7 +1053,12 @@ msgid ""
 "- Try relaxing the flash convergence parameters at the Property Package settings panel (Basis -&gt; Configure Property Package)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Kesalahan flash terjadi selama perhitungan kesetimbangan fasa. Jika perhitungan flash tidak konvergen, kemungkinan besar Paket Properti saat ini tidak sesuai untuk simulasi Anda. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n\n- Coba longgarkan parameter konvergensi flash pada panel pengaturan Paket Properti (Basis -&gt; Konfigurasi Paket Properti)\n\n- Coba Paket Properti yang lain"
+msgstr ""
+"Kesalahan flash terjadi selama perhitungan kesetimbangan fasa. Jika perhitungan flash tidak konvergen, kemungkinan besar Paket Properti saat ini tidak sesuai untuk simulasi Anda. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n"
+"\n"
+"- Coba longgarkan parameter konvergensi flash pada panel pengaturan Paket Properti (Basis -&gt; Konfigurasi Paket Properti)\n"
+"\n"
+"- Coba Paket Properti yang lain"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -1009,7 +1067,12 @@ msgid ""
 "- Check input parameters to see if a feasible solution is possible\n"
 "\n"
 "- Check inlet stream(s)"
-msgstr "Kesalahan ini umumnya terjadi karena parameter masukan yang tidak valid. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n\n- Periksa parameter masukan untuk melihat apakah solusi yang layak mungkin dicapai\n\n- Periksa aliran masuk"
+msgstr ""
+"Kesalahan ini umumnya terjadi karena parameter masukan yang tidak valid. Coba langkah-langkah berikut sebelum menyelesaikan diagram alir lagi:\n"
+"\n"
+"- Periksa parameter masukan untuk melihat apakah solusi yang layak mungkin dicapai\n"
+"\n"
+"- Periksa aliran masuk"
 
 #: engine/DWSIM.Localization/L10n.cs
 msgid "machine translation"
@@ -3553,7 +3616,12 @@ msgid ""
 "Download the pre-built database (about 94 MB compressed, about 800 MB installed) now?\n"
 "\n"
 "Destination: {0}"
-msgstr "Basis data kesetimbangan fasa lokal belum terpasang.\n\nUnduh basis data siap pakai (sekitar 94 MB terkompresi, sekitar 800 MB setelah dipasang) sekarang?\n\nTujuan: {0}"
+msgstr ""
+"Basis data kesetimbangan fasa lokal belum terpasang.\n"
+"\n"
+"Unduh basis data siap pakai (sekitar 94 MB terkompresi, sekitar 800 MB setelah dipasang) sekarang?\n"
+"\n"
+"Tujuan: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs
 #, csharp-format
@@ -5764,8 +5832,25 @@ msgid "Error loading simulation: {0}"
 msgstr "Kesalahan saat memuat simulasi: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading Simulation"
+msgstr "Memuat Simulasi"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "Reading {0}..."
+msgstr "Membaca {0}..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Script execution complete."
 msgstr "Eksekusi skrip selesai."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New Simulation"
+msgstr "Simulasi Baru"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading databases..."
+msgstr "Memuat basis data..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "New simulation created."
@@ -5805,6 +5890,14 @@ msgstr "Perhitungan dimulai (urutan perhitungan kustom)."
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve started."
 msgstr "Perhitungan dimulai."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Solving Flowsheet"
+msgstr "Menyelesaikan Flowsheet"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Running calculation order. This may take a while for large flowsheets."
+msgstr "Menjalankan urutan perhitungan. Ini dapat memakan waktu untuk flowsheet yang besar."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve complete."
@@ -6354,7 +6447,9 @@ msgstr "Ekspor Diagram Alir"
 msgid ""
 "Are you sure you want to close this simulation?\n"
 "Unsaved changes will be lost."
-msgstr "Apakah Anda yakin ingin menutup simulasi ini?\nPerubahan yang belum disimpan akan hilang."
+msgstr ""
+"Apakah Anda yakin ingin menutup simulasi ini?\n"
+"Perubahan yang belum disimpan akan hilang."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Close Simulation"
@@ -6776,8 +6871,8 @@ msgid "Quick Create New Black Oil"
 msgstr "Buat Cepat Black Oil Baru"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New (with Wizard)"
-msgstr "Buat Baru (dengan Wisaya)"
+msgid "Create New Compound with Wizard"
+msgstr "Buat Senyawa Baru dengan Wizard"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Manage User Databases..."
@@ -6933,7 +7028,10 @@ msgid ""
 "{0}\n"
 "\n"
 "Close DWSIM now? If you choose No, the update is installed when you close DWSIM."
-msgstr "{0}\n\nTutup DWSIM sekarang? Jika Anda memilih Tidak, pembaruan akan dipasang saat Anda menutup DWSIM."
+msgstr ""
+"{0}\n"
+"\n"
+"Tutup DWSIM sekarang? Jika Anda memilih Tidak, pembaruan akan dipasang saat Anda menutup DWSIM."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
@@ -6951,7 +7049,10 @@ msgid ""
 "The update couldn't be downloaded: {0}\n"
 "\n"
 "You can download it from the release page."
-msgstr "Pembaruan tidak dapat diunduh: {0}\n\nAnda dapat mengunduhnya dari halaman rilis."
+msgstr ""
+"Pembaruan tidak dapat diunduh: {0}\n"
+"\n"
+"Anda dapat mengunduhnya dari halaman rilis."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
@@ -8501,14 +8602,19 @@ msgstr "Edit '{0}' ({1})"
 msgid ""
 "Select the compounds which will be forcedly put into the solid phase.\n"
 "This setting works only with the Nested Loops SVLE (Eutetic) Flash Algorithm."
-msgstr "Pilih komponen yang akan dipaksa masuk ke fasa padat.\nPengaturan ini hanya berfungsi dengan Algoritma Flash Nested Loops SVLE (Eutetic)."
+msgstr ""
+"Pilih komponen yang akan dipaksa masuk ke fasa padat.\n"
+"Pengaturan ini hanya berfungsi dengan Algoritma Flash Nested Loops SVLE (Eutetic)."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 msgid ""
 "Write a Python script to override a calculated phase property. Select the Phase/Property pair and write the script, which must set a variable named 'propval' with the override value.\n"
 "\n"
 "Available variables: 'flowsheet' (the flowsheet), 'this' (the property package), 'matstr' (the associated material stream), 'phase' (the current phase), 'currval' (the current value), 'T' (K) and 'P' (Pa) of the material stream."
-msgstr "Tulis skrip Python untuk menimpa properti fasa yang dihitung. Pilih pasangan Fasa/Properti dan tulis skripnya, yang harus mengatur variabel bernama 'propval' dengan nilai pengganti.\n\nVariabel yang tersedia: 'flowsheet' (diagram alir), 'this' (paket properti), 'matstr' (aliran material terkait), 'phase' (fasa saat ini), 'currval' (nilai saat ini), 'T' (K) dan 'P' (Pa) dari aliran material."
+msgstr ""
+"Tulis skrip Python untuk menimpa properti fasa yang dihitung. Pilih pasangan Fasa/Properti dan tulis skripnya, yang harus mengatur variabel bernama 'propval' dengan nilai pengganti.\n"
+"\n"
+"Variabel yang tersedia: 'flowsheet' (diagram alir), 'this' (paket properti), 'matstr' (aliran material terkait), 'phase' (fasa saat ini), 'currval' (nilai saat ini), 'T' (K) dan 'P' (Pa) dari aliran material."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 #, csharp-format
@@ -9033,7 +9139,11 @@ msgid ""
 "Category: {1}\r\n"
 "\r\n"
 "{2}"
-msgstr "{0}\nKategori: {1}\n\n{2}"
+msgstr ""
+"{0}\n"
+"Kategori: {1}\n"
+"\n"
+"{2}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionFinderPanel.cs
 msgid "Add Checked to Default Set"
@@ -15342,3 +15452,6 @@ msgstr "Konversi dari [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Salin sebagai [{0}]"
+
+#~ msgid "Create New (with Wizard)"
+#~ msgstr "Buat Baru (dengan Wisaya)"

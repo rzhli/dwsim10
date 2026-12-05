@@ -205,6 +205,12 @@ namespace DWSIM.Extensions.SolidCraft
                 DexpiImport.OpenDownloadPage();
                 return;
             }
+            if (CadTools.CADCraftMissingFor(session.File))
+            {
+                readStatus.Text = L10n.T("{0} The download page was opened in the browser.", CadTools.CADCraftMissingText);
+                CadTools.OpenDownloadPage();
+                return;
+            }
             reading = new CancellationTokenSource();
             var token = reading.Token;
             SetBusy(true);

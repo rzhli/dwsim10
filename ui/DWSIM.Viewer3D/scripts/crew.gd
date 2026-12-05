@@ -203,6 +203,9 @@ func _spawn() -> void:
 	# what a person says claims its place on the screen before the labels
 	bubble.set_meta("declutter_rank", 0)
 	bubble.add_to_group("screen_label")
+	# the flyby draws it at the size of the plant view, and only while it is on a unit (flyby.gd)
+	bubble.add_to_group(Flyby.BUBBLES)
+	bubble.layers = Flyby.BUBBLE_LAYER
 	add_child(bubble)
 
 	# the units of this round: alarms first, then two or three others

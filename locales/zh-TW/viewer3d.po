@@ -376,7 +376,7 @@ msgstr "直徑"
 msgid "Length"
 msgstr "長度"
 
-#: scripts/cloud_bridge.gd
+#: scripts/cloud_bridge.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Orientation"
 msgstr "方向"
 
@@ -840,7 +840,7 @@ msgstr "點選球罐或封頭以檢視直徑。"
 msgid "Separator vessel"
 msgstr "分離罐"
 
-#: scripts/cloud_tools.gd
+#: scripts/cloud_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Tank"
 msgstr "儲罐"
 
@@ -1854,6 +1854,18 @@ msgstr "%d 條警告"
 msgid "and %d more selected"
 msgstr "另有 %d 個已選中"
 
+#: scripts/main.gd extensions/DWSIM.Extensions.SolidCraft/PlantModel.cs
+msgid "Other compounds"
+msgstr "其他組分"
+
+#: scripts/main.gd
+msgid "Composition: %s (mol %%)"
+msgstr "組成：%s（mol %%）"
+
+#: scripts/main.gd
+msgid "%s (estimated)"
+msgstr "%s（估計值）"
+
 #: scripts/main.gd
 msgid "The DWSIM Assistant opened in the DWSIM window with your question."
 msgstr "DWSIM 助手已在 DWSIM 視窗中開啟，並帶有您的問題。"
@@ -2246,7 +2258,7 @@ msgstr "土建"
 msgid "Plant model review"
 msgstr "裝置模型檢查"
 
-#: scripts/model_review.gd
+#: scripts/model_review.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Horizontal"
 msgstr "臥式"
 
@@ -2285,6 +2297,46 @@ msgstr "場景"
 #: scripts/model_review.gd
 msgid "hidden"
 msgstr "隱藏"
+
+#: scripts/model_review.gd
+msgid "column"
+msgstr "塔"
+
+#: scripts/model_review.gd
+msgid "vessel"
+msgstr "容器"
+
+#: scripts/model_review.gd
+msgid "heat exchanger"
+msgstr "換熱器"
+
+#: scripts/model_review.gd
+msgid "air cooler"
+msgstr "空冷器"
+
+#: scripts/model_review.gd
+msgid "pump"
+msgstr "泵"
+
+#: scripts/model_review.gd
+msgid "compressor"
+msgstr "壓縮機"
+
+#: scripts/model_review.gd
+msgid "furnace"
+msgstr "加熱爐"
+
+#: scripts/model_review.gd
+msgid "tank"
+msgstr "儲罐"
+
+#: scripts/model_review.gd
+msgid "reactor"
+msgstr "反應器"
+
+#: scripts/model_review.gd
+msgid "other equipment"
+msgstr "其他裝置"
 
 #: scripts/plant_model.gd
 msgid "The 3D window could not read the plant model's view file."
@@ -3213,9 +3265,697 @@ msgstr "使用者模型"
 msgid "Other"
 msgstr "其他"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pump"
+msgstr "泵"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Compressor"
+msgstr "壓縮機"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Expander (Turbine)"
+msgstr "膨脹機（透平）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Valve"
+msgstr "閥門"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Orifice Plate"
+msgstr "孔板"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Heater"
+msgstr "加熱器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Cooler"
+msgstr "冷卻器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Heat Exchanger"
+msgstr "換熱器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Gas-Liquid Separator"
+msgstr "氣液分離器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Filter"
+msgstr "篩選"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Compound Separator"
+msgstr "組分分離器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Stream Mixer"
+msgstr "物流混合器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Stream Splitter"
+msgstr "物流分流器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Distillation Column"
+msgstr "精餾塔"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Absorption Column"
+msgstr "吸收塔"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Refluxed Absorber"
+msgstr "帶回流的吸收塔"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Reboiled Absorber"
+msgstr "帶再沸器的吸收塔"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Shortcut Column"
+msgstr "簡捷塔"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Conversion Reactor"
+msgstr "轉化反應器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Equilibrium Reactor"
+msgstr "平衡反應器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Gibbs Reactor"
+msgstr "吉布斯反應器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "CSTR"
+msgstr "CSTR"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "PFR"
+msgstr "PFR"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pipe Segment"
+msgstr "管段"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Adjust"
+msgstr "調節"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Specification"
+msgstr "規定"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Recycle"
+msgstr "迴圈"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Energy Recycle"
+msgstr "能量迴圈"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "PID Controller"
+msgstr "PID 控制器"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
 msgid "Earthworks"
 msgstr "土方工程"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Control Room"
+msgstr "控制室"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Administration Building"
+msgstr "行政樓"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Maintenance Workshop"
+msgstr "維修車間"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Warehouse"
+msgstr "倉庫"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Electrical Substation"
+msgstr "變電站"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Canteen"
+msgstr "食堂"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Guardhouse"
+msgstr "門衛室"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Office Building"
+msgstr "辦公樓"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Factory Hall"
+msgstr "廠房"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Plant Office"
+msgstr "工廠辦公室"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Storage Shed"
+msgstr "儲物棚"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Road"
+msgstr "道路"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Footpath"
+msgstr "人行道"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Asphalt"
+msgstr "瀝青"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Concrete Paving"
+msgstr "混凝土鋪面"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Gravel"
+msgstr "礫石"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Parking Lot"
+msgstr "停車場"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Chain-link Fence"
+msgstr "鐵絲網圍欄"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Concrete Wall"
+msgstr "混凝土牆"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Gate"
+msgstr "大門"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Road Barrier"
+msgstr "道閘"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tank Bund"
+msgstr "罐區圍堰"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tree"
+msgstr "樹"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Row of Trees"
+msgstr "行道樹"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Hedge"
+msgstr "樹籬"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Woods"
+msgstr "樹林"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Lawn"
+msgstr "草坪"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Rock"
+msgstr "岩石"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Pine"
+msgstr "松樹"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Palm Tree"
+msgstr "棕櫚樹"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Bush"
+msgstr "灌木"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Flowers"
+msgstr "花卉"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Autumn Tree"
+msgstr "秋季樹木"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Small Tree"
+msgstr "小樹"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Stone"
+msgstr "石頭"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tall Rock"
+msgstr "高巖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Eucalyptus"
+msgstr "桉樹"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Car"
+msgstr "轎車"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Delivery Van"
+msgstr "廂式貨車"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Flatbed Truck"
+msgstr "平板卡車"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fire Truck"
+msgstr "消防車"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Front Loader"
+msgstr "前裝載機"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Service Pickup"
+msgstr "工程皮卡"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Forklift"
+msgstr "叉車"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tanker Truck"
+msgstr "油罐車"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fire Hydrant"
+msgstr "消火栓"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fire Extinguisher"
+msgstr "滅火器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Safety Shower"
+msgstr "安全淋浴器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Assembly Point"
+msgstr "緊急集合點"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Windsock"
+msgstr "風向袋"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Traffic Cone"
+msgstr "交通錐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Lamp Post"
+msgstr "路燈杆"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Flagpole"
+msgstr "旗杆"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "LPG Tank"
+msgstr "液化石油氣儲罐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Electrical Cabinet"
+msgstr "電氣櫃"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Drum"
+msgstr "罐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Crate"
+msgstr "木箱"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Shipping Container"
+msgstr "集裝箱"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Dumpster"
+msgstr "垃圾箱"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Parasol Table"
+msgstr "遮陽傘桌"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Water Tower"
+msgstr "水塔"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Solar Array"
+msgstr "太陽能電池陣列"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Wind Turbine"
+msgstr "風力渦輪機"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Power Line"
+msgstr "輸電線路"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Drawn as"
+msgstr "繪製為"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Cyclone stages"
+msgstr "旋風級數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Cells"
+msgstr "單元數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Pressure vessels"
+msgstr "壓力容器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Stacks"
+msgstr "電堆"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Stages"
+msgstr "塔板"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Diameter (mm)"
+msgstr "直徑 (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Volume (m3)"
+msgstr "體積 (m3)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Volume of each (m3)"
+msgstr "單臺容積（m3）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Bed diameter (mm)"
+msgstr "床層直徑（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Volume of each reactor (m3)"
+msgstr "單臺反應器容積（m3）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Regenerator diameter (mm)"
+msgstr "再生器直徑（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Drum diameter (mm)"
+msgstr "轉鼓直徑（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Furnace diameter (mm)"
+msgstr "爐膛直徑（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Riser diameter (mm)"
+msgstr "提升管直徑（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Water depth (m)"
+msgstr "水深（m）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Length (mm)"
+msgstr "長度 (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Duty (kW)"
+msgstr "熱負荷（kW）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Power (kW)"
+msgstr "功率（kW）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Area (m2)"
+msgstr "面積（m2）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Heating area of each effect (m2)"
+msgstr "每效加熱面積（m2）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Rotor diameter (m)"
+msgstr "轉子直徑（m）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Panel area (m2)"
+msgstr "面板面積（m2）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Height T/T (mm)"
+msgstr "切線間高度 T/T（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs
+msgid "Route"
+msgstr "走向"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Size"
+msgstr "大小"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs
+msgid "Material"
+msgstr "材料"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Total length (m)"
+msgstr "總長度（m）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Outside diameter (mm)"
+msgstr "外徑 (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs
+msgid "Height change (m)"
+msgstr "高差（m）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Size in the 3D model (m)"
+msgstr "3D 模型中的尺寸（m）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Length (m)"
+msgstr "長度 (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Bends"
+msgstr "彎頭"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Pressure drop (bar)"
+msgstr "壓降（bar）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Check"
+msgstr "檢查"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Service"
+msgstr "服務"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tubes"
+msgstr "換熱管"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Own 3D model"
+msgstr "自有 3D 模型"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Number of units"
+msgstr "臺數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Heads"
+msgstr "封頭"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Hemispherical"
+msgstr "半球形"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vertical"
+msgstr "立式"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Operating temperature (C)"
+msgstr "操作溫度（C）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Operating pressure (bar)"
+msgstr "操作壓力（bar）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Phase"
+msgstr "相"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Temperature (C)"
+msgstr "溫度（C）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Pressure (bar)"
+msgstr "壓力（bar）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Mass flow (kg/h)"
+msgstr "質量流量（kg/h）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Volumetric flow (m3/h)"
+msgstr "體積流量（m3/h）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor fraction"
+msgstr "氣相分率"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Velocity (m/s)"
+msgstr "流速（m/s）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Phases"
+msgstr "相"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Gas holdup"
+msgstr "持氣率"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Gas velocity (m/s)"
+msgstr "氣相流速（m/s）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Liquid holdup"
+msgstr "持液率"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Liquid velocity (m/s)"
+msgstr "液相流速（m/s）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Solid holdup"
+msgstr "持固率"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Solid velocity (m/s)"
+msgstr "固相流速（m/s）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Insulation (mm)"
+msgstr "保溫（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tube length (m)"
+msgstr "管長（m）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tube diameter (mm)"
+msgstr "管徑（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Length T/T (mm)"
+msgstr "切線間長度 T/T（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Plan area (m2)"
+msgstr "佔地面積（m2）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Height (mm)"
+msgstr "高度（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Shell diameter (mm)"
+msgstr "殼體直徑（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tube length (mm)"
+msgstr "管長（mm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor"
+msgstr "氣相"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Liquid"
+msgstr "液相"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Two-phase"
+msgstr "兩相"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Measures"
+msgstr "測量變數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Kind"
+msgstr "型別"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Moves"
+msgstr "操縱變數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Local indicator"
+msgstr "就地指示表"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Transmitter"
+msgstr "變送器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Liquid level (m)"
+msgstr "液位（m）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Liquid level (%)"
+msgstr "液位（%）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Opening (%)"
+msgstr "開度 (%)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Speed (rpm)"
+msgstr "轉速（rpm）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Energy flow (kW)"
+msgstr "能流（kW）"
 
 #: scripts/main.gd
 msgid "offline"

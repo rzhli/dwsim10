@@ -17,6 +17,7 @@ const OK_COLOR := Color(0.18, 0.62, 0.3)
 const WARN_COLOR := Color(0.92, 0.6, 0.08)
 const BAD_COLOR := Color(0.85, 0.15, 0.12)
 const GREY := Color(0.55, 0.58, 0.62)
+## the names of the properties DWSIM sends, in English as the code compares them; the chart shows them through tr()
 const TREND_PRIORITY := ["Liquid level (%)", "Opening (%)", "Speed (rpm)", "Duty (kW)", "Temperature (C)", "Pressure (bar)", "Mass flow (kg/h)"]
 
 var main
@@ -586,7 +587,7 @@ class Chart extends Control:
 					c = c.lightened(0.4)
 				if pts.size() >= 2:
 					draw_polyline(pts, c, 2.0 if j == 1 else 1.5, true)
-				var caption := str(k) + ("  " + tr("plant") if twin_mode and j == 1 else ("  " + tr("model") if j == 2 else ""))
+				var caption := tr(str(k)) + ("  " + tr("plant") if twin_mode and j == 1 else ("  " + tr("model") if j == 2 else ""))
 				draw_string(font, Vector2(x_caption, r.position.y + 13), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, c)
 				x_caption += font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14
 			# the forecast and the what-if, dashed, from where they started

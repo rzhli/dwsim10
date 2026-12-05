@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 {
@@ -105,7 +106,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             var model = new ImportedModel { SourcePath = path, Format = "ply" };
             // the header is text up to "end_header"
             var end = IndexOf(bytes, Encoding.ASCII.GetBytes("end_header"));
-            if (end < 0) throw new InvalidDataException("The PLY file does not have a header.");
+            if (end < 0) throw new InvalidDataException(L10n.T("The PLY file does not have a header."));
             var bodyAt = end + "end_header".Length;
             while (bodyAt < bytes.Length && bytes[bodyAt] != '\n') bodyAt++;
             bodyAt++;
@@ -200,7 +201,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                 case "double": case "float64": size = 8; break;
                 default: size = 4; break;
             }
-            if (at + size > bytes.Length) throw new InvalidDataException("The PLY file is cut short.");
+            if (at + size > bytes.Length) throw new InvalidDataException(L10n.T("The PLY file is cut short."));
             var buf = new byte[size];
             Buffer.BlockCopy(bytes, at, buf, 0, size);
             at += size;
@@ -215,7 +216,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                 case "uint": case "uint32": return BitConverter.ToUInt32(buf, 0);
                 case "float": case "float32": return BitConverter.ToSingle(buf, 0);
                 case "double": case "float64": return BitConverter.ToDouble(buf, 0);
-                default: throw new InvalidDataException("The PLY file has a property type DWSIM does not read (" + type + ").");
+                default: throw new InvalidDataException(L10n.T("The PLY file has a property type DWSIM does not read ({0}).", type));
             }
         }
 

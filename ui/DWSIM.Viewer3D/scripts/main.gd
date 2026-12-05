@@ -287,8 +287,11 @@ func _ready() -> void:
 	get_window().title = "DWSIM 3D Designer/Viewer"
 	# the language of DWSIM (--lang=pt-BR), from the catalogs of DWSIM (--locales=<folder>; see locales.gd)
 	Locales.setup()
-	# the buttons of the panels show the icon of their text beside it (UiTheme.BUTTON_ICONS)
+	# the buttons of the panels show the icon of their text beside it (UiTheme.BUTTON_ICONS), and a
+	# long tooltip wraps (UiTheme.fit_tooltip)
 	get_tree().node_added.connect(_on_node_added)
+	# the tooltips of the controls outside the panels get the same light box as those of the panels
+	UiTheme.style_tooltips(ThemeDB.get_default_theme())
 	# closing the window asks first (_ask_close)
 	get_tree().auto_accept_quit = false
 	_build_world()
@@ -1315,7 +1318,7 @@ func _add_item(it: Dictionary) -> void:
 		return
 	# the tag on a light panel with a border, like the labels of the studies, so it reads over the
 	# gravel, the pipe rack and the night
-	var label := _LabelBox.make(str(it.get("tag", "")), TAG_ACCENT, 28, 0.0011, true)
+	var label := _LabelBox.make(shown_tag(it), TAG_ACCENT, 28, 0.0011, true)
 	var b := _node_bounds(node)
 	label.position = Vector3(b.get_center().x, b.end.y + 0.6, b.get_center().z)
 	label.set_meta("owner_id", id)
@@ -1635,7 +1638,7 @@ func _set_hover(id: String) -> void:
 	if d.has("site"):
 		# an object of the site: its estimated cost instead of its bounds
 		size = tr("about %s") % SiteBuilder.money(SiteObjects.cost_of(d))
-	_hover_tip.text = str(d.get("tag", "")) + ("
+	_hover_tip.text = shown_tag(d) + ("
 " + size if size != "" else "")
 	_hover_tip.size = Vector2.ZERO
 	_hover_tip.visible = true
@@ -2383,6 +2386,8 @@ var _decorate_clock := 0.0
 func _on_node_added(n: Node) -> void:
 	if n.get_class() == "Button":
 		_plain_buttons.append(weakref(n))
+	elif n is Label and (n as Label).theme_type_variation == &"TooltipLabel":
+		UiTheme.fit_tooltip(n)
 
 
 func _decorate_buttons(delta: float) -> void:
@@ -2661,12 +2666,12 @@ func _show_info() -> void:
 		return
 	var e: Dictionary = entries[selected[0]]
 	var d: Dictionary = e["data"]
-	var t := "[b]%s[/b]\n[color=#5d6b7a]%s[/color]\n" % [_esc(str(d.get("tag", ""))), _esc(str(d.get("desc", "")))]
+	var t := "[b]%s[/b]\n[color=#5d6b7a]%s[/color]\n" % [_esc(shown_tag(d)), _esc(tr(str(d.get("desc", ""))))]
 	var props = d.get("props", {})
 	if props is Dictionary:
 		t += "[table=2]"
 		for k in props.keys():
-			t += "[cell][color=#5d6b7a]%s[/color]  [/cell][cell]%s[/cell]" % [_esc(str(k)), _esc(str(props[k]))]
+			t += "[cell][color=#5d6b7a]%s[/color]  [/cell][cell]%s[/cell]" % [_esc(prop_label(str(k))), _esc(prop_value(str(props[k])))]
 		t += "[/table]"
 	if selected.size() > 1:
 		t += "\n[color=#5d6b7a]%s[/color]" % (tr("and %d more selected") % (selected.size() - 1))
@@ -2677,6 +2682,32 @@ func _show_info() -> void:
 
 static func _esc(s: String) -> String:
 	return s.replace("[", "[lb]")
+
+
+## The tag of an item as the window shows it: the tag of an object of the site is the English name of
+## its kind (SiteCatalog.cs), which the code compares, so it shows through tr(); other tags are the user's.
+func shown_tag(d: Dictionary) -> String:
+	var tag := str(d.get("tag", ""))
+	return tr(tag) if d.has("site") else tag
+
+
+## The name of a property DWSIM sends (a key of an item's "props", which the code compares in English)
+## in the language of the window; a composition keeps the name of its compound.
+func prop_label(key: String) -> String:
+	if key.begins_with("Composition: ") and key.ends_with(" (mol %)"):
+		var compound := key.trim_prefix("Composition: ").trim_suffix(" (mol %)")
+		if compound == "Other compounds":
+			compound = tr("Other compounds")
+		return tr("Composition: %s (mol %%)") % compound
+	return tr(key)
+
+
+## The value of a property in the language of the window: a fixed word (Horizontal, Vapor, Transmitter)
+## through tr(), and a number that DWSIM marks as estimated with the mark translated.
+func prop_value(value: String) -> String:
+	if value.ends_with(" (estimated)"):
+		return tr("%s (estimated)") % value.trim_suffix(" (estimated)")
+	return tr(value)
 
 
 func _show_toast(text: String) -> void:

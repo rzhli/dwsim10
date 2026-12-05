@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -212,9 +213,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         public static string Summary(CloudReference r, CloudIndex index)
         {
             var inv = CultureInfo.InvariantCulture;
-            var text = Path.GetFileName(r.Path) + ": " + index.Count.ToString("N0", inv) + " points";
-            if (index.Stations.Count > 1) text += " from " + index.Stations.Count.ToString(inv) + " scanner positions";
-            text += index.HasColor ? ", with colour." : index.HasIntensity ? ", with intensity." : ".";
+            var file = Path.GetFileName(r.Path);
+            var count = index.Count.ToString("N0", inv);
+            var points = index.Stations.Count > 1
+                ? L10n.N("{0} point from {1} scanner positions", "{0} points from {1} scanner positions", index.Count, count, index.Stations.Count.ToString(inv))
+                : L10n.N("{0} point", "{0} points", index.Count, count);
+            var text = index.HasColor ? L10n.T("{0}: {1}, with colour.", file, points)
+                : index.HasIntensity ? L10n.T("{0}: {1}, with intensity.", file, points)
+                : L10n.T("{0}: {1}.", file, points);
             if (index.Warnings.Count > 0) text += " " + string.Join(" ", index.Warnings);
             return text;
         }

@@ -99,6 +99,14 @@ namespace DWSIM.Extensions.SolidCraft
         private async void btnRead_Click(object sender, EventArgs e)
         {
             session.File = txtFile.Text.Trim();
+            if (CadTools.CADCraftMissingFor(session.File))
+            {
+                lblReadStatus.Text = CadTools.CADCraftMissingText;
+                if (MessageBox.Show(this, L10n.T("{0}Open the download page?", (CadTools.CADCraftMissingText + Environment.NewLine + Environment.NewLine)), Text,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    CadTools.OpenDownloadPage();
+                return;
+            }
             reading = new CancellationTokenSource();
             var token = reading.Token;
             SetBusy(true);

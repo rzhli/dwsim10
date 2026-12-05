@@ -793,7 +793,10 @@ msgid ""
 "DISCLAIMER\n"
 "\n"
 "The data and information within DWSIM has been obtained from a wide variety of literature sources."
-msgstr "ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ\n\nДанные и сведения, содержащиеся в DWSIM, получены из широкого круга литературных источников."
+msgstr ""
+"ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ\n"
+"\n"
+"Данные и сведения, содержащиеся в DWSIM, получены из широкого круга литературных источников."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "While reasonable care has been exercised in the collection of data and testing of this software, the author and contributors of the DWSIM Project"
@@ -830,7 +833,12 @@ msgid ""
 "COMPOUND DATABASE\n"
 "\n"
 "DWSIM uses the Standard Compound Database "
-msgstr "последующие или случайные убытки, понесенные в результате использования данных или расчетов.\n\nБАЗА ДАННЫХ КОМПОНЕНТОВ\n\nDWSIM использует стандартную базу данных компонентов "
+msgstr ""
+"последующие или случайные убытки, понесенные в результате использования данных или расчетов.\n"
+"\n"
+"БАЗА ДАННЫХ КОМПОНЕНТОВ\n"
+"\n"
+"DWSIM использует стандартную базу данных компонентов "
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "from ChemSep LITE (http://www.chemsep.org), distributed under the Perl Artistic License v2 (https://opensource.org/licenses/Artistic-2.0)."
@@ -843,7 +851,12 @@ msgid ""
 "COOLPROP COMPOUND DATABASE\n"
 "\n"
 "For CoolProp compound database licensing terms, please visit http://www.coolprop.org"
-msgstr "\n\nБАЗА ДАННЫХ КОМПОНЕНТОВ COOLPROP\n\nУсловия лицензирования базы данных компонентов CoolProp см. на сайте http://www.coolprop.org"
+msgstr ""
+"\n"
+"\n"
+"БАЗА ДАННЫХ КОМПОНЕНТОВ COOLPROP\n"
+"\n"
+"Условия лицензирования базы данных компонентов CoolProp см. на сайте http://www.coolprop.org"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -852,14 +865,22 @@ msgid ""
 "ChEDL THERMO COMPOUND DATABASE\n"
 "\n"
 "For ChEDL Thermo compound database licensing terms, please visit https://github.com/CalebBell/thermo"
-msgstr "\n\nБАЗА ДАННЫХ КОМПОНЕНТОВ ChEDL THERMO\n\nУсловия лицензирования базы данных компонентов ChEDL Thermo см. на сайте https://github.com/CalebBell/thermo"
+msgstr ""
+"\n"
+"\n"
+"БАЗА ДАННЫХ КОМПОНЕНТОВ ChEDL THERMO\n"
+"\n"
+"Условия лицензирования базы данных компонентов ChEDL Thermo см. на сайте https://github.com/CalebBell/thermo"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
 "Splash Screen design by Wendel Marcus.\n"
 "\n"
 "Flowsheet Object icon design by Gustavo León."
-msgstr "Дизайн заставки: Wendel Marcus.\n\nДизайн значков объектов схемы: Gustavo León."
+msgstr ""
+"Дизайн заставки: Wendel Marcus.\n"
+"\n"
+"Дизайн значков объектов схемы: Gustavo León."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Create New"
@@ -870,7 +891,10 @@ msgid ""
 "Welcome to DWSIM Simulator!\n"
 "\n"
 "After this tutorial is complete, you can click on the first button on the top bar to create a new simulation, erasing the contents of the current flowsheet."
-msgstr "Добро пожаловать в симулятор DWSIM!\n\nПосле завершения этого руководства вы можете нажать первую кнопку на верхней панели, чтобы создать новое моделирование; при этом содержимое текущей схемы будет удалено."
+msgstr ""
+"Добро пожаловать в симулятор DWSIM!\n"
+"\n"
+"После завершения этого руководства вы можете нажать первую кнопку на верхней панели, чтобы создать новое моделирование; при этом содержимое текущей схемы будет удалено."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "Load Data"
@@ -963,7 +987,16 @@ msgid ""
 "- Perturb one or more input parameters(change them a little bit)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Эта ошибка обычно возникает из-за недопустимых входных параметров или неверно рассчитанных входных потоков. Перед повторным расчетом схемы попробуйте следующее:\n\n- Проверьте входные параметры\n\n- Проверьте входные потоки\n\n- Немного измените один или несколько входных параметров\n\n- Попробуйте другой пакет свойств"
+msgstr ""
+"Эта ошибка обычно возникает из-за недопустимых входных параметров или неверно рассчитанных входных потоков. Перед повторным расчетом схемы попробуйте следующее:\n"
+"\n"
+"- Проверьте входные параметры\n"
+"\n"
+"- Проверьте входные потоки\n"
+"\n"
+"- Немного измените один или несколько входных параметров\n"
+"\n"
+"- Попробуйте другой пакет свойств"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -978,7 +1011,18 @@ msgid ""
 "- Try relaxing the flash convergence parameters at the Property Package settings panel(Basis -&gt; Configure Property Package)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Ошибка флэш-расчета возникает при расчете фазового равновесия и означает, что при расчете материального и/или энергетического баланса что-то пошло не так. Перед повторным расчетом схемы попробуйте следующее:\n\n- Проверьте входные параметры\n\n- Проверьте входные потоки\n\n- Немного измените один или несколько входных параметров\n\n- Попробуйте ослабить параметры сходимости флэш-расчета на панели настроек пакета свойств (Основа -&gt; Настроить пакет свойств)\n\n- Попробуйте другой пакет свойств"
+msgstr ""
+"Ошибка флэш-расчета возникает при расчете фазового равновесия и означает, что при расчете материального и/или энергетического баланса что-то пошло не так. Перед повторным расчетом схемы попробуйте следующее:\n"
+"\n"
+"- Проверьте входные параметры\n"
+"\n"
+"- Проверьте входные потоки\n"
+"\n"
+"- Немного измените один или несколько входных параметров\n"
+"\n"
+"- Попробуйте ослабить параметры сходимости флэш-расчета на панели настроек пакета свойств (Основа -&gt; Настроить пакет свойств)\n"
+"\n"
+"- Попробуйте другой пакет свойств"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -991,7 +1035,16 @@ msgid ""
 "- Perturb one or more input parameters(change them a little bit)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Эта ошибка обычно возникает из-за недопустимых входных параметров или неверно рассчитанных входных потоков. Перед повторным расчетом схемы попробуйте следующее:\n\n- Проверьте входные параметры, чтобы убедиться, что допустимое решение возможно\n\n- Проверьте входные потоки\n\n- Немного измените один или несколько входных параметров\n\n- Попробуйте другой пакет свойств"
+msgstr ""
+"Эта ошибка обычно возникает из-за недопустимых входных параметров или неверно рассчитанных входных потоков. Перед повторным расчетом схемы попробуйте следующее:\n"
+"\n"
+"- Проверьте входные параметры, чтобы убедиться, что допустимое решение возможно\n"
+"\n"
+"- Проверьте входные потоки\n"
+"\n"
+"- Немного измените один или несколько входных параметров\n"
+"\n"
+"- Попробуйте другой пакет свойств"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -1000,7 +1053,12 @@ msgid ""
 "- Try relaxing the flash convergence parameters at the Property Package settings panel (Basis -&gt; Configure Property Package)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Ошибка флэш-расчета возникает при расчете фазового равновесия. Если флэш-расчет не сошелся, весьма вероятно, что текущий пакет свойств не подходит для вашего моделирования. Перед повторным расчетом схемы попробуйте следующее:\n\n- Попробуйте ослабить параметры сходимости флэш-расчета на панели настроек пакета свойств (Основа -&gt; Настроить пакет свойств)\n\n- Попробуйте другой пакет свойств"
+msgstr ""
+"Ошибка флэш-расчета возникает при расчете фазового равновесия. Если флэш-расчет не сошелся, весьма вероятно, что текущий пакет свойств не подходит для вашего моделирования. Перед повторным расчетом схемы попробуйте следующее:\n"
+"\n"
+"- Попробуйте ослабить параметры сходимости флэш-расчета на панели настроек пакета свойств (Основа -&gt; Настроить пакет свойств)\n"
+"\n"
+"- Попробуйте другой пакет свойств"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -1009,7 +1067,12 @@ msgid ""
 "- Check input parameters to see if a feasible solution is possible\n"
 "\n"
 "- Check inlet stream(s)"
-msgstr "Эта ошибка обычно возникает из-за недопустимых входных параметров. Перед повторным расчетом схемы попробуйте следующее:\n\n- Проверьте входные параметры, чтобы убедиться, что допустимое решение возможно\n\n- Проверьте входные потоки"
+msgstr ""
+"Эта ошибка обычно возникает из-за недопустимых входных параметров. Перед повторным расчетом схемы попробуйте следующее:\n"
+"\n"
+"- Проверьте входные параметры, чтобы убедиться, что допустимое решение возможно\n"
+"\n"
+"- Проверьте входные потоки"
 
 #: engine/DWSIM.Localization/L10n.cs
 msgid "machine translation"
@@ -3555,7 +3618,12 @@ msgid ""
 "Download the pre-built database (about 94 MB compressed, about 800 MB installed) now?\n"
 "\n"
 "Destination: {0}"
-msgstr "Локальная база данных фазового равновесия не установлена.\n\nЗагрузить готовую базу данных (около 94 MB в архиве, около 800 MB после установки) сейчас?\n\nПапка назначения: {0}"
+msgstr ""
+"Локальная база данных фазового равновесия не установлена.\n"
+"\n"
+"Загрузить готовую базу данных (около 94 MB в архиве, около 800 MB после установки) сейчас?\n"
+"\n"
+"Папка назначения: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs
 #, csharp-format
@@ -5778,8 +5846,25 @@ msgid "Error loading simulation: {0}"
 msgstr "Ошибка загрузки моделирования: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading Simulation"
+msgstr "Загрузка модели"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "Reading {0}..."
+msgstr "Чтение {0}..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Script execution complete."
 msgstr "Выполнение скрипта завершено."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New Simulation"
+msgstr "Новая модель"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading databases..."
+msgstr "Загрузка баз данных..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "New simulation created."
@@ -5819,6 +5904,14 @@ msgstr "Расчет запущен (пользовательский поряд
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve started."
 msgstr "Расчет запущен."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Solving Flowsheet"
+msgstr "Расчёт схемы"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Running calculation order. This may take a while for large flowsheets."
+msgstr "Выполняется порядок расчёта. Для больших схем это может занять некоторое время."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve complete."
@@ -6368,7 +6461,9 @@ msgstr "Экспорт схемы"
 msgid ""
 "Are you sure you want to close this simulation?\n"
 "Unsaved changes will be lost."
-msgstr "Вы действительно хотите закрыть это моделирование?\nНесохраненные изменения будут потеряны."
+msgstr ""
+"Вы действительно хотите закрыть это моделирование?\n"
+"Несохраненные изменения будут потеряны."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Close Simulation"
@@ -6790,8 +6885,8 @@ msgid "Quick Create New Black Oil"
 msgstr "Быстрое создание Black Oil"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New (with Wizard)"
-msgstr "Создать (с помощью мастера)"
+msgid "Create New Compound with Wizard"
+msgstr "Создать новый компонент с помощью мастера"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Manage User Databases..."
@@ -6947,7 +7042,10 @@ msgid ""
 "{0}\n"
 "\n"
 "Close DWSIM now? If you choose No, the update is installed when you close DWSIM."
-msgstr "{0}\n\nЗакрыть DWSIM сейчас? Если вы выберете «Нет», обновление будет установлено при закрытии DWSIM."
+msgstr ""
+"{0}\n"
+"\n"
+"Закрыть DWSIM сейчас? Если вы выберете «Нет», обновление будет установлено при закрытии DWSIM."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
@@ -6965,7 +7063,10 @@ msgid ""
 "The update couldn't be downloaded: {0}\n"
 "\n"
 "You can download it from the release page."
-msgstr "Не удалось скачать обновление: {0}\n\nВы можете скачать его со страницы выпуска."
+msgstr ""
+"Не удалось скачать обновление: {0}\n"
+"\n"
+"Вы можете скачать его со страницы выпуска."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
@@ -8515,14 +8616,19 @@ msgstr "Редактировать '{0}' ({1})"
 msgid ""
 "Select the compounds which will be forcedly put into the solid phase.\n"
 "This setting works only with the Nested Loops SVLE (Eutetic) Flash Algorithm."
-msgstr "Выберите компоненты, которые будут принудительно помещены в твердую фазу.\nЭтот параметр работает только с флэш-алгоритмом Nested Loops SVLE (Eutetic)."
+msgstr ""
+"Выберите компоненты, которые будут принудительно помещены в твердую фазу.\n"
+"Этот параметр работает только с флэш-алгоритмом Nested Loops SVLE (Eutetic)."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 msgid ""
 "Write a Python script to override a calculated phase property. Select the Phase/Property pair and write the script, which must set a variable named 'propval' with the override value.\n"
 "\n"
 "Available variables: 'flowsheet' (the flowsheet), 'this' (the property package), 'matstr' (the associated material stream), 'phase' (the current phase), 'currval' (the current value), 'T' (K) and 'P' (Pa) of the material stream."
-msgstr "Напишите скрипт Python, чтобы переопределить рассчитанное свойство фазы. Выберите пару «Фаза/Свойство» и напишите скрипт, который должен задать переменную с именем 'propval' с переопределяющим значением.\n\nДоступные переменные: 'flowsheet' (схема), 'this' (пакет свойств), 'matstr' (связанный материальный поток), 'phase' (текущая фаза), 'currval' (текущее значение), 'T' (K) и 'P' (Pa) материального потока."
+msgstr ""
+"Напишите скрипт Python, чтобы переопределить рассчитанное свойство фазы. Выберите пару «Фаза/Свойство» и напишите скрипт, который должен задать переменную с именем 'propval' с переопределяющим значением.\n"
+"\n"
+"Доступные переменные: 'flowsheet' (схема), 'this' (пакет свойств), 'matstr' (связанный материальный поток), 'phase' (текущая фаза), 'currval' (текущее значение), 'T' (K) и 'P' (Pa) материального потока."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 #, csharp-format
@@ -9047,7 +9153,11 @@ msgid ""
 "Category: {1}\r\n"
 "\r\n"
 "{2}"
-msgstr "{0}\nКатегория: {1}\n\n{2}"
+msgstr ""
+"{0}\n"
+"Категория: {1}\n"
+"\n"
+"{2}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionFinderPanel.cs
 msgid "Add Checked to Default Set"
@@ -15356,3 +15466,6 @@ msgstr "Преобразовать из [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Копировать как [{0}]"
+
+#~ msgid "Create New (with Wizard)"
+#~ msgstr "Создать (с помощью мастера)"

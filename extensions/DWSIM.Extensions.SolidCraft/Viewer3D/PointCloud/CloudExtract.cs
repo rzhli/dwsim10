@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -854,7 +855,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             while (at < order.Count)
             {
                 o.Cancel.ThrowIfCancellationRequested();
-                o.Progress?.Invoke("Fitting pipes and shells (" + cylinders.Count + " found)...", from + (to - from) * at / order.Count);
+                o.Progress?.Invoke(L10n.T("Fitting pipes and shells ({0} found)...", cylinders.Count), from + (to - from) * at / order.Count);
                 var batch = new List<Seed>();
                 var places = new List<int>();
                 while (at < order.Count && batch.Count < size)
@@ -1250,11 +1251,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             o = o ?? new ExtractOptions();
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var x = new CloudExtraction { Origin = (double[])q.Tree.Index.Origin.Clone(), Fingerprint = q.Tree.Index.Fingerprint };
-            o.Progress?.Invoke("Reading the points...", 0);
+            o.Progress?.Invoke(L10n.T("Reading the points..."), 0);
             var w = Read(q, o);
             x.Points = w.N;
             x.Voxel = w.H;
-            if (w.N < 1000) throw new InvalidOperationException("The point cloud has too few points for an extraction.");
+            if (w.N < 1000) throw new InvalidOperationException(L10n.T("The point cloud has too few points for an extraction."));
             var lap = clock.Elapsed.TotalSeconds;
             Action<string> took = name =>
             {
@@ -1262,21 +1263,21 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 lap = clock.Elapsed.TotalSeconds;
             };
             took("read");
-            o.Progress?.Invoke("Finding where the surfaces face...", 0.08);
+            o.Progress?.Invoke(L10n.T("Finding where the surfaces face..."), 0.08);
             Normals(w, o);
             x.Noise = w.Noise;
             took("normals");
-            o.Progress?.Invoke("Finding the ground...", 0.2);
+            o.Progress?.Invoke(L10n.T("Finding the ground..."), 0.2);
             FindGround(w, x);
             took("ground");
-            o.Progress?.Invoke("Finding walls and platforms...", 0.25);
+            o.Progress?.Invoke(L10n.T("Finding walls and platforms..."), 0.25);
             FindPlanes(w, q, x, o);
             took("planes");
             var cylinders = new List<ExtractedCylinder>();
             var spheres = new List<ExtractedSphere>();
             FindRounds(w, q, x, cylinders, spheres, o, 0.35, 0.9);
             took("rounds");
-            o.Progress?.Invoke("Putting the lines together...", 0.9);
+            o.Progress?.Invoke(L10n.T("Putting the lines together..."), 0.9);
             Weed(w, cylinders, o);
 
             // shells along one axis are one piece of equipment (the sections of a column)
@@ -1392,7 +1393,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 if (!nozzle) x.Lines.Add(line);
             }
 
-            o.Progress?.Invoke("Gathering what is left into bodies...", 0.93);
+            o.Progress?.Invoke(L10n.T("Gathering what is left into bodies..."), 0.93);
             Bodies(w, x, o);
 
             // names, and what each line ends at
@@ -1468,7 +1469,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             took("lines and bodies");
             x.Seconds = Math.Round(clock.Elapsed.TotalSeconds, 1);
             x.Labels = w;
-            o.Progress?.Invoke("Done.", 1);
+            o.Progress?.Invoke(L10n.T("Done."), 1);
             return x;
         }
 

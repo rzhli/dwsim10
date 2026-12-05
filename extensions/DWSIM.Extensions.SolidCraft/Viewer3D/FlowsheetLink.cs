@@ -31,6 +31,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
+using DWSIM.Localization;
 using Newtonsoft.Json.Linq;
 using ObjectType = DWSIM.Interfaces.Enums.GraphicObjects.ObjectType;
 
@@ -255,14 +256,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 {
                     // a guess at the password of a station waits a second, so guessing is slow
                     if (Role != RoleWindow) Thread.Sleep(1000);
-                    Write(w, Error(Role == RoleWindow ? "the window did not say hello with the right token" : "the password is not right", SceneProtocol.Hello));
+                    Write(w, Error(Role == RoleWindow ? L10n.T("the window did not say hello with the right token") : L10n.T("the password is not right"), SceneProtocol.Hello));
                     w.Flush();
                     c.Close();
                     return;
                 }
                 if ((int?)hello["version"] != SceneProtocol.Version)
                 {
-                    Write(w, Error("the window speaks version " + hello["version"] + ", DWSIM speaks " + SceneProtocol.Version, SceneProtocol.Hello));
+                    Write(w, Error(L10n.T("the window speaks version {0}, DWSIM speaks {1}", hello["version"], SceneProtocol.Version), SceneProtocol.Hello));
                     c.Close();
                     return;
                 }
@@ -301,7 +302,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     var message = SceneProtocol.Decode(line);
                     if (message == null)
                     {
-                        Send(Error("not a message: " + Shorten(line), null));
+                        Send(Error(L10n.T("not a message: {0}", Shorten(line)), null));
                         continue;
                     }
                     if (SceneProtocol.TypeOf(message) == SceneProtocol.Bye) break;
@@ -479,17 +480,17 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             JObject r;
             var handler = DWSIM.GlobalSettings.Settings.TwinRequestHandler;
-            if (handler == null) r = Error("this flowsheet doesn't have a digital twin", type);
-            else if (Role == RoleView && TwinWrites.Contains(type)) r = Error("a screen of the control room looks; it cannot " + type, type);
+            if (handler == null) r = Error(L10n.T("this flowsheet doesn't have a digital twin"), type);
+            else if (Role == RoleView && TwinWrites.Contains(type)) r = Error(L10n.T("a screen of the control room looks; it cannot {0}", type), type);
             else
             {
                 var request = (JObject)m.DeepClone();
-                request["who"] = Role == RoleWindow ? (string)m["who"] ?? "3D window" : StationName;
+                request["who"] = Role == RoleWindow ? (string)m["who"] ?? L10n.T("3D window") : StationName;
                 request["role"] = Role;
                 try
                 {
                     var s = handler(fs, request.ToString(Newtonsoft.Json.Formatting.None));
-                    r = string.IsNullOrEmpty(s) ? Error("this flowsheet doesn't have a digital twin", type) : JObject.Parse(s);
+                    r = string.IsNullOrEmpty(s) ? Error(L10n.T("this flowsheet doesn't have a digital twin"), type) : JObject.Parse(s);
                     if (r["type"] == null) r["type"] = type;
                 }
                 catch (Exception ex)
@@ -713,11 +714,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         JObject StartImport(JObject m)
         {
             var path = (string)m["path"];
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error("the model file '" + path + "' was not found", SceneProtocol.ModelImport);
-            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error("a plant model is being imported already", SceneProtocol.ModelImport);
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error(L10n.T("the model file '{0}' was not found", path), SceneProtocol.ModelImport);
+            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error(L10n.T("a plant model is being imported already"), SceneProtocol.ModelImport);
             string flowsheetPath = null;
             try { flowsheetPath = fs.FilePath; } catch (Exception) { }
-            ModelStatus("importing", "Reading " + Path.GetFileName(path) + "...");
+            ModelStatus("importing", L10n.T("Reading {0}...", Path.GetFileName(path)));
             Task.Run(() =>
             {
                 try
@@ -739,7 +740,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 catch (Exception ex)
                 {
-                    ModelStatus("failed", "DWSIM could not import " + Path.GetFileName(path) + ": " + (ex.InnerException?.Message ?? ex.Message));
+                    ModelStatus("failed", L10n.T("DWSIM could not import {0}: {1}", Path.GetFileName(path), ex.InnerException?.Message ?? ex.Message));
                 }
                 finally { Interlocked.Exchange(ref importing, 0); }
             });
@@ -763,22 +764,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         JObject StartSuggest()
         {
-            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error("the plant model is busy", SceneProtocol.ModelSuggest);
+            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error(L10n.T("the plant model is busy"), SceneProtocol.ModelSuggest);
             ModelImport.PlantModelImport stored = null;
             try { OnUi(() => stored = ModelImport.ModelStore.Load(fs)); }
             catch (Exception) { }
             if (stored == null)
             {
                 Interlocked.Exchange(ref importing, 0);
-                return Error("the flowsheet does not have a plant model", SceneProtocol.ModelSuggest);
+                return Error(L10n.T("the flowsheet does not have a plant model"), SceneProtocol.ModelSuggest);
             }
             var index = ModelImport.ModelImporter.Cached(stored.Model);
             if (index == null)
             {
                 Interlocked.Exchange(ref importing, 0);
-                return Error("the plant model is not ready yet", SceneProtocol.ModelSuggest);
+                return Error(L10n.T("the plant model is not ready yet"), SceneProtocol.ModelSuggest);
             }
-            ModelStatus("importing", "Matching the plant model with the flowsheet...");
+            ModelStatus("importing", L10n.T("Matching the plant model with the flowsheet..."));
             Task.Run(() =>
             {
                 try
@@ -799,7 +800,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 catch (Exception ex)
                 {
-                    ModelStatus("failed", "DWSIM could not match the plant model: " + (ex.InnerException?.Message ?? ex.Message));
+                    ModelStatus("failed", L10n.T("DWSIM could not match the plant model: {0}", ex.InnerException?.Message ?? ex.Message));
                 }
                 finally { Interlocked.Exchange(ref importing, 0); }
             });
@@ -822,7 +823,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         JObject StartModelEdit(string type, JObject m)
         {
-            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error("the plant model is busy", type);
+            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error(L10n.T("the plant model is busy"), type);
             ModelImport.PlantModelImport stored = null;
             try { OnUi(() => stored = ModelImport.ModelStore.Load(fs)); }
             catch (Exception) { }
@@ -830,7 +831,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (index == null)
             {
                 Interlocked.Exchange(ref importing, 0);
-                return Error(stored == null ? "the flowsheet does not have a plant model" : "the plant model is not ready yet", type);
+                return Error(stored == null ? L10n.T("the flowsheet does not have a plant model") : L10n.T("the plant model is not ready yet"), type);
             }
             Action work = () =>
             {
@@ -851,7 +852,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                             {
                                 var obj = (string)m["object"];
                                 if ((bool?)m["accept"] == true) problem = ModelImport.ModelAnalysis.Accept(groups, segments, id);
-                                else if (obj != null && !units.Any(u => u.Name == obj)) problem = "there is no flowsheet object '" + obj + "' to choose";
+                                else if (obj != null && !units.Any(u => u.Name == obj)) problem = L10n.T("there is no flowsheet object '{0}' to choose", obj);
                                 else problem = ModelImport.ModelAnalysis.Assign(groups, segments, id, obj, (bool?)m["add"] == true);
                                 break;
                             }
@@ -867,7 +868,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         case SceneProtocol.ModelCreate:
                             {
                                 var seg = segments.FirstOrDefault(x => x.Id == id);
-                                if (seg == null) { problem = "there is no group '" + id + "'"; break; }
+                                if (seg == null) { problem = L10n.T("there is no group '{0}'", id); break; }
                                 var tag = seg.Tag;
                                 if (tag != null && units.Any(u => string.Equals(u.Tag, tag, StringComparison.OrdinalIgnoreCase))) tag = null;
                                 var add = new JObject
@@ -901,7 +902,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                                 break;
                             }
                         default:
-                            problem = "unknown command '" + type + "'";
+                            problem = L10n.T("unknown command '{0}'", type);
                             break;
                     }
                     if (problem != null)
@@ -932,7 +933,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 catch (Exception ex)
                 {
-                    Send(Error("the plant model could not be changed: " + (ex.InnerException?.Message ?? ex.Message), type));
+                    Send(Error(L10n.T("the plant model could not be changed: {0}", ex.InnerException?.Message ?? ex.Message), type));
                 }
                 finally { Interlocked.Exchange(ref importing, 0); }
             };
@@ -955,10 +956,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Point = (m["point"] as JArray)?.Select(t => (double)t).ToArray(),
                 Normal = (m["normal"] as JArray)?.Select(t => (double)t).ToArray()
             };
-            if (cut.Islands.Count == 0) return Error("pick the islands to cut", type);
+            if (cut.Islands.Count == 0) return Error(L10n.T("pick the islands to cut"), type);
             if (cut.Point == null || cut.Point.Length != 3 || cut.Normal == null || cut.Normal.Length != 3 || cut.Normal.All(x => x == 0))
-                return Error("the cut needs a point and a normal of the plane", type);
-            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error("the plant model is busy", type);
+                return Error(L10n.T("the cut needs a point and a normal of the plane"), type);
+            if (Interlocked.CompareExchange(ref importing, 1, 0) != 0) return Error(L10n.T("the plant model is busy"), type);
             ModelImport.PlantModelImport stored = null;
             string flowsheetPath = null;
             try
@@ -973,10 +974,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var index = stored == null ? null : ModelImport.ModelImporter.Cached(stored.Model);
             var file = stored == null ? null : ModelImport.ModelImporter.Locate(stored.Model, flowsheetPath);
             string problem = null;
-            if (stored == null) problem = "the flowsheet does not have a plant model";
-            else if (index == null) problem = "the plant model is not ready yet";
-            else if (file == null) problem = "the model file is not found, so it cannot be cut";
-            else if (cut.Islands.Any(i => i < 0 || i >= index.Islands.Count)) problem = "the model does not have those islands";
+            if (stored == null) problem = L10n.T("the flowsheet does not have a plant model");
+            else if (index == null) problem = L10n.T("the plant model is not ready yet");
+            else if (file == null) problem = L10n.T("the model file is not found, so it cannot be cut");
+            else if (cut.Islands.Any(i => i < 0 || i >= index.Islands.Count)) problem = L10n.T("the model does not have those islands");
             if (problem != null)
             {
                 Interlocked.Exchange(ref importing, 0);
@@ -995,13 +996,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 try
                 {
-                    ModelStatus("importing", "Cutting the plant model...");
+                    ModelStatus("importing", L10n.T("Cutting the plant model..."));
                     var reference = Newtonsoft.Json.JsonConvert.DeserializeObject<ModelImport.ModelReference>(Newtonsoft.Json.JsonConvert.SerializeObject(stored.Model));
                     reference.Cuts = (reference.Cuts ?? new List<ModelImport.SurfaceCut>()).Concat(new[] { cut }).ToList();
                     var r = ModelImport.ModelImporter.Import(file, reference, flowsheetPath);
-                    if (r.Reference.Sha256 != stored.Model.Sha256) throw new InvalidOperationException("the model file changed; import it again");
+                    if (r.Reference.Sha256 != stored.Model.Sha256) throw new InvalidOperationException(L10n.T("the model file changed; import it again"));
                     var made = r.Islands.Count - index.Islands.Count;
-                    if (made <= 0) throw new InvalidOperationException("the plane does not cross those islands");
+                    if (made <= 0) throw new InvalidOperationException(L10n.T("the plane does not cross those islands"));
                     stored.Model = r.Reference;
                     var units = FlowsheetUnits();
                     List<ModelImport.SegmentGroup> segments;
@@ -1017,13 +1018,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         }
                     });
                     wake.Set();
-                    ModelStatus("done", "The plane cut " + made + (made == 1 ? " new island" : " new islands") + " off the model.");
+                    ModelStatus("done", L10n.N("The plane cut {0} new island off the model.", "The plane cut {0} new islands off the model.", made, made));
                     Send(ModelImport.ModelAnalysis.Payload(segments, groups, units));
                 }
                 catch (Exception ex)
                 {
-                    ModelStatus("failed", "DWSIM could not cut the plant model: " + (ex.InnerException?.Message ?? ex.Message));
-                    Send(Error("the plant model could not be cut: " + (ex.InnerException?.Message ?? ex.Message), type));
+                    ModelStatus("failed", L10n.T("DWSIM could not cut the plant model: {0}", ex.InnerException?.Message ?? ex.Message));
+                    Send(Error(L10n.T("the plant model could not be cut: {0}", ex.InnerException?.Message ?? ex.Message), type));
                 }
                 finally { Interlocked.Exchange(ref importing, 0); }
             };
@@ -1082,30 +1083,30 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (type == SceneProtocol.PropImport)
             {
                 var path = (string)m["path"];
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error("the file '" + path + "' was not found", type);
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error(L10n.T("the file '{0}' was not found", path), type);
             }
-            else if (PropLibrary.Find((string)m["kind"]) == null) return Error("there is no prop '" + m["kind"] + "' in the library", type);
+            else if (PropLibrary.Find((string)m["kind"]) == null) return Error(L10n.T("there is no prop '{0}' in the library", m["kind"]), type);
             double? cost = null, height = null;
             double v;
             if (m["cost"] != null && m["cost"].Type != JTokenType.Null)
             {
-                if (!Finite(m["cost"], out v) || v < 0) return Error("a cost must be a number of 0 or more", type);
+                if (!Finite(m["cost"], out v) || v < 0) return Error(L10n.T("a cost must be a number of 0 or more"), type);
                 cost = v;
             }
             if (m["height"] != null && m["height"].Type != JTokenType.Null)
             {
-                if (!Finite(m["height"], out v) || v <= 0 || v > 500) return Error("a height must lie between 0 and 500 m", type);
+                if (!Finite(m["height"], out v) || v <= 0 || v > 500) return Error(L10n.T("a height must lie between 0 and 500 m"), type);
                 height = v;
             }
             if (type == SceneProtocol.PropRemove)
             {
                 var name = PropLibrary.Find((string)m["kind"]).Name;
-                if (!PropLibrary.Remove((string)m["kind"])) return Error("the prop could not be taken out of the library", type);
-                PropStatus("done", name + " was taken out of the library.");
+                if (!PropLibrary.Remove((string)m["kind"])) return Error(L10n.T("the prop could not be taken out of the library"), type);
+                PropStatus("done", L10n.T("{0} was taken out of the library.", name));
                 SendCatalog();
                 return null;
             }
-            if (Interlocked.CompareExchange(ref propBusy, 1, 0) != 0) return Error("a prop is being read already", type);
+            if (Interlocked.CompareExchange(ref propBusy, 1, 0) != 0) return Error(L10n.T("a prop is being read already"), type);
             Action work = () =>
             {
                 try
@@ -1114,24 +1115,27 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     if (type == SceneProtocol.PropImport)
                     {
                         var path = (string)m["path"];
-                        PropStatus("importing", "Reading " + Path.GetFileName(path) + "...");
+                        PropStatus("importing", L10n.T("Reading {0}...", Path.GetFileName(path)));
                         p = PropLibrary.Import(path, (string)m["name"], (string)m["cat"], cost, height);
-                        var text = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                            "{0} is in My objects: {1:0.##} m by {2:0.##} m, {3:0.##} m high, {4:N0} triangles.", p.Name, p.W, p.D, p.H, p.Triangles);
+                        var inv = System.Globalization.CultureInfo.InvariantCulture;
+                        var text = L10n.T("{0} is in My objects: {1} m by {2} m, {3} m high, {4} triangles.", p.Name,
+                            p.W.ToString("0.##", inv), p.D.ToString("0.##", inv), p.H.ToString("0.##", inv), p.Triangles.ToString("N0", inv));
                         if (p.Triangles > HeavyProp)
-                            text += " It is a heavy model: close up, many copies of it slow the 3D window down (far away they show as pictures).";
+                            text += " " + L10n.T("It is a heavy model: close up, many copies of it slow the 3D window down (far away they show as pictures).");
                         PropStatus("done", text, p.Kind);
                     }
                     else
                     {
                         p = PropLibrary.Edit((string)m["kind"], (string)m["name"], (string)m["cat"], cost, height);
-                        PropStatus("done", p.Name + " was changed.", p.Kind);
+                        PropStatus("done", L10n.T("{0} was changed.", p.Name), p.Kind);
                     }
                     SendCatalog();
                 }
                 catch (Exception ex)
                 {
-                    PropStatus("failed", "DWSIM could not " + (type == SceneProtocol.PropImport ? "read the prop" : "change the prop") + ": " + (ex.InnerException?.Message ?? ex.Message));
+                    PropStatus("failed", type == SceneProtocol.PropImport
+                        ? L10n.T("DWSIM could not read the prop: {0}", ex.InnerException?.Message ?? ex.Message)
+                        : L10n.T("DWSIM could not change the prop: {0}", ex.InnerException?.Message ?? ex.Message));
                 }
                 finally { Interlocked.Exchange(ref propBusy, 0); }
             };
@@ -1162,7 +1166,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         static string Summary(ModelImport.ModelImportResult r)
         {
             var inv = System.Globalization.CultureInfo.InvariantCulture;
-            var text = Path.GetFileName(r.Reference.Path) + ": " + r.Triangles.ToString("N0", inv) + " triangles in " + r.Parts.ToString("N0", inv) + " parts.";
+            var text = L10n.N("{0}: {1} triangles in {2} part.", "{0}: {1} triangles in {2} parts.", r.Parts,
+                Path.GetFileName(r.Reference.Path), r.Triangles.ToString("N0", inv), r.Parts.ToString("N0", inv));
             if (r.Warnings.Count > 0) text += " " + string.Join(" ", r.Warnings);
             return text;
         }
@@ -1222,7 +1227,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     if (looksChanged && !changed) sameModelStamp = stamp;
                     if (changed)
                     {
-                        ModelStatus("importing", "The plant model " + Path.GetFileName(file) + " changed; reading it again...");
+                        ModelStatus("importing", L10n.T("The plant model {0} changed; reading it again...", Path.GetFileName(file)));
                         ModelImport.RevisionReport report;
                         var r = ModelImport.ModelRevision.Update(file, stored, flowsheetPath, out report);
                         var units = FlowsheetUnits();
@@ -1247,7 +1252,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     }
                     else if (missing)
                     {
-                        ModelStatus("importing", "Preparing " + Path.GetFileName(file) + "...");
+                        ModelStatus("importing", L10n.T("Preparing {0}...", Path.GetFileName(file)));
                         var r = ModelImport.ModelImporter.Import(file, stored.Model, flowsheetPath);
                         Refresh();
                         ModelStatus("done", Summary(r));
@@ -1255,7 +1260,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 catch (Exception ex)
                 {
-                    ModelStatus("failed", "DWSIM could not read the plant model " + Path.GetFileName(file) + ": " + (ex.InnerException?.Message ?? ex.Message));
+                    ModelStatus("failed", L10n.T("DWSIM could not read the plant model {0}: {1}", Path.GetFileName(file), ex.InnerException?.Message ?? ex.Message));
                 }
                 finally { Interlocked.Exchange(ref importing, 0); }
             };
@@ -1298,7 +1303,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var now = DateTime.UtcNow;
                 if ((now - last).TotalMilliseconds < 250) return;
                 last = now;
-                CloudStatus("importing", name + ": " + what.Substring(0, 1).ToLowerInvariant() + what.Substring(1) + "...", done);
+                CloudStatus("importing", L10n.T("{0}: {1}...", name, what), done);
             };
         }
 
@@ -1310,14 +1315,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         JObject StartCloudImport(JObject m)
         {
             var path = (string)m["path"];
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error("the point cloud file '" + path + "' was not found", SceneProtocol.CloudImport);
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Error(L10n.T("the point cloud file '{0}' was not found", path), SceneProtocol.CloudImport);
             if (!PointCloud.PointCloudReader.Handles(path))
-                return Error("DWSIM does not read '" + Path.GetExtension(path) + "' as a point cloud; it reads " + string.Join(", ", PointCloud.PointCloudReader.Extensions) + " (export E57 from the scanner's program)", SceneProtocol.CloudImport);
-            if (Interlocked.CompareExchange(ref indexing, 1, 0) != 0) return Error("a point cloud is being indexed already", SceneProtocol.CloudImport);
+                return Error(L10n.T("DWSIM does not read '{0}' as a point cloud; it reads {1} (export E57 from the scanner's program)", Path.GetExtension(path), string.Join(", ", PointCloud.PointCloudReader.Extensions)), SceneProtocol.CloudImport);
+            if (Interlocked.CompareExchange(ref indexing, 1, 0) != 0) return Error(L10n.T("a point cloud is being indexed already"), SceneProtocol.CloudImport);
             string flowsheetPath = null;
             try { flowsheetPath = fs.FilePath; } catch (Exception) { }
             var name = Path.GetFileName(path);
-            CloudStatus("importing", "Reading " + name + "...", 0);
+            CloudStatus("importing", L10n.T("Reading {0}...", name), 0);
             Task.Run(() =>
             {
                 try
@@ -1332,12 +1337,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     });
                     if (have.Clouds.Any(c => c.Fingerprint == r.Fingerprint))
                     {
-                        CloudStatus("failed", "The flowsheet has the point cloud " + name + " already.");
+                        CloudStatus("failed", L10n.T("The flowsheet has the point cloud {0} already.", name));
                         return;
                     }
                     PointCloud.CloudIndex index;
                     using (var tree = PointCloud.CloudStore.Import(r, path, CloudProgress(name))) index = tree.Index;
-                    if (index.Count == 0) throw new InvalidDataException("the file does not have any points");
+                    if (index.Count == 0) throw new InvalidDataException(L10n.T("the file does not have any points"));
                     r.Place = PointCloud.CloudScene.Place(index, model);
                     OnUi(() =>
                     {
@@ -1354,7 +1359,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 catch (Exception ex)
                 {
-                    CloudStatus("failed", "DWSIM could not read the point cloud " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                    CloudStatus("failed", L10n.T("DWSIM could not read the point cloud {0}: {1}", name, ex.InnerException?.Message ?? ex.Message));
                 }
                 finally { Interlocked.Exchange(ref indexing, 0); }
             });
@@ -1382,30 +1387,30 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if ((bool?)m["cancel"] ?? false)
             {
                 var running = Volatile.Read(ref extracting);
-                if (running == null) return Error("an extraction is not running", type);
+                if (running == null) return Error(L10n.T("an extraction is not running"), type);
                 try { running.Cancel(); } catch (ObjectDisposedException) { }
                 return null;
             }
             var clouds = PointCloud.CloudStore.Load(fs);
             var id = (string)m["id"];
             var cloud = id == null && clouds.Clouds.Count == 1 ? clouds.Clouds[0] : clouds.Clouds.FirstOrDefault(c => c.Id == id);
-            if (cloud == null) return Error(id == null ? "the extraction needs the id of a point cloud" : "the flowsheet does not have the point cloud '" + id + "'", type);
+            if (cloud == null) return Error(id == null ? L10n.T("the extraction needs the id of a point cloud") : L10n.T("the flowsheet does not have the point cloud '{0}'", id), type);
             var folder = PointCloud.CloudStore.CacheFolder(cloud);
-            if (!PointCloud.CloudOctree.Exists(folder)) return Error("the point cloud is not indexed on this computer yet", type);
+            if (!PointCloud.CloudOctree.Exists(folder)) return Error(L10n.T("the point cloud is not indexed on this computer yet"), type);
             var had = ModelImport.ModelStore.Load(fs);
             if (had?.Model != null && !FromCloud(had) && !((bool?)m["replace"] ?? false))
-                return Error("the flowsheet has a plant model already, and the extraction would take its place; send replace to go on", type);
-            if (Volatile.Read(ref importing) != 0) return Error("the plant model is busy", type);
+                return Error(L10n.T("the flowsheet has a plant model already, and the extraction would take its place; send replace to go on"), type);
+            if (Volatile.Read(ref importing) != 0) return Error(L10n.T("the plant model is busy"), type);
             var source = new CancellationTokenSource();
             if (Interlocked.CompareExchange(ref extracting, source, null) != null)
             {
                 source.Dispose();
-                return Error("an extraction is running already", type);
+                return Error(L10n.T("an extraction is running already"), type);
             }
             Interlocked.Exchange(ref importing, 1);
             var name = Path.GetFileName(cloud.Path ?? "");
             var place = cloud.Place;
-            CloudStatus("extracting", name + ": reading the points...", 0);
+            CloudStatus("extracting", L10n.T("{0}: reading the points...", name), 0);
             Task.Run(() =>
             {
                 try
@@ -1416,7 +1421,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         var now = DateTime.UtcNow;
                         if ((now - last).TotalMilliseconds < 250) return;
                         last = now;
-                        CloudStatus("extracting", name + ": " + what.Substring(0, 1).ToLowerInvariant() + what.Substring(1), done);
+                        CloudStatus("extracting", L10n.T("{0}: {1}", name, what), done);
                     };
                     PointCloud.CloudExtraction x;
                     var file = Path.Combine(folder, PointCloud.CloudExtraction.FileName);
@@ -1424,7 +1429,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     using (var tree = PointCloud.CloudOctree.Open(folder))
                     {
                         x = PointCloud.CloudExtract.Run(new PointCloud.CloudQuery(tree), new PointCloud.ExtractOptions { Progress = (what, done) => progress(what, 0.9 * done), Cancel = source.Token });
-                        x.WriteClasses(tree, done => progress("Writing the class of each point...", 0.9 + 0.08 * done), source.Token);
+                        x.WriteClasses(tree, done => progress(L10n.T("Writing the class of each point..."), 0.9 + 0.08 * done), source.Token);
                     }
                     source.Token.ThrowIfCancellationRequested();
                     x.Save(file);
@@ -1449,11 +1454,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 catch (OperationCanceledException)
                 {
-                    CloudStatus("cancelled", "The extraction of " + name + " was cancelled.");
+                    CloudStatus("cancelled", L10n.T("The extraction of {0} was cancelled.", name));
                 }
                 catch (Exception ex)
                 {
-                    CloudStatus("failed", "DWSIM could not find the plant in " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                    CloudStatus("failed", L10n.T("DWSIM could not find the plant in {0}: {1}", name, ex.InnerException?.Message ?? ex.Message));
                 }
                 finally
                 {
@@ -1470,7 +1475,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var id = (string)m["id"];
             var clouds = PointCloud.CloudStore.Load(fs);
-            if (clouds.Clouds.All(c => c.Id != id)) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudRemove);
+            if (clouds.Clouds.All(c => c.Id != id)) return Error(L10n.T("the flowsheet does not have the point cloud '{0}'", id), SceneProtocol.CloudRemove);
             Remember();
             clouds.Clouds.RemoveAll(c => c.Id == id);
             clouds.Fits?.RemoveAll(f => f.Cloud == id);
@@ -1486,7 +1491,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var id = (string)m["id"];
             var clouds = PointCloud.CloudStore.Load(fs);
             var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
-            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudShow);
+            if (cloud == null) return Error(L10n.T("the flowsheet does not have the point cloud '{0}'", id), SceneProtocol.CloudShow);
             var hidden = (bool?)m["hidden"] ?? false;
             if (cloud.Hidden == hidden) return null;
             Remember();
@@ -1504,15 +1509,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var id = (string)m["id"];
             var clouds = PointCloud.CloudStore.Load(fs);
             var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
-            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", type);
+            if (cloud == null) return Error(L10n.T("the flowsheet does not have the point cloud '{0}'", id), type);
             var box = PointCloud.CloudMeasure.Numbers(m["box"], 6);
-            if (box == null) return Error("a hidden volume is a box: its two corners, six lengths", type);
+            if (box == null) return Error(L10n.T("a hidden volume is a box: its two corners, six lengths"), type);
             var min = new[] { Math.Min(box[0], box[3]), Math.Min(box[1], box[4]), Math.Min(box[2], box[5]) };
             var max = new[] { Math.Max(box[0], box[3]), Math.Max(box[1], box[4]), Math.Max(box[2], box[5]) };
-            if (max[0] - min[0] < 1e-3 || max[1] - min[1] < 1e-3 || max[2] - min[2] < 1e-3) return Error("the box of a hidden volume needs a size along its three axes", type);
-            if (min.Concat(max).Any(v => Math.Abs(v) > 1e7)) return Error("the box of a hidden volume is too far away", type);
+            if (max[0] - min[0] < 1e-3 || max[1] - min[1] < 1e-3 || max[2] - min[2] < 1e-3) return Error(L10n.T("the box of a hidden volume needs a size along its three axes"), type);
+            if (min.Concat(max).Any(v => Math.Abs(v) > 1e7)) return Error(L10n.T("the box of a hidden volume is too far away"), type);
             if (cloud.Hides != null && cloud.Hides.Count >= PointCloud.CloudCheck.MostHides)
-                return Error("a point cloud takes " + PointCloud.CloudCheck.MostHides + " hidden volumes at most; restore one first", type);
+                return Error(L10n.T("a point cloud takes {0} hidden volumes at most; restore one first", PointCloud.CloudCheck.MostHides), type);
             Remember();
             if (cloud.Hides == null) cloud.Hides = new List<PointCloud.CloudHide>();
             var name = ((string)m["name"] ?? "").Trim();
@@ -1534,10 +1539,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var id = (string)m["id"];
             var clouds = PointCloud.CloudStore.Load(fs);
             var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
-            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", type);
-            if (cloud.Hides == null || cloud.Hides.Count == 0) return Error("the point cloud does not have hidden volumes", type);
+            if (cloud == null) return Error(L10n.T("the flowsheet does not have the point cloud '{0}'", id), type);
+            if (cloud.Hides == null || cloud.Hides.Count == 0) return Error(L10n.T("the point cloud does not have hidden volumes"), type);
             var index = (int?)m["index"];
-            if (index.HasValue && (index.Value < 0 || index.Value >= cloud.Hides.Count)) return Error("the point cloud does not have the hidden volume " + index.Value, type);
+            if (index.HasValue && (index.Value < 0 || index.Value >= cloud.Hides.Count)) return Error(L10n.T("the point cloud does not have the hidden volume {0}", index.Value), type);
             Remember();
             if (index.HasValue) cloud.Hides.RemoveAt(index.Value);
             else cloud.Hides.Clear();
@@ -1555,7 +1560,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             const string type = SceneProtocol.CloudClash;
             double tolerance = 0.05;
             if (m["tolerance"] != null && (!Finite(m["tolerance"], out tolerance) || tolerance < 0 || tolerance > 5))
-                return Error("the tolerance of the clash list is a length from 0 to 5 m", type);
+                return Error(L10n.T("the tolerance of the clash list is a length from 0 to 5 m"), type);
             var named = (m["objects"] as JArray)?.Select(t => (string)t).Where(t => !string.IsNullOrEmpty(t)).ToList();
             var only = (string)m["id"];
             Task.Run(() =>
@@ -1595,7 +1600,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     if (read == 0)
                     {
                         answer["ok"] = false;
-                        answer["text"] = "The flowsheet does not have a point cloud that is shown and indexed on this computer.";
+                        answer["text"] = L10n.T("The flowsheet does not have a point cloud that is shown and indexed on this computer.");
                     }
                     else
                     {
@@ -1612,20 +1617,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         }));
                         var mm = (1000 * tolerance).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
                         var found = items.Select(i => i.Object).Distinct().Count();
-                        var what = tested == 1 ? "The object that was tested" : "The " + tested + " objects that were tested";
                         answer["text"] = tested == 0
-                            ? "The flowsheet does not have new equipment or lines to test against the point cloud."
+                            ? L10n.T("The flowsheet does not have new equipment or lines to test against the point cloud.")
                             : found == 0
-                                ? what + (tested == 1 ? " is" : " are") + " clear of the point cloud (tolerance " + mm + " mm)."
+                                ? L10n.N("The object that was tested is clear of the point cloud (tolerance {1} mm).", "The {0} objects that were tested are clear of the point cloud (tolerance {1} mm).", tested, tested, mm)
                                 : tested == 1
-                                    ? what + " has points of the cloud inside it (tolerance " + mm + " mm)."
-                                    : found + " of the " + tested + " objects that were tested " + (found == 1 ? "has" : "have") + " points of the cloud inside (tolerance " + mm + " mm).";
+                                    ? L10n.T("The object that was tested has points of the cloud inside it (tolerance {0} mm).", mm)
+                                    : L10n.N("{0} of the {1} objects that were tested has points of the cloud inside (tolerance {2} mm).", "{0} of the {1} objects that were tested have points of the cloud inside (tolerance {2} mm).", found, found, tested, mm);
                     }
                 }
                 catch (Exception ex)
                 {
                     answer["ok"] = false;
-                    answer["text"] = "DWSIM could not test the flowsheet against the point cloud: " + (ex.InnerException?.Message ?? ex.Message);
+                    answer["text"] = L10n.T("DWSIM could not test the flowsheet against the point cloud: {0}", ex.InnerException?.Message ?? ex.Message);
                 }
                 if (m["ref"] != null) answer["ref"] = m["ref"].DeepClone();
                 Send(answer);
@@ -1649,35 +1653,35 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var clouds = PointCloud.CloudStore.Load(fs);
             var id = (string)m["id"];
             var cloud = id == null && clouds.Clouds.Count == 1 ? clouds.Clouds[0] : clouds.Clouds.FirstOrDefault(c => c.Id == id);
-            if (cloud == null) return Error(id == null ? "the deviation map needs the id of a point cloud" : "the flowsheet does not have the point cloud '" + id + "'", type);
+            if (cloud == null) return Error(id == null ? L10n.T("the deviation map needs the id of a point cloud") : L10n.T("the flowsheet does not have the point cloud '{0}'", id), type);
             var folder = PointCloud.CloudStore.CacheFolder(cloud);
-            if (!PointCloud.CloudOctree.Exists(folder)) return Error("the point cloud is not indexed on this computer yet", type);
+            if (!PointCloud.CloudOctree.Exists(folder)) return Error(L10n.T("the point cloud is not indexed on this computer yet"), type);
             if ((bool?)m["clear"] ?? false)
             {
-                if (Volatile.Read(ref comparing) != 0) return Error("a deviation map is being written", type);
+                if (Volatile.Read(ref comparing) != 0) return Error(L10n.T("a deviation map is being written"), type);
                 try { PointCloud.CloudCheck.ClearDeviation(folder); }
-                catch (Exception ex) { return Error("the deviation map could not be taken away: " + ex.Message, type); }
+                catch (Exception ex) { return Error(L10n.T("the deviation map could not be taken away: {0}", ex.Message), type); }
                 Refresh();
                 return null;
             }
             double range = 0.1;
             if (m["range"] != null && (!Finite(m["range"], out range) || range < 0.005 || range > 10))
-                return Error("the range of the deviation map is a length from 5 mm to 10 m", type);
+                return Error(L10n.T("the range of the deviation map is a length from 5 mm to 10 m"), type);
             var stored = ModelImport.ModelStore.Load(fs);
             var hasModel = stored?.Model != null && !FromCloud(stored);
             var against = (string)m["against"] ?? (hasModel ? "model" : "flowsheet");
-            if (against != "model" && against != "flowsheet") return Error("a deviation map is made against the flowsheet or the model", type);
+            if (against != "model" && against != "flowsheet") return Error(L10n.T("a deviation map is made against the flowsheet or the model"), type);
             if (against == "model" && !hasModel)
-                return Error(stored?.Model == null ? "the flowsheet does not have a plant model" : "the plant model of the flowsheet came from the cloud itself; compare with the flowsheet", type);
+                return Error(stored?.Model == null ? L10n.T("the flowsheet does not have a plant model") : L10n.T("the plant model of the flowsheet came from the cloud itself; compare with the flowsheet"), type);
             string modelFile = null;
             if (against == "model")
             {
                 modelFile = ModelImport.ModelImporter.Locate(stored.Model, fs.FilePath);
-                if (modelFile == null) return Error("the file of the plant model was not found", type);
+                if (modelFile == null) return Error(L10n.T("the file of the plant model was not found"), type);
             }
-            if (Interlocked.CompareExchange(ref comparing, 1, 0) != 0) return Error("a deviation map is being written already", type);
+            if (Interlocked.CompareExchange(ref comparing, 1, 0) != 0) return Error(L10n.T("a deviation map is being written already"), type);
             var name = Path.GetFileName(cloud.Path ?? "");
-            CloudStatus("comparing", name + ": reading the " + (against == "model" ? "plant model" : "equipment of the flowsheet") + "...", 0);
+            CloudStatus("comparing", against == "model" ? L10n.T("{0}: reading the plant model...", name) : L10n.T("{0}: reading the equipment of the flowsheet...", name), 0);
             Task.Run(() =>
             {
                 try
@@ -1690,7 +1694,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         OnUi(() => solids = PointCloud.CloudCheck.Solids(SceneBuilder.Model(fs)));
                         foreach (var s in solids) reference.Add(s.Value);
                     }
-                    if (reference.Empty) throw new InvalidOperationException(against == "model" ? "the plant model does not have triangles" : "the flowsheet does not have equipment in the plant");
+                    if (reference.Empty) throw new InvalidOperationException(against == "model" ? L10n.T("the plant model does not have triangles") : L10n.T("the flowsheet does not have equipment in the plant"));
                     var last = DateTime.MinValue;
                     PointCloud.DeviationInfo info;
                     // its own handle on the cache: the measuring keeps working meanwhile
@@ -1700,7 +1704,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                             var now = DateTime.UtcNow;
                             if ((now - last).TotalMilliseconds < 250) return;
                             last = now;
-                            CloudStatus("comparing", name + ": measuring the distance of each point...", done);
+                            CloudStatus("comparing", L10n.T("{0}: measuring the distance of each point...", name), done);
                         });
                     Refresh();
                     CloudStatus("compared", info.Summary(), 1);
@@ -1756,9 +1760,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var pick = type == SceneProtocol.CloudPick;
             if (pick && (PointCloud.CloudMeasure.Numbers(m["origin"]) == null || PointCloud.CloudMeasure.Numbers(m["dir"]) == null))
-                return Error("a click on the cloud needs the origin and the direction of its ray", type);
+                return Error(L10n.T("a click on the cloud needs the origin and the direction of its ray"), type);
             var point = pick ? null : PointCloud.CloudMeasure.Numbers(m["point"]);
-            if (!pick && point == null) return Error("a fit needs the point it starts from", type);
+            if (!pick && point == null) return Error(L10n.T("a fit needs the point it starts from"), type);
             Task.Run(() =>
             {
                 var answer = SceneProtocol.Message(pick ? SceneProtocol.CloudPicked : SceneProtocol.CloudFitted);
@@ -1786,7 +1790,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                             var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
                             var q = cloud == null ? null : QueryOf(cloud);
                             result = q == null
-                                ? new JObject { ["ok"] = false, ["kind"] = kind, ["message"] = "The flowsheet does not have that point cloud, or its cache is not made yet." }
+                                ? new JObject { ["ok"] = false, ["kind"] = kind, ["message"] = L10n.T("The flowsheet does not have that point cloud, or its cache is not made yet.") }
                                 : PointCloud.CloudMeasure.Fit(cloud, q, kind, point);
                         }
                     }
@@ -1796,7 +1800,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 {
                     answer["ok"] = false;
                     answer["point"] = JValue.CreateNull();
-                    answer["message"] = "DWSIM could not read the point cloud: " + (ex.InnerException?.Message ?? ex.Message);
+                    answer["message"] = L10n.T("DWSIM could not read the point cloud: {0}", ex.InnerException?.Message ?? ex.Message);
                 }
                 if (m["ref"] != null) answer["ref"] = m["ref"].DeepClone();
                 Send(answer);
@@ -1810,11 +1814,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var id = (string)m["id"];
             var clouds = PointCloud.CloudStore.Load(fs);
             var cloud = clouds.Clouds.FirstOrDefault(c => c.Id == id);
-            if (cloud == null) return Error("the flowsheet does not have the point cloud '" + id + "'", SceneProtocol.CloudPlace);
+            if (cloud == null) return Error(L10n.T("the flowsheet does not have the point cloud '{0}'", id), SceneProtocol.CloudPlace);
             var off = m["off"] == null ? (double[])cloud.Place.Offset.Clone() : PointCloud.CloudMeasure.Numbers(m["off"]);
             double rot = cloud.Place.Rotation;
-            if (off == null || m["rot"] != null && !Finite(m["rot"], out rot)) return Error("the place of a point cloud is three lengths and a turn", SceneProtocol.CloudPlace);
-            if (off.Any(v => Math.Abs(v) > 1e7)) return Error("a point cloud cannot be moved that far", SceneProtocol.CloudPlace);
+            if (off == null || m["rot"] != null && !Finite(m["rot"], out rot)) return Error(L10n.T("the place of a point cloud is three lengths and a turn"), SceneProtocol.CloudPlace);
+            if (off.Any(v => Math.Abs(v) > 1e7)) return Error(L10n.T("a point cloud cannot be moved that far"), SceneProtocol.CloudPlace);
             rot = ((rot % 360) + 360) % 360;
             if (off.SequenceEqual(cloud.Place.Offset) && rot == cloud.Place.Rotation) return null;
             Remember();
@@ -1837,7 +1841,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var fit = m["fit"] as JObject;
             var kind = (string)fit?["kind"];
             double radius;
-            if (fit == null || !Finite(fit["radius"], out radius) || !(radius > 0)) return Error("an object is made from a fitted cylinder or sphere", type);
+            if (fit == null || !Finite(fit["radius"], out radius) || !(radius > 0)) return Error(L10n.T("an object is made from a fitted cylinder or sphere"), type);
             // the shell in the plant, mm: where it stands, its diameter, its length, its top and its bottom
             double x, y, top, bottom, length, turn = 0;
             var d = 2000 * radius;
@@ -1847,10 +1851,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 a = PointCloud.CloudMeasure.Numbers(fit["a"]);
                 b = PointCloud.CloudMeasure.Numbers(fit["b"]);
-                if (a == null || b == null) return Error("a fitted cylinder has two ends", type);
+                if (a == null || b == null) return Error(L10n.T("a fitted cylinder has two ends"), type);
                 double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
                 length = 1000 * Math.Sqrt(dx * dx + dy * dy + dz * dz);
-                if (!(length > 0)) return Error("a fitted cylinder has two ends", type);
+                if (!(length > 0)) return Error(L10n.T("a fitted cylinder has two ends"), type);
                 horizontal = Math.Abs(dz) * 1000 < 0.7071 * length;
                 x = 500 * (a[0] + b[0]);
                 y = 500 * (a[1] + b[1]);
@@ -1869,17 +1873,17 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             else if (kind == "sphere")
             {
                 a = PointCloud.CloudMeasure.Numbers(fit["centre"]);
-                if (a == null) return Error("a fitted sphere has a centre", type);
+                if (a == null) return Error(L10n.T("a fitted sphere has a centre"), type);
                 x = 1000 * a[0];
                 y = 1000 * a[1];
                 top = 1000 * a[2] + d / 2;
                 bottom = top - d;
                 length = d;
             }
-            else return Error("an object is made from a fitted cylinder or sphere", type);
+            else return Error(L10n.T("an object is made from a fitted cylinder or sphere"), type);
             if (Math.Min(d, length) < PlantModelBuilder.MinSize || Math.Max(d, length) > PlantModelBuilder.MaxSize)
-                return Error("a size must lie between " + PlantModelBuilder.MinSize / 1000 + " and " + PlantModelBuilder.MaxSize / 1000 + " m", type);
-            if (!(top > PlantModelBuilder.MinSize)) return Error("the shape lies below the ground of the plant; move the point cloud first", type);
+                return Error(L10n.T("a size must lie between {0} and {1} m", PlantModelBuilder.MinSize / 1000, PlantModelBuilder.MaxSize / 1000), type);
+            if (!(top > PlantModelBuilder.MinSize)) return Error(L10n.T("the shape lies below the ground of the plant; move the point cloud first"), type);
 
             var id = (string)m["id"];
             ISimulationObject obj;
@@ -1892,14 +1896,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var added = Add(new JObject { ["objectType"] = requested, ["tag"] = m["tag"], ["x"] = Math.Round(x), ["y"] = Math.Round(y), ["z"] = 0 });
                 if (SceneProtocol.TypeOf(added) == SceneProtocol.Error) return added;
                 id = (string)added["id"];
-                if (!fs.SimulationObjects.TryGetValue(id, out obj)) return Error("DWSIM did not add the object", type);
+                if (!fs.SimulationObjects.TryGetValue(id, out obj)) return Error(L10n.T("DWSIM did not add the object"), type);
                 sizes = PlantSizes.Load(fs);
             }
             else
             {
-                if (!fs.SimulationObjects.TryGetValue(id, out obj)) return Error("there is no object '" + id + "'", type);
+                if (!fs.SimulationObjects.TryGetValue(id, out obj)) return Error(L10n.T("there is no object '{0}'", id), type);
                 if (ModelImport.ModelAnalysis.Placements(ModelImport.ModelStore.Load(fs)?.Groups).ContainsKey(id))
-                    return Error((obj.GraphicObject?.Tag ?? id) + " stands where the plant model puts it; clear its group in the review to give it a fit", type);
+                    return Error(L10n.T("{0} stands where the plant model puts it; clear its group in the review to give it a fit", obj.GraphicObject?.Tag ?? id), type);
                 ItemSize old;
                 from3D = sizes.TryGetValue(id, out old) && old.From3D;
                 Remember(from3D);
@@ -1929,7 +1933,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
             }
             else z = Math.Max(0, Math.Round(bottom));
-            if (z > MaxElevation) return Error("an elevation must lie between " + MinElevation / 1000 + " and " + MaxElevation / 1000 + " m", type);
+            if (z > MaxElevation) return Error(L10n.T("an elevation must lie between {0} and {1} m", MinElevation / 1000, MaxElevation / 1000), type);
             var layout = PlantLayout.Load(fs);
             layout[id] = new Placement { X = Math.Round(x), Y = Math.Round(y), Z = z, Rot = QuarterTurn(turn) };
             PlantLayout.Save(fs, layout);
@@ -1955,14 +1959,17 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 PointCloud.CloudStore.Save(fs, clouds);
             }
             var inv = System.Globalization.CultureInfo.InvariantCulture;
-            var text = tag + (created ? " was made from the " : " took the ") + (kind == "sphere" ? "sphere" : "cylinder") + ": " + (d / 1000).ToString("0.###", inv) + " m across"
-                + (kind == "cylinder" ? ", " + (length / 1000).ToString("0.###", inv) + " m long" : "") + ".";
-            if (size == null) text += " The 3D model does not size this kind of object, so it only took the place.";
-            else if (!from3D) text += " It came from the flowsheet, so the 3D model took the size and the unit operation keeps its own.";
+            var across = (d / 1000).ToString("0.###", inv);
+            var along = (length / 1000).ToString("0.###", inv);
+            var text = kind == "sphere"
+                ? (created ? L10n.T("{0} was made from the sphere: {1} m across.", tag, across) : L10n.T("{0} took the sphere: {1} m across.", tag, across))
+                : created ? L10n.T("{0} was made from the cylinder: {1} m across, {2} m long.", tag, across, along) : L10n.T("{0} took the cylinder: {1} m across, {2} m long.", tag, across, along);
+            if (size == null) text += " " + L10n.T("The 3D model does not size this kind of object, so it only took the place.");
+            else if (!from3D) text += " " + L10n.T("It came from the flowsheet, so the 3D model took the size and the unit operation keeps its own.");
             if (horizontal)
             {
                 var skew = Math.Abs(((turn % 90) + 90) % 90);
-                if (Math.Min(skew, 90 - skew) > 5) text += " The 3D model turns an item by quarter turns, so it does not lie along the scan.";
+                if (Math.Min(skew, 90 - skew) > 5) text += " " + L10n.T("The 3D model turns an item by quarter turns, so it does not lie along the scan.");
             }
             var answer = SceneProtocol.Message(SceneProtocol.CloudCreated);
             answer["id"] = id;
@@ -1998,7 +2005,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var clouds = PointCloud.CloudStore.Load(fs);
             PointCloud.CloudExtraction x;
             var cloud = BridgeCloud(m, clouds, out x);
-            if (cloud == null) return Error("the flowsheet does not have a point cloud", type);
+            if (cloud == null) return Error(L10n.T("the flowsheet does not have a point cloud"), type);
             var groups = ModelImport.ModelStore.Load(fs)?.Groups;
             var answer = SceneProtocol.Message(SceneProtocol.CloudBridged);
             answer["id"] = cloud.Id;
@@ -2060,25 +2067,25 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var clouds = PointCloud.CloudStore.Load(fs);
             PointCloud.CloudExtraction x;
             var cloud = BridgeCloud(m, clouds, out x);
-            if (cloud == null || x == null) return Error("find the plant in the point cloud first", type);
+            if (cloud == null || x == null) return Error(L10n.T("find the plant in the point cloud first"), type);
             var name = (string)m["line"];
             var line = PointCloud.CloudBridge.Lines(x, cloud.Place).FirstOrDefault(l => l.Name == name);
-            if (line == null) return Error("the extraction does not have the line '" + name + "'", type);
+            if (line == null) return Error(L10n.T("the extraction does not have the line '{0}'", name), type);
             var target = (string)m["target"];
             ISimulationObject obj;
-            if (target == null || !fs.SimulationObjects.TryGetValue(target, out obj)) return Error("there is no object '" + target + "'", type);
+            if (target == null || !fs.SimulationObjects.TryGetValue(target, out obj)) return Error(L10n.T("there is no object '{0}'", target), type);
             var stream = obj.GraphicObject != null && obj.GraphicObject.ObjectType == ObjectType.MaterialStream;
-            if (!(obj is DWSIM.UnitOperations.UnitOperations.Pipe) && !stream) return Error("a profile goes to a Pipe Segment or to a material stream", type);
+            if (!(obj is DWSIM.UnitOperations.UnitOperations.Pipe) && !stream) return Error(L10n.T("a profile goes to a Pipe Segment or to a material stream"), type);
             double insulation = 0;
             if (m["insulation"] != null && m["insulation"].Type != JTokenType.Null && (!Finite(m["insulation"], out insulation) || insulation < 0 || insulation > 500))
-                return Error("the insulation is a thickness between 0 and 500 mm", type);
+                return Error(L10n.T("the insulation is a thickness between 0 and 500 mm"), type);
             var options = new PointCloud.ProfileOptions
             {
                 Schedule = (string)m["schedule"] ?? "40", Nominal = (string)m["nominal"], Reversed = (bool?)m["reversed"] ?? false, Tees = (bool?)m["tees"] ?? true,
                 Insulation = m["insulation"] != null && m["insulation"].Type != JTokenType.Null ? insulation : (double?)null
             };
             var profile = PointCloud.CloudBridge.Profile(line, options);
-            if (!profile.Route.Any(r => r.IsStraight)) return Error("the line does not have a leg to make a profile from", type);
+            if (!profile.Route.Any(r => r.IsStraight)) return Error(L10n.T("the line does not have a leg to make a profile from"), type);
 
             Remember(true);
             Snapshot(stream ? SnapshotType.ObjectAddedOrRemoved : SnapshotType.ObjectData, stream ? null : obj);
@@ -2104,9 +2111,20 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var tag = pipe.GraphicObject?.Tag ?? pipe.Name;
             var bends = profile.Elbows90 + profile.Elbows45;
-            var text = tag + (stream ? " was made in the place of " + (obj.GraphicObject.Tag ?? target) + " with" : " took") + " the profile of " + line.Name + ": "
-                + profile.Length.ToString("0.##", inv) + " m of " + string.Join(" and ", profile.Sizes.Select(s => s.Text()).Distinct()) + ", " + profile.Rise.ToString("0.##", inv) + " m of rise, "
-                + bends + (bends == 1 ? " elbow" : " elbows") + (profile.Tees > 0 ? ", " + profile.Tees + (profile.Tees == 1 ? " tee" : " tees") : "") + ". Solve the flowsheet to see its pressure drop.";
+            var lengthText = profile.Length.ToString("0.##", inv);
+            var sizes = profile.Sizes.Select(s => s.Text()).Distinct().Aggregate((a, b) => L10n.T("{0} and {1}", a, b));
+            var riseText = profile.Rise.ToString("0.##", inv);
+            var elbows = L10n.N("{0} elbow", "{0} elbows", bends, bends);
+            var tees = L10n.N("{0} tee", "{0} tees", profile.Tees, profile.Tees);
+            var replaced = obj.GraphicObject.Tag ?? target;
+            var text = stream
+                ? profile.Tees > 0
+                    ? L10n.T("{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}, {7}.", tag, replaced, line.Name, lengthText, sizes, riseText, elbows, tees)
+                    : L10n.T("{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}.", tag, replaced, line.Name, lengthText, sizes, riseText, elbows)
+                : profile.Tees > 0
+                    ? L10n.T("{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}, {6}.", tag, line.Name, lengthText, sizes, riseText, elbows, tees)
+                    : L10n.T("{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}.", tag, line.Name, lengthText, sizes, riseText, elbows);
+            text += " " + L10n.T("Solve the flowsheet to see its pressure drop.");
             var answer = SceneProtocol.Message(SceneProtocol.CloudApplied);
             answer["id"] = pipe.Name;
             answer["tag"] = tag;
@@ -2123,18 +2141,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var clouds = PointCloud.CloudStore.Load(fs);
             PointCloud.CloudExtraction x;
             var cloud = BridgeCloud(m, clouds, out x);
-            if (cloud == null) return Error("the flowsheet does not have a point cloud", type);
+            if (cloud == null) return Error(L10n.T("the flowsheet does not have a point cloud"), type);
             var id = (string)m["object"];
             var table = PointCloud.CloudBridge.Compare(fs, x, cloud.Place, ModelImport.ModelStore.Load(fs)?.Groups, clouds.Fits, f => clouds.Clouds.FirstOrDefault(c => c.Id == f.Cloud)?.Place);
             var row = table.FirstOrDefault(c => c.Object == id);
             ISimulationObject obj;
-            if (row == null || !fs.SimulationObjects.TryGetValue(id ?? "", out obj)) return Error("the field does not have a shape for the object '" + id + "'", type);
+            if (row == null || !fs.SimulationObjects.TryGetValue(id ?? "", out obj)) return Error(L10n.T("the field does not have a shape for the object '{0}'", id), type);
             var accept = (m["accept"] as JArray ?? new JArray()).Select(t => (string)t).Where(t => t != null).ToList();
-            if (!accept.Any(a => row.Row(a) != null && row.Row(a).Writable)) return Error(row.Tag + " does not keep any of the quantities that were accepted", type);
+            if (!accept.Any(a => row.Row(a) != null && row.Row(a).Writable)) return Error(L10n.T("{0} does not keep any of the quantities that were accepted", row.Tag), type);
             Remember(true);
             Snapshot(SnapshotType.ObjectData, obj);
             var written = PointCloud.CloudBridge.Accept(fs, row, accept);
-            if (written.Count == 0) return Error(row.Tag + " did not take the field values", type);
+            if (written.Count == 0) return Error(L10n.T("{0} did not take the field values", row.Tag), type);
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var parts = written.Select(w =>
             {
@@ -2145,7 +2163,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             answer["id"] = id;
             answer["tag"] = row.Tag;
             answer["created"] = false;
-            answer["text"] = row.Tag + " took from the field: " + string.Join(", ", parts) + ".";
+            answer["text"] = L10n.T("{0} took from the field: {1}.", row.Tag, string.Join(", ", parts));
             return answer;
         }
 
@@ -2190,8 +2208,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 {
                     // the file under that name may be another one now: the cache goes by what the file is
                     if (PointCloud.CloudStore.Fingerprint(file) != r.Fingerprint)
-                        throw new InvalidDataException("the file changed since the flowsheet took it; remove the cloud and import it again");
-                    CloudStatus("importing", "Preparing " + name + "...", 0);
+                        throw new InvalidDataException(L10n.T("the file changed since the flowsheet took it; remove the cloud and import it again"));
+                    CloudStatus("importing", L10n.T("Preparing {0}...", name), 0);
                     PointCloud.CloudIndex index;
                     using (var tree = PointCloud.CloudStore.Import(r, file, CloudProgress(name))) index = tree.Index;
                     Refresh();
@@ -2200,7 +2218,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 catch (Exception ex)
                 {
                     lock (cloudsFailed) cloudsFailed.Add(id);
-                    CloudStatus("failed", "DWSIM could not read the point cloud " + name + ": " + (ex.InnerException?.Message ?? ex.Message));
+                    CloudStatus("failed", L10n.T("DWSIM could not read the point cloud {0}: {1}", name, ex.InnerException?.Message ?? ex.Message));
                 }
                 finally { Interlocked.Exchange(ref indexing, 0); }
             });
@@ -2274,13 +2292,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (type == SceneProtocol.StationStart || type == SceneProtocol.StationStop || type == SceneProtocol.StationStatus)
             {
-                answer = Role == RoleWindow ? Station(type, message) : Error("only the 3D window of DWSIM's computer starts a field station", type);
+                answer = Role == RoleWindow ? Station(type, message) : Error(L10n.T("only the 3D window of DWSIM's computer starts a field station"), type);
                 Send(answer);
                 return answer;
             }
             if (type == SceneProtocol.ViewStart || type == SceneProtocol.ViewStop || type == SceneProtocol.ViewStatus)
             {
-                answer = Role == RoleWindow ? Screens(type, message) : Error("only the 3D window of DWSIM's computer starts the screens", type);
+                answer = Role == RoleWindow ? Screens(type, message) : Error(L10n.T("only the 3D window of DWSIM's computer starts the screens"), type);
                 Send(answer);
                 return answer;
             }
@@ -2289,7 +2307,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 // the assistant takes seconds to start: the address comes when it is up
                 if (Role != RoleWindow || AssistantEndpoint == null)
                 {
-                    answer = Error("the DWSIM Assistant can't be reached from this window", type);
+                    answer = Error(L10n.T("the DWSIM Assistant can't be reached from this window"), type);
                     Send(answer);
                     return answer;
                 }
@@ -2304,7 +2322,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (Role == RoleView && !ViewAllowed.Contains(type))
             {
-                answer = Error("a screen of the control room looks, selects and shows trends; it cannot " + type, type);
+                answer = Error(L10n.T("a screen of the control room looks, selects and shows trends; it cannot {0}", type), type);
                 Send(answer);
                 return answer;
             }
@@ -2312,7 +2330,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 if (!FieldAllowed.Contains(type))
                 {
-                    answer = Error("a field station turns valves in the field, selects and looks; it cannot " + type, type);
+                    answer = Error(L10n.T("a field station turns valves in the field, selects and looks; it cannot {0}", type), type);
                     Send(answer);
                     return answer;
                 }
@@ -2420,7 +2438,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.FieldOperate:
                     {
                         double target;
-                        if (!Finite(m["target"], out target)) return Error("the opening is not a number", type);
+                        if (!Finite(m["target"], out target)) return Error(L10n.T("the opening is not a number"), type);
                         var problem = FieldOperations.Operate(fs, (string)m["id"], (string)m["kind"] ?? FieldOperations.Valve, target, (string)m["who"]);
                         if (problem != null) return Error(problem, type);
                         // the walk from the control-room door to the valve, when the operator came from there
@@ -2436,7 +2454,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.FieldRead:
                     {
                         double value;
-                        if (!Finite(m["value"], out value)) return Error("the reading is not a number", type);
+                        if (!Finite(m["value"], out value)) return Error(L10n.T("the reading is not a number"), type);
                         var problem = FieldOperations.Report(fs, (string)m["gauge"], value, (string)m["who"]);
                         return problem != null ? Error(problem, type) : null;
                     }
@@ -2455,7 +2473,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.FieldPosition:
                     {
                         double x, y, z;
-                        if (!Finite(m["x"], out x) || !Finite(m["y"], out y)) return Error("the position is not a number", type);
+                        if (!Finite(m["x"], out x) || !Finite(m["y"], out y)) return Error(L10n.T("the position is not a number"), type);
                         if (!Finite(m["z"], out z)) z = 0;
                         JObject current;
                         lock (gate) current = scene;
@@ -2498,7 +2516,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     scene = null;
                     selection = null;
                     return null;
-                default: return Error("unknown command '" + type + "'", type);
+                default: return Error(L10n.T("unknown command '{0}'", type), type);
             }
         }
 
@@ -2519,7 +2537,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 {
                     ISimulationObject o;
                     fs.SimulationObjects.TryGetValue(hid, out o);
-                    return Error((o?.GraphicObject?.Tag ?? hid) + " stands where the plant model puts it; clear its group in the review to move it", SceneProtocol.Place);
+                    return Error(L10n.T("{0} stands where the plant model puts it; clear its group in the review to move it", o?.GraphicObject?.Tag ?? hid), SceneProtocol.Place);
                 }
             }
             var siteRot = new Dictionary<string, int>();
@@ -2527,12 +2545,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 var id = (string)t["id"];
                 var isSite = SiteLayout.IsSite(id) && site.Any(b => b.Id == id);
-                if (id == null || !isSite && !fs.SimulationObjects.ContainsKey(id)) return Error("there is no object '" + id + "'", SceneProtocol.Place);
+                if (id == null || !isSite && !fs.SimulationObjects.ContainsKey(id)) return Error(L10n.T("there is no object '{0}'", id), SceneProtocol.Place);
                 double x, y, z;
                 if (!Finite(t["x"], out x) || !Finite(t["y"], out y) || !Finite(t["z"] ?? 0, out z))
-                    return Error("the place of '" + id + "' is not a number", SceneProtocol.Place);
+                    return Error(L10n.T("the place of '{0}' is not a number", id), SceneProtocol.Place);
                 if (z < MinElevation || z > MaxElevation)
-                    return Error("an elevation must lie between " + MinElevation / 1000 + " and " + MaxElevation / 1000 + " m", SceneProtocol.Place);
+                    return Error(L10n.T("an elevation must lie between {0} and {1} m", MinElevation / 1000, MaxElevation / 1000), SceneProtocol.Place);
                 if (isSite) siteRot[id] = Turn((double?)t["rot"] ?? 0);
                 places.Add(new KeyValuePair<string, Placement>(id, new Placement
                 {
@@ -2542,7 +2560,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     Rot = QuarterTurn((double?)t["rot"] ?? 0)
                 }));
             }
-            if (places.Count == 0) return Error("nothing to place", SceneProtocol.Place);
+            if (places.Count == 0) return Error(L10n.T("nothing to place"), SceneProtocol.Place);
             var layout = PlantLayout.Load(fs);
             var sizes = PlantSizes.Load(fs);
             Remember();
@@ -2599,7 +2617,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 var id = (string)t["id"];
                 ISimulationObject obj;
-                if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj)) return Error("there is no object '" + id + "'", SceneProtocol.Size);
+                if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj)) return Error(L10n.T("there is no object '{0}'", id), SceneProtocol.Size);
                 var tag = obj.GraphicObject?.Tag ?? id;
                 ItemSize old;
                 sizes.TryGetValue(id, out old);
@@ -2607,7 +2625,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if ((bool?)t["flowsheet"] == true)
                 {
                     var n = PlantModelBuilder.NaturalSize(obj);
-                    if (!(n.X > 0)) return Error(tag + " has no size to take from the flowsheet", SceneProtocol.Size);
+                    if (!(n.X > 0)) return Error(L10n.T("{0} has no size to take from the flowsheet", tag), SceneProtocol.Size);
                     size.L = Math.Round(n.X);
                     size.W = Math.Round(n.Y);
                     size.H = Math.Round(n.Z);
@@ -2616,17 +2634,17 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 {
                     double l, w, h;
                     if (!Finite(t["l"], out l) || !Finite(t["w"], out w) || !Finite(t["h"], out h))
-                        return Error("the size of " + tag + " is not a number", SceneProtocol.Size);
+                        return Error(L10n.T("the size of {0} is not a number", tag), SceneProtocol.Size);
                     if (Math.Min(l, Math.Min(w, h)) < PlantModelBuilder.MinSize || Math.Max(l, Math.Max(w, h)) > PlantModelBuilder.MaxSize)
-                        return Error("a size must lie between " + PlantModelBuilder.MinSize / 1000 + " and " + PlantModelBuilder.MaxSize / 1000 + " m", SceneProtocol.Size);
-                    if (!(PlantModelBuilder.NaturalSize(obj).X > 0)) return Error(tag + " cannot be sized", SceneProtocol.Size);
+                        return Error(L10n.T("a size must lie between {0} and {1} m", PlantModelBuilder.MinSize / 1000, PlantModelBuilder.MaxSize / 1000), SceneProtocol.Size);
+                    if (!(PlantModelBuilder.NaturalSize(obj).X > 0)) return Error(L10n.T("{0} cannot be sized", tag), SceneProtocol.Size);
                     size.L = Math.Round(l);
                     size.W = Math.Round(w);
                     size.H = Math.Round(h);
                 }
                 changes.Add(new KeyValuePair<ISimulationObject, ItemSize>(obj, size));
             }
-            if (changes.Count == 0) return Error("nothing to size", SceneProtocol.Size);
+            if (changes.Count == 0) return Error(L10n.T("nothing to size"), SceneProtocol.Size);
             Remember(changes.Any(c => c.Value.From3D));
             foreach (var c in changes)
             {
@@ -2682,7 +2700,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var from = back ? undo : redo;
             var to = back ? redo : undo;
-            if (from.Count == 0) return Error(back ? "there is nothing to undo" : "there is nothing to redo", back ? SceneProtocol.Undo : SceneProtocol.Redo);
+            if (from.Count == 0) return Error(back ? L10n.T("there is nothing to undo") : L10n.T("there is nothing to redo"), back ? SceneProtocol.Undo : SceneProtocol.Redo);
             var step = from[from.Count - 1];
             from.RemoveAt(from.Count - 1);
             to.Add(Capture(step.Flowsheet != null));
@@ -2759,7 +2777,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             IExternalUnitOperation template;
             if (fs.AvailableExternalUnitOperations == null || !fs.AvailableExternalUnitOperations.TryGetValue(key, out template) || template == null)
-                throw new InvalidOperationException("there is no extension unit operation '" + key + "'");
+                throw new InvalidOperationException(L10n.T("there is no extension unit operation '{0}'", key));
             var instance = (IExternalUnitOperation)Activator.CreateInstance(template.GetType());
             var before = new HashSet<string>(fs.SimulationObjects.Keys);
             var target = (object)fs;
@@ -2770,7 +2788,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 target = type.GetField("FormSurface")?.GetValue(fs) ?? type.GetProperty("FormSurface")?.GetValue(fs);
                 method = target == null ? null : FindAdd(target.GetType());
             }
-            if (method == null) throw new InvalidOperationException("this interface cannot add extension unit operations from the 3D view");
+            if (method == null) throw new InvalidOperationException(L10n.T("this interface cannot add extension unit operations from the 3D view"));
             var args = method.GetParameters().Select(p =>
             {
                 switch (p.Name)
@@ -2799,7 +2817,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var external = (string)m["external"];
             if (external != null) type = ObjectType.External;
             else if (!Enum.TryParse((string)m["objectType"] ?? "", true, out type) || type == ObjectType.Nenhum || type == ObjectType.External)
-                return Error("unknown object type '" + m["objectType"] + "'", SceneProtocol.Add);
+                return Error(L10n.T("unknown object type '{0}'", m["objectType"]), SceneProtocol.Add);
 
             var x = (double?)m["x"] ?? 0;
             var y = (double?)m["y"] ?? 0;
@@ -2815,7 +2833,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var obj = external != null
                 ? AddExternal(external, (int)Math.Round(cx), (int)Math.Round(cy), (string)m["tag"])
                 : fs.AddObject(type, (int)Math.Round(cx), (int)Math.Round(cy), (string)m["tag"] ?? "");
-            if (obj == null) return Error("DWSIM did not add a " + type, SceneProtocol.Add);
+            if (obj == null) return Error(L10n.T("DWSIM did not add a {0}", type), SceneProtocol.Add);
 
             if (m["z"] != null || m["rot"] != null || m["x"] != null)
             {
@@ -2840,8 +2858,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var fromPort = (int?)m["fromPort"];
             var toPort = (int?)m["toPort"];
             if (m["from"] != null && from == null || m["to"] != null && to == null || from == null && to == null)
-                return Error("the ends must be objects of the flowsheet", SceneProtocol.Connect);
-            if (from == to) return Error("an object cannot connect to itself", SceneProtocol.Connect);
+                return Error(L10n.T("the ends must be objects of the flowsheet"), SceneProtocol.Connect);
+            if (from == to) return Error(L10n.T("an object cannot connect to itself"), SceneProtocol.Connect);
             if ((bool?)m["energy"] == true) return ConnectEnergy(from, fromPort, to, toPort, (string)m["tag"]);
             if (from == null || to == null) return Open(from, fromPort, to, toPort, (string)m["tag"]);
 
@@ -2854,8 +2872,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 var fp = fromPort ?? FreePort(from.OutputConnectors);
                 var tp = toPort ?? FreePort(to.InputConnectors);
-                if (fp < 0) return Error(from.Tag + " has no free outlet", SceneProtocol.Connect);
-                if (tp < 0) return Error(to.Tag + " has no free inlet", SceneProtocol.Connect);
+                if (fp < 0) return Error(L10n.T("{0} has no free outlet", from.Tag), SceneProtocol.Connect);
+                if (tp < 0) return Error(L10n.T("{0} has no free inlet", to.Tag), SceneProtocol.Connect);
                 fs.ConnectObjects(from, to, fp, tp);
                 return null;
             }
@@ -2863,12 +2881,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             // two unit operations: a new material stream between them, as the 2D drawing does
             var outlet = fromPort ?? FreePort(from.OutputConnectors);
             var inlet = toPort ?? FreePort(to.InputConnectors);
-            if (outlet < 0) return Error(from.Tag + " has no free outlet", SceneProtocol.Connect);
-            if (inlet < 0) return Error(to.Tag + " has no free inlet", SceneProtocol.Connect);
+            if (outlet < 0) return Error(L10n.T("{0} has no free outlet", from.Tag), SceneProtocol.Connect);
+            if (inlet < 0) return Error(L10n.T("{0} has no free inlet", to.Tag), SceneProtocol.Connect);
             var sx = (from.X + from.Width / 2.0 + to.X + to.Width / 2.0) / 2 - 10;
             var sy = (from.Y + from.Height / 2.0 + to.Y + to.Height / 2.0) / 2 - 10;
             var stream = fs.AddObject(ObjectType.MaterialStream, (int)Math.Round(sx), (int)Math.Round(sy), (string)m["tag"] ?? "");
-            if (stream?.GraphicObject == null) return Error("DWSIM did not add the stream", SceneProtocol.Connect);
+            if (stream?.GraphicObject == null) return Error(L10n.T("DWSIM did not add the stream"), SceneProtocol.Connect);
             fs.ConnectObjects(from, stream.GraphicObject, outlet, 0);
             fs.ConnectObjects(stream.GraphicObject, to, 0, inlet);
             var answer = SceneProtocol.Message(SceneProtocol.Added);
@@ -2884,18 +2902,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         JObject Open(IGraphicObject from, int? fromPort, IGraphicObject to, int? toPort, string tag)
         {
             var unit = from ?? to;
-            if (IsStream(unit)) return Error("a stream needs a unit operation at its other end", SceneProtocol.Connect);
+            if (IsStream(unit)) return Error(L10n.T("a stream needs a unit operation at its other end"), SceneProtocol.Connect);
             var list = from != null ? from.OutputConnectors : to.InputConnectors;
             var port = (from != null ? fromPort : toPort) ?? FreePort(list);
-            if (port < 0) return Error(unit.Tag + (from != null ? " has no free outlet" : " has no free inlet"), SceneProtocol.Connect);
-            if (port >= list.Count || list[port].IsAttached) return Error("that nozzle of " + unit.Tag + " is taken", SceneProtocol.Connect);
+            if (port < 0) return Error(from != null ? L10n.T("{0} has no free outlet", unit.Tag) : L10n.T("{0} has no free inlet", unit.Tag), SceneProtocol.Connect);
+            if (port >= list.Count || list[port].IsAttached) return Error(L10n.T("that nozzle of {0} is taken", unit.Tag), SceneProtocol.Connect);
             double sx = from != null ? unit.X + unit.Width + 40 : unit.X - 60;
             double sy = unit.Y + unit.Height / 2.0 - 10;
             FreeSpot(ref sx, ref sy);
             Remember(true);
             Snapshot(SnapshotType.ObjectAddedOrRemoved);
             var stream = fs.AddObject(ObjectType.MaterialStream, (int)Math.Round(sx), (int)Math.Round(sy), tag ?? "");
-            if (stream?.GraphicObject == null) return Error("DWSIM did not add the stream", SceneProtocol.Connect);
+            if (stream?.GraphicObject == null) return Error(L10n.T("DWSIM did not add the stream"), SceneProtocol.Connect);
             if (from != null) fs.ConnectObjects(from, stream.GraphicObject, port, 0);
             else fs.ConnectObjects(stream.GraphicObject, to, 0, port);
             var answer = SceneProtocol.Message(SceneProtocol.Added);
@@ -2911,17 +2929,17 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         JObject ConnectEnergy(IGraphicObject from, int? fromPort, IGraphicObject to, int? toPort, string tag)
         {
-            if (from != null && IsStream(from) || to != null && IsStream(to)) return Error("an energy stream joins unit operations", SceneProtocol.Connect);
+            if (from != null && IsStream(from) || to != null && IsStream(to)) return Error(L10n.T("an energy stream joins unit operations"), SceneProtocol.Connect);
             if (from != null)
             {
                 var fp = fromPort ?? -1;
                 var cp = fp < 0 ? from.EnergyConnector : (fp < from.OutputConnectors.Count ? from.OutputConnectors[fp] : null);
-                if (cp == null || cp.IsAttached) return Error(from.Tag + " has no free energy outlet there", SceneProtocol.Connect);
+                if (cp == null || cp.IsAttached) return Error(L10n.T("{0} has no free energy outlet there", from.Tag), SceneProtocol.Connect);
             }
             if (to != null)
             {
                 var tp = toPort ?? FreePort(to.InputConnectors, true);
-                if (tp < 0 || tp >= to.InputConnectors.Count || to.InputConnectors[tp].IsAttached) return Error(to.Tag + " has no free energy inlet there", SceneProtocol.Connect);
+                if (tp < 0 || tp >= to.InputConnectors.Count || to.InputConnectors[tp].IsAttached) return Error(L10n.T("{0} has no free energy inlet there", to.Tag), SceneProtocol.Connect);
                 toPort = tp;
             }
             var a = from ?? to;
@@ -2934,7 +2952,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             Remember(true);
             Snapshot(SnapshotType.ObjectAddedOrRemoved);
             var es = fs.AddObject(ObjectType.EnergyStream, (int)Math.Round(sx), (int)Math.Round(sy), tag ?? "");
-            if (es?.GraphicObject == null) return Error("DWSIM did not add the energy stream", SceneProtocol.Connect);
+            if (es?.GraphicObject == null) return Error(L10n.T("DWSIM did not add the energy stream"), SceneProtocol.Connect);
             try
             {
                 if (from != null) fs.ConnectObjects(from, es.GraphicObject, fromPort ?? -1, 0);
@@ -2957,7 +2975,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var from = Graphic((string)m["from"]);
             var to = Graphic((string)m["to"]);
-            if (from == null || to == null) return Error("both ends must be objects of the flowsheet", SceneProtocol.Disconnect);
+            if (from == null || to == null) return Error(L10n.T("both ends must be objects of the flowsheet"), SceneProtocol.Disconnect);
             Remember(true);
             Snapshot(SnapshotType.ObjectAddedOrRemoved);
             fs.DisconnectObjects(from, to);
@@ -2972,7 +2990,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 var site = SiteLayout.Load(fs);
                 var gone = siteIds.Where(id => !site.Any(b => b.Id == id)).ToList();
-                if (gone.Count > 0) return Error("there is no building '" + string.Join("', '", gone) + "'", SceneProtocol.Delete);
+                if (gone.Count > 0) return Error(L10n.T("there is no building '{0}'", string.Join("', '", gone)), SceneProtocol.Delete);
                 Remember(ids.Count > siteIds.Count);
                 site.RemoveAll(b => siteIds.Contains(b.Id));
                 SiteLayout.Save(fs, site);
@@ -2988,8 +3006,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 return null;
             }
             var missing = ids.Where(id => Graphic(id) == null).ToList();
-            if (missing.Count > 0) return Error("there is no object '" + string.Join("', '", missing) + "'", SceneProtocol.Delete);
-            if (ids.Count == 0) return Error("nothing to delete", SceneProtocol.Delete);
+            if (missing.Count > 0) return Error(L10n.T("there is no object '{0}'", string.Join("', '", missing)), SceneProtocol.Delete);
+            if (ids.Count == 0) return Error(L10n.T("nothing to delete"), SceneProtocol.Delete);
             Remember(true);
             foreach (var id in ids)
             {
@@ -3005,10 +3023,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var go = Graphic((string)m["id"]);
             var tag = ((string)m["tag"] ?? "").Trim();
-            if (go == null) return Error("there is no object '" + m["id"] + "'", SceneProtocol.Rename);
-            if (tag.Length == 0) return Error("a tag cannot be empty", SceneProtocol.Rename);
+            if (go == null) return Error(L10n.T("there is no object '{0}'", m["id"]), SceneProtocol.Rename);
+            if (tag.Length == 0) return Error(L10n.T("a tag cannot be empty"), SceneProtocol.Rename);
             if (fs.GraphicObjects.Values.Any(g => g != go && g != null && !g.IsConnector && string.Equals(g.Tag, tag, StringComparison.Ordinal)))
-                return Error("another object is already called " + tag, SceneProtocol.Rename);
+                return Error(L10n.T("another object is already called {0}", tag), SceneProtocol.Rename);
             Remember(true);
             Snapshot(SnapshotType.ObjectData, go.Owner);
             go.Tag = tag;
@@ -3019,7 +3037,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         JObject AddSite(string kind, JObject m)
         {
             var e = SiteCatalog.Find(kind);
-            if (e == null || e.Shape != SiteCatalog.Shape.Point) return Error("unknown building '" + kind + "'", SceneProtocol.Add);
+            if (e == null || e.Shape != SiteCatalog.Shape.Point) return Error(L10n.T("unknown building '{0}'", kind), SceneProtocol.Add);
             var t = new JObject { ["kind"] = kind, ["x"] = m["x"] ?? 0, ["y"] = m["y"] ?? 0, ["rot"] = m["rot"] ?? 0 };
             var answer = SiteAdd(t);
             if (SceneProtocol.TypeOf(answer) == SceneProtocol.Error) answer["for"] = SceneProtocol.Add;
@@ -3039,18 +3057,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             b = null;
             var kind = (string)t["kind"];
             var e = SiteCatalog.Find(kind);
-            if (e == null) return "unknown site object '" + kind + "'";
+            if (e == null) return L10n.T("unknown site object '{0}'", kind);
             var r = new SiteLayout.Building { Kind = kind, Variant = (string)t["variant"] };
             double scale = 1, z = 0;
-            if (t["scale"] != null && (!Finite(t["scale"], out scale) || scale < 0.1 || scale > 10)) return "a scale must lie between 0.1 and 10";
+            if (t["scale"] != null && (!Finite(t["scale"], out scale) || scale < 0.1 || scale > 10)) return L10n.T("a scale must lie between 0.1 and 10");
             r.Scale = scale;
             if (!Finite(t["z"] ?? 0, out z) || z < MinElevation || z > MaxElevation)
-                return "an elevation must lie between " + MinElevation / 1000 + " and " + MaxElevation / 1000 + " m";
+                return L10n.T("an elevation must lie between {0} and {1} m", MinElevation / 1000, MaxElevation / 1000);
             if (e.Shape == SiteCatalog.Shape.Point)
             {
                 double x, y;
-                if (!Finite(t["x"], out x) || !Finite(t["y"], out y)) return "the place of the " + e.Name.ToLowerInvariant() + " is not a number";
-                if (Math.Abs(x) > SiteLayout.Reach || Math.Abs(y) > SiteLayout.Reach) return "the place lies too far away";
+                if (!Finite(t["x"], out x) || !Finite(t["y"], out y)) return L10n.T("the place of the {0} is not a number", e.Name.ToLowerInvariant());
+                if (Math.Abs(x) > SiteLayout.Reach || Math.Abs(y) > SiteLayout.Reach) return L10n.T("the place lies too far away");
                 r.X = Math.Round(x);
                 r.Y = Math.Round(y);
                 r.Z = Math.Round(z);
@@ -3059,26 +3077,26 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 return null;
             }
             var list = t["points"] as JArray;
-            if (list == null) return "a " + e.Name.ToLowerInvariant() + " needs points";
+            if (list == null) return L10n.T("a {0} needs points", e.Name.ToLowerInvariant());
             var pts = new List<double[]>();
             foreach (var p in list)
             {
                 var pa = p as JArray;
                 double px, py;
-                if (pa == null || pa.Count < 2 || !Finite(pa[0], out px) || !Finite(pa[1], out py)) return "a point is not a pair of numbers";
-                if (Math.Abs(px) > SiteLayout.Reach || Math.Abs(py) > SiteLayout.Reach) return "a point lies too far away";
+                if (pa == null || pa.Count < 2 || !Finite(pa[0], out px) || !Finite(pa[1], out py)) return L10n.T("a point is not a pair of numbers");
+                if (Math.Abs(px) > SiteLayout.Reach || Math.Abs(py) > SiteLayout.Reach) return L10n.T("a point lies too far away");
                 var q = new[] { Math.Round(px), Math.Round(py) };
                 if (pts.Count == 0 || pts[pts.Count - 1][0] != q[0] || pts[pts.Count - 1][1] != q[1]) pts.Add(q);
             }
-            if (pts.Count > SiteLayout.MaxPoints) return "an object of the site may have at most " + SiteLayout.MaxPoints + " points";
+            if (pts.Count > SiteLayout.MaxPoints) return L10n.T("an object of the site may have at most {0} points", SiteLayout.MaxPoints);
             if (e.Shape == SiteCatalog.Shape.Line)
             {
-                if (pts.Count < 2 || SiteLayout.Length(pts) < 100) return "a " + e.Name.ToLowerInvariant() + " needs two points apart";
+                if (pts.Count < 2 || SiteLayout.Length(pts) < 100) return L10n.T("a {0} needs two points apart", e.Name.ToLowerInvariant());
             }
             else
             {
                 if (pts.Count > 3 && pts[0][0] == pts[pts.Count - 1][0] && pts[0][1] == pts[pts.Count - 1][1]) pts.RemoveAt(pts.Count - 1);
-                if (pts.Count < 3 || SiteLayout.Area(pts) < 1e6) return "an area of " + e.Name.ToLowerInvariant() + " needs three points round at least 1 m2";
+                if (pts.Count < 3 || SiteLayout.Area(pts) < 1e6) return L10n.T("an area of {0} needs three points round at least 1 m2", e.Name.ToLowerInvariant());
             }
             r.Points = pts;
             r.X = pts[0][0];
@@ -3106,7 +3124,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             List<SiteLayout.Building> added;
             var wrong = ReadSites(m["items"] as JArray ?? new JArray(m.DeepClone()), out added);
             if (wrong != null) return Error(wrong, SceneProtocol.SiteAdd);
-            if (added.Count == 0) return Error("nothing to build", SceneProtocol.SiteAdd);
+            if (added.Count == 0) return Error(L10n.T("nothing to build"), SceneProtocol.SiteAdd);
             var site = SiteLayout.LoadSite(fs);
             Remember();
             foreach (var b in added)
@@ -3128,10 +3146,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var rect = m["rect"] as JArray;
             double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
             if (rect != null && (rect.Count != 4 || !Finite(rect[0], out x0) || !Finite(rect[1], out y0) || !Finite(rect[2], out x1) || !Finite(rect[3], out y1)))
-                return Error("the rectangle must be four numbers: x0, y0, x1, y1", SceneProtocol.SiteRemove);
+                return Error(L10n.T("the rectangle must be four numbers: x0, y0, x1, y1"), SceneProtocol.SiteRemove);
             var site = SiteLayout.LoadSite(fs);
             var missing = ids.Where(id => !site.Items.Any(b => b.Id == id)).ToList();
-            if (missing.Count > 0) return Error("there is no object of the site '" + string.Join("', '", missing) + "'", SceneProtocol.SiteRemove);
+            if (missing.Count > 0) return Error(L10n.T("there is no object of the site '{0}'", string.Join("', '", missing)), SceneProtocol.SiteRemove);
             var gone = site.Items.Where(b => ids.Contains(b.Id) || rect != null && SiteLayout.Touches(b, x0, y0, x1, y1)).ToList();
             var answer = SceneProtocol.Message(SceneProtocol.Ack);
             answer["removed"] = new JArray(gone.Select(b => b.Id));
@@ -3145,7 +3163,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         JObject SiteAdopt(JObject m)
         {
             var site = SiteLayout.LoadSite(fs);
-            if (site.Adopted) return Error("the site is already made of objects", SceneProtocol.SiteAdopt);
+            if (site.Adopted) return Error(L10n.T("the site is already made of objects"), SceneProtocol.SiteAdopt);
             List<SiteLayout.Building> added;
             var wrong = ReadSites(m["items"] as JArray ?? new JArray(), out added);
             if (wrong != null) return Error(wrong, SceneProtocol.SiteAdopt);
@@ -3166,7 +3184,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             var id = ((string)m["id"] ?? "").Trim();
             var name = ((string)m["name"] ?? "").Trim();
-            if (id.Length > 40 || name.Length > 40) return Error("the mascot's id and name may have at most 40 characters", SceneProtocol.SiteMascot);
+            if (id.Length > 40 || name.Length > 40) return Error(L10n.T("the mascot's id and name may have at most 40 characters"), SceneProtocol.SiteMascot);
             var mascot = id == "" ? null : new JObject { ["id"] = id, ["name"] = name, ["ppe"] = m["ppe"] == null || (bool)m["ppe"] };
             var site = SiteLayout.LoadSite(fs);
             if (JToken.DeepEquals(site.Mascot, mascot)) return null;
@@ -3188,7 +3206,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             SiteLayout.Terrain terrain;
             try { terrain = t.ToObject<SiteLayout.Terrain>(); }
-            catch (Exception) { return Error("the terrain does not read", SceneProtocol.Terrain); }
+            catch (Exception) { return Error(L10n.T("the terrain does not read"), SceneProtocol.Terrain); }
             var wrong = SiteLayout.Check(terrain);
             if (wrong != null) return Error(wrong, SceneProtocol.Terrain);
             Remember();
@@ -3209,10 +3227,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         JObject Edit(JObject m)
         {
             var id = (string)m["id"];
-            if (SiteLayout.IsSite(id)) return Error("a building of the site has no editor", SceneProtocol.Edit);
-            if (id == null || !fs.SimulationObjects.ContainsKey(id)) return Error("there is no object '" + id + "'", SceneProtocol.Edit);
+            if (SiteLayout.IsSite(id)) return Error(L10n.T("a building of the site has no editor"), SceneProtocol.Edit);
+            if (id == null || !fs.SimulationObjects.ContainsKey(id)) return Error(L10n.T("there is no object '{0}'", id), SceneProtocol.Edit);
             var handler = EditHandler;
-            if (handler == null || !handler(id)) return Error("DWSIM cannot open this editor from the 3D view", SceneProtocol.Edit);
+            if (handler == null || !handler(id)) return Error(L10n.T("DWSIM cannot open this editor from the 3D view"), SceneProtocol.Edit);
             return null;
         }
 
@@ -3230,7 +3248,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         JObject Ask(JObject m)
         {
-            if (!CanAsk()) return Error("the DWSIM Assistant isn't installed in this DWSIM", SceneProtocol.Ask);
+            if (!CanAsk()) return Error(L10n.T("the DWSIM Assistant isn't installed in this DWSIM"), SceneProtocol.Ask);
             var id = ((string)m["id"] ?? "").Trim();
             ISimulationObject obj = null;
             if (id.Length > 0 && !SiteLayout.IsSite(id)) fs.SimulationObjects.TryGetValue(id, out obj);
@@ -3245,7 +3263,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     text = "I'm looking at " + (obj.GraphicObject?.Tag ?? id) + " in the DWSIM 3D window. Tell me what it does in the process, "
                         + "how it is doing in the simulation and what I should check about it.";
             }
-            if (!AskHandler(id, text)) return Error("the DWSIM Assistant isn't installed in this DWSIM", SceneProtocol.Ask);
+            if (!AskHandler(id, text)) return Error(L10n.T("the DWSIM Assistant isn't installed in this DWSIM"), SceneProtocol.Ask);
             return null;
         }
 
@@ -3265,7 +3283,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     var e = get();
                     answer["url"] = (string)e?["url"] ?? "";
                     answer["language"] = (string)e?["language"] ?? "en";
-                    if (((string)answer["url"]).Length == 0) answer["error"] = "the DWSIM Assistant didn't give its address";
+                    if (((string)answer["url"]).Length == 0) answer["error"] = L10n.T("the DWSIM Assistant didn't give its address");
                 }
                 catch (Exception ex)
                 {
@@ -3354,9 +3372,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var at = m["at"] as JArray;
             double x, y;
             if (string.IsNullOrEmpty(id) || at == null || at.Count < 2 || !Finite(at[0], out x) || !Finite(at[1], out y))
-                return Error("a hazard.move needs an id and a place", SceneProtocol.HazardMove);
+                return Error(L10n.T("a hazard.move needs an id and a place"), SceneProtocol.HazardMove);
             var handlers = HazardMoved;
-            if (handlers == null) return Error("nothing in DWSIM moves '" + id + "'", SceneProtocol.HazardMove);
+            if (handlers == null) return Error(L10n.T("nothing in DWSIM moves '{0}'", id), SceneProtocol.HazardMove);
             handlers(fs, id, x / 1000.0, y / 1000.0);
             return null;
         }
@@ -3459,7 +3477,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var path = (string)m["path"];
             if (!MayServe(path) || !File.Exists(path))
             {
-                var no = Error("DWSIM does not give the file '" + path + "'", type);
+                var no = Error(L10n.T("DWSIM does not give the file '{0}'", path), type);
                 no["path"] = path;
                 return no;
             }
@@ -3490,7 +3508,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 }
                 catch (Exception ex)
                 {
-                    var no = Error("the file '" + path + "' could not be sent: " + ex.Message, SceneProtocol.FileGet);
+                    var no = Error(L10n.T("the file '{0}' could not be sent: {1}", path, ex.Message), SceneProtocol.FileGet);
                     no["path"] = path;
                     Send(no);
                 }
@@ -3506,10 +3524,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 double port;
                 var password = ((string)m["password"] ?? "").Trim();
                 if (!Finite(m["port"] ?? FieldStationHost.DefaultPort, out port) || port < 1024 || port > 65535 || port != Math.Floor(port))
-                    return Error("a port must be a whole number from 1024 to 65535", type);
-                if (password.Length < 4) return Error("the password of the station must have at least 4 characters", type);
+                    return Error(L10n.T("a port must be a whole number from 1024 to 65535"), type);
+                if (password.Length < 4) return Error(L10n.T("the password of the station must have at least 4 characters"), type);
                 try { FieldStationHost.Start(fs, (int)port, password, (bool?)m["tls"] == true); }
-                catch (Exception ex) { return Error("the field station could not start: " + ex.Message, type); }
+                catch (Exception ex) { return Error(L10n.T("the field station could not start: {0}", ex.Message), type); }
             }
             else if (type == SceneProtocol.StationStop) FieldStationHost.Stop(fs);
             return FieldStationHost.Status(fs);
@@ -3527,13 +3545,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 double port;
                 if (!Finite(m["port"] ?? ViewHost.DefaultPort, out port) || port < 1024 || port > 65535 || port != Math.Floor(port))
-                    return Error("the port of the screens must be a whole number from 1024 to 65535", type);
+                    return Error(L10n.T("the port of the screens must be a whole number from 1024 to 65535"), type);
                 var password = ((string)m["password"] ?? "").Trim();
-                if (password.Length < 4) return Error("the password of the screens must have at least 4 characters", type);
+                if (password.Length < 4) return Error(L10n.T("the password of the screens must have at least 4 characters"), type);
                 double max;
                 if (!Finite(m["max"] ?? 8, out max)) max = 8;
                 try { ViewHost.Start(fs, (int)port, password, (bool?)m["tls"] == true, (int)Math.Max(1, Math.Min(32, max))); }
-                catch (Exception ex) { return Error("the screens could not start: " + ex.Message, type); }
+                catch (Exception ex) { return Error(L10n.T("the screens could not start: {0}", ex.Message), type); }
             }
             else if (type == SceneProtocol.ViewStop) ViewHost.Stop(fs);
             return ViewHost.Status(fs);

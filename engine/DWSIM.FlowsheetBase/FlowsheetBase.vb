@@ -650,7 +650,9 @@ Imports DWSIM.Localization
     ''' <summary>
     ''' Looks up a string by key in the English resources and translates it with the translator of
     ''' a language: "Strings/&lt;key&gt;" for the flowsheet strings, "Properties/&lt;key&gt;" for the
-    ''' property names.
+    ''' property names. A text that isn't a key is an English text (one of a plug-in, for example), and
+    ''' it is translated as it is, so that a plug-in can translate its texts through IFlowsheet without
+    ''' a reference to DWSIM.Localization (DWSIM 10 gives the text back unchanged).
     ''' </summary>
     Private Function GetTranslatedString(text As String, translator As Global.DWSIM.Localization.Translator) As String
 
@@ -674,13 +676,13 @@ Imports DWSIM.Localization
                 If text.Split("/"c).Length = 2 Then
                     Dim prop As String = text.Split("/"c)(0)
                     Dim ttext2 As String = prm.GetString(prop, Globalization.CultureInfo.InvariantCulture)
-                    If ttext2 Is Nothing Then Return text Else Return translator.Key("Properties/" + prop, ttext2) + " / " + text.Split("/"c)(1)
+                    If ttext2 Is Nothing Then Return translator.T(text) Else Return translator.Key("Properties/" + prop, ttext2) + " / " + text.Split("/"c)(1)
                 Else
                     Dim ttext2 As String = prm.GetString(text, Globalization.CultureInfo.InvariantCulture)
-                    If ttext2 Is Nothing Then Return text Else Return translator.Key("Properties/" + text, ttext2)
+                    If ttext2 Is Nothing Then Return translator.T(text) Else Return translator.Key("Properties/" + text, ttext2)
                 End If
             Catch ex As Exception
-                Return text
+                Return translator.T(text)
             End Try
         End If
 

@@ -22,6 +22,7 @@ namespace DWSIM.Extensions.SolidCraft
             this.tbProgramFolder = new System.Windows.Forms.TextBox();
             this.btnProgramFolder = new System.Windows.Forms.Button();
             this.lblProgramStatus = new System.Windows.Forms.Label();
+            this.lnkProgramDownload = new System.Windows.Forms.LinkLabel();
             this.gbOutput = new System.Windows.Forms.GroupBox();
             this.tlpOutput = new System.Windows.Forms.TableLayoutPanel();
             this.lblOutput = new System.Windows.Forms.Label();
@@ -209,10 +210,12 @@ namespace DWSIM.Extensions.SolidCraft
             this.tlpProgram.Controls.Add(this.tbProgramFolder, 1, 0);
             this.tlpProgram.Controls.Add(this.btnProgramFolder, 2, 0);
             this.tlpProgram.Controls.Add(this.lblProgramStatus, 1, 1);
+            this.tlpProgram.Controls.Add(this.lnkProgramDownload, 1, 2);
             this.tlpProgram.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpProgram.Location = new System.Drawing.Point(3, 16);
             this.tlpProgram.Name = "tlpProgram";
-            this.tlpProgram.RowCount = 2;
+            this.tlpProgram.RowCount = 3;
+            this.tlpProgram.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpProgram.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpProgram.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpProgram.Size = new System.Drawing.Size(556, 61);
@@ -255,10 +258,26 @@ namespace DWSIM.Extensions.SolidCraft
             this.tlpProgram.SetColumnSpan(this.lblProgramStatus, 2);
             this.lblProgramStatus.Location = new System.Drawing.Point(93, 29);
             this.lblProgramStatus.Margin = new System.Windows.Forms.Padding(3, 0, 3, 6);
+            this.lblProgramStatus.MaximumSize = new System.Drawing.Size(455, 0);
             this.lblProgramStatus.Name = "lblProgramStatus";
             this.lblProgramStatus.Size = new System.Drawing.Size(37, 13);
             this.lblProgramStatus.TabIndex = 3;
             this.lblProgramStatus.Text = "Status";
+            this.lblProgramStatus.UseMnemonic = false;
+            //
+            // lnkProgramDownload
+            //
+            this.lnkProgramDownload.AutoSize = true;
+            this.tlpProgram.SetColumnSpan(this.lnkProgramDownload, 2);
+            this.lnkProgramDownload.Location = new System.Drawing.Point(93, 48);
+            this.lnkProgramDownload.Margin = new System.Windows.Forms.Padding(3, 0, 3, 6);
+            this.lnkProgramDownload.Name = "lnkProgramDownload";
+            this.lnkProgramDownload.Size = new System.Drawing.Size(55, 13);
+            this.lnkProgramDownload.TabIndex = 4;
+            this.lnkProgramDownload.TabStop = true;
+            this.lnkProgramDownload.Text = "Download...";
+            this.lnkProgramDownload.Visible = false;
+            this.lnkProgramDownload.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkProgramDownload_LinkClicked);
             //
             // gbOutput
             //
@@ -1375,6 +1394,7 @@ namespace DWSIM.Extensions.SolidCraft
         private System.Windows.Forms.TextBox tbProgramFolder;
         private System.Windows.Forms.Button btnProgramFolder;
         private System.Windows.Forms.Label lblProgramStatus;
+        private System.Windows.Forms.LinkLabel lnkProgramDownload;
         private System.Windows.Forms.GroupBox gbOutput;
         private System.Windows.Forms.TableLayoutPanel tlpOutput;
         private System.Windows.Forms.Label lblOutput;

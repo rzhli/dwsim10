@@ -18,6 +18,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DWSIM.Localization;
 using Newtonsoft.Json.Linq;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
@@ -163,9 +164,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             var proposed = equipment.Count(g => g.Suggested != null);
             var chosen = equipment.Count(g => g.Object != null);
             var lines = segments.Count(s => s.Role == "piping");
-            var text = equipment.Count + " equipment, " + lines + " piping groups; " + proposed + " proposed for flowsheet objects";
-            if (chosen > 0) text += ", " + chosen + " chosen";
-            return text + ".";
+            return chosen > 0
+                ? L10n.T("{0} equipment, {1} piping groups; {2} proposed for flowsheet objects, {3} chosen.", equipment.Count, lines, proposed, chosen)
+                : L10n.T("{0} equipment, {1} piping groups; {2} proposed for flowsheet objects.", equipment.Count, lines, proposed);
         }
 
         /// <summary>
@@ -258,7 +259,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
         public static string Assign(List<ModelGroup> groups, List<SegmentGroup> segments, string id, string obj, bool add = false)
         {
             var s = segments.FirstOrDefault(x => x.Id == id);
-            if (s == null) return "there is no group '" + id + "'";
+            if (s == null) return L10n.T("there is no group '{0}'", id);
             var g = groups.FirstOrDefault(x => x.Id == id) ?? UserCopy(groups, s, "equipment");
             if (g.Role != "equipment") g.Role = "equipment";
             if (obj != null)
@@ -284,7 +285,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
         public static string Accept(List<ModelGroup> groups, List<SegmentGroup> segments, string id)
         {
             var g = groups.FirstOrDefault(x => x.Id == id);
-            if (g == null || g.Suggested == null && (g.SuggestedAlso == null || g.SuggestedAlso.Count == 0)) return "the group does not have a proposal";
+            if (g == null || g.Suggested == null && (g.SuggestedAlso == null || g.SuggestedAlso.Count == 0)) return L10n.T("the group does not have a proposal");
             var more = g.SuggestedAlso?.ToList() ?? new List<string>();
             string problem = null;
             if (g.Suggested != null) problem = Assign(groups, segments, id, g.Suggested);
@@ -294,9 +295,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 
         public static string SetRole(List<ModelGroup> groups, List<SegmentGroup> segments, string id, string role)
         {
-            if (!Roles.Contains(role)) return "unknown role '" + role + "'";
+            if (!Roles.Contains(role)) return L10n.T("unknown role '{0}'", role);
             var s = segments.FirstOrDefault(x => x.Id == id);
-            if (s == null) return "there is no group '" + id + "'";
+            if (s == null) return L10n.T("there is no group '{0}'", id);
             if (s.Role == role) return null;
             UserCopy(groups, s, role);
             return null;
@@ -306,7 +307,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
         public static string Merge(List<ModelGroup> groups, List<SegmentGroup> segments, IList<string> ids)
         {
             var parts = ids.Distinct().Select(id => segments.FirstOrDefault(x => x.Id == id)).ToList();
-            if (parts.Count < 2 || parts.Any(p => p == null)) return "join needs two groups or more of the model";
+            if (parts.Count < 2 || parts.Any(p => p == null)) return L10n.T("join needs two groups or more of the model");
             var stored = parts.Select(p => groups.FirstOrDefault(g => g.Id == p.Id)).Where(g => g != null).ToList();
             var merged = new ModelGroup
             {
@@ -327,9 +328,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
         public static string Split(List<ModelGroup> groups, List<SegmentGroup> segments, string id, IList<int> islands)
         {
             var s = segments.FirstOrDefault(x => x.Id == id);
-            if (s == null) return "there is no group '" + id + "'";
+            if (s == null) return L10n.T("there is no group '{0}'", id);
             var take = islands.Distinct().Where(s.Islands.Contains).ToList();
-            if (take.Count == 0 || take.Count == s.Islands.Count) return "split needs some of the group's islands, and not all of them";
+            if (take.Count == 0 || take.Count == s.Islands.Count) return L10n.T("split needs some of the group's islands, and not all of them");
             var g = groups.FirstOrDefault(x => x.Id == id);
             if (g != null && g.User) g.Islands.RemoveAll(take.Contains);
             groups.Add(new ModelGroup { Id = NewId(groups), Name = s.Name + " (part)", Role = s.Role, Islands = take, User = true });

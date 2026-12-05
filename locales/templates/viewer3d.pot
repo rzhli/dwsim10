@@ -375,7 +375,7 @@ msgstr ""
 msgid "Length"
 msgstr ""
 
-#: scripts/cloud_bridge.gd
+#: scripts/cloud_bridge.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Orientation"
 msgstr ""
 
@@ -839,7 +839,7 @@ msgstr ""
 msgid "Separator vessel"
 msgstr ""
 
-#: scripts/cloud_tools.gd
+#: scripts/cloud_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Tank"
 msgstr ""
 
@@ -1853,6 +1853,18 @@ msgstr ""
 msgid "and %d more selected"
 msgstr ""
 
+#: scripts/main.gd extensions/DWSIM.Extensions.SolidCraft/PlantModel.cs
+msgid "Other compounds"
+msgstr ""
+
+#: scripts/main.gd
+msgid "Composition: %s (mol %%)"
+msgstr ""
+
+#: scripts/main.gd
+msgid "%s (estimated)"
+msgstr ""
+
 #: scripts/main.gd
 msgid "The DWSIM Assistant opened in the DWSIM window with your question."
 msgstr ""
@@ -2245,7 +2257,7 @@ msgstr ""
 msgid "Plant model review"
 msgstr ""
 
-#: scripts/model_review.gd
+#: scripts/model_review.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Horizontal"
 msgstr ""
 
@@ -2283,6 +2295,46 @@ msgstr ""
 
 #: scripts/model_review.gd
 msgid "hidden"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "column"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "vessel"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "heat exchanger"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "air cooler"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "pump"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "compressor"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "furnace"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "tank"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "reactor"
+msgstr ""
+
+#: scripts/model_review.gd
+msgid "other equipment"
 msgstr ""
 
 #: scripts/plant_model.gd
@@ -3208,8 +3260,696 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pump"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Compressor"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Expander (Turbine)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Valve"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Orifice Plate"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Heater"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Cooler"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Heat Exchanger"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Gas-Liquid Separator"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Filter"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Compound Separator"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Stream Mixer"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Stream Splitter"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Distillation Column"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Absorption Column"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Refluxed Absorber"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Reboiled Absorber"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Shortcut Column"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Conversion Reactor"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Equilibrium Reactor"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Gibbs Reactor"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "CSTR"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "PFR"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pipe Segment"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Adjust"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Specification"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Recycle"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Energy Recycle"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "PID Controller"
+msgstr ""
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
 msgid "Earthworks"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Control Room"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Administration Building"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Maintenance Workshop"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Warehouse"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Electrical Substation"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Canteen"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Guardhouse"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Office Building"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Factory Hall"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Plant Office"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Storage Shed"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Road"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Footpath"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Asphalt"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Concrete Paving"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Gravel"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Parking Lot"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Chain-link Fence"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Concrete Wall"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Gate"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Road Barrier"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tank Bund"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tree"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Row of Trees"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Hedge"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Woods"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Lawn"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Rock"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Pine"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Palm Tree"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Bush"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Flowers"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Autumn Tree"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Small Tree"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Stone"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tall Rock"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Eucalyptus"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Car"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Delivery Van"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Flatbed Truck"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fire Truck"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Front Loader"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Service Pickup"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Forklift"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Tanker Truck"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fire Hydrant"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Fire Extinguisher"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Safety Shower"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Assembly Point"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Windsock"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Traffic Cone"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Lamp Post"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Flagpole"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "LPG Tank"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Electrical Cabinet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Drum"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Crate"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Shipping Container"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Dumpster"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Parasol Table"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Water Tower"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Solar Array"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Wind Turbine"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Power Line"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Drawn as"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Cyclone stages"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Cells"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Pressure vessels"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Stacks"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Stages"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Volume (m3)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Volume of each (m3)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Bed diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Volume of each reactor (m3)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Regenerator diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Drum diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Furnace diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Riser diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Water depth (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Length (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Duty (kW)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Power (kW)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Area (m2)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Heating area of each effect (m2)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Rotor diameter (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+msgid "Panel area (m2)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Height T/T (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs
+msgid "Route"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Size"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs
+msgid "Material"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Total length (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Outside diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs
+msgid "Height change (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Size in the 3D model (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Length (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Bends"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Pressure drop (bar)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Check"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Service"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tubes"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Own 3D model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Number of units"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Heads"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Hemispherical"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vertical"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Operating temperature (C)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Operating pressure (bar)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Phase"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Temperature (C)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Pressure (bar)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Mass flow (kg/h)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Volumetric flow (m3/h)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor fraction"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Velocity (m/s)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Phases"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Gas holdup"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Gas velocity (m/s)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Liquid holdup"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Liquid velocity (m/s)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Solid holdup"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Solid velocity (m/s)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Insulation (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tube length (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tube diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Length T/T (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Plan area (m2)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Height (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Shell diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Tube length (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Liquid"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Two-phase"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Measures"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Kind"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Moves"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Local indicator"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Transmitter"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Liquid level (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Liquid level (%)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Opening (%)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Speed (rpm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Energy flow (kW)"
 msgstr ""
 
 #: scripts/main.gd

@@ -21,6 +21,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -111,7 +112,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         public static CloudOctree Open(string folder)
         {
             var index = JsonConvert.DeserializeObject<CloudIndex>(File.ReadAllText(IndexPath(folder)));
-            if (index == null || index.Version != Version) throw new InvalidDataException("The cache of the point cloud was made by another version of DWSIM.");
+            if (index == null || index.Version != Version) throw new InvalidDataException(L10n.T("The cache of the point cloud was made by another version of DWSIM."));
             var bytes = File.ReadAllBytes(HierarchyPath(folder));
             var nodes = new CloudNode[bytes.Length / NodeBytes];
             for (var i = 0; i < nodes.Length; i++)
@@ -171,7 +172,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             {
                 _points.Position = n.Offset;
                 if (PointCloudReader.Fill(_points, raw, raw.Length) < raw.Length || PointCloudReader.Fill(_points, rgba, 4 * n.Count) < 4 * n.Count)
-                    throw new InvalidDataException("The cache of the point cloud is cut short.");
+                    throw new InvalidDataException(L10n.T("The cache of the point cloud is cut short."));
             }
             Buffer.BlockCopy(raw, 0, xyz, 0, raw.Length);
             return n.Count;
@@ -298,7 +299,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             var keptCounts = new List<int>();
             var keeping = true;
             long seen = 0;
-            Progress?.Invoke("Reading the cloud", 0);
+            Progress?.Invoke(L10n.T("Reading the cloud"), 0);
             var info = source.Read((block, n) =>
             {
                 Cancel.ThrowIfCancellationRequested();
@@ -310,7 +311,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 kept.Add(copy);
                 keptCounts.Add(n);
             });
-            if (info.Count == 0) throw new InvalidDataException("The point cloud does not have any point.");
+            if (info.Count == 0) throw new InvalidDataException(L10n.T("The point cloud does not have any point."));
             _total = info.Count;
 
             var index = new CloudIndex
@@ -370,7 +371,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             CloudOctree.WriteHierarchy(folder, _nodes);
             // the index goes last: a folder that has it is a finished cache
             File.WriteAllText(CloudOctree.IndexPath(folder), JsonConvert.SerializeObject(index));
-            Progress?.Invoke("Done", 1);
+            Progress?.Invoke(L10n.T("Done"), 1);
             return index;
         }
 
@@ -486,7 +487,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 for (var i = 0; i < n; i++)
                     counts[(Cell(xyz[3 * i + 2], lz, inv, Grid) * Grid + Cell(xyz[3 * i + 1], ly, inv, Grid)) * Grid + Cell(xyz[3 * i], lx, inv, Grid)]++;
                 counted += n;
-                if (level == 0) Progress?.Invoke("Counting the points", 0.1 + 0.2 * counted / Math.Max(1, total));
+                if (level == 0) Progress?.Invoke(L10n.T("Counting the points"), 0.1 + 0.2 * counted / Math.Max(1, total));
             });
             for (var d = GridDepth - 1; d >= 0; d--)
             {
@@ -568,7 +569,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                     if (filled[c] == room) flush(c);
                 }
                 written += n;
-                if (level == 0) Progress?.Invoke("Sorting the points", 0.3 + 0.3 * written / Math.Max(1, total));
+                if (level == 0) Progress?.Invoke(L10n.T("Sorting the points"), 0.3 + 0.3 * written / Math.Max(1, total));
             });
             for (var c = 0; c < chunks.Count; c++) { flush(c); buffers[c] = null; }
             buffers = null;
@@ -641,7 +642,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             {
                 var leaf = Write(set, idx, start, count, cx, cy, cz, level, children, count);
                 _indexed += count;
-                Progress?.Invoke("Indexing the points", 0.6 + 0.4 * _indexed / Math.Max(1, _total));
+                Progress?.Invoke(L10n.T("Indexing the points"), 0.6 + 0.4 * _indexed / Math.Max(1, _total));
                 return leaf;
             }
             var xyz = set.Xyz;

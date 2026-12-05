@@ -851,7 +851,7 @@ public partial class FlowsheetView : UserControl
         // is invoked during LoadFromXML/LoadZippedXML on the background thread.
         WireSpreadsheet(fs);
 
-        var dlg = new LoadingDialog("Loading Simulation", $"Reading {Path.GetFileName(path)}...");
+        var dlg = new LoadingDialog(L10n.T("Loading Simulation"), L10n.T("Reading {0}...", Path.GetFileName(path)));
         dlg.Show(HostWindow);
 
         try
@@ -1008,7 +1008,7 @@ public partial class FlowsheetView : UserControl
         // the assistant asks what the user is working on, to fit its suggestions to it
         fs.OnGetUIContext = GetUIContext;
 
-        var dlg = new LoadingDialog("New Simulation", "Loading databases...");
+        var dlg = new LoadingDialog(L10n.T("New Simulation"), L10n.T("Loading databases..."));
         dlg.Show(HostWindow);
 
         try
@@ -1199,7 +1199,7 @@ public partial class FlowsheetView : UserControl
         AppendLog(customOrder ? L10n.T("Solve started (custom calculation order).") : L10n.T("Solve started."));
         DWSIM.GlobalSettings.Settings.CalculatorStopRequested = false;
 
-        var dlg = new LoadingDialog("Solving Flowsheet", "Running calculation order. This may take a while for large flowsheets.");
+        var dlg = new LoadingDialog(L10n.T("Solving Flowsheet"), L10n.T("Running calculation order. This may take a while for large flowsheets."));
         dlg.Show(HostWindow);
 
         try
@@ -3420,9 +3420,10 @@ public partial class FlowsheetView : UserControl
                     Tag = name
                 };
 
-                // Hover tooltip: the object description, as in the classic UI.
+                // Hover tooltip: the object description, as in the classic UI. A plug-in describes
+                // itself in English, and its catalogs translate the description here.
                 if (!string.IsNullOrWhiteSpace(tip))
-                    global::Avalonia.Controls.ToolTip.SetTip(cell, tip);
+                    global::Avalonia.Controls.ToolTip.SetTip(cell, L10n.T(tip));
 
                 // Icon
                 Control iconCtrl;
@@ -3461,10 +3462,11 @@ public partial class FlowsheetView : UserControl
                 }
                 cell.Children.Add(WithLevelBadge(iconCtrl, pit.level));
 
-                // Label
+                // Label: the name stays the key of the object (AddPaletteObject); the label shows
+                // its translation
                 cell.Children.Add(new TextBlock
                 {
-                    Text = name,
+                    Text = L10n.T(name),
                     FontSize = DWSIM.UI.Shared.Avalonia.UiScale.Font(10),
                     TextAlignment = TextAlignment.Center,
                     TextWrapping = TextWrapping.Wrap,

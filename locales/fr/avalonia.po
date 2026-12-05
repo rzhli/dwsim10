@@ -793,7 +793,10 @@ msgid ""
 "DISCLAIMER\n"
 "\n"
 "The data and information within DWSIM has been obtained from a wide variety of literature sources."
-msgstr "AVERTISSEMENT\n\nLes données et informations contenues dans DWSIM proviennent d'une grande variété de sources bibliographiques."
+msgstr ""
+"AVERTISSEMENT\n"
+"\n"
+"Les données et informations contenues dans DWSIM proviennent d'une grande variété de sources bibliographiques."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "While reasonable care has been exercised in the collection of data and testing of this software, the author and contributors of the DWSIM Project"
@@ -830,7 +833,12 @@ msgid ""
 "COMPOUND DATABASE\n"
 "\n"
 "DWSIM uses the Standard Compound Database "
-msgstr "consécutif ou accessoire résultant de l'utilisation des données ou des calculs.\n\nBASE DE DONNÉES DE CONSTITUANTS\n\nDWSIM utilise la base de données standard de constituants "
+msgstr ""
+"consécutif ou accessoire résultant de l'utilisation des données ou des calculs.\n"
+"\n"
+"BASE DE DONNÉES DE CONSTITUANTS\n"
+"\n"
+"DWSIM utilise la base de données standard de constituants "
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "from ChemSep LITE (http://www.chemsep.org), distributed under the Perl Artistic License v2 (https://opensource.org/licenses/Artistic-2.0)."
@@ -843,7 +851,12 @@ msgid ""
 "COOLPROP COMPOUND DATABASE\n"
 "\n"
 "For CoolProp compound database licensing terms, please visit http://www.coolprop.org"
-msgstr "\n\nBASE DE DONNÉES DE CONSTITUANTS COOLPROP\n\nPour les conditions de licence de la base de données de constituants CoolProp, consultez http://www.coolprop.org"
+msgstr ""
+"\n"
+"\n"
+"BASE DE DONNÉES DE CONSTITUANTS COOLPROP\n"
+"\n"
+"Pour les conditions de licence de la base de données de constituants CoolProp, consultez http://www.coolprop.org"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -852,14 +865,22 @@ msgid ""
 "ChEDL THERMO COMPOUND DATABASE\n"
 "\n"
 "For ChEDL Thermo compound database licensing terms, please visit https://github.com/CalebBell/thermo"
-msgstr "\n\nBASE DE DONNÉES DE CONSTITUANTS ChEDL THERMO\n\nPour les conditions de licence de la base de données de constituants ChEDL Thermo, consultez https://github.com/CalebBell/thermo"
+msgstr ""
+"\n"
+"\n"
+"BASE DE DONNÉES DE CONSTITUANTS ChEDL THERMO\n"
+"\n"
+"Pour les conditions de licence de la base de données de constituants ChEDL Thermo, consultez https://github.com/CalebBell/thermo"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
 "Splash Screen design by Wendel Marcus.\n"
 "\n"
 "Flowsheet Object icon design by Gustavo León."
-msgstr "Écran d'accueil conçu par Wendel Marcus.\n\nIcônes des objets du schéma de procédé conçues par Gustavo León."
+msgstr ""
+"Écran d'accueil conçu par Wendel Marcus.\n"
+"\n"
+"Icônes des objets du schéma de procédé conçues par Gustavo León."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Create New"
@@ -870,7 +891,10 @@ msgid ""
 "Welcome to DWSIM Simulator!\n"
 "\n"
 "After this tutorial is complete, you can click on the first button on the top bar to create a new simulation, erasing the contents of the current flowsheet."
-msgstr "Bienvenue dans le simulateur DWSIM !\n\nUne fois ce tutoriel terminé, vous pouvez cliquer sur le premier bouton de la barre supérieure pour créer une nouvelle simulation, ce qui efface le contenu du schéma de procédé actuel."
+msgstr ""
+"Bienvenue dans le simulateur DWSIM !\n"
+"\n"
+"Une fois ce tutoriel terminé, vous pouvez cliquer sur le premier bouton de la barre supérieure pour créer une nouvelle simulation, ce qui efface le contenu du schéma de procédé actuel."
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid "Load Data"
@@ -963,7 +987,16 @@ msgid ""
 "- Perturb one or more input parameters(change them a little bit)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Cette erreur se produit généralement en raison de paramètres d'entrée non valides ou de courants d'entrée mal calculés. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n\n- Vérifiez les paramètres d'entrée\n\n- Vérifiez les courants d'entrée\n\n- Perturbez un ou plusieurs paramètres d'entrée (modifiez-les légèrement)\n\n- Essayez un autre paquet de propriétés"
+msgstr ""
+"Cette erreur se produit généralement en raison de paramètres d'entrée non valides ou de courants d'entrée mal calculés. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n"
+"\n"
+"- Vérifiez les paramètres d'entrée\n"
+"\n"
+"- Vérifiez les courants d'entrée\n"
+"\n"
+"- Perturbez un ou plusieurs paramètres d'entrée (modifiez-les légèrement)\n"
+"\n"
+"- Essayez un autre paquet de propriétés"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -978,7 +1011,18 @@ msgid ""
 "- Try relaxing the flash convergence parameters at the Property Package settings panel(Basis -&gt; Configure Property Package)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Une erreur de flash se produit lors du calcul de l'équilibre de phases et signifie qu'un problème est survenu lors du bilan de matière et/ou d'énergie. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n\n- Vérifiez les paramètres d'entrée\n\n- Vérifiez les courants d'entrée\n\n- Perturbez un ou plusieurs paramètres d'entrée (modifiez-les légèrement)\n\n- Essayez d'assouplir les paramètres de convergence du flash dans le panneau de configuration du paquet de propriétés (Base -&gt; Configurer le paquet de propriétés)\n\n- Essayez un autre paquet de propriétés"
+msgstr ""
+"Une erreur de flash se produit lors du calcul de l'équilibre de phases et signifie qu'un problème est survenu lors du bilan de matière et/ou d'énergie. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n"
+"\n"
+"- Vérifiez les paramètres d'entrée\n"
+"\n"
+"- Vérifiez les courants d'entrée\n"
+"\n"
+"- Perturbez un ou plusieurs paramètres d'entrée (modifiez-les légèrement)\n"
+"\n"
+"- Essayez d'assouplir les paramètres de convergence du flash dans le panneau de configuration du paquet de propriétés (Base -&gt; Configurer le paquet de propriétés)\n"
+"\n"
+"- Essayez un autre paquet de propriétés"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -991,7 +1035,16 @@ msgid ""
 "- Perturb one or more input parameters(change them a little bit)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Cette erreur se produit généralement en raison de paramètres d'entrée non valides ou de courants d'entrée mal calculés. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n\n- Vérifiez les paramètres d'entrée pour voir si une solution réalisable est possible\n\n- Vérifiez les courants d'entrée\n\n- Perturbez un ou plusieurs paramètres d'entrée (modifiez-les légèrement)\n\n- Essayez un autre paquet de propriétés"
+msgstr ""
+"Cette erreur se produit généralement en raison de paramètres d'entrée non valides ou de courants d'entrée mal calculés. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n"
+"\n"
+"- Vérifiez les paramètres d'entrée pour voir si une solution réalisable est possible\n"
+"\n"
+"- Vérifiez les courants d'entrée\n"
+"\n"
+"- Perturbez un ou plusieurs paramètres d'entrée (modifiez-les légèrement)\n"
+"\n"
+"- Essayez un autre paquet de propriétés"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -1000,7 +1053,12 @@ msgid ""
 "- Try relaxing the flash convergence parameters at the Property Package settings panel (Basis -&gt; Configure Property Package)\n"
 "\n"
 "- Try a different Property Package"
-msgstr "Une erreur de flash se produit lors du calcul de l'équilibre de phases. Si le calcul de flash n'a pas convergé, il est très probable que le paquet de propriétés actuel ne convienne pas à votre simulation. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n\n- Essayez d'assouplir les paramètres de convergence du flash dans le panneau de configuration du paquet de propriétés (Base -&gt; Configurer le paquet de propriétés)\n\n- Essayez un autre paquet de propriétés"
+msgstr ""
+"Une erreur de flash se produit lors du calcul de l'équilibre de phases. Si le calcul de flash n'a pas convergé, il est très probable que le paquet de propriétés actuel ne convienne pas à votre simulation. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n"
+"\n"
+"- Essayez d'assouplir les paramètres de convergence du flash dans le panneau de configuration du paquet de propriétés (Base -&gt; Configurer le paquet de propriétés)\n"
+"\n"
+"- Essayez un autre paquet de propriétés"
 
 #: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs
 msgid ""
@@ -1009,7 +1067,12 @@ msgid ""
 "- Check input parameters to see if a feasible solution is possible\n"
 "\n"
 "- Check inlet stream(s)"
-msgstr "Cette erreur se produit généralement en raison de paramètres d'entrée non valides. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n\n- Vérifiez les paramètres d'entrée pour voir si une solution réalisable est possible\n\n- Vérifiez les courants d'entrée"
+msgstr ""
+"Cette erreur se produit généralement en raison de paramètres d'entrée non valides. Essayez les procédures suivantes avant de résoudre à nouveau le schéma de procédé:\n"
+"\n"
+"- Vérifiez les paramètres d'entrée pour voir si une solution réalisable est possible\n"
+"\n"
+"- Vérifiez les courants d'entrée"
 
 #: engine/DWSIM.Localization/L10n.cs
 msgid "machine translation"
@@ -3554,7 +3617,12 @@ msgid ""
 "Download the pre-built database (about 94 MB compressed, about 800 MB installed) now?\n"
 "\n"
 "Destination: {0}"
-msgstr "La base de données locale d'équilibre de phases n'est pas installée.\n\nTélécharger maintenant la base de données précompilée (environ 94 MB compressée, environ 800 MB installée) ?\n\nDestination: {0}"
+msgstr ""
+"La base de données locale d'équilibre de phases n'est pas installée.\n"
+"\n"
+"Télécharger maintenant la base de données précompilée (environ 94 MB compressée, environ 800 MB installée) ?\n"
+"\n"
+"Destination: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs
 #, csharp-format
@@ -5771,8 +5839,25 @@ msgid "Error loading simulation: {0}"
 msgstr "Erreur lors du chargement de la simulation: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading Simulation"
+msgstr "Chargement de la simulation"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "Reading {0}..."
+msgstr "Lecture de {0}..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Script execution complete."
 msgstr "Exécution du script terminée."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New Simulation"
+msgstr "Nouvelle simulation"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading databases..."
+msgstr "Chargement des bases de données..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "New simulation created."
@@ -5812,6 +5897,14 @@ msgstr "Calcul démarré (ordre de calcul personnalisé)."
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve started."
 msgstr "Calcul démarré."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Solving Flowsheet"
+msgstr "Résolution du schéma de procédé"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Running calculation order. This may take a while for large flowsheets."
+msgstr "Exécution de l'ordre de calcul. Cela peut prendre du temps pour les grands schémas de procédé."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve complete."
@@ -6361,7 +6454,9 @@ msgstr "Exporter le schéma de procédé"
 msgid ""
 "Are you sure you want to close this simulation?\n"
 "Unsaved changes will be lost."
-msgstr "Voulez-vous vraiment fermer cette simulation ?\nLes modifications non enregistrées seront perdues."
+msgstr ""
+"Voulez-vous vraiment fermer cette simulation ?\n"
+"Les modifications non enregistrées seront perdues."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Close Simulation"
@@ -6783,8 +6878,8 @@ msgid "Quick Create New Black Oil"
 msgstr "Création rapide d'un Black Oil"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New (with Wizard)"
-msgstr "Créer (avec l'assistant)"
+msgid "Create New Compound with Wizard"
+msgstr "Créer un nouveau constituant avec l'assistant"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Manage User Databases..."
@@ -6940,7 +7035,10 @@ msgid ""
 "{0}\n"
 "\n"
 "Close DWSIM now? If you choose No, the update is installed when you close DWSIM."
-msgstr "{0}\n\nFermer DWSIM maintenant? Si vous choisissez Non, la mise à jour sera installée à la fermeture de DWSIM."
+msgstr ""
+"{0}\n"
+"\n"
+"Fermer DWSIM maintenant? Si vous choisissez Non, la mise à jour sera installée à la fermeture de DWSIM."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
@@ -6958,7 +7056,10 @@ msgid ""
 "The update couldn't be downloaded: {0}\n"
 "\n"
 "You can download it from the release page."
-msgstr "Impossible de télécharger la mise à jour: {0}\n\nVous pouvez la télécharger depuis la page de la version."
+msgstr ""
+"Impossible de télécharger la mise à jour: {0}\n"
+"\n"
+"Vous pouvez la télécharger depuis la page de la version."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
@@ -8508,14 +8609,19 @@ msgstr "Modifier '{0}' ({1})"
 msgid ""
 "Select the compounds which will be forcedly put into the solid phase.\n"
 "This setting works only with the Nested Loops SVLE (Eutetic) Flash Algorithm."
-msgstr "Sélectionnez les constituants qui seront forcés dans la phase solide.\nCe paramètre ne fonctionne qu'avec l'algorithme de flash Nested Loops SVLE (Eutetic)."
+msgstr ""
+"Sélectionnez les constituants qui seront forcés dans la phase solide.\n"
+"Ce paramètre ne fonctionne qu'avec l'algorithme de flash Nested Loops SVLE (Eutetic)."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 msgid ""
 "Write a Python script to override a calculated phase property. Select the Phase/Property pair and write the script, which must set a variable named 'propval' with the override value.\n"
 "\n"
 "Available variables: 'flowsheet' (the flowsheet), 'this' (the property package), 'matstr' (the associated material stream), 'phase' (the current phase), 'currval' (the current value), 'T' (K) and 'P' (Pa) of the material stream."
-msgstr "Écrivez un script Python pour remplacer une propriété de phase calculée. Sélectionnez la paire Phase/Propriété et écrivez le script, qui doit définir une variable nommée 'propval' avec la valeur de remplacement.\n\nVariables disponibles: 'flowsheet' (le schéma de procédé), 'this' (le paquet de propriétés), 'matstr' (le courant de matière associé), 'phase' (la phase courante), 'currval' (la valeur courante), 'T' (K) et 'P' (Pa) du courant de matière."
+msgstr ""
+"Écrivez un script Python pour remplacer une propriété de phase calculée. Sélectionnez la paire Phase/Propriété et écrivez le script, qui doit définir une variable nommée 'propval' avec la valeur de remplacement.\n"
+"\n"
+"Variables disponibles: 'flowsheet' (le schéma de procédé), 'this' (le paquet de propriétés), 'matstr' (le courant de matière associé), 'phase' (la phase courante), 'currval' (la valeur courante), 'T' (K) et 'P' (Pa) du courant de matière."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 #, csharp-format
@@ -9040,7 +9146,11 @@ msgid ""
 "Category: {1}\r\n"
 "\r\n"
 "{2}"
-msgstr "{0}\nCatégorie: {1}\n\n{2}"
+msgstr ""
+"{0}\n"
+"Catégorie: {1}\n"
+"\n"
+"{2}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionFinderPanel.cs
 msgid "Add Checked to Default Set"
@@ -15349,3 +15459,6 @@ msgstr "Convertir depuis [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Copier en [{0}]"
+
+#~ msgid "Create New (with Wizard)"
+#~ msgstr "Créer (avec l'assistant)"

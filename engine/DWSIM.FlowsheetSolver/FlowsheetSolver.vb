@@ -1849,7 +1849,7 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
                     fs.ErrorMessages.Add(baseexception)
                     Dim message = baseexception.Message
                     If baseexception.Source <> "" Then
-                        message = String.Format("Error in '{0}': {1}", baseexception.Source, baseexception.Message)
+                        message = L10n.T("Error in '{0}': {1}", baseexception.Source, baseexception.Message)
                     End If
                     Try
                         Dim st As New StackTrace(baseexception, True)

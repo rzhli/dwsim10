@@ -21,6 +21,7 @@ using System.Linq;
 using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using DWSIM.Interfaces;
 using DWSIM.UnitOperations.UnitOperations;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -145,8 +146,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             c.Rows.Add(new FieldQuantity { Name = Orientation, SimulationText = sim == null ? null : sim.Horizontal ? "horizontal" : "vertical", FieldText = field.Horizontal ? "horizontal" : "vertical", Writable = obj is Vessel });
             // the simulation does not keep an elevation for a piece of equipment: the field one is there to be read
             c.Rows.Add(new FieldQuantity { Name = Elevation, Unit = "m", Field = Math.Round(field.Bottom, 3) });
-            if (obj is Tank) c.Note = "A tank keeps its volume, which is written from the diameter and the length.";
-            else if (!keeps) c.Note = "The simulation does not keep a shell for this object, so the table is only to be read.";
+            if (obj is Tank) c.Note = L10n.T("A tank keeps its volume, which is written from the diameter and the length.");
+            else if (!keeps) c.Note = L10n.T("The simulation does not keep a shell for this object, so the table is only to be read.");
             return c;
         }
 

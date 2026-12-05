@@ -98,7 +98,7 @@ namespace DWSIM.Extensions.SolidCraft
             ShowOptions(o);
             UpdateProgramStatus();
             UpdatePreview();
-            ActiveControl = btnRun;
+            ActiveControl = btnRun.Enabled ? btnRun : (Control)lnkProgramDownload;
             this.ChangeDefaultFont();
         }
 
@@ -154,7 +154,14 @@ namespace DWSIM.Extensions.SolidCraft
             if (!Request.HasProgram) return;
             lblProgramStatus.Text = Request.ProgramStatus(tbProgramFolder.Text, out var level);
             lblProgramStatus.ForeColor = level == 0 ? Color.DarkGreen : level == 1 ? Color.DarkOrange : Color.Firebrick;
+            // missing or too old: the link to the download page (DWSIM cannot ship the program), and the tool
+            // cannot run until the program is found
+            lnkProgramDownload.Text = Request.DownloadText;
+            lnkProgramDownload.Visible = level > 0;
+            btnRun.Enabled = level < 2;
         }
+
+        private void lnkProgramDownload_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) => CadTools.OpenDownloadPage();
 
         /// <summary>The preview needs the design the 3D model saved last, in the output folder.</summary>
         void UpdatePreview() => btnPreview.Enabled = chkRender.Checked && Request.CanPreview(tbOutput.Text);

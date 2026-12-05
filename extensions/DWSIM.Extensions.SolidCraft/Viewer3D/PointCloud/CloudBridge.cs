@@ -24,6 +24,7 @@ using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using DWSIM.UnitOperations.UnitOperations;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -82,7 +83,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 
         public string Text()
         {
-            return Nominal + "\" " + Schedule + (Insulation > 0 ? " with " + Insulation.ToString("0", CultureInfo.InvariantCulture) + " mm of insulation" : "");
+            return Insulation > 0
+                ? L10n.T("{0}\" {1} with {2} mm of insulation", Nominal, Schedule, Insulation.ToString("0", CultureInfo.InvariantCulture))
+                : Nominal + "\" " + Schedule;
         }
     }
 
@@ -529,13 +532,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             }
 
             foreach (var s in profile.Sizes.Where(s => !s.InTable).Select(s => s.Nominal).Distinct())
-                profile.Notes.Add("The pipe table does not have the size " + s + "\", so the wall is taken as 3 % of the diameter.");
+                profile.Notes.Add(L10n.T("The pipe table does not have the size {0}\", so the wall is taken as 3 % of the diameter.", s));
             foreach (var s in profile.Sizes.Where(s => s.Insulation > 0 && !o.Insulation.HasValue).Take(1))
-                profile.Notes.Add("The scan measured " + s.Measured.ToString("0", inv) + " mm, which is read as " + s.Text() + "; give the insulation thickness if it is another.");
+                profile.Notes.Add(L10n.T("The scan measured {0} mm, which is read as {1}; give the insulation thickness if it is another.", s.Measured.ToString("0", inv), s.Text()));
             if (line.Fittings > 0)
-                profile.Notes.Add(line.Fittings + (line.Fittings == 1 ? " fitting on the line is" : " fittings on the line are") + " not in the profile, because the scan does not tell a valve from a flange or a support.");
+                profile.Notes.Add(L10n.N("{0} fitting on the line is not in the profile, because the scan does not tell a valve from a flange or a support.",
+                    "{0} fittings on the line are not in the profile, because the scan does not tell a valve from a flange or a support.", line.Fittings, line.Fittings));
             if (line.Gaps > 0)
-                profile.Notes.Add(line.Gaps.ToString("0.0", inv) + " m of the line were not seen by the scan and are taken as straight pipe.");
+                profile.Notes.Add(L10n.T("{0} m of the line were not seen by the scan and are taken as straight pipe.", line.Gaps.ToString("0.0", inv)));
             return profile;
         }
 
@@ -626,14 +630,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// </summary>
         public static Pipe Apply(IFlowsheet fs, LineProfile profile, string target, string tag = null)
         {
-            if (profile == null || !profile.Route.Any(r => r.IsStraight)) throw new ArgumentException("The line does not have a leg to make a profile from.");
+            if (profile == null || !profile.Route.Any(r => r.IsStraight)) throw new ArgumentException(L10n.T("The line does not have a leg to make a profile from."));
             ISimulationObject obj;
-            if (target == null || !fs.SimulationObjects.TryGetValue(target, out obj)) throw new ArgumentException("There is no object '" + target + "' in the flowsheet.");
+            if (target == null || !fs.SimulationObjects.TryGetValue(target, out obj)) throw new ArgumentException(L10n.T("There is no object '{0}' in the flowsheet.", target));
             var pipe = obj as Pipe;
             if (pipe == null)
             {
                 var stream = obj.GraphicObject;
-                if (stream == null || stream.ObjectType != ObjectType.MaterialStream) throw new ArgumentException("A profile goes to a Pipe Segment or to a material stream.");
+                if (stream == null || stream.ObjectType != ObjectType.MaterialStream) throw new ArgumentException(L10n.T("A profile goes to a Pipe Segment or to a material stream."));
                 var to = After(stream);
                 var port = -1;
                 if (to != null)
@@ -645,7 +649,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
                 while (fs.GetFlowsheetSimulationObject(name) != null) name += "'";
                 if (to != null) fs.DisconnectObjects(stream, to);
                 pipe = fs.AddObject(ObjectType.Pipe, (int)Math.Round(x), (int)Math.Round(y), name) as Pipe;
-                if (pipe == null) throw new InvalidOperationException("DWSIM did not add the Pipe Segment.");
+                if (pipe == null) throw new InvalidOperationException(L10n.T("DWSIM did not add the Pipe Segment."));
                 fs.ConnectObjects(stream, pipe.GraphicObject, 0, 0);
                 if (to != null)
                 {

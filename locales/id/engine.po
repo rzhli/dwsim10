@@ -7133,7 +7133,19 @@ msgid ""
 "\n"
 "- This implementation doesn't contain the association term!\n"
 "- The calculated Cp/Cv is actually Cp/(Cp-R)"
-msgstr "Model Perturbed Chain SAFT adalah persamaan keadaan mutakhir yang berorientasi rekayasa. Model ini dirancang untuk memodelkan campuran semua jenis zat: gas, pelarut, dan polimer.\n\nPerturbed-Chain SAFT cocok untuk perhitungan kesetimbangan fasa dan properti termofisika komponen murni dan campuran. Model ini telah diuji terhadap data eksperimen untuk banyak sistem dan memberikan hasil yang sangat baik. Dibandingkan dengan persamaan keadaan lain, Perturbed-Chain SAFT lebih presisi untuk korelasi data eksperimen dan lebih prediktif bila diterapkan pada campuran. Model ini sangat andal untuk ekstrapolasi di luar daerah tempat parameter dicocokkan.\n\n* Info Umum *\n\nImplementasi DWSIM didasarkan pada program FORTRAN yang dapat diunduh di http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n\n*** Penting ***\n\n- Implementasi ini tidak mengandung suku asosiasi!\n- Cp/Cv yang dihitung sebenarnya adalah Cp/(Cp-R)"
+msgstr ""
+"Model Perturbed Chain SAFT adalah persamaan keadaan mutakhir yang berorientasi rekayasa. Model ini dirancang untuk memodelkan campuran semua jenis zat: gas, pelarut, dan polimer.\n"
+"\n"
+"Perturbed-Chain SAFT cocok untuk perhitungan kesetimbangan fasa dan properti termofisika komponen murni dan campuran. Model ini telah diuji terhadap data eksperimen untuk banyak sistem dan memberikan hasil yang sangat baik. Dibandingkan dengan persamaan keadaan lain, Perturbed-Chain SAFT lebih presisi untuk korelasi data eksperimen dan lebih prediktif bila diterapkan pada campuran. Model ini sangat andal untuk ekstrapolasi di luar daerah tempat parameter dicocokkan.\n"
+"\n"
+"* Info Umum *\n"
+"\n"
+"Implementasi DWSIM didasarkan pada program FORTRAN yang dapat diunduh di http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n"
+"\n"
+"*** Penting ***\n"
+"\n"
+"- Implementasi ini tidak mengandung suku asosiasi!\n"
+"- Cp/Cv yang dihitung sebenarnya adalah Cp/(Cp-R)"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DescPRSV2PP"
@@ -7143,7 +7155,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "EOS PRSV2 dengan tiga parameter komponen murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Margules (kij dan kji).\n\nModifikasi suku atraksi pada persamaan keadaan Peng-Robinson yang dipublikasikan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disesuaikan dan dengan memodifikasi fitting polinomial faktor asentrik. Modifikasi berikutnya yang dipublikasikan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni tambahan pada modifikasi suku atraksi sebelumnya.\n\nPRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memberikan keunggulan dibandingkan model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum model ini masih belum cukup akurat untuk perhitungan kesetimbangan fasa."
+msgstr ""
+"EOS PRSV2 dengan tiga parameter komponen murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Margules (kij dan kji).\n"
+"\n"
+"Modifikasi suku atraksi pada persamaan keadaan Peng-Robinson yang dipublikasikan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disesuaikan dan dengan memodifikasi fitting polinomial faktor asentrik. Modifikasi berikutnya yang dipublikasikan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni tambahan pada modifikasi suku atraksi sebelumnya.\n"
+"\n"
+"PRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memberikan keunggulan dibandingkan model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum model ini masih belum cukup akurat untuk perhitungan kesetimbangan fasa."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DescPRSV2VLPP"
@@ -7153,7 +7170,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "EOS PRSV2 dengan tiga parameter komponen murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Van Laar (kij dan kji).\n\nModifikasi suku atraksi pada persamaan keadaan Peng-Robinson yang dipublikasikan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disesuaikan dan dengan memodifikasi fitting polinomial faktor asentrik. Modifikasi berikutnya yang dipublikasikan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni tambahan pada modifikasi suku atraksi sebelumnya.\n\nPRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memberikan keunggulan dibandingkan model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum model ini masih belum cukup akurat untuk perhitungan kesetimbangan fasa."
+msgstr ""
+"EOS PRSV2 dengan tiga parameter komponen murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Van Laar (kij dan kji).\n"
+"\n"
+"Modifikasi suku atraksi pada persamaan keadaan Peng-Robinson yang dipublikasikan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disesuaikan dan dengan memodifikasi fitting polinomial faktor asentrik. Modifikasi berikutnya yang dipublikasikan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni tambahan pada modifikasi suku atraksi sebelumnya.\n"
+"\n"
+"PRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memberikan keunggulan dibandingkan model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum model ini masih belum cukup akurat untuk perhitungan kesetimbangan fasa."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/MasterTable"
@@ -7206,7 +7228,10 @@ msgid ""
 "FPROPS is a free open-source C-based library for high-accuracy evaluation of thermodynamic properties for a number of pure substances. It makes use of published data for the Helmholtz fundamental equation for those substances.\n"
 "\n"
 "FPROPS is Copyright (C) 2011 - Carnegie Mellon University"
-msgstr "FPROPS adalah pustaka sumber terbuka gratis berbasis C untuk evaluasi properti termodinamika dengan akurasi tinggi bagi sejumlah zat murni. Pustaka ini memanfaatkan data terpublikasi untuk persamaan fundamental Helmholtz bagi zat-zat tersebut.\n\nHak Cipta FPROPS (C) 2011 - Carnegie Mellon University"
+msgstr ""
+"FPROPS adalah pustaka sumber terbuka gratis berbasis C untuk evaluasi properti termodinamika dengan akurasi tinggi bagi sejumlah zat murni. Pustaka ini memanfaatkan data terpublikasi untuk persamaan fundamental Helmholtz bagi zat-zat tersebut.\n"
+"\n"
+"Hak Cipta FPROPS (C) 2011 - Carnegie Mellon University"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/FPP"
@@ -8379,7 +8404,10 @@ msgid ""
 "The Sour Water Property Package is based on the SWEQ model described in the USEPA Report EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', by Wilson, Grant M., available online at http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
 "\n"
 "In this model, chemical and physical equilibria of NH3, CO2, and H2S in sour water systems including the effects of release by caustic (NaOH) addition are considered. The original model is applicable for temperatures between 20°C (68°F) and 140°C (285°F), and pressures up to 50 psi. in DWSIM, use of the PR EOS to correct vapour phase non-idealities extends this range but, due to lack of experimental data, exact ranges cannot be specified."
-msgstr "Paket Properti Sour Water didasarkan pada model SWEQ yang dijelaskan dalam Laporan USEPA EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', oleh Wilson, Grant M., tersedia daring di http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n\nDalam model ini, kesetimbangan kimia dan fisika NH3, CO2, dan H2S dalam sistem sour water diperhitungkan, termasuk efek pelepasan akibat penambahan kaustik (NaOH). Model aslinya berlaku untuk suhu antara 20°C (68°F) dan 140°C (285°F), dan tekanan hingga 50 psi. Di DWSIM, penggunaan EOS PR untuk mengoreksi ketidakidealan fasa uap memperluas rentang ini, tetapi karena kurangnya data eksperimen, rentang yang tepat tidak dapat ditentukan."
+msgstr ""
+"Paket Properti Sour Water didasarkan pada model SWEQ yang dijelaskan dalam Laporan USEPA EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', oleh Wilson, Grant M., tersedia daring di http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
+"\n"
+"Dalam model ini, kesetimbangan kimia dan fisika NH3, CO2, dan H2S dalam sistem sour water diperhitungkan, termasuk efek pelepasan akibat penambahan kaustik (NaOH). Model aslinya berlaku untuk suhu antara 20°C (68°F) dan 140°C (285°F), dan tekanan hingga 50 psi. Di DWSIM, penggunaan EOS PR untuk mengoreksi ketidakidealan fasa uap memperluas rentang ini, tetapi karena kurangnya data eksperimen, rentang yang tepat tidak dapat ditentukan."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/SourWaterPP"
@@ -12600,7 +12628,10 @@ msgid ""
 "FPROPS is a free open-source C-based library for high-accuracy evaluation of thermodynamic properties for a number of pure substances. It makes use of published data for the Helmholtz fundamental equation for those substances.\n"
 "\n"
 "FPROPS is Copyright (C) 2011 - Carnegie Mellon University"
-msgstr "FPROPS adalah pustaka sumber terbuka berbasis C yang gratis untuk evaluasi properti termodinamika dengan akurasi tinggi bagi sejumlah zat murni. Pustaka ini menggunakan data terpublikasi untuk persamaan fundamental Helmholtz bagi zat-zat tersebut.\n\nFPROPS: Hak Cipta (C) 2011 - Carnegie Mellon University"
+msgstr ""
+"FPROPS adalah pustaka sumber terbuka berbasis C yang gratis untuk evaluasi properti termodinamika dengan akurasi tinggi bagi sejumlah zat murni. Pustaka ini menggunakan data terpublikasi untuk persamaan fundamental Helmholtz bagi zat-zat tersebut.\n"
+"\n"
+"FPROPS: Hak Cipta (C) 2011 - Carnegie Mellon University"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescGSLKPP"
@@ -12642,7 +12673,19 @@ msgid ""
 "\n"
 "- This implementation doesn't contain the association term!\n"
 "- The calculated Cp/Cv is actually Cp/(Cp-R)"
-msgstr "Model Perturbed Chain SAFT adalah persamaan keadaan mutakhir bergaya rekayasa. Model ini dirancang untuk memodelkan campuran semua jenis zat: gas, pelarut, dan polimer.\n\nPerturbed-Chain SAFT cocok untuk perhitungan kesetimbangan fasa dan properti termofisika komponen murni maupun campuran. Model ini telah diuji terhadap data eksperimen untuk banyak sistem dan memberikan hasil yang sangat baik. Dibandingkan persamaan keadaan lain, Perturbed-Chain SAFT lebih presisi untuk korelasi data eksperimen dan lebih prediktif bila diterapkan pada campuran. Model ini sangat andal untuk ekstrapolasi di luar daerah tempat parameter dicocokkan.\n\n* Informasi Umum *\n\nImplementasi DWSIM didasarkan pada program FORTRAN yang dapat diunduh di http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n\n*** Penting ***\n\n- Implementasi ini tidak memuat suku asosiasi!\n- Cp/Cv yang dihitung sebenarnya adalah Cp/(Cp-R)"
+msgstr ""
+"Model Perturbed Chain SAFT adalah persamaan keadaan mutakhir bergaya rekayasa. Model ini dirancang untuk memodelkan campuran semua jenis zat: gas, pelarut, dan polimer.\n"
+"\n"
+"Perturbed-Chain SAFT cocok untuk perhitungan kesetimbangan fasa dan properti termofisika komponen murni maupun campuran. Model ini telah diuji terhadap data eksperimen untuk banyak sistem dan memberikan hasil yang sangat baik. Dibandingkan persamaan keadaan lain, Perturbed-Chain SAFT lebih presisi untuk korelasi data eksperimen dan lebih prediktif bila diterapkan pada campuran. Model ini sangat andal untuk ekstrapolasi di luar daerah tempat parameter dicocokkan.\n"
+"\n"
+"* Informasi Umum *\n"
+"\n"
+"Implementasi DWSIM didasarkan pada program FORTRAN yang dapat diunduh di http://www.th.bci.tu-dortmund.de/de/forschung/pc-saft. \n"
+"\n"
+"*** Penting ***\n"
+"\n"
+"- Implementasi ini tidak memuat suku asosiasi!\n"
+"- Cp/Cv yang dihitung sebenarnya adalah Cp/(Cp-R)"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescPengRobinsonIWVTPP"
@@ -12672,7 +12715,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "Persamaan keadaan PRSV2 dengan tiga parameter senyawa murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Margules (kij dan kji).\n\nModifikasi suku tarik-menarik dalam persamaan keadaan Peng-Robinson yang diterbitkan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disetel dan dengan memodifikasi pencocokan polinomial faktor asentrik. Modifikasi berikutnya yang diterbitkan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni pada modifikasi suku tarik-menarik sebelumnya.\n\nPRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memang menawarkan keunggulan dibanding model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum akurasinya masih belum cukup untuk perhitungan kesetimbangan fasa."
+msgstr ""
+"Persamaan keadaan PRSV2 dengan tiga parameter senyawa murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Margules (kij dan kji).\n"
+"\n"
+"Modifikasi suku tarik-menarik dalam persamaan keadaan Peng-Robinson yang diterbitkan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disetel dan dengan memodifikasi pencocokan polinomial faktor asentrik. Modifikasi berikutnya yang diterbitkan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni pada modifikasi suku tarik-menarik sebelumnya.\n"
+"\n"
+"PRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memang menawarkan keunggulan dibanding model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum akurasinya masih belum cukup untuk perhitungan kesetimbangan fasa."
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescPRSV2VLPP"
@@ -12682,7 +12730,12 @@ msgid ""
 "A modification to the attraction term in the Peng-Robinson equation of state published by Stryjek and Vera in 1986 (PRSV) significantly improved the model's accuracy by introducing an adjustable pure component parameter and by modifying the polynomial fit of the acentric factor. A subsequent modification published in 1986 (PRSV2) further improved the model's accuracy by introducing two additional pure component parameters to the previous attraction term modification.\n"
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
-msgstr "Persamaan keadaan PRSV2 dengan tiga parameter senyawa murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Van Laar (kij dan kji).\n\nModifikasi suku tarik-menarik dalam persamaan keadaan Peng-Robinson yang diterbitkan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disetel dan dengan memodifikasi pencocokan polinomial faktor asentrik. Modifikasi berikutnya yang diterbitkan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni pada modifikasi suku tarik-menarik sebelumnya.\n\nPRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memang menawarkan keunggulan dibanding model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum akurasinya masih belum cukup untuk perhitungan kesetimbangan fasa."
+msgstr ""
+"Persamaan keadaan PRSV2 dengan tiga parameter senyawa murni (k1, k2, dan k3) dan dua parameter interaksi biner tipe Van Laar (kij dan kji).\n"
+"\n"
+"Modifikasi suku tarik-menarik dalam persamaan keadaan Peng-Robinson yang diterbitkan oleh Stryjek dan Vera pada tahun 1986 (PRSV) secara signifikan meningkatkan akurasi model dengan memperkenalkan parameter komponen murni yang dapat disetel dan dengan memodifikasi pencocokan polinomial faktor asentrik. Modifikasi berikutnya yang diterbitkan pada tahun 1986 (PRSV2) lebih meningkatkan akurasi model dengan menambahkan dua parameter komponen murni pada modifikasi suku tarik-menarik sebelumnya.\n"
+"\n"
+"PRSV2 sangat menguntungkan untuk perhitungan VLE. Meskipun PRSV1 memang menawarkan keunggulan dibanding model Peng-Robinson dalam menggambarkan perilaku termodinamika, secara umum akurasinya masih belum cukup untuk perhitungan kesetimbangan fasa."
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescPRWSPP"
@@ -12715,7 +12768,10 @@ msgid ""
 "The Sour Water Property Package is based on the SWEQ model described in the USEPA Report EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', by Wilson, Grant M., available online at http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
 "\n"
 "In this model, chemical and physical equilibria of NH3, CO2, and H2S in sour water systems including the effects of release by caustic (NaOH) addition are considered. The original model is applicable for temperatures between 20°C (68°F) and 140°C (285°F), and pressures up to 50 psi. in DWSIM, use of the PR EOS to correct vapour phase non-idealities extends this range but, due to lack of experimental data, exact ranges cannot be specified."
-msgstr "Paket properti Sour Water didasarkan pada model SWEQ yang dijelaskan dalam Laporan USEPA EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', oleh Wilson, Grant M., tersedia secara daring di http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n\nDalam model ini, kesetimbangan kimia dan fisika NH3, CO2, dan H2S dalam sistem sour water diperhitungkan, termasuk efek pelepasan akibat penambahan kaustik (NaOH). Model asli berlaku untuk suhu antara 20°C (68°F) dan 140°C (285°F), dan tekanan hingga 50 psi. Di DWSIM, penggunaan persamaan keadaan PR untuk mengoreksi ketidakidealan fasa uap memperluas rentang ini, tetapi karena kurangnya data eksperimen, rentang yang tepat tidak dapat ditentukan."
+msgstr ""
+"Paket properti Sour Water didasarkan pada model SWEQ yang dijelaskan dalam Laporan USEPA EPA-600/2-80-067: 'A new correlation of NH3, CO2, and H2S volatility data from aqueous sour water systems', oleh Wilson, Grant M., tersedia secara daring di http://nepis.epa.gov/Exe/ZyPDF.cgi?Dockey=9101B309.PDF  \n"
+"\n"
+"Dalam model ini, kesetimbangan kimia dan fisika NH3, CO2, dan H2S dalam sistem sour water diperhitungkan, termasuk efek pelepasan akibat penambahan kaustik (NaOH). Model asli berlaku untuk suhu antara 20°C (68°F) dan 140°C (285°F), dan tekanan hingga 50 psi. Di DWSIM, penggunaan persamaan keadaan PR untuk mengoreksi ketidakidealan fasa uap memperluas rentang ini, tetapi karena kurangnya data eksperimen, rentang yang tepat tidak dapat ditentukan."
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescSRKMP"
@@ -13636,6 +13692,11 @@ msgstr "Penyelesaian diagram alir dihentikan oleh pengguna."
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
 #, csharp-format
+msgid "Error in '{0}': {1}"
+msgstr "Kesalahan di '{0}': {1}"
+
+#: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
+#, csharp-format
 msgid "{0}: Iteration #{1}, NSSE: {2}"
 msgstr "{0}: Iterasi #{1}, NSSE: {2}"
 
@@ -13752,6 +13813,14 @@ msgstr "Volume"
 msgid "The Case Library could not be reached: {0}."
 msgstr "Pustaka Kasus tidak dapat dijangkau: {0}."
 
+#: engine/DWSIM.SharedClasses/Misc/CaseLibraryFlowsheets.vb
+msgid "[needs a newer DWSIM Patreon Edition]"
+msgstr "[memerlukan DWSIM Patreon Edition yang lebih baru]"
+
+#: engine/DWSIM.SharedClasses/Misc/CaseLibraryFlowsheets.vb
+msgid "[needs DWSIM Patreon Edition]"
+msgstr "[memerlukan DWSIM Patreon Edition]"
+
 #: engine/DWSIM.SharedClasses/Misc/ExpressionEvaluator.vb
 msgid "A logical value cannot be used as a number."
 msgstr "Nilai logika tidak dapat digunakan sebagai angka."
@@ -13777,9 +13846,35 @@ msgid "invalid double"
 msgstr "double tidak valid"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Category"
+msgstr "Kategori"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 #, csharp-format
 msgid "The case description couldn't be downloaded ({0})."
 msgstr "Deskripsi kasus tidak dapat diunduh ({0})."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "This case needs a newer DWSIM Patreon Edition ({0}) and doesn't open here."
+msgstr "Kasus ini memerlukan DWSIM Patreon Edition yang lebih baru ({0}) dan tidak dapat dibuka di sini."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "This case needs DWSIM Patreon Edition ({0}) and doesn't open here."
+msgstr "Kasus ini memerlukan DWSIM Patreon Edition ({0}) dan tidak dapat dibuka di sini."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Institution"
+msgstr "Institusi"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Built with DWSIM"
+msgstr "Dibuat dengan DWSIM"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Reference"
+msgstr "Referensi"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "The file doesn't exist."
@@ -13796,6 +13891,120 @@ msgstr "Berkas tidak berisi simulasi."
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "The file is protected with a password."
 msgstr "Berkas dilindungi dengan kata sandi."
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Physical separation"
+msgstr "Pemisahan fisik"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Chemical separation"
+msgstr "Pemisahan kimia"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Transformation"
+msgstr "Transformasi"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Transportation"
+msgstr "Transportasi"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Refrigeration cycle"
+msgstr "Siklus refrigerasi"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "3D model"
+msgstr "Model 3D"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "saved {0}"
+msgstr "disimpan {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Classic UI"
+msgstr "Antarmuka Klasik"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Cross-Platform UI"
+msgstr "Antarmuka Lintas Platform"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "About"
+msgstr "Tentang"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Patreon Edition components"
+msgstr "Komponen Patreon Edition"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Process"
+msgstr "Proses"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Key compounds"
+msgstr "Senyawa utama"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Reactants"
+msgstr "Reaktan"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Products"
+msgstr "Produk"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "+{0} more"
+msgstr "+{0} lainnya"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "Compounds ({0})"
+msgstr "Senyawa ({0})"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+msgid "Flowsheet"
+msgstr "Diagram Alir"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "modified {0}"
+msgstr "diubah {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "Saved with DWSIM {0}"
+msgstr "Disimpan dengan DWSIM {0}"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} item placed in the 3D window"
+msgid_plural "{0} items placed in the 3D window"
+msgstr[0] "{0} item ditempatkan di jendela 3D"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} site object"
+msgid_plural "{0} site objects"
+msgstr[0] "{0} objek lokasi"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
+msgid "Property package"
+msgid_plural "Property packages"
+msgstr[0] "Paket properti"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} material stream"
+msgid_plural "{0} material streams"
+msgstr[0] "{0} aliran material"
+
+#: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
+#, csharp-format
+msgid "{0} energy stream"
+msgid_plural "{0} energy streams"
+msgstr[0] "{0} aliran energi"
 
 #: engine/DWSIM.SharedClasses/Misc/LightEnds.vb
 msgid "There aren't any pseudocomponents to combine the light ends with."
@@ -19671,6 +19880,15 @@ msgstr "Basis Reaksi yang dipilih tidak didukung."
 msgid "{0}: the convergence tolerances were too loose for the solver to move from its starting point and were reset to 0.001 (internal) and 0.01 (external)."
 msgstr "{0}: toleransi konvergensi terlalu longgar sehingga solver tidak dapat beranjak dari titik awalnya, dan telah diatur ulang menjadi 0.001 (internal) dan 0.01 (eksternal)."
 
+#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
+msgid "Invalid solution"
+msgstr "Solusi tidak valid"
+
+#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
+#, csharp-format
+msgid "The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K)."
+msgstr "Loop suhu keluaran adiabatik tidak konvergen setelah {0} iterasi (perubahan suhu terakhir: {1:F2} K)."
+
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
 msgid "Enthalpy of Formation data for compound '{0}' is missing or equal to 0, may impact equilibrium/composition calculations."
@@ -19684,10 +19902,6 @@ msgstr "Data Energi Gibbs Pembentukan untuk senyawa '{0}' tidak ada atau bernila
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
 msgid "Solution led to negative mole fractions."
 msgstr "Solusi menghasilkan fraksi mol negatif."
-
-#: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb
-msgid "Invalid solution"
-msgstr "Solusi tidak valid"
 
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
@@ -19733,11 +19947,6 @@ msgstr "Matriks unsur kosong karena senyawa yang bereaksi tidak memiliki unsur a
 #: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 msgid "The Element Matrix is invalid. Check reacting components with zero flow at the reactor inlet."
 msgstr "Matriks Unsur tidak valid. Periksa senyawa yang bereaksi dengan laju alir nol pada masukan reaktor."
-
-#: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
-#, csharp-format
-msgid "The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K)."
-msgstr "Loop suhu keluaran adiabatik tidak konvergen setelah {0} iterasi (perubahan suhu terakhir: {1:F2} K)."
 
 #: engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
@@ -21721,10 +21930,6 @@ msgstr "Kelarutan dari"
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Correlation (A, B, C)"
 msgstr "Korelasi (A, B, C)"
-
-#: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
-msgid "Property package"
-msgstr "Paket properti"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Solute Compound"

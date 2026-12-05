@@ -151,7 +151,11 @@ namespace DWSIM.Extensions.SolidCraft
             if (!ProgramFoundIn(folder))
             {
                 level = 2;
-                return string.IsNullOrWhiteSpace(folder) ? L10n.T("{0} was not found on this computer: choose the folder that holds {1}.", Program, exe) : L10n.T("{0} is not in this folder.", exe);
+                return string.IsNullOrWhiteSpace(folder)
+                    ? IsDrawing
+                        ? L10n.T("CADCraft is not installed on this computer. DWSIM uses it to make the drawings of the plant (PFD, P&ID, equipment, isometrics, data sheets and plot plan). Download and install it, or choose the folder that holds {0}.", exe)
+                        : L10n.T("SolidCraft is not installed on this computer. DWSIM uses it to build the 3D model of the plant. Download and install it, or choose the folder that holds {0}.", exe)
+                    : L10n.T("{0} is not in this folder. If {1} is not installed, download and install it.", exe, Program);
             }
             var version = CadTools.ProgramVersion(Path.Combine(folder.Trim(), exe));
             var needed = Program == "SolidCraft" ? CadTools.MinSolidCraft : CadTools.MinCADCraft;
@@ -163,6 +167,9 @@ namespace DWSIM.Extensions.SolidCraft
             level = 0;
             return version != null ? L10n.T("{0} {1} found in this folder.", exe, version) : L10n.T("{0} found in this folder.", exe);
         }
+
+        /// <summary>The text of the link that opens <see cref="CadTools.DownloadPage"/>.</summary>
+        public string DownloadText => L10n.T("Download {0}...", Program);
 
         /// <summary>The flowsheet the dialog is for (the render preview builds its camera from it).</summary>
         public IFlowsheet Flowsheet;
@@ -480,6 +487,34 @@ namespace DWSIM.Extensions.SolidCraft
         public static string SizeText(int width, int height)
             => RenderSizes.Where(s => s.Width == width && s.Height == height).Select(s => s.Text).FirstOrDefault() ?? width + " x " + height;
 
+        /// <summary>
+        /// The page where SolidCraft and CADCraft are downloaded (the ArtCraft suite). Their licence does not
+        /// let DWSIM ship or install them, so DWSIM only opens this page and the user installs them.
+        /// </summary>
+        public const string DownloadPage = "https://getartcraft.com/apps";
+
+        /// <summary>Opens <see cref="DownloadPage"/> in the browser.</summary>
+        public static void OpenDownloadPage() => CadJob.Open(DownloadPage);
+
+        /// <summary>
+        /// True when the file box of an import names a DXF or DWG drawing (one file, or several separated by
+        /// semicolons) and CADCraft, which reads them, is not installed.
+        /// </summary>
+        public static bool CADCraftMissingFor(string files)
+        {
+            bool Cad(string f) => f.EndsWith(".dxf", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase);
+            var any = (files ?? "").Split(';').Select(f => f.Trim().Trim('"')).Any(Cad);
+            return any && CADCraftSession.FindInstallFolder() == null;
+        }
+
+        /// <summary>What a tool without its own dialog says when SolidCraft or CADCraft is not installed.</summary>
+        public static string NotInstalledText(string program)
+            => L10n.T("{0} is not installed on this computer: download and install it from {1}.", program, DownloadPage);
+
+        /// <summary>What the imports say when a DXF or DWG drawing is chosen and CADCraft is not installed.</summary>
+        public static string CADCraftMissingText
+            => L10n.T("DWSIM reads DXF and DWG drawings through CADCraft, which is not installed on this computer. Download and install CADCraft, or export the drawing as PDF or PNG.");
+
         /// <summary>The oldest versions the exports were made and tested with: an older one may lack commands they use.</summary>
         public static readonly Version MinSolidCraft = new Version(0, 30, 0), MinCADCraft = new Version(0, 17, 0);
 
@@ -639,8 +674,8 @@ namespace DWSIM.Extensions.SolidCraft
         {
             if (!r.ProgramFound)
                 return string.IsNullOrWhiteSpace(r.ProgramFolder)
-                    ? L10n.T("{0} was not found in the folder given: choose the folder that holds {1}.", r.Program, CADCraftSession.Exe(r.ProgramExe))
-                    : L10n.T("{0} was not found in {1}: choose the folder that holds {2}.", r.Program, r.ProgramFolder, CADCraftSession.Exe(r.ProgramExe));
+                    ? L10n.T("{0} is not installed on this computer: download and install it, or choose the folder that holds {1}.", r.Program, CADCraftSession.Exe(r.ProgramExe))
+                    : L10n.T("{0} was not found in {1}: choose the folder that holds {2}, or download and install {0}.", r.Program, r.ProgramFolder, CADCraftSession.Exe(r.ProgramExe));
             if (string.IsNullOrWhiteSpace(r.Output)) return L10n.T("Choose where to save the output.");
             if (r.Items != null && !r.Items.Any(i => i.Checked)) return r.Tool == CadTool.PipingIsometrics ? L10n.T("Choose at least one line.") : L10n.T("Choose at least one item.");
             if (r.ShowsDrawingSet && r.Options.DrawingSet && !r.Options.SavePdf) return L10n.T("The drawing set is bound from the PDF files: tick PDF, or leave the drawing set out.");

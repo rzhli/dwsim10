@@ -234,6 +234,60 @@ msgstr[1] ""{0} arquivos""
         }
 
         [Test]
+        public void PluginFoldersAreTheLocalesOfUnitopsAndExtendersAndOneLevelBelow()
+        {
+            Write("dwsim/unitops/locales/pt-BR/Loose.Tool.po", "msgid \"A\"\nmsgstr \"A\"\n");
+            Write("dwsim/unitops/Vendor/locales/pt-BR/Vendor.Evaporator.po", "msgid \"B\"\nmsgstr \"B\"\n");
+            Write("dwsim/unitops/Vendor/Help/locales/pt-BR/Too.Deep.po", "msgid \"C\"\nmsgstr \"C\"\n");
+            Write("dwsim/unitops/NoCatalogs/readme.txt", "");
+            Write("dwsim/Extenders/Tool/locales/pt-BR/Vendor.Tool.po", "msgid \"D\"\nmsgstr \"D\"\n");
+            Write("dwsim/ppacks/Package/locales/pt-BR/Not.APluginRoot.po", "msgid \"E\"\nmsgstr \"E\"\n");
+            Write("config/extenders/User/locales/pt-BR/User.Tool.po", "msgid \"F\"\nmsgstr \"F\"\n");
+            Write("config/unitops/User/locales/pt-BR/Not.Read.po", "msgid \"G\"\nmsgstr \"G\"\n");
+
+            var found = L10n.PluginFolders(Path.Combine(_root, "dwsim"), Path.Combine(_root, "config"))
+                .Select(f => f.Substring(_root.Length + 1).Replace('\\', '/')).ToList();
+
+            // two levels below, a root other than unitops and extenders, and unitops in the user's
+            // configuration folder (DWSIM doesn't load unit operations from there) are not read
+            Assert.That(found, Is.EqualTo(new[]
+            {
+                "dwsim/unitops/locales", "dwsim/unitops/Vendor/locales", "dwsim/Extenders/Tool/locales",
+                "config/extenders/User/locales"
+            }));
+        }
+
+        [Test]
+        public void PluginFoldersOfMissingFoldersAreNone()
+        {
+            Assert.That(L10n.PluginFolders(Path.Combine(_root, "nowhere"), Path.Combine(_root, "neither")), Is.Empty);
+            Assert.That(L10n.PluginFolders(null, null), Is.Empty);
+        }
+
+        [Test]
+        public void SetFoldersDoesNotSearchThePluginFolders()
+        {
+            var only = Path.Combine(_root, "app");
+            L10n.SetFolders(new[] { only });
+            Assert.That(L10n.Folders, Is.EqualTo(new[] { Path.GetFullPath(only) }));
+        }
+
+        [Test]
+        public void APluginCatalogAddsItsTextsAndDwsimsTranslationsWin()
+        {
+            Write("dwsim/locales/pt-BR/engine.po", "msgid \"Tolerance\"\nmsgstr \"Tolerância\"\n");
+            Write("dwsim/unitops/Vendor/locales/pt-BR/Vendor.Evaporator.po",
+                  "msgid \"Body pressure\"\nmsgstr \"Pressão do corpo\"\n\nmsgid \"Tolerance\"\nmsgstr \"Tolerância do fornecedor\"\n");
+            // the order EnsureDefaults builds: the plug-ins' folders, then DWSIM's
+            var app = Path.Combine(_root, "dwsim");
+            L10n.SetFolders(L10n.PluginFolders(app).Concat(new[] { Path.Combine(app, "locales") }));
+            L10n.SetLanguage("pt-BR");
+
+            Assert.That(L10n.T("Body pressure"), Is.EqualTo("Pressão do corpo"));
+            Assert.That(L10n.T("Tolerance"), Is.EqualTo("Tolerância"));
+        }
+
+        [Test]
         public void EnglishLeavesEveryTextAsItIs()
         {
             L10n.SetLanguage("en");
@@ -256,6 +310,20 @@ msgstr[1] ""{0} arquivos""
             L10n.SetLanguage("pt-BR");
             Assert.That(L10n.T("Temperature"), Is.EqualTo("Temperatura (usuário)"));
             Assert.That(L10n.For("pt").T("Temperature"), Is.EqualTo("Temperatura"));
+        }
+
+        [Test]
+        public void AnExtensionAddsItsTextsButDoesntChangeTheOnesOfDwsim()
+        {
+            Write("ext/pt-BR/plugin.po", "msgid \"Pressure\"\nmsgstr \"Pressão do plug-in\"\n\n" +
+                                         "msgid \"Tolerance\"\nmsgstr \"Tolerância\"\n\n" +
+                                         "msgid \"Temperature\"\nmsgstr \"Temperatura do plug-in\"\n");
+            L10n.AddFolder(Path.Combine(_root, "ext"));
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.T("Tolerance"), Is.EqualTo("Tolerância"));
+            Assert.That(L10n.T("Pressure"), Is.EqualTo("Pressão"));
+            Assert.That(L10n.T("Temperature"), Is.EqualTo("Temperatura (usuário)"));
+            Assert.That(L10n.Folders[0], Is.EqualTo(Path.GetFullPath(Path.Combine(_root, "ext"))));
         }
 
         [Test]

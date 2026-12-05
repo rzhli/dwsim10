@@ -24,6 +24,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using Newtonsoft.Json.Linq;
 
 namespace DWSIM.Extensions.SolidCraft
@@ -300,7 +301,7 @@ namespace DWSIM.Extensions.SolidCraft
         static string PlotCad(string file, string temp, out List<string> texts)
         {
             var folder = CADCraftSession.FindInstallFolder();
-            if (folder == null) throw new InvalidOperationException("Reading a DXF or DWG drawing needs CADCraft; install it, or export the drawing as PDF or PNG.");
+            if (folder == null) throw new InvalidOperationException(L10n.T("Reading a DXF or DWG drawing needs CADCraft: download and install it from {0}, or export the drawing as PDF or PNG.", CadTools.DownloadPage));
             var exe = Path.Combine(folder, CADCraftSession.Exe("cadcraft-cli"));
             var dxf = file;
             if (file.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase))

@@ -23,6 +23,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Xml;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 {
@@ -68,7 +69,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
             LastStats = stats;
 
             var zipAt = IndexOf(bytes, new byte[] { 0x50, 0x4B, 0x03, 0x04 }, 0, Math.Min(bytes.Length, 4096));
-            if (zipAt < 0) throw new InvalidDataException("The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx).");
+            if (zipAt < 0) throw new InvalidDataException(L10n.T("The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx)."));
             using (var zip = OpenPackage(bytes, zipAt))
             {
                 var tree = new ObjectTree();
@@ -98,10 +99,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                     }
             }
             if (stats.SkippedShells > 0)
-                model.Warnings.Add(stats.SkippedShells + " shells DWSIM could not decode were left out.");
+                model.Warnings.Add(L10n.N("{0} shell DWSIM could not decode was left out.", "{0} shells DWSIM could not decode were left out.", stats.SkippedShells, stats.SkippedShells));
             if (stats.Resyncs > 0)
-                model.Warnings.Add("Records DWSIM does not read were skipped " + stats.Resyncs + " times (" +
-                    string.Join(", ", stats.Unknown.OrderByDescending(k => k.Value).Take(6).Select(k => k.Key + " " + k.Value)) + ").");
+                model.Warnings.Add(L10n.N("Records DWSIM does not read were skipped {0} time ({1}).", "Records DWSIM does not read were skipped {0} times ({1}).", stats.Resyncs, stats.Resyncs,
+                    string.Join(", ", stats.Unknown.OrderByDescending(k => k.Value).Take(6).Select(k => k.Key + " " + k.Value))));
             if (model.Units == ModelUnits.Unknown) model.Units = ModelUnits.Meters;
             return model;
         }
@@ -179,7 +180,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                         return output.ToArray();
                     }
                 }
-            throw new InvalidDataException("The W3D stream of the DWF file is not compressed as DWSIM expects.");
+            throw new InvalidDataException(L10n.T("The W3D stream of the DWF file is not compressed as DWSIM expects."));
         }
 
         /// <summary>The objects of the package: names and parents by id.</summary>

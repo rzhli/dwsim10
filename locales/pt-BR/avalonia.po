@@ -1158,7 +1158,7 @@ msgstr "O DWSIM é software livre: você pode redistribuí-lo e/ou modificá-lo 
 #: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml.cs
 #, csharp-format
 msgid "A HUGE thank you to the following Patrons/Sponsors who made this release possible:{0}{0}{1}{0}{0}{2}"
-msgstr "Um ENORME obrigado aos seguintes Patronos/Patrocinadores, que tornaram esta versão possível:{0}{0}{1}{0}{0}{2}"
+msgstr "Um ENORME obrigado aos seguintes Apoiadores e Patrocinadores, que tornaram esta versão possível:{0}{0}{1}{0}{0}{2}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/App.axaml.cs
 #, csharp-format
@@ -5838,8 +5838,25 @@ msgid "Error loading simulation: {0}"
 msgstr "Erro ao carregar a simulação: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading Simulation"
+msgstr "Carregando a Simulação"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "Reading {0}..."
+msgstr "Lendo {0}..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Script execution complete."
 msgstr "Execução do script concluída."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New Simulation"
+msgstr "Nova Simulação"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading databases..."
+msgstr "Carregando os bancos de dados..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "New simulation created."
@@ -5879,6 +5896,14 @@ msgstr "Cálculo iniciado (ordem de cálculo personalizada)."
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve started."
 msgstr "Cálculo iniciado."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Solving Flowsheet"
+msgstr "Resolvendo o Fluxograma"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Running calculation order. This may take a while for large flowsheets."
+msgstr "Executando a ordem de cálculo. Isto pode demorar em fluxogramas grandes."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve complete."
@@ -6765,7 +6790,7 @@ msgstr "Apoie o DWSIM no Patreon (abre patreon.com)"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Support DWSIM and become a Patron"
-msgstr "Apoie o DWSIM e torne-se um Patrono"
+msgstr "Apoie o DWSIM e torne-se um Apoiador"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "_New Simulation..."
@@ -6852,8 +6877,8 @@ msgid "Quick Create New Black Oil"
 msgstr "Criação Rápida de Novo Black Oil"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New (with Wizard)"
-msgstr "Criar Novo (com o Assistente)"
+msgid "Create New Compound with Wizard"
+msgstr "Criar um Novo Componente com o Assistente"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Manage User Databases..."
@@ -10632,15 +10657,15 @@ msgstr "Este software é distribuído sob os termos da GNU General Public Licens
 #: ui/DWSIM.UI.Desktop.Avalonia/SplashWindow.axaml.cs
 #, csharp-format
 msgid "Special thanks to the following Patrons/Sponsors: {0}"
-msgstr "Agradecimentos especiais aos seguintes Patronos/Patrocinadores: {0}"
+msgstr "Agradecimentos especiais aos seguintes Apoiadores e Patrocinadores: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/SplashWindow.axaml.cs
 msgid "Special thanks to the following Patrons/Sponsors: Loading..."
-msgstr "Agradecimentos especiais aos seguintes Patronos/Patrocinadores: Carregando..."
+msgstr "Agradecimentos especiais aos seguintes Apoiadores e Patrocinadores: Carregando..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/SplashWindow.axaml.cs
 msgid "Special thanks to all our Patrons and Sponsors!"
-msgstr "Agradecimentos especiais a todos os nossos Patronos e Patrocinadores!"
+msgstr "Agradecimentos especiais a todos os nossos Apoiadores e Patrocinadores!"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/SpreadsheetToolbar.cs
 #, csharp-format
@@ -15433,3 +15458,6 @@ msgstr "Converter de [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Copiar como [{0}]"
+
+#~ msgid "Create New (with Wizard)"
+#~ msgstr "Criar Novo (com o Assistente)"

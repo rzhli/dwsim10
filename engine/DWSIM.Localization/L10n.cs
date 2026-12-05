@@ -30,10 +30,11 @@ namespace DWSIM.Localization
     /// <see cref="Key"/>.
     /// <para>
     /// The catalogs live in <c>locales/&lt;language&gt;/&lt;domain&gt;.po</c> under each catalog
-    /// folder: the <c>locales</c> folder next to the application, the folders that extensions add
-    /// with <see cref="AddFolder"/>, and <c>%APPDATA%/DWSIM/locales</c>, in that order. When two
-    /// folders carry the same entry, the later folder wins, so that the user can try a corrected
-    /// file without reinstalling DWSIM. The templates (<c>locales/templates/*.pot</c>) feed the
+    /// folder: the folders that extensions add with <see cref="AddFolder"/>, the <c>locales</c>
+    /// folder next to the application, and <c>%APPDATA%/DWSIM/locales</c>, in that order. When two
+    /// folders carry the same entry, the later folder wins: an extension adds the texts of its own
+    /// but doesn't change the ones that DWSIM translates, and the user can try a corrected file
+    /// without reinstalling DWSIM. The templates (<c>locales/templates/*.pot</c>) feed the
     /// pseudo-language <see cref="PseudoLanguage"/>.
     /// </para>
     /// <para>
@@ -61,6 +62,7 @@ namespace DWSIM.Localization
 
         private static readonly object _lock = new object();
         private static readonly List<string> _folders = new List<string>();
+        private static int _extensionFolders;
         private static readonly Dictionary<string, Translator> _cache = new Dictionary<string, Translator>(StringComparer.OrdinalIgnoreCase);
         private static string _userFolder;
         private static bool _defaultsAdded;
@@ -103,7 +105,9 @@ namespace DWSIM.Localization
 
         /// <summary>
         /// Adds a catalog folder (one that holds language folders), for an extension that ships its
-        /// own catalogs. The folder wins over the application's folder and loses to the user's.
+        /// own catalogs. The folder comes before the application's folder, so that the extension's
+        /// catalogs add texts but don't change the ones that DWSIM's catalogs translate; the folders
+        /// added later win over the ones added before.
         /// </summary>
         public static void AddFolder(string path)
         {
@@ -113,8 +117,82 @@ namespace DWSIM.Localization
                 EnsureDefaults();
                 var full = Path.GetFullPath(path);
                 if (_folders.Any(f => string.Equals(f, full, StringComparison.OrdinalIgnoreCase))) return;
-                _folders.Add(full);
+                _folders.Insert(_extensionFolders, full);
+                _extensionFolders++;
                 Reload();
+            }
+        }
+
+        /// <summary>
+        /// The folders, next to the application, where plug-ins install their DLLs. Their catalog
+        /// folders are read without the plug-in calling <see cref="AddFolder"/>, so that a plug-in
+        /// doesn't need a reference to this library and the same DLL runs on a DWSIM that doesn't have catalogs.
+        /// </summary>
+        public static readonly IReadOnlyCollection<string> PluginRoots = new[] { "unitops", "extenders" };
+
+        /// <summary>
+        /// The catalog folders of the installed plug-ins: the <c>locales</c> folder of each plug-in
+        /// root next to the application (<c>unitops\locales</c>, <c>extenders\locales</c>) and of each
+        /// folder one level below it (<c>unitops\&lt;Vendor&gt;\locales</c>), and the same in the
+        /// <c>extenders</c> folder of the user's configuration folder. DWSIM loads unit operations only
+        /// from the root of <c>unitops</c>, so the DLLs stay there and a vendor's folder holds only its
+        /// catalogs. A plug-in ships only its own domains (<c>pt-BR\&lt;Vendor&gt;.&lt;plug-in&gt;.po</c>,
+        /// prefixed so that two vendors don't collide), and its <c>templates\*.pot</c> for the
+        /// pseudo-language. The names are matched without regard to case; a folder that can't be read is
+        /// skipped.
+        /// </summary>
+        public static IList<string> PluginFolders(string applicationFolder, string configFolder = null)
+        {
+            var found = new List<string>();
+            foreach (var root in PluginRoots)
+                AddPluginFolders(applicationFolder, root, found);
+            AddPluginFolders(configFolder, "extenders", found);
+            return found;
+        }
+
+        private const string LocalesFolder = "locales";
+
+        private static void AddPluginFolders(string parent, string rootName, List<string> found)
+        {
+            if (string.IsNullOrEmpty(parent)) return;
+            try
+            {
+                if (!Directory.Exists(parent)) return;
+                foreach (var root in Directory.GetDirectories(parent)
+                             .Where(d => string.Equals(Path.GetFileName(d), rootName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    var own = Path.Combine(root, LocalesFolder);
+                    if (Directory.Exists(own)) found.Add(Path.GetFullPath(own));
+                    foreach (var sub in Directory.GetDirectories(root).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+                    {
+                        if (string.Equals(Path.GetFileName(sub), LocalesFolder, StringComparison.OrdinalIgnoreCase)) continue;
+                        var locales = Path.Combine(sub, LocalesFolder);
+                        if (Directory.Exists(locales)) found.Add(Path.GetFullPath(locales));
+                    }
+                }
+            }
+            catch (Exception) { }
+        }
+
+        /// <summary>
+        /// The user's configuration folder (<c>GlobalSettings.Settings.GetConfigFileDir()</c>), read
+        /// through reflection because this library doesn't reference any other DWSIM assembly; null where
+        /// DWSIM.GlobalSettings isn't loaded (the tests and the tools).
+        /// </summary>
+        private static string ConfigFolder()
+        {
+            try
+            {
+                var settings = AppDomain.CurrentDomain.GetAssemblies()
+                    .Where(a => string.Equals(a.GetName().Name, "DWSIM.GlobalSettings", StringComparison.OrdinalIgnoreCase))
+                    .Select(a => a.GetType("DWSIM.GlobalSettings.Settings", false))
+                    .FirstOrDefault(t => t != null);
+                var method = settings?.GetMethod("GetConfigFileDir", Type.EmptyTypes);
+                return method?.Invoke(null, null) as string;
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 
@@ -128,6 +206,7 @@ namespace DWSIM.Localization
             {
                 _folders.Clear();
                 _folders.AddRange(folders.Select(Path.GetFullPath));
+                _extensionFolders = 0;
                 _userFolder = null;
                 _defaultsAdded = true;
                 Reload();
@@ -349,7 +428,15 @@ namespace DWSIM.Localization
         {
             if (_defaultsAdded) return;
             _defaultsAdded = true;
-            _folders.Insert(0, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "locales"));
+            _folders.Insert(0, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LocalesFolder));
+            // the catalogs that plug-ins install beside their DLLs, in the group of the extensions' folders
+            // (before DWSIM's own, so that DWSIM's translations win), without the plug-in calling AddFolder
+            foreach (var folder in PluginFolders(AppDomain.CurrentDomain.BaseDirectory, ConfigFolder()))
+            {
+                if (_folders.Any(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase))) continue;
+                _folders.Insert(_extensionFolders, folder);
+                _extensionFolders++;
+            }
             try
             {
                 var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);

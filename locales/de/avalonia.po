@@ -5839,8 +5839,25 @@ msgid "Error loading simulation: {0}"
 msgstr "Fehler beim Laden der Simulation: {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading Simulation"
+msgstr "Simulation wird geladen"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "Reading {0}..."
+msgstr "{0} wird gelesen..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Script execution complete."
 msgstr "Skriptausführung abgeschlossen."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New Simulation"
+msgstr "Neue Simulation"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Loading databases..."
+msgstr "Datenbanken werden geladen..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "New simulation created."
@@ -5880,6 +5897,14 @@ msgstr "Berechnung gestartet (benutzerdefinierte Berechnungsreihenfolge)."
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve started."
 msgstr "Berechnung gestartet."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Solving Flowsheet"
+msgstr "Fließbild wird gelöst"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Running calculation order. This may take a while for large flowsheets."
+msgstr "Die Berechnungsreihenfolge wird ausgeführt. Bei großen Fließbildern kann das eine Weile dauern."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solve complete."
@@ -6853,8 +6878,8 @@ msgid "Quick Create New Black Oil"
 msgstr "Neues Black Oil schnell erstellen"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New (with Wizard)"
-msgstr "Neu erstellen (mit Assistent)"
+msgid "Create New Compound with Wizard"
+msgstr "Neue Komponente mit dem Assistenten erstellen"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
 msgid "Manage User Databases..."
@@ -15434,3 +15459,6 @@ msgstr "Konvertieren von [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Kopieren als [{0}]"
+
+#~ msgid "Create New (with Wizard)"
+#~ msgstr "Neu erstellen (mit Assistent)"

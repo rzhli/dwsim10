@@ -21,6 +21,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 {
@@ -51,12 +52,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                 {
                     var size = (int)BitConverter.ToUInt32(bytes, at);
                     var type = BitConverter.ToUInt32(bytes, at + 4);
-                    if (at + 8 + size > length) throw new InvalidDataException("The GLB file is cut short.");
+                    if (at + 8 + size > length) throw new InvalidDataException(L10n.T("The GLB file is cut short."));
                     if (type == JsonChunk) doc = JObject.Parse(Encoding.UTF8.GetString(bytes, at + 8, size));
                     else if (type == BinChunk && bin == null) { bin = new byte[size]; Buffer.BlockCopy(bytes, at + 8, bin, 0, size); }
                     at += 8 + size + ((4 - size % 4) % 4);
                 }
-                if (doc == null) throw new InvalidDataException("The GLB file does not have a JSON chunk.");
+                if (doc == null) throw new InvalidDataException(L10n.T("The GLB file does not have a JSON chunk."));
             }
             else
             {
@@ -91,7 +92,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                 var required = (_doc["extensionsRequired"] as JArray)?.Select(t => (string)t).ToList() ?? new List<string>();
                 foreach (var ext in required)
                     if (ext == "KHR_draco_mesh_compression" || ext == "EXT_meshopt_compression")
-                        throw new NotSupportedException("The glTF file uses " + ext + ", which DWSIM cannot read. Export it again without mesh compression.");
+                        throw new NotSupportedException(L10n.T("The glTF file uses {0}, which DWSIM cannot read. Export it again without mesh compression.", ext));
 
                 foreach (JObject b in Arr("buffers").OfType<JObject>()) _buffers.Add(LoadBuffer(b));
 
@@ -152,7 +153,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                     var mode = (int?)prim["mode"] ?? 4;
                     if (mode < 4)
                     {
-                        _model.Warnings.Add("Points and lines of " + name + " were left out.");
+                        _model.Warnings.Add(L10n.T("Points and lines of {0} were left out.", name));
                         continue;
                     }
                     var attrs = prim["attributes"] as JObject;
@@ -174,7 +175,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                     if (mirrored)
                         for (var i = 0; i + 2 < tri.Length; i += 3) { var t = tri[i + 1]; tri[i + 1] = tri[i + 2]; tri[i + 2] = t; }
                     var valid = tri.Where(i => i >= 0 && i < count).Count() == tri.Length;
-                    if (!valid) { _model.Warnings.Add("A primitive of " + name + " has indices out of range and was left out."); continue; }
+                    if (!valid) { _model.Warnings.Add(L10n.T("A primitive of {0} has indices out of range and was left out.", name)); continue; }
 
                     _model.Parts.Add(new MeshPart
                     {
@@ -253,11 +254,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                             if (img["bufferView"] != null) data = View((int)img["bufferView"]);
                             else if (img["uri"] != null) data = LoadUri((string)img["uri"]);
                         }
-                        catch (Exception ex) { _model.Warnings.Add("A texture could not be read: " + ex.Message); }
+                        catch (Exception ex) { _model.Warnings.Add(L10n.T("A texture could not be read: {0}", ex.Message)); }
                         mime = ImageMime(data, (string)img["mimeType"]);
                         if (data != null && mime == null)
                         {
-                            _model.Warnings.Add("A texture that is not PNG or JPEG was left out (" + ((string)img["uri"] ?? (string)img["mimeType"]) + ").");
+                            _model.Warnings.Add(L10n.T("A texture that is not PNG or JPEG was left out ({0}).", (string)img["uri"] ?? (string)img["mimeType"]));
                             data = null;
                         }
                     }
@@ -321,11 +322,11 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                             case 5120: f = normalized ? Math.Max((sbyte)buffer[at] / 127f, -1f) : (sbyte)buffer[at]; break;
                             case 5123: f = normalized ? BitConverter.ToUInt16(buffer, at) / 65535f : BitConverter.ToUInt16(buffer, at); break;
                             case 5122: f = normalized ? Math.Max(BitConverter.ToInt16(buffer, at) / 32767f, -1f) : BitConverter.ToInt16(buffer, at); break;
-                            default: throw new InvalidDataException("Accessor " + accessor + " has a component type DWSIM does not read (" + type + ").");
+                            default: throw new InvalidDataException(L10n.T("Accessor {0} has a component type DWSIM does not read ({1}).", accessor, type));
                         }
                         result[i * width + k] = f;
                     }
-                if (a["sparse"] != null) _model.Warnings.Add("A sparse accessor was read without its sparse values.");
+                if (a["sparse"] != null) _model.Warnings.Add(L10n.T("A sparse accessor was read without its sparse values."));
                 return result;
             }
 
@@ -349,7 +350,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
                         case 5121: result[i] = buffer[at]; break;
                         case 5123: result[i] = BitConverter.ToUInt16(buffer, at); break;
                         case 5125: result[i] = (int)BitConverter.ToUInt32(buffer, at); break;
-                        default: throw new InvalidDataException("The indices of accessor " + accessor + " have a type DWSIM does not read (" + type + ").");
+                        default: throw new InvalidDataException(L10n.T("The indices of accessor {0} have a type DWSIM does not read ({1}).", accessor, type));
                     }
                 }
                 return result;

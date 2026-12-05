@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.Interfaces.Enums;
 using ObjectType = DWSIM.Interfaces.Enums.GraphicObjects.ObjectType;
 using DWSIM.SharedClasses.SystemsOfUnits;
@@ -233,7 +234,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public static string Operate(IFlowsheet fs, string id, string kind, double opening, string who)
         {
-            if (double.IsNaN(opening) || opening < 0 || opening > 100) return "an opening must lie between 0 and 100 %";
+            if (double.IsNaN(opening) || opening < 0 || opening > 100) return L10n.T("an opening must lie between 0 and 100 %");
             who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim();
             var cmd = new JObject { ["kind"] = kind, ["target"] = id, ["value"] = opening, ["who"] = who };
             ISimulationObject named;
@@ -247,10 +248,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case Bypass:
                     {
                         ISimulationObject obj;
-                        if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj) || !IsValve(obj)) return "there is no valve '" + id + "'";
+                        if (id == null || !fs.SimulationObjects.TryGetValue(id, out obj) || !IsValve(obj)) return L10n.T("there is no valve '{0}'", id);
                         var controlled = Instruments.ControlledValves(fs).ContainsKey(id);
-                        if (kind == Valve && controlled) return TagOf(obj) + " is moved by its controller; in the field, open its bypass";
-                        if (kind == Bypass && !controlled) return TagOf(obj) + " does not have a controller, so it does not have a bypass; turn the valve itself";
+                        if (kind == Valve && controlled) return L10n.T("{0} is moved by its controller; in the field, open its bypass", TagOf(obj));
+                        if (kind == Bypass && !controlled) return L10n.T("{0} does not have a controller, so it does not have a bypass; turn the valve itself", TagOf(obj));
                         cmd["text"] = kind == Valve ? TagOf(obj) + " opening -> " + Fmt(opening) + " % (field)" : TagOf(obj) + " bypass (field) -> " + Fmt(opening) + " %";
                         break;
                     }
@@ -258,10 +259,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     {
                         items = Load(fs);
                         fv = items.Valves.FirstOrDefault(v => v.Id == id);
-                        if (fv == null) return "there is no field valve '" + id + "'";
+                        if (fv == null) return L10n.T("there is no field valve '{0}'", id);
                         foreach (var e in fv.Effects)
                         {
-                            if (e?.Object == null || !fs.SimulationObjects.ContainsKey(e.Object)) return "the field valve " + (fv.Tag ?? fv.Id) + " acts on '" + e?.Object + "', which the flowsheet does not have";
+                            if (e?.Object == null || !fs.SimulationObjects.ContainsKey(e.Object)) return L10n.T("the field valve {0} acts on '{1}', which the flowsheet does not have", fv.Tag ?? fv.Id, e?.Object);
                             writes.Add(new FieldEffect { Object = e.Object, Property = e.Property, Closed = e.Closed + (e.Open - e.Closed) * opening / 100.0 });
                         }
                         cmd["writes"] = new JArray(writes.Select(w => new JObject { ["object"] = w.Object, ["property"] = w.Property, ["value"] = w.Closed }));
@@ -270,7 +271,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         break;
                     }
                 default:
-                    return "unknown field operation '" + kind + "'";
+                    return L10n.T("unknown field operation '{0}'", kind);
             }
 
             var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
@@ -278,7 +279,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (handler != null)
             {
                 try { taken = handler(fs, cmd.ToString(Formatting.None)); }
-                catch (Exception ex) { return "the training session did not take the operation: " + ex.Message; }
+                catch (Exception ex) { return L10n.T("the training session did not take the operation: {0}", ex.Message); }
             }
             if (!taken)
             {
@@ -309,12 +310,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public static string Report(IFlowsheet fs, string id, double value, string who)
         {
-            if (double.IsNaN(value) || double.IsInfinity(value)) return "a reading must be a number";
+            if (double.IsNaN(value) || double.IsInfinity(value)) return L10n.T("a reading must be a number");
             who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim();
             string tag, units;
             double min, max;
             int divisions;
-            if (!Gauge(fs, id, out tag, out units, out min, out max, out divisions)) return "there is no gauge '" + id + "'";
+            if (!Gauge(fs, id, out tag, out units, out min, out max, out divisions)) return L10n.T("there is no gauge '{0}'", id);
             var shown = GaugeValue(fs, id);
             var text = tag + " read " + Num(value) + (string.IsNullOrEmpty(units) ? "" : " " + units) + " (field"
                 + (double.IsNaN(shown) ? ")" : "; the dial showed " + Num(shown) + ")");
@@ -328,7 +329,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             if (handler != null)
             {
                 try { handler(fs, cmd.ToString(Formatting.None)); }
-                catch (Exception ex) { return "the training session did not take the reading: " + ex.Message; }
+                catch (Exception ex) { return L10n.T("the training session did not take the reading: {0}", ex.Message); }
             }
             return null;
         }
@@ -337,14 +338,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public static string Radio(IFlowsheet fs, string text, string who)
         {
             text = (text ?? "").Trim();
-            if (text.Length == 0) return "a radio message needs some text";
+            if (text.Length == 0) return L10n.T("a radio message needs some text");
             if (text.Length > 500) text = text.Substring(0, 500);
             who = string.IsNullOrWhiteSpace(who) ? "field" : who.Trim();
             var cmd = new JObject { ["kind"] = Talk, ["text"] = text, ["who"] = who };
             var handler = DWSIM.GlobalSettings.Settings.FieldOperationHandler;
             if (handler == null) return null;
             try { handler(fs, cmd.ToString(Formatting.None)); }
-            catch (Exception ex) { return "the training session did not take the message: " + ex.Message; }
+            catch (Exception ex) { return L10n.T("the training session did not take the message: {0}", ex.Message); }
             return null;
         }
 
@@ -456,7 +457,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 try { handler(fs, cmd.ToString(Formatting.None)); }
                 catch (Exception) { }
             }
-            return !double.IsNaN(t) && t > HotSurface ? TagOf(obj) + " is hot (" + Math.Round(t) + " C): keep your hands off without gloves" : null;
+            return !double.IsNaN(t) && t > HotSurface ? L10n.T("{0} is hot ({1} C): keep your hands off without gloves", TagOf(obj), Math.Round(t)) : null;
         }
 
         static string Num(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);

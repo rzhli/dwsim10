@@ -54,6 +54,17 @@ Public Class GlobalTearConvergence
     ''' <summary>The damping of Global Broyden's step, as the solver has always applied it.</summary>
     Public Const BroydenDamping As Double = 0.7
 
+    ''' <summary>
+    ''' The longest Global Broyden step, in scaled units, as a multiple of the scaled residual; a longer one resets the
+    ''' matrix. Measured on the ammonia-1 loop (seven tears): while converging, the step is one to five times the residual,
+    ''' at the noise floor 20 to 200 times, and the two steps that diverged into negative flows and a NaN enthalpy were
+    ''' 1140 and 6820 times.
+    ''' </summary>
+    Public Const MaxStepRatio As Double = 100.0
+
+    ''' <summary>The smallest fraction of its value that a flow, temperature or pressure keeps in one Global Broyden step.</summary>
+    Public Const MinKeptFraction As Double = 0.1
+
     Public Sub New(method As AccelMethod)
         If method <> AccelMethod.GlobalBroyden AndAlso method <> AccelMethod.GlobalAnderson AndAlso method <> AccelMethod.Automatic Then
             Throw New ArgumentException(L10n.T("not a flowsheet-level method: {0}", method.ToString()))
@@ -173,8 +184,28 @@ Public Class GlobalTearConvergence
                 Dim p(n - 1) As Double
                 MathOps.MathEx.Broyden.broydn(n - 1, xs, fs, p, m_xb, m_fb, m_hess, If(m_broydenSteps = 0, 0, 1))
                 m_broydenSteps += 1
+                Dim pnorm As Double = 0.0
+                For i As Integer = 0 To n - 1
+                    pnorm += p(i) * p(i)
+                Next
+                pnorm = Math.Sqrt(pnorm)
+                ' a step far longer than the residual comes from a matrix that the noise of the passes has spoiled (near
+                ' the solution the secants are differences of noise): it starts over from the identity, which is a
+                ' substitution step
+                If m_broydenSteps > 1 AndAlso pnorm > MaxStepRatio * norm Then
+                    For i As Integer = 0 To n - 1
+                        For j As Integer = 0 To n - 1
+                            m_hess(i, j) = If(i = j, 1.0, 0.0)
+                        Next
+                    Next
+                    MathOps.MathEx.Broyden.broydn(n - 1, xs, fs, p, m_xb, m_fb, m_hess, 0)
+                    m_broydenSteps = 1
+                End If
                 For i As Integer = 0 To n - 1
                     xnew(i) = xs(i) + BroydenDamping * p(i)
+                    ' a flow, temperature or pressure keeps at least a tenth of its value, so that a step never empties
+                    ' a tear stream; the next secant takes the step actually made
+                    If Not m_keys(i).EndsWith("|Enthalpy") AndAlso xs(i) > 0.0 Then xnew(i) = Math.Max(xnew(i), MinKeptFraction * xs(i))
                 Next
             Case AccelMethod.GlobalAnderson
                 Dim gs(n - 1) As Double

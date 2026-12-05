@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -83,10 +84,17 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         /// <summary>The other sizes that explain the measure as well, each with its insulation.</summary>
         public List<PipeMatch> Others = new List<PipeMatch>();
 
+        /// <summary>The size in English, as the extraction file keeps it.</summary>
         public string Text()
         {
             var inv = CultureInfo.InvariantCulture;
             return Insulation > 0 ? Name + " with " + Insulation.ToString("0", inv) + " mm of insulation" : Name;
+        }
+
+        /// <summary>The size in the language of the interface, as the 3D window shows it.</summary>
+        public string Shown()
+        {
+            return Insulation > 0 ? L10n.T("{0} with {1} mm of insulation", Name, Insulation.ToString("0", CultureInfo.InvariantCulture)) : Name;
         }
     }
 

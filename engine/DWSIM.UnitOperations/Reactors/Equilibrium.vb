@@ -353,7 +353,11 @@ Namespace Reactors
 
             pp.CurrentMaterialStream = tms
 
-            If ReactorOperationMode = OperationMode.Adiabatic Then
+            ' the temperature is a variable of the system only when the caller appends it after the extents
+            ' (Calculate_Internal_Old); the current adiabatic solver keeps it outside, in its own loop
+            Dim withTemperature As Boolean = x.Length > Me.Reactions.Count
+
+            If withTemperature Then
                 T = x.Last * 1000.0
                 tms.SetTemperature(T)
             End If
@@ -479,7 +483,7 @@ Namespace Reactors
                 End If
             Next
 
-            If ReactorOperationMode = OperationMode.Adiabatic Then
+            If withTemperature Then
 
                 Dim DHr = 0.0
 
@@ -973,6 +977,307 @@ Namespace Reactors
 
         End Sub
 
+        ''' <summary>
+        ''' Solves the reaction extents at the current temperature <c>T</c> by Newton's method on the equilibrium
+        ''' residuals (first with ideal fugacities, then with the property package's), starting from <paramref name="x0"/>.
+        ''' When it returns, <c>tms</c> holds the composition of the extents returned. The loop stops when the sum of
+        ''' squared residuals is below <paramref name="tol"/>.
+        ''' </summary>
+        ''' <returns>The reaction extents (mol/s).</returns>
+        Private Function SolveExtents(x0 As Double(), estimate As Interfaces.IConvergenceHelperResponse,
+                                      IObj2 As InspectorItem, DRW As Text.StringBuilder, ByRef errval As Double,
+                                      tol As Double) As Double()
+
+            Dim x As Double() = x0.Clone()
+            Dim newx As Double()
+            Dim niter As Integer = 0
+
+            NoPenVal = False
+
+            ' a pass that starts where the last one ended and doesn't lower the error repeats it, so the
+            ' loop stops after three such passes in a row instead of running to the maximum iterations
+            Dim errprev As Double = Double.MaxValue
+            Dim stalledPasses As Integer = 0
+
+            Try
+
+                Do
+
+                    IObj2?.SetCurrent
+
+                    Dim IObj3 As InspectorItem = Host.GetNewInspectorItem()
+
+                    Inspector.Host.CheckAndAdd(IObj3, "", "Calculate", "Equilibrium Reactor Reaction Extents Convergence Loop Iteration #" & niter, "", True)
+
+                    IObj3?.SetCurrent
+
+                    IObj3?.Paragraphs.Add(String.Format("Tentative Reaction Extents: {0}", x.ToMathArrayString()))
+
+                    DRW?.AppendLine(String.Format("[Internal Iteration {0}] Tentative Reaction Extents: {1}", niter, x.ToArrayString()))
+
+                    Dim variables(r) As Double
+                    For i = 0 To r
+                        variables(i) = Math.Log(Scaler.Scale(x(i), MinVal, MaxVal, 0.0, 1.0))
+                    Next
+
+                    Dim solver3 As New Optimization.NewtonSolver
+                    solver3.MaxIterations = InternalLoopMaximumIterations
+                    solver3.Tolerance = tol
+                    solver3.EnableDamping = True
+
+                    Dim esolv As IExternalNonLinearSystemSolver = Nothing
+                    If FlowSheet.ExternalSolvers.ContainsKey(ExternalSolverID) Then
+                        esolv = FlowSheet.ExternalSolvers(ExternalSolverID)
+                    End If
+
+                    errval = 0.0
+
+                    Dim fval As Double()
+
+                    If esolv IsNot Nothing Then
+                        Dim iit As Integer = 0
+                        newx = esolv.Solve(Function(x1)
+                                               FlowSheet.CheckStatus()
+                                               fval = FunctionValue2N(x1, False, IObj3)
+                                               IObj3?.Paragraphs.Add(String.Format("[Iteration {0}] Absolute Sum of Squared Error Functions: {1}", iit, fval.AbsSqrSumY()))
+                                               iit += 1
+                                               Return fval
+                                           End Function, Nothing, Nothing, variables,
+                                                InternalLoopMaximumIterations, tol)
+                    Else
+                        Try
+                            newx = solver3.Solve(Function(x1)
+                                                     FlowSheet.CheckStatus()
+                                                     fval = FunctionValue2N(x1, True, IObj3)
+                                                     IObj3?.Paragraphs.Add(String.Format("[Iteration {0} - Ideal] Absolute Sum of Squared Error Functions: {1}", solver3.Iterations, fval.AbsSqrSumY()))
+                                                     Return fval
+                                                 End Function, variables)
+                        Catch ex As Exception
+                            newx = variables
+                        End Try
+                        newx = solver3.Solve(Function(x1)
+                                                 FlowSheet.CheckStatus()
+                                                 fval = FunctionValue2N(x1, False, IObj3)
+                                                 IObj3?.Paragraphs.Add(String.Format("[Iteration {0}] Absolute Sum of Squared Error Functions: {1}", solver3.Iterations, fval.AbsSqrSumY()))
+                                                 Return fval
+                                             End Function, newx)
+                    End If
+
+                    FlowSheet.CheckStatus()
+
+                    errval = FunctionValue2N(newx, False, IObj3).AbsSqrSumY()
+
+                    x = newx.Select(Function(xi) Scaler.UnScale(Math.Exp(xi), MinVal, MaxVal, 0.0, 1.0)).ToArray
+
+                    IObj3?.Paragraphs.Add(String.Format("Updated Reaction Extents: {0}", x.ToMathArrayString))
+
+                    DRW?.AppendLine(String.Format("[Internal Iteration {0}] Error: {1}, Updated Reaction Extents: {2}", niter, errval, x.ToArrayString()))
+
+                    niter += 1
+
+                    IObj3?.Close()
+
+                    If errval > 0.999 * errprev Then stalledPasses += 1 Else stalledPasses = 0
+                    errprev = errval
+
+                Loop Until errval < tol Or niter >= InternalLoopMaximumIterations Or stalledPasses >= 3
+
+            Catch ex As Exception
+
+                If (Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions Or
+                    Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Solutions Or
+                    Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions_2Pass) AndAlso
+                    estimate IsNot Nothing Then
+
+                    x = estimate.ReactionExtents.ToArray()
+
+                    FlowSheet.CheckStatus()
+
+                    errval = FunctionValue2N(x.Select(Function(xe) Math.Log(Scaler.Scale(xe, MinVal, MaxVal, 0.0, 1.0))).ToArray(), False, Nothing).AbsSqrSumY()
+
+                    Return x
+
+                Else
+
+                    Throw
+
+                End If
+
+            End Try
+
+            If niter >= InternalLoopMaximumIterations Then Throw New Exception(FlowSheet.GetTranslatedString("Nmeromximodeiteraesa3"))
+            If stalledPasses >= 3 AndAlso errval >= tol Then Throw New Exception(FlowSheet.GetTranslatedString("Nmeromximodeiteraesa3"))
+
+            Return x
+
+        End Function
+
+        ''' <summary>
+        ''' The energy balance of the adiabatic reactor at temperature <paramref name="Tx"/>: the extents are solved at that
+        ''' temperature (starting from <paramref name="x"/>, which returns the solution), the product is flashed at
+        ''' <paramref name="Tx"/> and P, and the result is its enthalpy flow, less the reaction heat, less the inlet
+        ''' enthalpy flow and the heat input (kW). <paramref name="WCp"/> returns the product's heat capacity flow (kW/K).
+        ''' </summary>
+        Private Function EnergyResidualAt(Tx As Double, ByRef x As Double(), estimate As Interfaces.IConvergenceHelperResponse,
+                                          IObj2 As InspectorItem, DRW As Text.StringBuilder, ByRef errval As Double,
+                                          ByRef WCp As Double) As Double
+
+            T = Tx
+
+            ' the energy balance needs the extents well inside the tolerance, or the residual is noisy in T and the
+            ' loop stops anywhere in a band that can be a few K wide (files saved with the old 0.001 default); if the
+            ' tight solve fails, the extents are solved again to the reactor's own tolerance
+            Dim x0 As Double() = x.Clone()
+            Dim tightTol As Double = Math.Min(InternalLoopTolerance, 0.0000000001)
+            Try
+                x = SolveExtents(x0, estimate, IObj2, DRW, errval, tightTol)
+            Catch ex As Exception
+                If tightTol >= InternalLoopTolerance Then Throw
+                x = SolveExtents(x0, estimate, IObj2, DRW, errval, InternalLoopTolerance)
+            End Try
+
+            If errval > InternalLoopTolerance Then Throw New Exception(L10n.T("Invalid solution"))
+
+            Dim DHr As Double = 0.0
+            For i = 0 To Me.Reactions.Count - 1
+                Dim rx = FlowSheet.Reactions(Me.Reactions(i))
+                If rx.Components(rx.BaseReactant).StoichCoeff > 0 Then
+                    DHr += -rx.ReactionHeat * x(i) * rx.Components(rx.BaseReactant).StoichCoeff / 1000.0
+                Else
+                    DHr += rx.ReactionHeat * x(i) * rx.Components(rx.BaseReactant).StoichCoeff / 1000.0
+                End If
+            Next
+
+            Me.PropertyPackage.CurrentMaterialStream = tms
+            tms.SpecType = StreamSpec.Temperature_and_Pressure
+            tms.Phases(0).Properties.temperature = Tx
+            tms.Calculate(True, True)
+
+            WCp = tms.Phases(0).Properties.heatCapacityCp.GetValueOrDefault() * tms.GetMassFlow()
+
+            Return tms.GetMassEnthalpy() * tms.GetMassFlow() - DHr - (Hr0 + Qin)
+
+        End Function
+
+        ''' <summary>
+        ''' Finds the adiabatic outlet temperature. The energy balance residual grows with the temperature (the
+        ''' equilibrium shifts to take up heat, so the heat capacity of the product with reaction is at least the one
+        ''' without), so the iteration is a secant on it, kept inside the bracket once the residual has changed sign
+        ''' (regula falsi, Illinois). Each step costs one isothermal equilibrium solve, which needs no flash, and one
+        ''' flash of the product. Sets <c>T</c> to the temperature of the extents it returns, and leaves the
+        ''' composition of these extents in <c>tms</c>.
+        ''' </summary>
+        ''' <returns>The reaction extents (mol/s) at the adiabatic outlet temperature.</returns>
+        Private Function SolveAdiabatic(x0 As Double(), estimate As Interfaces.IConvergenceHelperResponse,
+                                        IObj2 As InspectorItem, DRW As Text.StringBuilder, ByRef errval As Double) As Double()
+
+            Const MaxStep As Double = 200.0 ' K, the longest step taken without a bracket
+            Const TLow As Double = 50.0 ' K
+            ' converged when the energy balance closes within the heat of 0.001 K of the product
+            Const TolT As Double = 0.001
+
+            Dim maxIter As Integer = Math.Max(ExternalLoopMaximumIterations, 50)
+
+            Dim WCp As Double
+            Dim x As Double() = x0.Clone()
+
+            ' the newest point and the one before it
+            ' the first point is the estimate the reactor starts from (the outlet temperature of an earlier run, which
+            ' may be far from the answer); if the extents do not converge there, it is the inlet temperature
+            Dim Tc As Double = T
+            Dim Rc As Double
+            Try
+                Rc = EnergyResidualAt(Tc, x, estimate, IObj2, DRW, errval, WCp)
+            Catch ex As Exception
+                If Tc = T0 Then Throw
+                DRW?.AppendLine(String.Format("[Adiabatic Iteration 0] T = {0} K: the extents did not converge ({1}); starting from the inlet temperature", Tc, ex.Message))
+                Tc = T0
+                x = x0.Clone()
+                Rc = EnergyResidualAt(Tc, x, estimate, IObj2, DRW, errval, WCp)
+            End Try
+            Dim xc As Double() = x.Clone()
+            Dim Tp As Double = Double.NaN, Rp As Double = Double.NaN
+
+            DRW?.AppendLine(String.Format("[Adiabatic Iteration 0] T = {0} K, energy residual = {1} kW", Tc, Rc))
+
+            ' the cold end (residual below zero) and the hot end (above zero) of the bracket, with the residuals the
+            ' regula falsi uses (halved when the other end has moved twice in a row)
+            Dim hasLo, hasHi As Boolean
+            Dim Tlo, Rlo, Thi, Rhi As Double
+            Dim lastSide As Integer = 0
+
+            For iter As Integer = 1 To maxIter
+
+                If WCp <= 0.0 OrElse Double.IsNaN(WCp) Then WCp = Math.Max(0.000001, Math.Abs(Hr0) * 0.001)
+
+                If Math.Abs(Rc) <= WCp * TolT Then
+                    T = Tc
+                    Return xc
+                End If
+
+                If Rc < 0.0 Then
+                    Tlo = Tc : Rlo = Rc : hasLo = True
+                    If lastSide = -1 AndAlso hasHi Then Rhi /= 2.0
+                    lastSide = -1
+                Else
+                    Thi = Tc : Rhi = Rc : hasHi = True
+                    If lastSide = 1 AndAlso hasLo Then Rlo /= 2.0
+                    lastSide = 1
+                End If
+
+                Dim Tn As Double
+
+                If hasLo AndAlso hasHi Then
+                    If Math.Abs(Thi - Tlo) < TolT Then
+                        T = Tc
+                        Return xc
+                    End If
+                    Tn = (Tlo * Rhi - Thi * Rlo) / (Rhi - Rlo)
+                    If Not (Tn > Math.Min(Tlo, Thi) AndAlso Tn < Math.Max(Tlo, Thi)) Then Tn = (Tlo + Thi) / 2.0
+                Else
+                    If Not Double.IsNaN(Tp) AndAlso Rc <> Rp AndAlso Tc <> Tp Then
+                        Tn = Tc - Rc * (Tc - Tp) / (Rc - Rp)
+                    Else
+                        Tn = Tc - Rc / WCp
+                    End If
+                    ' the residual grows with the temperature: never step the other way
+                    If Math.Sign(Tn - Tc) <> -Math.Sign(Rc) Then Tn = Tc - Rc / WCp
+                    Tn = Tc + Math.Max(-MaxStep, Math.Min(MaxStep, Tn - Tc))
+                    Tn = Math.Max(TLow, Tn)
+                End If
+
+                If Math.Abs(Tn - Tc) < TolT * 0.01 Then
+                    T = Tc
+                    Return xc
+                End If
+
+                ' evaluate the new point, starting the extents from the newest solution; if they do not converge
+                ' there, try halfway back towards the newest point
+                Dim Rn As Double, ok As Boolean = False
+                For attempt As Integer = 0 To 5
+                    x = xc.Clone()
+                    Try
+                        Rn = EnergyResidualAt(Tn, x, estimate, IObj2, DRW, errval, WCp)
+                        ok = True
+                        Exit For
+                    Catch ex As Exception
+                        DRW?.AppendLine(String.Format("[Adiabatic Iteration {0}] T = {1} K: the extents did not converge ({2})", iter, Tn, ex.Message))
+                        Tn = (Tn + Tc) / 2.0
+                    End Try
+                Next
+                If Not ok Then Throw New Exception(L10n.T("Invalid solution"))
+
+                DRW?.AppendLine(String.Format("[Adiabatic Iteration {0}] T = {1} K, energy residual = {2} kW", iter, Tn, Rn))
+
+                Tp = Tc : Rp = Rc
+                Tc = Tn : Rc = Rn : xc = x.Clone()
+
+            Next
+
+            Throw New Exception(L10n.T("The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K).", maxIter, Math.Abs(Tc - Tp)))
+
+        End Function
+
         ''' <summary>Internal solver that minimises Gibbs energy using IPOPT or simplex to find the equilibrium extents.</summary>
         Public Sub Calculate_Internal(Optional ByVal args As Object = Nothing)
 
@@ -1384,164 +1689,29 @@ Namespace Reactors
 
             Inspector.Host.CheckAndAdd(IObj2, "", "Calculate", "Equilibrium Reactor Convergence Temperature Loop Iteration #" & cnt, "", True)
 
-            'solve using newton's method
+            ' the copy of the inlet that the solver works on is flashed at the temperature it tries: an inlet
+            ' specified by its enthalpy (the outlet of a heat exchanger) would otherwise be flashed at that
+            ' enthalpy, whatever the temperature
+            tms.SpecType = StreamSpec.Temperature_and_Pressure
 
-            Dim x(r), newx(r) As Double
+            Dim x(r) As Double
 
-            Dim niter As Integer
-
-            x = REx
-            niter = 0
-            NoPenVal = False
-
-            ' a pass that starts where the last one ended and doesn't lower the error repeats it, so the
-            ' loop stops after three such passes in a row instead of running to the maximum iterations
-            Dim errprev As Double = Double.MaxValue
-            Dim stalledPasses As Integer = 0
-
-            Try
-
-                Do
-
-                    IObj2?.SetCurrent
-
-                    Dim IObj3 As InspectorItem = Host.GetNewInspectorItem()
-
-                    Inspector.Host.CheckAndAdd(IObj3, "", "Calculate", "Equilibrium Reactor Reaction Extents Convergence Loop Iteration #" & niter, "", True)
-
-                    IObj3?.SetCurrent
-
-                    IObj3?.Paragraphs.Add(String.Format("Tentative Reaction Extents: {0}", x.ToMathArrayString()))
-
-                    DRW?.AppendLine(String.Format("[Internal Iteration {0}] Tentative Reaction Extents: {1}", niter, x.ToArrayString()))
-
-                    Dim xs As Double
-
-                    Dim variables As New List(Of Double)
-                    For i = 0 To r
-                        xs = Scaler.Scale(x(i), MinVal, MaxVal, 0.0, 1.0)
-                        variables.Add(Math.Log(xs))
-                    Next
-
-                    If ReactorOperationMode = OperationMode.Adiabatic Then
-                        variables.Add(T / 1000.0)
-                    End If
-
-                    Dim solver3 As New Optimization.NewtonSolver
-                    solver3.MaxIterations = InternalLoopMaximumIterations
-                    solver3.Tolerance = InternalLoopTolerance
-                    solver3.EnableDamping = True
-
-                    Dim esolv As IExternalNonLinearSystemSolver = Nothing
-                    If FlowSheet.ExternalSolvers.ContainsKey(ExternalSolverID) Then
-                        esolv = FlowSheet.ExternalSolvers(ExternalSolverID)
-                    End If
-
-                    errval = 0.0
-
-                    Dim fval As Double()
-
-                    If esolv IsNot Nothing Then
-                        Dim iit As Integer = 0
-                        newx = esolv.Solve(Function(x1)
-                                               FlowSheet.CheckStatus()
-                                               fval = FunctionValue2N(x1, False, IObj3)
-                                               IObj3?.Paragraphs.Add(String.Format("[Iteration {0}] Absolute Sum of Squared Error Functions: {1}", iit, fval.AbsSqrSumY()))
-                                               iit += 1
-                                               Return fval
-                                           End Function, Nothing, Nothing, variables.ToArray(),
-                                                InternalLoopMaximumIterations, InternalLoopTolerance)
-                    Else
-                        Try
-                            newx = solver3.Solve(Function(x1)
-                                                     FlowSheet.CheckStatus()
-                                                     fval = FunctionValue2N(x1, True, IObj3)
-                                                     IObj3?.Paragraphs.Add(String.Format("[Iteration {0} - Ideal] Absolute Sum of Squared Error Functions: {1}", solver3.Iterations, fval.AbsSqrSumY()))
-                                                     Return fval
-                                                 End Function, variables.ToArray())
-                        Catch ex As Exception
-                            newx = variables.ToArray()
-                        End Try
-                        newx = solver3.Solve(Function(x1)
-                                                 FlowSheet.CheckStatus()
-                                                 fval = FunctionValue2N(x1, False, IObj3)
-                                                 IObj3?.Paragraphs.Add(String.Format("[Iteration {0}] Absolute Sum of Squared Error Functions: {1}", solver3.Iterations, fval.AbsSqrSumY()))
-                                                 Return fval
-                                             End Function, newx)
-                    End If
-
-                    FlowSheet.CheckStatus()
-
-                    errval = FunctionValue2N(newx, False, IObj3).AbsSqrSumY()
-
-                    If ReactorOperationMode = OperationMode.Adiabatic Then
-                        T = newx.Last() * 1000.0
-                        Tab = T
-                    End If
-
-                    newx = newx.Select(Function(xi) Scaler.UnScale(Math.Exp(xi), MinVal, MaxVal, 0.0, 1.0)).ToArray
-
-                    x = newx
-
-                    IObj3?.Paragraphs.Add(String.Format("Updated Reaction Extents: {0}", newx.ToMathArrayString))
-
-                    DRW?.AppendLine(String.Format("[Internal Iteration {0}] Error: {1}, Updated Reaction Extents: {2}", niter, errval, newx.ToArrayString()))
-
-                    niter += 1
-
-                    IObj3?.Close()
-
-                    If errval > 0.999 * errprev Then stalledPasses += 1 Else stalledPasses = 0
-                    errprev = errval
-
-                Loop Until errval < InternalLoopTolerance Or niter >= InternalLoopMaximumIterations Or stalledPasses >= 3
-
-            Catch ex As Exception
-
-                If Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions Or
-                    Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Solutions Or
-                    Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions_2Pass Then
-
-                    If estimate IsNot Nothing Then
-
-                        newx = estimate.ReactionExtents
-                        newx = newx.Select(Function(xe) Scaler.Scale(xe, MinVal, MaxVal, 0.0, 1.0)).ToArray()
-
-                        FlowSheet.CheckStatus()
-
-                        errval = FunctionValue2N(newx, False, Nothing).AbsSqrSumY()
-
-                        If ReactorOperationMode = OperationMode.Adiabatic Then
-                            T = estimate.Temperature2
-                            Tab = T
-                        End If
-
-                    Else
-
-                        Throw ex
-
-                    End If
-
-                End If
-
-            End Try
-
-            If niter >= InternalLoopMaximumIterations Then Throw New Exception(FlowSheet.GetTranslatedString("Nmeromximodeiteraesa3"))
-            If stalledPasses >= 3 AndAlso errval >= InternalLoopTolerance Then Throw New Exception(FlowSheet.GetTranslatedString("Nmeromximodeiteraesa3"))
+            If ReactorOperationMode = OperationMode.Adiabatic Then
+                x = SolveAdiabatic(REx, estimate, IObj2, DRW, errval)
+                Tab = T
+            Else
+                x = SolveExtents(REx, estimate, IObj2, DRW, errval, InternalLoopTolerance)
+            End If
 
             penval = Math.Abs(ReturnPenaltyValue())
 
             DRW?.AppendLine(String.Format("[External Iteration {0}] Penalty Value: {1}", cnt, penval))
 
-            If penval > ExternalLoopTolerance And ReactorOperationMode <> OperationMode.Adiabatic Then
+            If penval > ExternalLoopTolerance Then
                 Throw New Exception(L10n.T("Solution led to negative mole fractions."))
             End If
 
-            If ReactorOperationMode = OperationMode.Adiabatic Then
-                REx = x.Take(r + 1).ToArray()
-            Else
-                REx = x
-            End If
+            REx = x
 
             IObj2?.SetCurrent
 

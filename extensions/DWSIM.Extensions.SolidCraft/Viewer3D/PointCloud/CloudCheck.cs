@@ -24,6 +24,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
 {
@@ -258,12 +259,21 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         public string Summary()
         {
             var inv = CultureInfo.InvariantCulture;
-            if (Near == 0) return "The point cloud does not have points within " + (1000 * Range).ToString("0", inv) + " mm of the " + What() + ".";
-            return Near.ToString("N0", inv) + " points within " + (1000 * Range).ToString("0", inv) + " mm of the " + What() + ": " +
-                (1000 * Mean).ToString("0", inv) + " mm away on average, and 95 % of them within " + (1000 * P95).ToString("0", inv) + " mm.";
+            var range = (1000 * Range).ToString("0", inv);
+            var model = Against == "model";
+            if (Near == 0)
+                return model
+                    ? L10n.T("The point cloud does not have points within {0} mm of the plant model.", range)
+                    : L10n.T("The point cloud does not have points within {0} mm of the equipment of the flowsheet.", range);
+            var near = Near.ToString("N0", inv);
+            var mean = (1000 * Mean).ToString("0", inv);
+            var p95 = (1000 * P95).ToString("0", inv);
+            return model
+                ? L10n.N("{0} point within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm.",
+                    "{0} points within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm.", Near, near, range, mean, p95)
+                : L10n.N("{0} point within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm.",
+                    "{0} points within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm.", Near, near, range, mean, p95);
         }
-
-        string What() => Against == "model" ? "plant model" : "equipment of the flowsheet";
     }
 
     /// <summary>

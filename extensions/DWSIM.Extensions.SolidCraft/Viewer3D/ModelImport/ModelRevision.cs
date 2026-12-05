@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
 {
@@ -35,12 +36,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.ModelImport
         public string Text(string file)
         {
             var parts = new List<string>();
-            if (Kept + Lost > 0) parts.Add(Kept + " of " + (Kept + Lost) + (Kept + Lost == 1 ? " object kept its group" : " objects kept their groups"));
-            if (UserKept + UserLost > 0) parts.Add(UserKept + " of " + (UserKept + UserLost) + " groups made by hand kept");
-            if (CutsMade + CutsDropped > 0) parts.Add(CutsMade + " of " + (CutsMade + CutsDropped) + (CutsMade + CutsDropped == 1 ? " cut made again" : " cuts made again"));
-            var text = "The plant model " + file + " changed and was read again";
-            text += parts.Count > 0 ? ": " + string.Join(", ", parts) + "." : ".";
-            if (Lost + UserLost + CutsDropped > 0) text += " Check the rest in the review.";
+            if (Kept + Lost > 0) parts.Add(L10n.N("{0} of {1} object kept its group", "{0} of {1} objects kept their groups", Kept + Lost, Kept, Kept + Lost));
+            if (UserKept + UserLost > 0) parts.Add(L10n.T("{0} of {1} groups made by hand kept", UserKept, UserKept + UserLost));
+            if (CutsMade + CutsDropped > 0) parts.Add(L10n.N("{0} of {1} cut made again", "{0} of {1} cuts made again", CutsMade + CutsDropped, CutsMade, CutsMade + CutsDropped));
+            var text = parts.Count > 0
+                ? L10n.T("The plant model {0} changed and was read again: {1}.", file, string.Join(", ", parts))
+                : L10n.T("The plant model {0} changed and was read again.", file);
+            if (Lost + UserLost + CutsDropped > 0) text += " " + L10n.T("Check the rest in the review.");
             return text;
         }
     }

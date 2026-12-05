@@ -11,6 +11,13 @@ extends Node3D
 signal loaded
 
 const ROLES := ["equipment", "piping", "structure", "scenery", "hidden"]
+## The words the window shows for the kinds of equipment of a group (ModelSegmentation.CategoryOf and
+## ModelMatching.CategoryOf), through tr(); the code keeps the codes.
+const KINDS := {
+	"column": "column", "vessel": "vessel", "exchanger": "heat exchanger", "aircooler": "air cooler",
+	"pump": "pump", "compressor": "compressor", "furnace": "furnace", "tank": "tank", "reactor": "reactor",
+	"other": "other equipment",
+}
 const COLORS := {
 	"chosen": Color(0.30, 0.72, 0.36),
 	"proposed": Color(0.95, 0.78, 0.22),
@@ -598,7 +605,14 @@ func _one(type: String, fields: Dictionary) -> void:
 func _fill_units() -> void:
 	_assign.clear()
 	for u in units:
-		_assign.add_item("%s  (%s)" % [str(u.get("tag", "")), str(u.get("kind", ""))])
+		_assign.add_item("%s  (%s)" % [str(u.get("tag", "")), _kind_text(u.get("kind"))])
+
+
+## The kind of equipment of a group or a unit in the language of the window; "-" when it does not have one.
+func _kind_text(code) -> String:
+	if code == null or str(code) == "":
+		return "-"
+	return tr(str(KINDS.get(str(code), str(code))))
 
 
 func _refresh_list() -> void:
@@ -607,7 +621,7 @@ func _refresh_list() -> void:
 		var g: Dictionary = groups[id]
 		var text := _label_of(g)
 		if g.get("kind") != null:
-			text += "  " + str(g["kind"])
+			text += "  " + _kind_text(g["kind"])
 		if g.get("object") != null:
 			text += "  =  " + _objects_text(g, "object", "also")
 		if g.get("suggested") != null or g.get("suggestedAlso") != null:
@@ -657,7 +671,7 @@ func _show_detail() -> void:
 	if g.is_empty():
 		_detail.text = ""
 		return
-	var t := "[b]%s[/b]  %s, %s" % [_label_of(g), str(g.get("role", "")), str(g.get("kind", "-"))]
+	var t := "[b]%s[/b]  %s, %s" % [_label_of(g), tr(str(g.get("role", ""))), _kind_text(g.get("kind"))]
 	var n_isl: int = g.get("islands", []).size()
 	t += "\n" + (tr("%.1f m long, %.2f m across, %d island") if n_isl == 1 else tr("%.1f m long, %.2f m across, %d islands")) \
 		% [float(g.get("length", 0)), float(g.get("diameter", 0)), n_isl]
