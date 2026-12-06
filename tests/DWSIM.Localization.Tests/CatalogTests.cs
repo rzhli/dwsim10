@@ -435,6 +435,40 @@ msgstr[1] ""{0} arquivos""
         }
 
         [Test]
+        public void ADocumentOpensInTheLanguageWhenItsTranslationIsBesideIt()
+        {
+            Write("docs/User_Guide.pdf", "en");
+            Write("docs/User_Guide.pt-BR.pdf", "pt-BR");
+            Write("docs/Other.pt.pdf", "pt");
+            var guide = Path.Combine(_root, "docs", "User_Guide.pdf");
+            var other = Path.Combine(_root, "docs", "Other.pdf");
+
+            Assert.That(L10n.LocalizedFile(guide), Is.EqualTo(guide));
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.LocalizedFile(guide), Is.EqualTo(Path.Combine(_root, "docs", "User_Guide.pt-BR.pdf")));
+            Assert.That(L10n.LocalizedFile(other), Is.EqualTo(Path.Combine(_root, "docs", "Other.pt.pdf")));
+            L10n.SetLanguage("de");
+            Assert.That(L10n.LocalizedFile(guide), Is.EqualTo(guide));
+        }
+
+        [Test]
+        public void AFolderOfDocumentsOpensInTheLanguageWhenItsTranslationIsBesideIt()
+        {
+            Write("docs/dwsim-help/index.html", "en");
+            Write("docs/dwsim-help.pt-BR/index.html", "pt-BR");
+            Write("docs/other-help.pt/index.html", "pt");
+            var help = Path.Combine(_root, "docs", "dwsim-help");
+            var other = Path.Combine(_root, "docs", "other-help");
+
+            Assert.That(L10n.LocalizedFolder(help), Is.EqualTo(help));
+            L10n.SetLanguage("pt-BR");
+            Assert.That(L10n.LocalizedFolder(help), Is.EqualTo(help + ".pt-BR"));
+            Assert.That(L10n.LocalizedFolder(other), Is.EqualTo(other + ".pt"));
+            L10n.SetLanguage("de");
+            Assert.That(L10n.LocalizedFolder(help), Is.EqualTo(help));
+        }
+
+        [Test]
         public void AFileThatDoesNotParseIsReportedAndSkipped()
         {
             Write("app/de/bad.po", "msgid \"a\"\nmsgfoo \"b\"\n");

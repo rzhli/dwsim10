@@ -251,5 +251,17 @@ namespace DWSIM.Engine.SmokeTests
             foreach (ObjectType t in Enum.GetValues(typeof(ObjectType)))
                 Assert.That(ContextualHelp.UrlFor(t, "pt-BR"), Does.StartWith("https://dwsim.org/tutorials/"), t.ToString());
         }
+
+        /// <summary>The Spanish site keeps the English page names under its own root; a language that the site doesn't have gets English.</summary>
+        [Test]
+        public void ContextualHelpLinksOpenTheSiteOfTheInterfaceLanguage()
+        {
+            Assert.That(FindingExplanations.SiteLanguage("pt-PT"), Is.EqualTo("pt-BR"));
+            Assert.That(FindingExplanations.SiteLanguage("es-MX"), Is.EqualTo("es"));
+            Assert.That(FindingExplanations.SiteLanguage("es"), Is.EqualTo("es"));
+            Assert.That(FindingExplanations.SiteLanguage("de"), Is.EqualTo("en"));
+            Assert.That(FindingExplanations.SiteLanguage(null), Is.EqualTo("en"));
+            Assert.That(ContextualHelp.UrlFor(ObjectType.Heater, "es"), Is.EqualTo("https://dwsim.org/tutorials/es/beginner/03-heater-cooler.html"));
+        }
     }
 }

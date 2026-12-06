@@ -2399,8 +2399,8 @@ public partial class FlowsheetView : UserControl
         // --- Help menu ---
         MenuHelpContext.Click += (_, _) => OpenContextualHelp();
         MenuHelpTutorials.Click += (_, _) => OpenUrl(DWSIM.Automation.FluentAPI.Diagnostics.FindingExplanations.TutorialsRoot);
-        MenuHelpHtml.Click += (_, _) => OpenUrl(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "docs", "dwsim-help", "index.html"));
+        MenuHelpHtml.Click += (_, _) => OpenUrl(Path.Combine(L10n.LocalizedFolder(Path.Combine(
+            AppDomain.CurrentDomain.BaseDirectory, "docs", "dwsim-help")), "index.html"));
         MenuHelpSupport.Click += (_, _) => OpenUrl("https://dwsim.org/wiki/index.php?title=Support");
         MenuHelpBug.Click += (_, _) => OpenUrl("https://github.com/DanWBR/dwsim11/issues");
         MenuHelpWebsite.Click += (_, _) => OpenUrl("https://dwsim.org");

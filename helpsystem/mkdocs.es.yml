@@ -1,0 +1,362 @@
+site_name: Guía del Usuario de DWSIM
+site_description: "Guía del usuario de DWSIM, el simulador de procesos químicos de código abierto"
+docs_dir: build/es/docs
+site_dir: site/es
+use_directory_urls: true
+
+theme:
+  name: material
+  language: es
+  font: false                # disable Google Fonts; use system Helvetica Neue
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.indexes
+    - navigation.expand
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Cambiar al modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Cambiar al modo claro
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+      tex_inline_wrap: ['\(', '\)']
+      tex_block_wrap: ['\[', '\]']
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://polyfill.io/v3/polyfill.min.js?features=es6
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Inicio: index.md
+  - Licencia: 01-licencia.md
+  - Información de contacto: 02-informacion-de-contacto.md
+  - Introducción:
+    - Descripción general: 03-introduccion.md
+  - "Interfaz de usuario clásica (*Classic UI*)":
+    - Pantalla de bienvenida: 05-pantalla-de-bienvenida.md
+    - Simulación: 06-simulacion.md
+    - Creador de compuestos: 07-creador-de-compuestos.md
+    - Regresión de datos: 08-regresion-de-datos.md
+    - Configuración general: 09-configuracion-general.md
+  - Interfaz de usuario multiplataforma (CPUI):
+    - Descripción general: 10-interfaz-de-usuario-multiplataforma-cpui.md
+    - Interfaz principal: 11-interfaz-principal.md
+    - Configuración de una simulación: 12-configuracion-de-una-simulacion.md
+    - Modelado de procesos (diagramas de flujo): 13-modelado-de-procesos-diagramas-de-flujo.md
+  - Funciones de IA:
+    - Análisis del diagrama de flujo con IA: 15-analisis-del-diagrama-de-flujo-con-ia.md
+    - Asistente de IA: 16-asistente-de-ia.md
+  - Análisis del ciclo de vida y análisis tecnoeconómico:
+    - Análisis tecnoeconómico (TEA): 18-analisis-tecnoeconomico-tea.md
+    - Evaluación del ciclo de vida (LCA): 19-evaluacion-del-ciclo-de-vida-lca.md
+    - Integración TEA/LCA: 20-integracion-tea-lca.md
+  - Modelos de operaciones unitarias:
+    - Corrientes: 22-corrientes.md
+    - Operaciones unitarias: 23-operaciones-unitarias.md
+    - Reactores: 24-reactores.md
+    - Operaciones de bioprocesos: 25-operaciones-de-bioprocesos.md
+    - Operaciones unitarias de refinación: 26-operaciones-unitarias-de-refinacion.md
+    - Operaciones lógicas: 27-operaciones-logicas.md
+    - Solver simultáneo del diagrama de flujo: 28-solver-simultaneo-del-diagrama-de-flujo.md
+  - Modelado y simulación dinámica:
+    - Introducción: 30-introduccion.md
+    - Estructura y configuración de la simulación dinámica: 31-estructura-y-configuracion-de-la-simulacion-dinami.md
+    - Bloques del diagrama de flujo para la simulación dinámica: 32-bloques-del-diagrama-de-flujo-para-la-simulacion-d.md
+    - Propiedades dinámicas de las operaciones unitarias: 33-propiedades-dinamicas-de-las-operaciones-unitarias.md
+    - Herramientas de simulación dinámica: 34-herramientas-de-simulacion-dinamica.md
+    - Operaciones unitarias admitidas: 35-operaciones-unitarias-admitidas.md
+    - Simulador de entrenamiento de operadores (OTS): 36-simulador-de-entrenamiento-de-operadores-ots.md
+  - Importación de simulaciones de otros simuladores de procesos:
+    - Descripción general: 38-descripcion-general.md
+    - El asistente de importación: 39-el-asistente-de-importacion.md
+    - Qué se convierte: 40-que-se-convierte.md
+    - Limitaciones: 41-limitaciones.md
+  - Acoplamiento con yacimiento:
+    - Descripción general: 43-descripcion-general.md
+    - La ventana: 44-la-ventana.md
+    - Límites: 45-limites.md
+  - Análisis PVT:
+    - Descripción general: 47-descripcion-general.md
+    - La ventana: 48-la-ventana.md
+    - Caracterización del extremo pesado: 49-caracterizacion-del-extremo-pesado.md
+    - Equilibrio de fases: 50-equilibrio-de-fases.md
+    - Viscosidad: 51-viscosidad.md
+    - Presión mínima de miscibilidad: 52-presion-minima-de-miscibilidad.md
+    - Regresión: 53-regresion.md
+    - Envío del fluido al diagrama de flujo: 54-envio-del-fluido-al-diagrama-de-flujo.md
+    - Exportaciones: 55-exportaciones.md
+    - Verificación: 56-verificacion.md
+    - Limitaciones: 57-limitaciones.md
+    - Referencias: 58-referencias.md
+  - Solubilidad y cribado de solventes:
+    - Descripción general: 60-descripcion-general.md
+    - Cómo se calcula la solubilidad: 61-como-se-calcula-la-solubilidad.md
+    - La ventana: 62-la-ventana.md
+    - Resultados: 63-resultados.md
+    - Clases ICH Q3C: 64-clases-ich-q3c.md
+    - Solubilidades medidas: 65-solubilidades-medidas.md
+    - Ajuste de NRTL a los puntos medidos: 66-ajuste-de-nrtl-a-los-puntos-medidos.md
+    - Formas sólidas: 67-formas-solidas.md
+    - Notas y limitaciones: 68-notas-y-limitaciones.md
+  - Paquete de propiedades COSMO-SAC:
+    - Descripción general: 70-descripcion-general.md
+    - Modelo y datos: 71-modelo-y-datos.md
+    - Compuestos y perfiles: 72-compuestos-y-perfiles.md
+    - Qué esperar: 73-que-esperar.md
+    - Notas y limitaciones: 74-notas-y-limitaciones.md
+    - Referencias: 75-referencias.md
+  - Paquete de propiedades Soluciones de azúcar:
+    - Descripción general: 77-descripcion-general.md
+    - Compuestos: 78-compuestos.md
+    - Modelo de actividad: 79-modelo-de-actividad.md
+    - Propiedades físicas: 80-propiedades-fisicas.md
+    - Qué esperar: 81-que-esperar.md
+    - Análisis de corrientes de azúcar: 82-analisis-de-corrientes-de-azucar.md
+    - Construcción de un ingenio azucarero: 83-construccion-de-un-ingenio-azucarero.md
+    - Notas y limitaciones: 84-notas-y-limitaciones.md
+    - Referencias: 85-referencias.md
+  - "Celulosa y papel: paquete Licores kraft y operaciones unitarias de planta kraft":
+    - Descripción general: 87-descripcion-general.md
+    - Compuestos: 88-compuestos.md
+    - Paquete de propiedades Licores kraft: 89-paquete-de-propiedades-licores-kraft.md
+    - Análisis de corrientes de pulpa: 90-analisis-de-corrientes-de-pulpa.md
+    - Digestor kraft: 91-digestor-kraft.md
+    - Lavador de pulpa: 92-lavador-de-pulpa.md
+    - Etapa de blanqueo: 93-etapa-de-blanqueo.md
+    - Tren de evaporadores: 94-tren-de-evaporadores.md
+    - Caldera de recuperación: 95-caldera-de-recuperacion.md
+    - Caustificador y Horno de cal: 96-caustificador-y-horno-de-cal.md
+    - Construcción de una planta kraft: 97-construccion-de-una-planta-kraft.md
+    - Notas y limitaciones: 98-notas-y-limitaciones.md
+    - Referencias: 99-referencias.md
+  - "Alúmina: paquete Licores Bayer y operaciones unitarias de refinería Bayer":
+    - Descripción general: 101-descripcion-general.md
+    - Compuestos: 102-compuestos.md
+    - Paquete de propiedades Licores Bayer: 103-paquete-de-propiedades-licores-bayer.md
+    - Análisis de corrientes Bayer: 104-analisis-de-corrientes-bayer.md
+    - Digestor de bauxita: 105-digestor-de-bauxita.md
+    - Sedimentador de lodos y Tren de lavadores de lodos: 106-sedimentador-de-lodos-y-tren-de-lavadores-de-lodos.md
+    - Tren de precipitadores: 107-tren-de-precipitadores.md
+    - "Calcinador de hidrato (*Hydrate Calciner*)": 108-calcinador-de-hidrato-hydrate-calciner.md
+    - "Evaporador de licor (*Liquor Evaporator*), Caustificador Bayer (*Bayer Causticizer*) y Remoción de oxalato (*Oxalate Removal*)": 109-evaporador-de-licor-liquor-evaporator-caustificado.md
+    - Construcción de una refinería: 110-construccion-de-una-refineria.md
+    - Notas y limitaciones: 111-notas-y-limitaciones.md
+    - Referencias: 112-referencias.md
+  - "Ácido sulfúrico: paquete H2O-H2SO4-SO3 y operaciones unitarias de plantas de contacto":
+    - Descripción general: 114-descripcion-general.md
+    - Paquete de propiedades Ácido sulfúrico (H2O-H2SO4-SO3): 115-paquete-de-propiedades-acido-sulfurico-h2o-h2so4-s.md
+    - "Torre de ácido fuerte (*Strong Acid Tower*)": 116-torre-de-acido-fuerte-strong-acid-tower.md
+    - "Lecho convertidor de SO2 (*SO2 Converter Bed*)": 117-lecho-convertidor-de-so2-so2-converter-bed.md
+    - Construcción de una planta: 118-construccion-de-una-planta.md
+    - Notas y limitaciones: 119-notas-y-limitaciones.md
+    - Referencias: 120-referencias.md
+  - "Soja: paquete de aceites vegetales y operaciones unitarias de molienda y refinación":
+    - Descripción general: 122-descripcion-general.md
+    - Compuestos: 123-compuestos.md
+    - Paquete de propiedades Aceites vegetales (NRTL): 124-paquete-de-propiedades-aceites-vegetales-nrtl.md
+    - "Análisis de corrientes de soja (*Soybean Stream Analysis*)": 125-analisis-de-corrientes-de-soja-soybean-stream-anal.md
+    - "Extractor por percolación (*Percolation Extractor*)": 126-extractor-por-percolacion-percolation-extractor.md
+    - "Desolventizador-tostador (*Desolventizer-Toaster*)": 127-desolventizador-tostador-desolventizer-toaster.md
+    - "Secador-enfriador de harina (*Meal Dryer-Cooler*)": 128-secador-enfriador-de-harina-meal-dryer-cooler.md
+    - "Desgomador de aceite (*Oil Degummer*)": 129-desgomador-de-aceite-oil-degummer.md
+    - "Neutralizador cáustico (*Caustic Neutralizer*)": 130-neutralizador-caustico-caustic-neutralizer.md
+    - "Blanqueador de aceite (*Oil Bleacher*)": 131-blanqueador-de-aceite-oil-bleacher.md
+    - "Desodorizador de aceite (*Oil Deodorizer*)": 132-desodorizador-de-aceite-oil-deodorizer.md
+    - Construcción de una planta: 133-construccion-de-una-planta.md
+    - Notas y limitaciones: 134-notas-y-limitaciones.md
+    - Referencias: 135-referencias.md
+  - "Etanol de maíz: corrientes de maíz, Análisis de corrientes de maíz y operaciones unitarias de molienda seca":
+    - Descripción general: 137-descripcion-general.md
+    - Compuestos: 138-compuestos.md
+    - Corrientes de maíz en el paquete Sugar Solutions: 139-corrientes-de-maiz-en-el-paquete-sugar-solutions.md
+    - "Análisis de corrientes de maíz (*Corn Stream Analysis*)": 140-analisis-de-corrientes-de-maiz-corn-stream-analysi.md
+    - "Licuefacción de almidón (*Starch Liquefaction*)": 141-licuefaccion-de-almidon-starch-liquefaction.md
+    - "Fermentador SSF (*SSF Fermenter*)": 142-fermentador-ssf-ssf-fermenter.md
+    - "Secador rotatorio de DDG (*DDG Rotary Drum Dryer*)": 143-secador-rotatorio-de-ddg-ddg-rotary-drum-dryer.md
+    - Construcción de una planta: 144-construccion-de-una-planta.md
+    - Notas y limitaciones: 145-notas-y-limitaciones.md
+    - Referencias: 146-referencias.md
+  - "Jugo de naranja: corrientes de jugo, Análisis de corrientes de jugo de naranja y operaciones unitarias de plantas de jugo":
+    - Descripción general: 148-descripcion-general.md
+    - Compuestos: 149-compuestos.md
+    - Corrientes de jugo en el paquete Sugar Solutions: 150-corrientes-de-jugo-en-el-paquete-sugar-solutions.md
+    - "Análisis de corrientes de jugo de naranja (*Orange Juice Stream Analysis*)": 151-analisis-de-corrientes-de-jugo-de-naranja-orange-j.md
+    - "Evaporador TASTE (*TASTE Evaporator*)": 152-evaporador-taste-taste-evaporator.md
+    - "Recuperación de esencias (*Essence Recovery*)": 153-recuperacion-de-esencias-essence-recovery.md
+    - "Recuperación de aceite de cáscara (*Peel Oil Recovery*)": 154-recuperacion-de-aceite-de-cascara-peel-oil-recover.md
+    - Construcción de una planta: 155-construccion-de-una-planta.md
+    - Notas y limitaciones: 156-notas-y-limitaciones.md
+    - Referencias: 157-referencias.md
+  - "Etileno verde: Reactor de deshidratación de etanol y torre de lavado cáustico":
+    - Descripción general: 159-descripcion-general.md
+    - "Reactor de deshidratación de etanol (*Ethanol Dehydration Reactor*)": 160-reactor-de-deshidratacion-de-etanol-ethanol-dehydr.md
+    - "Torre de lavado cáustico (*Caustic Wash Tower*)": 161-torre-de-lavado-caustico-caustic-wash-tower.md
+    - Planta de etileno verde: 162-planta-de-etileno-verde.md
+    - Notas y limitaciones: 163-notas-y-limitaciones.md
+    - Referencias: 164-referencias.md
+  - "Fertilizantes: urea, ácido fosfórico y nitrato de amonio":
+    - Descripción general: 166-descripcion-general.md
+    - Paquetes de propiedades de urea: 167-paquetes-de-propiedades-de-urea.md
+    - Reactor de urea: 168-reactor-de-urea.md
+    - Stripper de urea: 169-stripper-de-urea.md
+    - Torre de perlado: 170-torre-de-perlado.md
+    - Planta de urea: 171-planta-de-urea.md
+    - Paquete Phosphoric Acid (H3PO4-H2O): 172-paquete-phosphoric-acid-h3po4-h2o.md
+    - Digestor de ácido fosfórico: 173-digestor-de-acido-fosforico.md
+    - Filtro de fosfoyeso: 174-filtro-de-fosfoyeso.md
+    - Planta de ácido fosfórico: 175-planta-de-acido-fosforico.md
+    - Paquete Ammonium Nitrate (NH4NO3-H2O): 176-paquete-ammonium-nitrate-nh4no3-h2o.md
+    - Neutralizador de AN: 177-neutralizador-de-an.md
+    - Notas y limitaciones: 178-notas-y-limitaciones.md
+    - Referencias: 179-referencias.md
+  - "Cloro-álcali: electrólisis de membrana, salmuera y productos":
+    - Descripción general: 181-descripcion-general.md
+    - Paquete Chlor-Alkali (NaCl-NaOH-H2O): 182-paquete-chlor-alkali-nacl-naoh-h2o.md
+    - Electrolizador de membrana: 183-electrolizador-de-membrana.md
+    - Lazo de salmuera: 184-lazo-de-salmuera.md
+    - "Tren de evaporadores: punto de ebullición del paquete": 185-tren-de-evaporadores-punto-de-ebullicion-del-paque.md
+    - Planta de cloro-álcali: 186-planta-de-cloro-alcali.md
+    - Notas y limitaciones: 187-notas-y-limitaciones.md
+    - Referencias: 188-referencias.md
+  - "Cemento y cal: línea de horno, clínker y hornos de cal":
+    - Descripción general: 190-descripcion-general.md
+    - Precalentador de ciclones: 191-precalentador-de-ciclones.md
+    - Calcinador: 192-calcinador.md
+    - Horno rotatorio: 193-horno-rotatorio.md
+    - Enfriador de parrilla: 194-enfriador-de-parrilla.md
+    - Verificaciones con el horno de referencia de CEMCAP: 195-verificaciones-con-el-horno-de-referencia-de-cemca.md
+    - Horno de cal con caliza y dolomita: 196-horno-de-cal-con-caliza-y-dolomita.md
+    - Planta de clínker de cemento: 197-planta-de-clinker-de-cemento.md
+    - Notas y limitaciones: 198-notas-y-limitaciones.md
+    - Referencias: 199-referencias.md
+  - "Tratamiento de aguas residuales: rutas municipales, anaerobias e industriales":
+    - Descripción general: 201-descripcion-general.md
+    - Caracterización del afluente: 202-caracterizacion-del-afluente.md
+    - Biorreactor de lodos activados: 203-biorreactor-de-lodos-activados.md
+    - "Clarificadores, línea de lodos y digestor": 204-clarificadores-linea-de-lodos-y-digestor.md
+    - Reactor UASB y postratamiento: 205-reactor-uasb-y-postratamiento.md
+    - Pretratamiento industrial: 206-pretratamiento-industrial.md
+    - Pulido y desinfección: 207-pulido-y-desinfeccion.md
+    - ASM3 y el modelo de óxido nitroso: 208-asm3-y-el-modelo-de-oxido-nitroso.md
+    - Desamonificación en corriente lateral: 209-desamonificacion-en-corriente-lateral.md
+    - "Reactores de biopelícula, biorreactores de membrana y zanjas de oxidación": 210-reactores-de-biopelicula-biorreactores-de-membrana.md
+    - Reactor discontinuo secuencial y lodo granular aerobio: 211-reactor-discontinuo-secuencial-y-lodo-granular-aer.md
+    - Fisicoquímica de toda la planta: 212-fisicoquimica-de-toda-la-planta.md
+    - Uso del biogás: 213-uso-del-biogas.md
+    - Modo dinámico: 214-modo-dinamico.md
+    - Instrumentación y control: 215-instrumentacion-y-control.md
+    - Afluente dinámico: 216-afluente-dinamico.md
+    - Diseño de plantas de lodos activados: 217-diseno-de-plantas-de-lodos-activados.md
+    - Incertidumbre y calibración: 218-incertidumbre-y-calibracion.md
+    - Verificación: 219-verificacion.md
+    - Plantas de la Biblioteca de casos: 220-plantas-de-la-biblioteca-de-casos.md
+    - Análisis tecnoeconómico y evaluación del ciclo de vida: 221-analisis-tecnoeconomico-y-evaluacion-del-ciclo-de-.md
+    - Limitaciones: 222-limitaciones.md
+    - Gemelo digital: 223-gemelo-digital.md
+  - Liofilizador:
+    - Descripción general: 225-descripcion-general.md
+    - Conexiones: 226-conexiones.md
+    - Modelo: 227-modelo.md
+    - Parámetros: 228-parametros.md
+    - Resultados: 229-resultados.md
+    - Verificación: 230-verificacion.md
+    - Límites del modelo: 231-limites-del-modelo.md
+    - Referencias: 232-referencias.md
+  - Secador de contacto:
+    - Descripción general: 234-descripcion-general.md
+    - Conexiones: 235-conexiones.md
+    - Solventes y sólido: 236-solventes-y-solido.md
+    - Modelo: 237-modelo.md
+    - Parámetros: 238-parametros.md
+    - Resultados: 239-resultados.md
+    - Verificación: 240-verificacion.md
+    - Límites del modelo: 241-limites-del-modelo.md
+    - Referencias: 242-referencias.md
+  - "Herramientas CAD: modelo 3D de la planta y planos":
+    - Resumen: 244-resumen.md
+    - El modelo 3D de la planta: 245-el-modelo-3d-de-la-planta.md
+    - "DWSIM 3D: el diagrama de flujo como planta 3D": 246-dwsim-3d-el-diagrama-de-flujo-como-planta-3d.md
+    - Planos con CADCraft: 247-planos-con-cadcraft.md
+    - Importación de documentos con el Asistente de IA: 248-importacion-de-documentos-con-el-asistente-de-ia.md
+    - Modelos DEXPI: 249-modelos-dexpi.md
+    - Herramientas CAD desde scripts: 250-herramientas-cad-desde-scripts.md
+    - Notas y limitaciones: 251-notas-y-limitaciones.md
+  - Seguridad de procesos:
+    - Descripción general: 252-seguridad-de-procesos.md
+    - Análisis preliminar de peligros (PHA): 253-analisis-preliminar-de-peligros-pha.md
+    - Estudio HAZOP: 254-estudio-hazop.md
+    - Estudio LOPA: 255-estudio-lopa.md
+    - Gestión del cambio: 256-gestion-del-cambio.md
+  - "Fundamentos técnicos: métodos y procedimientos":
+    - Introducción: 258-introduccion.md
+    - Propiedades termodinámicas: 259-propiedades-termodinamicas.md
+    - Propiedades de transporte: 260-propiedades-de-transporte.md
+    - Propiedades térmicas: 261-propiedades-termicas.md
+    - Propiedades de las soluciones acuosas: 262-propiedades-de-las-soluciones-acuosas.md
+    - Modelos especializados / paquetes de propiedades: 263-modelos-especializados-paquetes-de-propiedades.md
+    - Reacciones: 264-reacciones.md
+    - Métodos de estimación de propiedades: 265-metodos-de-estimacion-de-propiedades.md
+    - Otras propiedades: 266-otras-propiedades.md
+    - "Monitor de corrosión & incrustaciones": 267-monitor-de-corrosion-incrustaciones.md
+  - Tutoriales prácticos:
+    - Reformado de metano con vapor: 269-reformado-de-metano-con-vapor.md
+    - Destilación por oscilación de presión: 270-destilacion-por-oscilacion-de-presion.md
+    - Control del diagrama de flujo con scripts de Python: 271-control-del-diagrama-de-flujo-con-scripts-de-pytho.md
+    - Tutorial básico de simulación dinámica: 272-tutorial-basico-de-simulacion-dinamica.md
+  - Temas avanzados:
+    - Scripts en Python: 274-scripts-en-python.md
+    - Personalización de modelos: 275-personalizacion-de-modelos.md
+    - Sustitución de propiedades calculadas: 276-sustitucion-de-propiedades-calculadas.md
+    - Automatización: 277-automatizacion.md
+    - Complemento de Excel para cálculos termodinámicos: 278-complemento-de-excel-para-calculos-termodinamicos.md
+    - Métodos y perfiles de correlaciones de los paquetes de propiedades: 279-metodos-y-perfiles-de-correlaciones-de-los-paquete.md
+    - Subsistema CAPE-OPEN: 280-subsistema-cape-open.md
+  - Recursos adicionales:
+    - Cursos y videos en línea: 282-cursos-y-videos-en-linea.md
+    - Recursos de aprendizaje: 283-recursos-de-aprendizaje.md
+    - Ayuda para la programación: 284-ayuda-para-la-programacion.md
+  - "Apéndice: derivadas termodinámicas analíticas":
+    - Descripción general: 285-apendice-derivadas-termodinamicas-analiticas.md
+    - Alcance y notación: 286-alcance-y-notacion.md
+    - "Ecuaciones de estado cúbicas (PR, SRK, PR78)": 287-ecuaciones-de-estado-cubicas-pr-srk-pr78.md
+    - Peng-Robinson-Stryjek-Vera 2 (PRSV2 y PRSV2-VL): 288-peng-robinson-stryjek-vera-2-prsv2-y-prsv2-vl.md
+    - Chao-Seader y Grayson-Streed: 289-chao-seader-y-grayson-streed.md
+    - Lee-Kesler-Plocker: 290-lee-kesler-plocker.md
+    - Modelos de coeficientes de actividad: 291-modelos-de-coeficientes-de-actividad.md
+    - Modelos de actividad de electrolitos: 292-modelos-de-actividad-de-electrolitos.md
+    - Modelos de actividad de extensiones: 293-modelos-de-actividad-de-extensiones.md
+    - Paquetes avanzados de ecuaciones de estado: 294-paquetes-avanzados-de-ecuaciones-de-estado.md
+    - Uso en los solvers de flash y de columnas: 295-uso-en-los-solvers-de-flash-y-de-columnas.md

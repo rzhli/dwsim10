@@ -85,7 +85,7 @@ If the selected property package has any editable property, the "Configure" butt
 
 
 
-####### Property Package configuration options
+###### Property Package configuration options
 
 Some Property Packages have extra configuration options in order to allow a deeper control of the thermodynamic calculations for the user. They are:
 
@@ -101,7 +101,7 @@ Ignores the maximum supported salinity value (0.12 kg/kg) for calculations and d
 
 Check this box if you want the DWSIM to calculate bubble and dew points at conditions specified on each material stream. The calculated values will be shown only if the stream is at VLE equilibrium. The calculations are not exactly fast, so use this option with caution and only if needed.
 
-####### Property Package Flash (Equilibrium) Calculation Settings
+###### Property Package Flash (Equilibrium) Calculation Settings
 
 
 
@@ -148,11 +148,11 @@ Check this to apply an identification algorithm to each phase after the equilibr
 
 Visit DWSIM’s wiki for more information about the phase identification algorithm.
 
-####### Forced Solids
+###### Forced Solids
 
 Use the Forced Solids option to define the compounds which will always be in the Solid Phase.
 
-####### Property Overrides
+###### Property Overrides
 
 Since DWSIM Version 5.1, you can override the calculated phase properties through Python scripts. This can be useful if the calculated property is far from the expected value, or if you need to include advanced mixing rules when calculating mixed phase properties.
 
@@ -164,35 +164,35 @@ Most thermodynamic models have binary interaction parameters which are fitted to
 
 Whenever possible, one should either use experimental data to check the predicted properties, or to use these data to fit suitable thermodynamic models. DWSIM has a tool to regress experimental data and calculate binary interaction parameters for various thermodynamic models.
 
-####### Non-polar gases at low pressures (\< 10 atm) {#non-polar-gases-at-low-pressures-10-atm}
+###### Non-polar gases at low pressures (\< 10 atm) {#non-polar-gases-at-low-pressures-10-atm}
 
 Use the Raoult’s Law Property Package. It assumes that both phases (gas and liquid) are ideal.
 
-####### Non-polar gases at high pressures (\> 10 atm) {#non-polar-gases-at-high-pressures-10-atm}
+###### Non-polar gases at high pressures (\> 10 atm) {#non-polar-gases-at-high-pressures-10-atm}
 
 Use one of the Equation of State models like Peng-Robinson, Soave-Redlich-Kwong and PRSV2.
 
-####### Polar gases at high pressures (\> 10 atm) {#polar-gases-at-high-pressures-10-atm}
+###### Polar gases at high pressures (\> 10 atm) {#polar-gases-at-high-pressures-10-atm}
 
 Use the PRSV2 Property Package. Check if it has the required parameters for your system as DWSIM lacks many parameters for this model. If it doesn’t, fallback to an EOS model like PR or SRK.
 
-####### Systems with high Hydrogen content
+###### Systems with high Hydrogen content
 
 You can use the Chao-Seader, Grayson-Streed or Lee-Kesler-Plöcker model. The LKP model is very slow but can be more reliable depending on the system. The LKP model is very sensitive to the interaction parameter values being used. LKP gives hydrogen the effective critical constants of Gunn, Chueh and Prausnitz, which the hydrogen interaction parameters of its table were fitted with, and estimates the parameter of a pair missing from the table when one compound is a hydrocarbon or a petroleum fraction and the other is hydrogen, a lighter hydrocarbon, nitrogen, carbon monoxide, carbon dioxide or hydrogen sulfide. Hydrocarbons whose critical temperatures are within a factor of 1.3, and all other pairs, take 1. The parameter editor shows the estimates; table values and values entered by the user are kept.
 
-####### Air Separation / Refrigeration systems {#air-separation-refrigeration-systems}
+###### Air Separation / Refrigeration systems {#air-separation-refrigeration-systems}
 
 Use the CoolProp Property Package.
 
-####### Steam/Water simulations
+###### Steam/Water simulations
 
 Use the Steam Tables Property Package.
 
-####### Polar chemicals
+###### Polar chemicals
 
 Use one of the activity coefficient models like NRTL or UNIQUAC. If no interaction parameters are available for your system, you can fallback to one of the UNIFAC-type models. Modified UNIFAC (NIST) is recommended.
 
-####### Salt/Water systems
+###### Salt/Water systems
 
 Use the Seawater Property Package.
 
@@ -618,37 +618,48 @@ As DWSIM’s calculator does its job, messages are added to the "Information" wi
 The results of a simulation go to a report that you build in the Report window, which the Results menu opens in both interfaces (Figure [25](#fig:figura-relat)). A report is a list of sections, and each section writes one part of the document:
 
 - **Process Flow Diagram:** the picture of the whole flowsheet, fitted to the page. When a wide flowsheet fits the page better turned, the report turns it 90 degrees to the left.
+
 - **Simulation Basis:** the identification of the simulation, its compounds, property packages and reactions.
+
 - **Stream Table:** the material streams in columns and their properties in rows, followed by the energy streams.
+
 - **Equipment Summary:** the results of each unit operation.
+
 - **Mass and Energy Balance:** the feeds, the products and the difference between them, for the flowsheet and for each unit operation.
+
 - **Profiles and Curves:** the charts of the objects, such as the stages of a column, the length of a pipe or of a plug flow reactor and the curves of a pump or of a compressor.
+
 - **Utilities:** the results of the utilities attached to the objects, such as phase envelopes.
-- **Sensitivity Analysis and Optimization:** the results of the last run of each study, as tables and charts.
+
+- **Sensitivity Analysis and Optimization:** the results of the last run of each study, as tables and charts. The simulation file keeps these results, so the report shows them after you reopen the file.
+
 - **Dynamic Simulation:** the monitored variables along the run and the events of the schedules.
+
 - **Diagnostics:** what the Flowsheet Check finds in the flowsheet.
 
-A section shows in the list when the flowsheet has what it reports, so a flowsheet without a sensitivity study doesn't offer the Sensitivity Analysis section. In the Patreon edition, the HAZOP, LOPA and Management of Change studies, the Techno-Economic Analysis and the Life Cycle Assessment of the flowsheet are sections too.
+A section shows in the list when the flowsheet has what it reports, so a flowsheet without a sensitivity study doesn’t offer the Sensitivity Analysis section. In the Patreon edition, the HAZOP, LOPA and Management of Change studies of the flowsheet are sections too with a Premium subscription, and its Techno-Economic Analysis and Life Cycle Assessment are sections with a Premium+ subscription.
 
-For each section you choose its heading, its page orientation, whether it starts on a new page, the objects and the properties that it reports, and its own options. When no object is ticked, the section covers all of them. The Document tab sets the title, the page size, the cover, the table of contents, the system of units and the number formats of the report, and its branding: company, project, document number, revision, author, logo, the colour of the headings and of the table headers, the font of the text, and a note for the footer of every page. The Font list has the fonts that the computer has, and the report uses Calibri when you leave it on Default. Use This Branding in New Reports keeps the company, the author, the colour, the font, the footer note and the logo as the start of every new report.
+For each section you choose its heading, its page orientation, whether it starts on a new page, the objects and the properties that it reports, and its own options. When no object is ticked, the section covers all of them.
 
-The New button starts a report from a template: Complete Report, Stream Summary, Heat and Material Balance, Equipment Report or Troubleshooting. Save Template saves the current report as a template of your own, and it then shows in the same list for every simulation. When a template comes from another simulation, DWSIM leaves out the sections and the objects that the current simulation doesn't have. A simulation keeps as many reports as you create, and they are saved in the simulation file.
+The Document tab sets the title, the page size, the cover, the table of contents, the system of units and the number formats of the report, and its branding: company, project, document number, revision, author, logo, the colour of the headings and of the table headers, the font of the text, and a note for the footer of every page. The Font list has the fonts that the computer has, and the report uses Calibri when you leave it on Default. The PDF is drawn with the chosen font, while the Word, Excel and HTML files carry its name, so the computer that opens them needs to have it. Use This Branding in New Reports keeps the company, the author, the colour, the font, the footer note and the logo as the start of every new report.
 
-Update Preview shows the pages of the report (Figure [26](#fig:figura-relat2)), and Export writes it as PDF, Word (DOCX), Excel (XLSX), HTML, CSV or plain text. The Excel file has one worksheet per table, with the numbers as numbers.
+The New button starts a report from a template: Complete Report, Stream Summary, Heat and Material Balance, Equipment Report or Troubleshooting. Save Template saves the current report as a template of your own, and it then shows in the same list for every simulation. When a template comes from another simulation, DWSIM leaves out the sections and the objects that the current simulation doesn’t have. A simulation keeps as many reports as you create, and they are saved in the simulation file.
+
+Update Preview shows the pages of the report (Figure [26](#fig:figura-relat2)), and Export writes it as PDF, Word (DOCX), Excel (XLSX), HTML, CSV or plain text. The Excel file has one worksheet per table, with the numbers as numbers. A script writes the same report with the GenerateReport method of the FluentAPI, and an AI assistant writes it with the report tools of the MCP server.
 
 
 
 <a id="fig:figura-relat"></a>
-![<span id="fig:figura-relat" data-label="fig:figura-relat"></span>The Report window.](images/reports/report-window.png)
+![<span id="fig:figura-relat" data-label="fig:figura-relat"></span>The Report window, with the sections of the report and the preview of a page.](images/screens_report/report-window.png)
 
-*Figure 25: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>The Report window.*
+*Figure 25: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>The Report window, with the sections of the report and the preview of a page.*
 
 
 
 
 
 <a id="fig:figura-relat2"></a>
-![<span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>A page of the report.](images/reports/report-page.png)
+![<span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>A page of the report.](images/screens_report/report-page.png)
 
 *Figure 26: <span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>A page of the report.*
 
@@ -804,7 +815,7 @@ Added/Attached Utilities will be visible on the context menu located on the obje
 
 
 
-- ***Distillation Curves*** - the TBP, ASTM D86, D1160, D2887 and EFV curves of a stream, with the properties of a petroleum product (flash point, densities, viscosities, cold flow points and cetane index). See Section [Distillation Curves and Petroleum Product Properties](150-other-properties.md#sec:distillation-curves).
+- ***Distillation Curves*** - the TBP, ASTM D86, D1160, D2887 and EFV curves of a stream, with the properties of a petroleum product (flash point, densities, viscosities, cold flow points and cetane index). See Section [Distillation Curves and Petroleum Product Properties](266-other-properties.md#sec:distillation-curves).
 
 - ***Petroleum Cold Flow Properties*** - special properties of petroleum fractions, like cetane index, flash point, refraction index, etc. (Figure [37](#fig:figura-utDB-1)).
 
@@ -861,7 +872,7 @@ When the reactions and their respective reaction sets are correctly defined, the
 
 DWSIM provides three tools for characterization of petroleum fractions. One of them characterizes C7+ fractions from bulk properties (Figure [40](#fig:figura-ps1)). The other characterizes the oil from an ASTM or TBP distillation curve (Figure [41](#fig:Characterizing-petroleum-from)). There is also a tool to create pseudocompounds from tabular data.
 
-####### ***- Characterization from bulk properties*** {#characterization-from-bulk-properties-.unnumbered}
+###### ***- Characterization from bulk properties*** {#characterization-from-bulk-properties-.unnumbered}
 
 The method itself requires a minimum of information to generate the pseudocomponents, though the more data the user provides, the better will be the results (Figure [40](#fig:figura-ps1)). It is recommended that the user provides the specific gravity of the C7+ fraction at least. Viscosity data is also very important.
 
@@ -878,7 +889,7 @@ What may be declared there is measured against the plus fraction rather than aga
 
 
 
-####### ***- Characterization from distillation curves*** {#characterization-from-distillation-curves-.unnumbered}
+###### ***- Characterization from distillation curves*** {#characterization-from-distillation-curves-.unnumbered}
 
 This tool gets data from an ASTM or TBP distillation curve to generate pseudocomponents. It is also possible to include viscosity, molecular weight and specific gravity curves to enhance the characterization.
 
@@ -900,7 +911,7 @@ After the pseudocomponents are created, a material stream with a defined composi
 > | *<span class="image placeholder" original-image-src="dialog-warning.png" original-image-title="">image</span>* | <span class="sans-serif">*The hypo and pseudocomponents are available for use only in the simulation in which they were generated, even if there is more than one opened simulation in DWSIM. Nevertheless, the user can export these components to a file and import them into another simulation.*</span> |
 > |:---|:--:|
 
-####### ***- Bulk/Batch creation of pseudocomponents/pseudocompounds*** {#bulkbatch-creation-of-pseudocomponentspseudocompounds-.unnumbered}
+###### ***- Bulk/Batch creation of pseudocomponents/pseudocompounds*** {#bulkbatch-creation-of-pseudocomponentspseudocompounds-.unnumbered}
 
 The Bulk Create Pseudocompounds tool can be used to create pseudocompounds in a batch when you have the required data in a tabular format, or only part of the data. If some data is missing, DWSIM can estimate it before exporting the compounds to XML, JSON or add them to the Flowsheet (Figure [42](#fig:figura-ps1-1)).
 
@@ -913,7 +924,7 @@ The Bulk Create Pseudocompounds tool can be used to create pseudocompounds in a 
 
 
 
-####### ***- Light ends*** {#light-ends-.unnumbered}
+###### ***- Light ends*** {#light-ends-.unnumbered}
 
 A crude assay reports its light ends apart from the distillation curve. The curve is run on what is left after they are stripped off, and the light ends come as a short list of real compounds, methane through the pentanes, with a fraction of the whole crude beside each of them. They are only a few per cent, but they set the front end of the flash: a crude characterized from the curve alone will not make the gas the real one makes, and nothing in the numbers says so, because the cuts still add up to one.
 
@@ -925,7 +936,7 @@ Only a compound that can be a light end is accepted. One that boils above the n-
 
 The light ends belong to the assay, so they are kept with the simulation and can be read back in the Petroleum Assay Manager along with the curve and the contaminants.
 
-####### ***- Contaminant and PNA composition on pseudocomponents*** {#contaminant-and-pna-composition-on-pseudocomponents-.unnumbered}
+###### ***- Contaminant and PNA composition on pseudocomponents*** {#contaminant-and-pna-composition-on-pseudocomponents-.unnumbered}
 
 Starting with DWSIM 8.9, every generated pseudocomponent can carry a *contaminant vector* (total and mercaptan sulfur, nitrogen, Ni/V/Fe/Na, Conradson carbon, asphaltenes, TAN) and a *paraffin/naphthene/aromatic (PNA) triplet.* These optional properties are stored on the compound constants alongside molecular weight, specific gravity and NBP, and are propagated through the flowsheet by every refining unit operation (see the Refining Unit Operations chapter).
 

@@ -137,11 +137,33 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             { CataloguePage, "referencia/diagnosticos.html" }
         };
 
+        /// <summary>
+        /// The languages of the tutorials site besides English and Portuguese. Their pages keep the English
+        /// paths (DWSIM.Tutorials/locales/&lt;language&gt; doesn't have a paths.json).
+        /// </summary>
+        private static readonly string[] OtherSiteLanguages = { "es" };
+
+        /// <summary>
+        /// The language of the tutorials site for a culture name of the interface ("pt-BR", "es-MX", "de"):
+        /// pt-BR, one of the other languages of the site, or en when the site doesn't have the language.
+        /// </summary>
+        public static string SiteLanguage(string culture)
+        {
+            if (string.IsNullOrEmpty(culture)) return "en";
+            if (culture.StartsWith("pt", StringComparison.OrdinalIgnoreCase)) return "pt-BR";
+            foreach (var language in OtherSiteLanguages)
+                if (culture.Equals(language, StringComparison.OrdinalIgnoreCase) ||
+                    culture.StartsWith(language + "-", StringComparison.OrdinalIgnoreCase))
+                    return language;
+            return "en";
+        }
+
         /// <summary>Puts the language root in front of an English page path, translating the path for the Portuguese site.</summary>
         public static string Localise(string page, string language)
         {
-            if (string.IsNullOrEmpty(language) || !language.StartsWith("pt", StringComparison.OrdinalIgnoreCase))
-                return "en/" + page;
+            var site = SiteLanguage(language);
+            if (site != "pt-BR")
+                return site + "/" + page;
 
             var hash = page.IndexOf('#');
             var path = hash < 0 ? page : page.Substring(0, hash);

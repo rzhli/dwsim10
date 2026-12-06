@@ -52,7 +52,7 @@ The Data Regression Utility also supports loading and saving of a regression stu
 
 In this example we will regress Txy experimental data for determination of UNIQUAC interaction parameters for the 1-Propanol/Water binary.
 
-####### Title and Description
+###### Title and Description
 
 Enter a title and a description for you regression case.
 
@@ -63,7 +63,7 @@ Enter a title and a description for you regression case.
 
 
 
-####### Compound Selection
+###### Compound Selection
 
 Select the compounds 1-Propanol and Water on the corresponding combo boxes.
 
@@ -74,7 +74,7 @@ Select the compounds 1-Propanol and Water on the corresponding combo boxes.
 
 
 
-####### Model Selection
+###### Model Selection
 
 Select UNIQUAC in the combobox for the Thermo Model. In the table below you can input your own initial estimates for the binaries, in order to help the optimizer on finding the values that minimize the difference between calculated and experimental values. You can also use the UNIFAC structure information to estimate initial values through UNIFAC and/or Modified UNIFAC models.
 
@@ -87,7 +87,7 @@ If the ***Use Ideal Vapor Phase Model*** is checked, DWSIM will calculate the va
 
 
 
-####### Experimental Data Input
+###### Experimental Data Input
 
 In the ’Experimental Data’ section, select your data type (Txy), and the units for Temperature and Pressure. x1, x2 and y1 will always be in mole fractions.
 
@@ -100,11 +100,11 @@ Input your experimental data in the table below. If you selected the Txy data ty
 
 
 
-####### Clearing cell and rows
+###### Clearing cell and rows
 
 DWSIM will only accept the last line as a blank one. If you want to remove data from the table, press the "Del" key after selecting the cells that you want to clear. To remove an entire row, select all cells on the row and press "Shift+Del".
 
-####### Calculating missing data
+###### Calculating missing data
 
 DWSIM can "complete" your experimental data set by using models with known interaction parameters. Say, for example, that you want to add a few data pairs but you only have the liquid phase mole fraction and pressure information. In this case you can use DWSIM to estimate the missing vapor phase mole fraction and temperature.
 
@@ -124,7 +124,7 @@ To estimate the missing data, just select the corresponding cells and click with
 
 
 
-####### Regress data
+###### Regress data
 
 In the "Regression Parameters" section, select the optimization method from the "Method" combobox and the Objective Function from the corresponding combobox. Currently, only the Least Squares obj. function is available. Here, You’ll have the follwing options:
 

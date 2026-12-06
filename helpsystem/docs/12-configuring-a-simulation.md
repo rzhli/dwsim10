@@ -101,11 +101,11 @@ The added packages are listed underneath in a grid, where the name can be edited
 
 DWSIM allows multiple Property Packages to be added to a single simulation (Figure [1](#fig:Viewing-Property-Packages)), which can be associated with each unit operation and material stream on an individual basis.
 
-####### Skip Equilibrium Calculation in Well-Defined Streams
+###### Skip Equilibrium Calculation in Well-Defined Streams
 
 Tells the Flowsheet Solver to avoid rework and skip equilibrium calculations in Material Streams connected to specific ports like Separator Vessel and Distillation Column outlets.
 
-####### Force Material Stream Phase
+###### Force Material Stream Phase
 
 You can override the equilibrium phase for **all** Material Streams in the flowsheet by setting this property property to the desired value (*Vapor*, *Liquid* or *Solid*. The default value is *Do Not Force*.
 

@@ -1,0 +1,6 @@
+# Instrumentation and control
+
+The Activated Sludge Bioreactor holds the control loops of the IWA benchmarks inside its own equations, so they run at the speed of the process while the integrator keeps its 15 min steps. A PI controller with anti-windup can hold the DO of a tank by its KLa (with the aeration response of two lags) and the nitrate of a tank by the internal recycle. Each loop reads its tank through a sensor of the BSM classes (ideal, A, B0, B1, C0, C1 and D), with optional noise, and the waste flow can hold a sludge age. In steady state the whole closed loop is solved, so the controllers sit at their set points; the BSM1 closed-loop steady state of Appendix 5 comes out within 0.002 %.
+
+The **Wastewater Sensor** reads a quantity of a stream as an online sensor or as a composite sampler, and a PID controller can use its reading. The **Effluent Quality Monitor** samples the effluent at every step and evaluates a time window as the benchmarks do: averages, EQ, percentiles, the time above the limits and, with a bioreactor chosen, AE, PE, ME, SP and OCI. Through the BSM1 weather files the closed loop agrees with an independent Python model within 0.2 % on every average and index.
+

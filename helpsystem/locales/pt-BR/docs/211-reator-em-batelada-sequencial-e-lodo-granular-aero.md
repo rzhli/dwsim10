@@ -1,0 +1,4 @@
+# Reator em batelada sequencial e lodo granular aeróbio
+
+O **Reator em Batelada Sequencial** (*Sequencing Batch Reactor*) conduz um ou mais reatores por um ciclo de até oito fases (enchimento, reação, sedimentação, retirada, repouso e a alimentação em fluxo pistonado do lodo granular aeróbio) com ASM1, ASM2d ou ASM3 em um volume que muda com o enchimento e a retirada. A aeração pode parar quando o amônio ou o nitrato cai abaixo de um limite, e o descarte pode manter uma idade do lodo. Os grânulos são esferas cujo perfil segue o biofilme esférico. Em estado estacionário, o bloco calcula o estado periódico do ciclo por shooting com Newton, e no modo dinâmico os reatores executam os seus ciclos defasados. Ele concorda com um modelo independente em Python de um SBR de quatro reatores com desvio de até 0.03 %.
+

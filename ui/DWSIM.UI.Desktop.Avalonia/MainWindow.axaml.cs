@@ -864,8 +864,9 @@ public partial class MainWindow : Window
 
     private void OpenUserGuidePdf()
     {
-        // The distribution ships docs/User_Guide.pdf (case matters on Linux/macOS).
-        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "docs", "User_Guide.pdf");
+        // The distribution ships docs/User_Guide.pdf (case matters on Linux/macOS), and its translations
+        // beside it as User_Guide.<language>.pdf.
+        var path = L10n.LocalizedFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "docs", "User_Guide.pdf"));
         if (File.Exists(path)) OpenUrl(path); else OpenUserGuide();
     }
 
@@ -914,7 +915,8 @@ public partial class MainWindow : Window
     private static void OpenUserGuide()
     {
         // Try local docs first, then online
-        var localPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "docs", "dwsim-help", "index.html");
+        // the help in the language of the interface (docs/dwsim-help.pt-BR) when the distribution has it
+        var localPath = Path.Combine(L10n.LocalizedFolder(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "docs", "dwsim-help")), "index.html");
         if (File.Exists(localPath))
             OpenUrl(localPath);
         else

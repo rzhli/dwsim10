@@ -1,0 +1,6 @@
+# Decantadores, linha de lodo e digestor
+
+O **Decantador Secundário** (*Secondary Clarifier*) é o decantador de Takacs como um bloco próprio, para um fluxograma com tanques e decantador separados e um Reciclo (*Recycle*) no lodo de retorno. O **Decantador Primário** (*Primary Clarifier*) segue Otterpohl e Freund como no BSM2: a remoção dos particulados cresce com o tempo de retenção hidráulica e depende da fração de DQO particulada. O **Adensador de Lodo** (*Sludge Thickener*) e o **Desaguamento de Lodo** (*Sludge Dewatering*) são os separadores ideais do BSM2: os sólidos atingem um teor definido com uma captura definida.
+
+O **Digestor de Lodo (ADM1)** (*Sludge Digester (ADM1)*) executa o ADM1 do DWSIM (Batstone et al. 2002, parâmetros do BSM2) por meio das interfaces ASM/ADM1 do BSM2, portadas do código de referência de Lund. As interfaces precisam do pH do digestor, que vem do próprio digestor, por isso o bloco as repete algumas vezes com o pH limitado entre 6 e 8.5. Ele dá o biogás e a sua composição, os ácidos voláteis, a amônia, a destruição de DQO e de sólidos voláteis e a carga térmica de aquecimento, e pode reter os sólidos por mais tempo que a água com um tempo de retenção de sólidos.
+

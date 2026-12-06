@@ -424,6 +424,42 @@ namespace DWSIM.Localization
             return chain;
         }
 
+        /// <summary>
+        /// The translation of a document into the current language, when the distribution has one beside it:
+        /// for "docs/User_Guide.pdf" in pt-BR, "docs/User_Guide.pt-BR.pdf", then "docs/User_Guide.pt.pdf".
+        /// If a translation isn't found, the path comes back as it was given.
+        /// </summary>
+        public static string LocalizedFile(string path)
+        {
+            var folder = Path.GetDirectoryName(path) ?? "";
+            var name = Path.GetFileNameWithoutExtension(path);
+            var extension = Path.GetExtension(path);
+            foreach (var language in FallbackChain(Language))
+            {
+                if (language == SourceLanguage) break;
+                var translated = Path.Combine(folder, name + "." + language + extension);
+                if (File.Exists(translated)) return translated;
+            }
+            return path;
+        }
+
+        /// <summary>
+        /// The translation of a folder of documents into the current language, when the distribution has one
+        /// beside it: for "docs/dwsim-help" in pt-BR, "docs/dwsim-help.pt-BR", then "docs/dwsim-help.pt".
+        /// If a translation isn't found, the path comes back as it was given.
+        /// </summary>
+        public static string LocalizedFolder(string path)
+        {
+            var folder = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            foreach (var language in FallbackChain(Language))
+            {
+                if (language == SourceLanguage) break;
+                var translated = folder + "." + language;
+                if (Directory.Exists(translated)) return translated;
+            }
+            return path;
+        }
+
         private static void EnsureDefaults()
         {
             if (_defaultsAdded) return;

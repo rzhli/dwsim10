@@ -1,0 +1,4 @@
+# Sidestream deammonification
+
+The **Deammonification Reactor** treats the reject water of the sludge line by one-stage partial nitritation and anammox. The converted ammonium splits between the nitritation by AOB and the anammox reaction on the stoichiometry of Lotti et al. (2014) or Strous et al. (1998), with an optional share oxidised to nitrate and a set effluent nitrite. The oxygen (about 1.95 kg $\ce{O2}$ per kg N, 57 % less than full nitrification), the alkalinity, the biomass, $\ce{N2}$ and $\ce{N2O}$ follow from the balances, the volume from the nitrogen loading and the energy from an aeration efficiency. When the alkalinity of the reject water doesn’t cover the nitritation, the block says so. A kinetic one-stage model in a completely mixed tank doesn’t reproduce full-scale plants, because it lacks the protection of the anammox bacteria in granules or biofilm, so the block works by stoichiometry.
+

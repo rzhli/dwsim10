@@ -244,8 +244,7 @@ public partial class FlowsheetCheckWindow : Window
 
     private static string TutorialLanguage()
     {
-        var culture = S.CultureInfo ?? "en";
-        return culture.StartsWith("pt", StringComparison.OrdinalIgnoreCase) ? "pt-BR" : "en";
+        return DWSIM.Automation.FluentAPI.Diagnostics.FindingExplanations.SiteLanguage(S.CultureInfo);
     }
 
     private string BuildReport()

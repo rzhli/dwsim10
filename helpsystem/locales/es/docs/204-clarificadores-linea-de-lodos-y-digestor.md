@@ -1,0 +1,6 @@
+# Clarificadores, línea de lodos y digestor
+
+El **Clarificador secundario** (*Secondary Clarifier*) es el clarificador de Takacs como bloque propio, para un diagrama de flujo con tanques y clarificador separados y un Reciclo (*Recycle*) en el lodo de retorno. El **Clarificador primario** (*Primary Clarifier*) sigue a Otterpohl y Freund como en BSM2: la eliminación de los particulados crece con el tiempo de retención hidráulico y depende de la fracción de COD particulada. El **Espesador de lodos** (*Sludge Thickener*) y la **Deshidratación de lodos** (*Sludge Dewatering*) son los separadores ideales de BSM2: los sólidos alcanzan un contenido fijado con una captura fijada.
+
+El **Digestor de lodos (ADM1)** (*Sludge Digester (ADM1)*) ejecuta el ADM1 de DWSIM (Batstone et al. 2002, parámetros de BSM2) a través de las interfaces ASM/ADM1 de BSM2, portadas del código de referencia de Lund. Las interfaces necesitan el pH del digestor, que proviene del digestor, por lo que el bloque las repite unas cuantas veces con el pH acotado entre 6 y 8.5. Da el biogás y su composición, los ácidos volátiles, el amoníaco, la destrucción de COD y de sólidos volátiles y la carga térmica de calentamiento, y puede retener los sólidos más tiempo que el agua con un tiempo de retención de sólidos.
+

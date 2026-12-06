@@ -1,0 +1,137 @@
+# Configuración de una simulación
+
+Para ejecutar una simulación/diagrama de flujo, debe agregar algunos compuestos, configurar un paquete de propiedades, agregar objetos al diagrama de flujo y conectarlos entre sí siguiendo el flujo del proceso.
+
+Las dos primeras tareas se realizan en uno de dos lugares. El **Asistente de configuración de la simulación** (*Simulation Setup Wizard*) las recorre en orden y aparece por sí solo cuando se crea una simulación; la ventana **Configuración de la simulación** (*Simulation Settings*), que se abre desde Editar \> Configuración de la simulación o con Alt+M, contiene los mismos ajustes de forma permanente y es donde se cambian después. Ninguna de las dos tiene un botón Aceptar: cada cambio se escribe en la simulación en cuanto se realiza, de modo que si se cierra el asistente a mitad de camino, se conserva todo lo que ya se introdujo.
+
+El asistente tiene nueve pasos, que se enumeran en su lado izquierdo: Introducción (*Introduction*), Tipo de proceso (*Process Type*), Compuestos (*Compounds*), Reacciones (*Reactions*), Paquetes de propiedades (*Property Packages*), Sistema de unidades (*System of Units*), Comportamiento (*Behavior*), Deshacer/Rehacer (*Undo/Redo*) y Detalles (*Details*). La ventana Configuración de la simulación presenta el mismo contenido como pestañas: Compuestos, Termodinámica (*Thermodynamics*), Reacciones, Balances de masa y energía (*Mass and Energy Balances*), Sistema de unidades, Comportamiento, Propiedades de los objetos (*Object Properties*) y Detalles.
+
+#### Tipo de proceso
+
+El paso **Tipo de proceso** (*Process Type*) permite que DWSIM configure la simulación para un proceso típico. Todo en este paso es opcional: cuando el paso se abre, está seleccionada la opción **Simulación en blanco** (*Blank Simulation*), y con ella el asistente continúa como siempre, y los compuestos, el paquete de propiedades y las reacciones se eligen a mano en los pasos siguientes.
+
+Para usarlo, elija una industria a la izquierda (o mantenga **All industries**) y un proceso en la lista central. El cuadro de búsqueda que está encima de la lista encuentra un proceso por su nombre, su descripción, sus compuestos o su industria, y Enter selecciona el primero que se encuentre. El panel de la derecha describe el proceso y enumera sus compuestos, su paquete de propiedades, sus reacciones y su sistema de unidades. Si un proceso necesita una operación unitaria o un paquete de propiedades de Patreon, muestra la misma insignia de nivel (L1, L2 o L3) que la paleta de objetos, con un candado cuando la membresía actual no incluye ese nivel.
+
+Cuando sale del paso, DWSIM agrega a la simulación los compuestos, el paquete de propiedades y las reacciones del proceso, define su sistema de unidades y registra el tipo de proceso y los compuestos clave en los metadatos de la simulación. Los pasos siguientes muestran lo que se agregó, y puede cambiar cualquier parte de ello. Si vuelve atrás y elige otro proceso, se quita de nuevo lo que había agregado el primero.
+
+En la parte inferior del panel, **Al hacer clic en Finalizar** (*When you click Finish*) elige lo que ocurre al final del asistente:
+
+- **Comenzar con un diagrama de flujo vacío** (*Start with an empty flowsheet*) (la opción predeterminada) deja el diagrama de flujo vacío.
+
+- **Construir el diagrama de flujo inicial de este proceso** (*Build the starting flowsheet of this process*) agrega las corrientes de alimentación, las operaciones unitarias principales y sus conexiones, con especificaciones que permiten que el diagrama de flujo se resuelva tal como está, y los organiza en el diagrama. Las composiciones de las alimentaciones y las especificaciones son solo un punto de partida: compárelas con su propio proceso antes de usar los resultados.
+
+- **Pedir al asistente de IA un diagrama de flujo inicial** (*Ask the AI Assistant for a starting flowsheet*) envía el proceso al Asistente de DWSIM (*DWSIM Assistant*), que construye uno. Esta opción se muestra cuando el Asistente está instalado.
+
+**O abra una simulación lista** (*Or open a ready-made simulation*) enumera las simulaciones del proceso que hay en la carpeta de ejemplos y en la Biblioteca de casos (*Case Library*). **Abrir** (*Open*) abre la seleccionada en lugar de la nueva simulación (un caso de la Biblioteca de casos se descarga primero), y la nueva simulación vacía se cierra sin pedir que se guarde. Algunos procesos, como la planta de celulosa kraft o la refinería de alúmina Bayer, solo se ofrecen de esta forma.
+
+Los procesos provienen de archivos de catálogo integrados en DWSIM. Puede agregar procesos propios, o reemplazar uno integrado con el mismo id, si coloca archivos de catálogo (JSON) en la carpeta Process Catalog de DWSIM Application Data, dentro de su carpeta Documentos.
+
+
+
+
+![El paso Tipo de proceso (<em>Process Type</em>) del Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).](images/screens103/process_type.png)
+
+*El paso Tipo de proceso (<em>Process Type</em>) del Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).*
+
+
+
+#### Componentes/Compuestos
+
+DWSIM necesita dos informaciones esenciales para iniciar correctamente una simulación. La primera se refiere a los componentes (o compuestos) disponibles.
+
+La lista de compuestos es el paso **Compuestos** (*Compounds*) del asistente y la pestaña **Compuestos** de la ventana Configuración de la simulación (*Simulation Settings*). Para agregar un compuesto a la simulación, búsquelo con el cuadro de búsqueda y selecciónelo en la lista. Para quitar un compuesto agregado, simplemente deselecciónelo.
+
+Los compuestos que no están en las bases de datos incluidas con DWSIM se pueden crear o importar con las herramientas del menú **Herramientas** (*Tools*), que se describen más adelante en esta parte.
+
+
+
+
+![Selección de un compuesto con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).](images/screens102/Captura de tela 2026-08-21 101638.png)
+
+*Selección de un compuesto con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).*
+
+
+
+#### Paquetes de propiedades
+
+El paquete de propiedades consiste en un conjunto de métodos y modelos para el cálculo de las propiedades físicas y químicas de las corrientes de materia de la simulación. Se compone de un modelo termodinámico - una ecuación de estado o un modelo híbrido - y de métodos para el cálculo de propiedades, como la tensión superficial de la fase líquida.
+
+
+
+
+![Selección de un paquete de propiedades con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).](images/screens102/Captura de tela 2026-08-21 101720.png)
+
+*Selección de un paquete de propiedades con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).*
+
+
+
+Los paquetes de propiedades se agregan en el paso **Paquetes de propiedades** (*Property Packages*) del asistente y en la pestaña **Termodinámica** (*Thermodynamics*) de la ventana Configuración de la simulación (*Simulation Settings*). Cuando se elige uno en el cuadro combinado, se agrega una copia a la simulación; el mismo paquete se puede agregar más de una vez, con una configuración diferente cada vez.
+
+Los paquetes agregados se enumeran debajo en una tabla, donde se puede editar el nombre y cada uno se puede inspeccionar, copiar o quitar.**Configurar** (*Configure*) abre el editor del paquete de propiedades, cuyas pestañas son:
+
+- **Parámetros de interacción** (*Interaction Parameters*) - los parámetros binarios del modelo, que solo se muestran para los paquetes que los usan. Los pares que faltan se pueden estimar o ajustar por regresión a partir de datos experimentales.
+
+- **Cálculos de equilibrio** (*Equilibrium Calculations*) - el método numérico que se usa para los cálculos de equilibrio de fases (Nested Loops, Inside-Out o Gibbs Minimization), el tipo de equilibrio que se debe forzar, el procedimiento a prueba de fallos y las tolerancias de convergencia.
+
+- **Cálculos de propiedades** (*Property Calculations*) - la correlación que se usa para cada propiedad física.
+
+- **Configuración de electrolitos** (*Electrolyte Settings*) - el conjunto de reacciones y la configuración del solver de los paquetes de electrolitos, que solo se muestra para ellos.
+
+- **Configuración avanzada** (*Advanced Settings*) - los compuestos forzados a la fase sólida y las sustituciones de propiedades que se describen en el capítulo de scripts de Python.
+
+
+
+<a id="fig:Viewing-Property-Packages"></a>
+![<span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paquetes de propiedades agregados en la pestaña Termodinámica (<em>Thermodynamics</em>) de la ventana Configuración de la simulación (<em>Simulation Settings</em>).](images/screens102/Captura de tela 2026-08-21 101745.png)
+
+*Figura 1: <span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paquetes de propiedades agregados en la pestaña Termodinámica (<em>Thermodynamics</em>) de la ventana Configuración de la simulación (<em>Simulation Settings</em>).*
+
+
+
+
+
+
+![El editor del paquete de propiedades.](images/screens102/Captura de tela 2026-08-21 101759.png)
+
+*El editor del paquete de propiedades.*
+
+
+
+###### Varios paquetes de propiedades
+
+DWSIM permite agregar varios paquetes de propiedades a una misma simulación (Figura [1](#fig:Viewing-Property-Packages)), y estos se pueden asociar a cada operación unitaria y a cada corriente de materia de forma individual.
+
+###### Omitir el cálculo de equilibrio en corrientes bien definidas
+
+Indica al solver del diagrama de flujo que evite repetir trabajo y omita los cálculos de equilibrio en las corrientes de materia conectadas a puertos específicos, como las salidas de los separadores y de las columnas de destilación.
+
+###### Force Material Stream Phase
+
+Puede sustituir la fase de equilibrio de **todas** las corrientes de materia del diagrama de flujo si asigna a esta propiedad el valor deseado (*Vapor*, *Líquido* o *Sólido*. El valor predeterminado es *No forzar* (*Do Not Force*).
+
+Cuando esta propiedad tiene uno de los nombres de fase (*Vapor*, *Líquido* o *Sólido*), se omite el cálculo de equilibrio de todas las corrientes de materia y todos los compuestos se colocan en la fase seleccionada, con la misma composición que la mezcla.
+
+#### Sistemas de unidades
+
+En DWSIM hay tres sistemas de unidades básicos: **Sistema SI** (*SI System*) (seleccionado de forma predeterminada), **Sistema CGS** (*CGS System*) y **Sistema inglés (imperial)**. El sistema de unidades en uso se selecciona en la pestaña **Sistema de unidades** (*System of Units*) de la ventana Configuración de la simulación (*Simulation Settings*), que también enumera la unidad elegida para cada magnitud.
+
+
+
+
+![La pestaña Sistema de unidades (<em>System of Units</em>) de la ventana Configuración de la simulación (<em>Simulation Settings</em>).](images/screens102/Captura de tela 2026-08-21 101814.png)
+
+*La pestaña Sistema de unidades (<em>System of Units</em>) de la ventana Configuración de la simulación (<em>Simulation Settings</em>).*
+
+
+
+También puede crear un sistema de unidades personalizado desde **Herramientas \> Sistemas de unidades** (*Tools \> Systems of Units*). Un conjunto nuevo comienza como copia de uno existente, y después se asigna a cada magnitud la unidad que desee. Conviene recordar que el sistema de unidades se puede cambiar en cualquier momento durante la simulación - todos los valores en pantalla se convierten inmediatamente.
+
+
+
+
+![Creación de un nuevo sistema de unidades (<em>System of Units</em>).](images/screens102/Captura de tela 2026-08-21 101826.png)
+
+*Creación de un nuevo sistema de unidades (<em>System of Units</em>).*
+
+
+

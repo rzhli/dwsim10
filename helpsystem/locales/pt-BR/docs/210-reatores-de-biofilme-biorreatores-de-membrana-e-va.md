@@ -1,0 +1,6 @@
+# Reatores de biofilme, biorreatores de membrana e valos de oxidação
+
+Cada tanque do biorreator pode conter suportes (**Reator de Biofilme de Leito Móvel** (*Moving Bed Biofilm Reactor*), ou IFAS com o decantador incluído) ou membranas que fornecem gás (**Reator de Biofilme Aerado por Membrana** (*Membrane Aerated Biofilm Reactor*)). O filme é resolvido em uma dimensão com difusão e reação de todos os estados solúveis, uma camada limite, e uma espessura definida ou livre com desprendimento. O bloco informa a área, a espessura, os sólidos e os fluxos de cada filme. Ele reproduz o benchmark de biofilme BM1 da IWA (Morgenroth et al. 2004) com desvio de até 3 % e um modelo independente em Python de um MBBR de três estágios até o arredondamento.
+
+A escolha do decantador tem uma opção de membrana, em que o último tanque é um tanque de membrana. O permeado sai sem sólidos, um reciclo devolve o licor misto concentrado a montante, e o bloco dimensiona a área de membrana, os cassetes e o ar de limpeza (o maior entre SADm vezes a área e SADp vezes o permeado), com a pressão transmembrana a partir das resistências e a energia dos sopradores de ar de limpeza e das bombas de permeado. O reciclo interno pode sair de qualquer tanque e, para um valo de oxidação, ele vem da velocidade de circulação do canal.
+

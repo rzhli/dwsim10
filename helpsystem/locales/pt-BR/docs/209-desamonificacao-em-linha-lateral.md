@@ -1,0 +1,4 @@
+# Desamonificação em linha lateral
+
+O **Reator de Desamonificação** (*Deammonification Reactor*) trata a água de rejeito da linha de lodo por nitritação parcial e anammox em um estágio. O amônio convertido se divide entre a nitritação pelas AOB e a reação anammox segundo a estequiometria de Lotti et al. (2014) ou de Strous et al. (1998), com uma fração opcional oxidada a nitrato e um nitrito definido no efluente. O oxigênio (cerca de 1.95 kg $\ce{O2}$ por kg N, 57 % menos que a nitrificação completa), a alcalinidade, a biomassa, $\ce{N2}$ e $\ce{N2O}$ decorrem dos balanços, o volume decorre da carga de nitrogênio e a energia decorre de uma eficiência de aeração. Quando a alcalinidade da água de rejeito não cobre a nitritação, o bloco avisa. Um modelo cinético de um estágio em um tanque de mistura completa não reproduz estações em escala real, porque não tem a proteção das bactérias anammox em grânulos ou em biofilme, por isso o bloco funciona por estequiometria.
+

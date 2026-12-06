@@ -1,0 +1,4 @@
+# Reactor discontinuo secuencial y lodo granular aerobio
+
+El **Reactor discontinuo secuencial** (*Sequencing Batch Reactor*) hace pasar uno o más reactores por un ciclo de hasta ocho fases (llenado, reacción, sedimentación, extracción, reposo y la alimentación en flujo pistón del lodo granular aerobio) con ASM1, ASM2d o ASM3 en un volumen que cambia con el llenado y la extracción. La aireación puede detenerse cuando el amonio o el nitrato bajan de un límite, y la purga puede mantener una edad del lodo. Los gránulos son esferas cuyo perfil sigue la biopelícula esférica. En estado estacionario el bloque calcula el estado periódico del ciclo mediante disparo de Newton, y en modo dinámico los reactores ejecutan sus ciclos de forma escalonada. El bloque concuerda con un modelo independiente en Python de un SBR de cuatro reactores dentro de 0.03 %.
+

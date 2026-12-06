@@ -1,0 +1,4 @@
+# Pacotes avançados de equações de estado
+
+Os pacotes avançados de equações de estado (Patel-Teja, Schmidt-Wenzel, PC-SAFT, Simplified PC-SAFT, SAFT-VR Mie, SAFT-VRQ Mie e as variantes Cubic-Plus-Association PR-CPA e SRK-CPA) expõem derivadas analíticas do logaritmo do coeficiente de fugacidade em relação à temperatura e ao número de mols diretamente a partir da sua formulação da energia de Helmholtz residual, derivadas a pressão constante e, no caso da derivada em relação à composição, a temperatura e pressão constantes. Essas derivadas estão ligadas à mesma interface de derivadas dos valores K que os pacotes nativos usam, de modo que os solvers de flash e de colunas as usam automaticamente. As equações de referência multiparâmetro são modelos de componente puro, por isso as derivadas em relação à composição não se aplicam a elas.
+

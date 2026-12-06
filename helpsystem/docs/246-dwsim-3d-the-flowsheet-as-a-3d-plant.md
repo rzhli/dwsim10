@@ -1,0 +1,428 @@
+# DWSIM 3D: the Flowsheet as a 3D Plant
+
+DWSIM 3D shows the flowsheet as a 3D plant in a window of its own, and the window stays in step with the flowsheet while you work. It is part of DWSIM in both interfaces and on Windows, Linux and macOS, and it does not need SolidCraft: DWSIM sizes the equipment from the simulation, as it does for the 3D plant model, and the window draws it with a game engine (Godot), with lights, shadows, weather and sound. Besides looking at the plant, you can arrange the equipment, build the flowsheet in 3D, record a video that flies over the plant, and build the site around the plant, whose costs and materials can go into the Techno-Economic Analysis and the Life Cycle Assessment.
+
+#### Opening the window
+
+CAD Tools \> 3D Designer/Viewer opens the window for the flowsheet in front of you. DWSIM starts the window as a separate program and talks to it over a local connection, so if the window closes or fails, DWSIM keeps working and the menu opens it again. The window closes when you close the flowsheet. The window uses Vulkan (and Metal on Apple Silicon Macs); if the computer does not have Vulkan, as in some virtual machines, it uses OpenGL with fewer effects.
+
+
+
+
+![The 3D window with the Natural Gas Processing Unit sample in edit mode. The left bar and the bottom bar meet at the bottom left corner, the card of the selected compressor is at the top right, the Place panel for exact coordinates is at the bottom right, and the Settings panel, folded to its title, is above the bottom bar.](images/screens_3d/window.png)
+
+*The 3D window with the Natural Gas Processing Unit sample in edit mode. The left bar and the bottom bar meet at the bottom left corner, the card of the selected compressor is at the top right, the Place panel for exact coordinates is at the bottom right, and the Settings panel, folded to its title, is above the bottom bar.*
+
+
+
+DWSIM sizes each item from the simulation: vessels and columns from their diameters and heights, heat exchangers from their area, pumps, compressors and expanders from their power, and reactors from their volume. The material streams become pipes that run over a pipe rack, an energy stream is a spinning golden bolt with dashed links to the nozzles it joins, a logical block (adjust, specification, recycle) is a sphere with two rings on a pole, and a controller is an old computer cabinet with blinking lamps. A CAPE-OPEN column, such as a ChemSep column, is drawn as a column with its condenser, its reboiler and its platforms, with a diameter estimated from its feed. The unit operations of the extensions are blocks of their size, unless they draw themselves (see Unit operations that draw themselves, below).
+
+#### The bars, the menus and the search
+
+The window keeps its tools in two bars of icons, in the manner of Stellarium and of city-building games: one bar runs down the left edge and the other along the bottom, and they meet at the bottom left corner. The button in the corner hides both bars and shows them again. When you rest the mouse on an icon, a tip gives its name and its key. An icon either does its job at once or opens a menu beside the bar. Only one menu stays open at a time, and Esc or a click outside closes it. A strip at the top left gives the name of the flowsheet, how many items and lines it has, the warnings, the mode of the window and a button for the DWSIM Assistant.
+
+- **The left bar:** It holds what you put in the scene or show in it. **Equipment** (P) lists the groups of the DWSIM palette, **Site** (U) lists the categories of the objects of the site, **Layers** turns the labels, the values, the live gauges, the insulation, the pipe rack, the grid and the animation on and off, and **Surroundings** switches between noon and night, steps through the weather and turns the sound on and off.
+
+- **The bottom bar:** It holds what you do now. The lock switches the edit mode on and off (F3). **Selection** opens the editor of the selected item, frames it, asks the DWSIM Assistant about it, turns it, raises it or lowers it, and **View** has the isometric views, the plan, the front, the side, the turns of 90 degrees and the zoom. The next icons let you walk the plant as a field operator (F2), start the flyby (B), follow a person (J) and chat with the DWSIM Assistant (F12). The last icons fold the panels down to their titles, open the search (Ctrl+K) and open the list of the keys and of the mouse (F1).
+
+- **The menus with tiles:** In the Equipment and Site menus, when the mouse passes over a group, a panel of tiles opens beside the menu, with a picture and the name of each object, and in the Site menu its cost too. When you click a tile, the menus close, the object comes to the mouse, and a strip at the bottom of the window says what the tool in hand does. Esc or the right button puts the tool down.
+
+- **The Settings panel:** The panel above the bottom bar holds the settings that need a value: the hour, the day cycle, the weather, the quality of the picture, the labels, the HDR display, the sound, the flow on the pipes, the flyby stop, and the rows of the plant model, of the point cloud and of the field station. A click on its title folds it and unfolds it.
+
+
+
+
+![The Equipment menu with the Exchangers group open. The box at the top of the menu searches the palette by name or by function.](images/screens_3d/equipment_menu.png)
+
+*The Equipment menu with the Exchangers group open. The box at the top of the menu searches the palette by name or by function.*
+
+
+
+**The search:** Ctrl+K, or the magnifier of the bottom bar, opens a box at the top of the window. As you type, the box lists the commands of all the menus, with the menu that holds each one and its key, the groups and the objects of the palette, and the objects of the plant by their tags. The arrow keys move through the list, and Enter or a click runs the line that is lit. A command runs, a group opens the Equipment menu on it, an object of the palette comes to the mouse to be placed, and a tag selects its object and centres the view on it. When the layout is locked, the commands that would change it are marked (edit mode), and they only tell you how to unlock the layout. Esc clears the box first and then closes it.
+
+
+
+
+![The search for exch: the exchangers of the palette, each with its group, marked (edit mode) because the layout is locked.](images/screens_3d/search.png)
+
+*The search for exch: the exchangers of the palette, each with its group, marked (edit mode) because the layout is locked.*
+
+
+
+**Simulation mode and edit mode:** The window opens in simulation mode, with the layout locked, so that a click or a drag can’t move the equipment by accident. In this mode you look around, select items, open their editors, walk the plant and use every tool that doesn’t change it. F3, the lock of the bottom bar or the mode button of the top strip switch to edit mode, where you move, add, connect and delete equipment and build the site. The top strip says which mode is on, and if you try to change the plant in simulation mode, the window tells you how to unlock it. A field station and a screen of the control room always stay in simulation mode.
+
+**Language:** The window follows the language of DWSIM. When DWSIM runs in Portuguese, the menus, the panels, the help and the messages of the window are in Portuguese. The names of the equipment and of their properties come from DWSIM as they are, and so do the texts that DWSIM itself writes for the window, such as the status of the digital twin, the instructions of a round, the legend of a flare study and the warnings of the field. These texts stay in English.
+
+#### The plot plan
+
+When DWSIM places the equipment for the first time, it keeps the columns and rows of the flowsheet drawing and packs them close together, so that the plant looks like the plot plan of a real plant. The layout leaves room for the people and the vehicles that have to reach the equipment:
+
+- **Walkways:** there are at least 3 m of clear space between two items, so that people and a forklift can reach every item.
+
+- **Access lanes:** if the plant is longer than 25 m in one direction, DWSIM opens access lanes 6 m wide across it, one for every 40 m of plant, so that a fire truck or a mobile crane can get in.
+
+- **Pipes overhead:** when a pipe would run low across a walkway or a lane, DWSIM lifts it so that it leaves 2.5 m of headroom over the walkways and 5 m over the lanes. The legs that go down into the nozzles stay where they are.
+
+- **Pipe supports:** the pipes that do not run on the pipe rack stand on steel supports on a 6 m grid, and when several pipes run side by side, they share one frame with a crossbar. The supports do not stand on the items, on the rack or in the lanes.
+
+This arrangement is only a start. When you move an item, DWSIM keeps the place you gave it, and it routes the pipes and places the supports again around it.
+
+
+
+
+![The Natural Gas Processing Unit with Turbo-Expansion sample in the 3D window: the walkways between the items, the pipes lifted over them, and the supports that carry the pipes that leave the rack.](images/screens_3d/layout.jpg)
+
+*The Natural Gas Processing Unit with Turbo-Expansion sample in the 3D window: the walkways between the items, the pipes lifted over them, and the supports that carry the pipes that leave the rack.*
+
+
+
+#### Unit operations that draw themselves
+
+A unit operation of an extension can bring a 3D model of its own, and then the window draws that model in the place of the block of the operation. The Pipe Network of DWSIM Plus (Patreon) does this when its nodes have plant positions: its pipes, hydrants, monitors, pumps, reservoirs, protected tanks and buildings appear where its designer put them, centred on the block. If the nodes of a network do not have plant positions, the network stays a block.
+
+The window shows this model read-only. When you click any part of it, the window selects the whole operation, so a drag moves it and T turns it as one piece. A double click opens the editor of the operation, where you change its pipes, nodes and equipment, and the 3D view follows the changes you make there.
+
+
+
+
+![The Pipe Network - Fire Water Network sample in the 3D window: the network is drawn inside its block and selected as one item.](images/screens_3d/network.jpg)
+
+*The Pipe Network - Fire Water Network sample in the 3D window: the network is drawn inside its block and selected as one item.*
+
+
+
+#### Views and keys
+
+The camera keeps to fixed views, as in a technical drawing, so that the plant always reads the same way. With the mouse over an item or a line, the window outlines it and shows its tag and its size.
+
+- **Views:** keys 1 to 4 give the four isometric views, 5 the plan, and 6 and 7 the front and the right side. Q and E turn the view by 90 degrees, and F fits the whole plant.
+
+- **Mouse:** a left click selects an item (Ctrl adds to the selection), and a double click opens its editor. The right button turns the view, the middle button (or Shift and the right button) moves it, and the wheel zooms. When you drag the ground with the left button, the view moves, and with Shift or Alt it turns. Shift+F frames the selection. Only the selected items show their tags, so that the tags don’t crowd the plant, and L, or All labels in the Layers menu, shows the tags of every item.
+
+- **Layers:** the Layers menu of the left bar, and its keys, show or hide the tags of every item (L), the values on the plant (V), the live gauges and the labels of the twin (H), the insulation (I), the pipe rack (R), the grid (G) and the animation (A). O shows or hides the site around the plant, and F1 opens the list of the keys and of the mouse, grouped by what they do.
+
+**Labels that make room:** When the tags or the values crowd the plant, the window moves the labels apart, so that they don’t cover each other or the panels, and it hides the labels that don’t find room. In that case a button with the number of hidden labels appears in the bottom bar. Its menu lists them, and when you click a line, the window selects the object and centres the view on it, or brings the view closer to the place of the label.
+
+
+
+
+![The values on the plant (V) with the view zoomed out. The button with the number in the bottom bar lists the labels that didn’t find room.](images/screens_3d/hidden_labels.png)
+
+*The values on the plant (V) with the view zoomed out. The button with the number in the bottom bar lists the labels that didn’t find room.*
+
+
+
+#### How the window follows the flowsheet
+
+The objects and their connections are the same in the 2D drawing and in the 3D window. When you add, connect, rename or delete an object in the drawing, the 3D plant changes a moment later, and when you do the same in the 3D window, the drawing changes too. A selection in one of them selects the same object in the other one, and new results update the plant after each calculation. The positions are separate: when you move an icon in the drawing, the equipment stays where it is in 3D, and the other way round. When an object does not have a place in 3D yet, DWSIM places it from the drawing, near the objects it is connected to.
+
+The arrangement of the equipment is saved in the simulation file, and it is the same arrangement that Export 3D Plant Model uses, so the plant you arrange in the 3D window is the plant that SolidCraft builds.
+
+#### Arranging the equipment and building the flowsheet
+
+The tools of this section change the plant, so they work in edit mode (F3). Most of them are also rows of the Equipment and Selection menus.
+
+- **Moving:** drag an item to move it over the ground on a 0.5 m grid (Alt moves it freely). The arrow keys nudge the selection by 0.5 m (with Shift, 0.1 m), Page Up and Page Down raise and lower it, and T and Shift+T turn it by a quarter turn. The Place panel takes exact coordinates and lines several items up.
+
+- **Adding:** P opens the Equipment menu. Pick the object on the tiles of its group, or type part of its name or of its function in the box at the top of the menu (when the search leaves a single object, Enter takes it), and then click on the ground. The groups are those of the DWSIM palette, with the built-in equipment and the logical blocks, and the unit operations of the extensions that DWSIM loaded are in the group of their class, as in the 2D palette. The new object also appears in the 2D drawing next to the others.
+
+- **Connecting:** C shows the nozzles of every item, green for outlets, blue for inlets, orange for energy and grey for the ones in use. If you click a nozzle and then a nozzle of another item, DWSIM joins them with a new stream; if you click the ground instead, it makes a feed (from an inlet) or a product (from an outlet).
+
+- **Deleting and renaming:** Delete removes the selection from the flowsheet, and the Tag field of the Place panel renames an item.
+
+- **Editors:** a double click (or Enter) opens the editor of the item in a floating window that stays above the 3D view, the same editor that the flowsheet window shows.
+
+- **Undo:** Ctrl+Z and Ctrl+Y undo and redo what you did in the 3D window, step by step.
+
+#### Environment
+
+The Settings panel sets the hour of the day (or lets a day pass in 4 minutes), the weather, the quality of the picture and the sound, and the window keeps these settings between runs. In the Surroundings menu of the left bar, N jumps between noon and night, W steps through the weather and M turns the sound off and on.
+
+- **Day and night:** the sun follows the hour, and the moon and the stars light the night. At night the lamp posts come on, the windows of the buildings light up, and a red warning light blinks on top of every item taller than 15 m.
+
+- **Weather:** clear, cloudy, rain, storm with lightning, snow and fog. Rain darkens and wets the ground, snow whitens it, and the wind leans the rain and the snow. The ambient sounds follow the hour and the weather.
+
+- **Quality:** Low, Medium and High trade detail for speed. Medium and High add ambient occlusion and bloom, and High adds antialiasing, indirect light and larger shadows.
+
+- **Bloom and HDR:** lamps, lit windows, flames, the welding arc and alarms are brighter than the sunlit ground, so they glow. If the display and the system have HDR turned on, the HDR display option sends the picture in high dynamic range, so these lights can be brighter than white; otherwise the option is greyed out.
+
+
+
+
+![The same plant and its site at 21:00, with the lamp posts, the lit windows and the warning lights glowing.](images/screens_3d/night.jpg)
+
+*The same plant and its site at 21:00, with the lamp posts, the lit windows and the warning lights glowing.*
+
+
+
+#### A living plant
+
+- **Flow:** dashes run along every pipe in the direction of the flow, at a pace that follows the velocity of the stream.
+
+- **Dynamic simulations:** while a dynamic simulation runs, the values on the plant (V) and the card of the selected item follow the simulation.
+
+- **Alarms and errors:** when a gauge goes into alarm, it blinks in red together with the object it measures, and an object with an error turns orange.
+
+- **Fire and steam:** a fired heater smokes from its stack and glows at its burners, a flare burns with a flame and smoke, and a cooling tower gives off a plume of steam.
+
+- **Sound:** pumps hum, compressors and expanders whine, and burners and flares roar. You hear the equipment near the middle of the view.
+
+#### Control room, rounds and maintenance
+
+You can build a control room from the Buildings category of the Site menu (see Building the site, below). From time to time an operator or an engineer walks out of it, visits two to four units (the ones in alarm first), stops by each one to write a note about its alarm, its error or its main values, and walks back. Maintenance crews also come out, set cones and tape around a unit, and weld, grind, hammer or tighten bolts there for a while, with sparks and sounds, and a second person keeps fire watch while the welder works. K, or the last row of the Site menu, shows the panel with the latest notes and jobs.
+
+The people are of every skin tone, and they wear the protective equipment that their job calls for: everyone wears a hard hat (white for engineers), safety glasses, gloves and a high-visibility vest, the welder adds a welding mask and a leather apron, whoever grinds adds a face shield, and whoever grinds or hammers adds ear muffs.
+
+#### Walking the plant
+
+F2, or the walker of the bottom bar, puts a person in the plant, seen from behind: W, A, S and D (or the arrows) walk, Shift runs, the right mouse button turns the view, the wheel brings the camera nearer, and Esc leaves. The equipment, the objects of the site at ground level and the fences stand in the way, while the pipes on the rack pass overhead. The person comes out of the door of the control room, and when a wall stands behind them, the camera comes in close.
+
+The walking mode is the field operator of the Operator Training Simulator: with it, a trainee turns the valves and reads the dials of the plant, talks to the board on a radio, and wears protective equipment. The Field station row of the Settings panel lets the 3D window of a field operator on another computer connect to the simulation. The section on the Operator Training Simulator describes all of it.
+
+#### Flyby videos
+
+B, or the drone of the bottom bar, starts a flyby: the camera opens on the whole plant, flies to each unit in the order that the material goes through them (from the feeds to the products), circles it while a card shows its tag, its type and its main values, and ends on the whole plant again. B or Esc stops it. Flyby stop, in the Settings panel, sets how many seconds the camera stays on each unit, so that the cards can be read.
+
+CAD Tools \> Record 3D Flyby Video records the flyby at 1920 x 1080 and saves it next to the simulation. If ffmpeg is installed and on the path, the video is an MP4 file; otherwise it is an AVI file.
+
+#### Building the site
+
+U, or the Site icon of the left bar, opens the Site menu, in the manner of a city-building game, for the site around the plant, and the site is built in edit mode. The categories are Buildings, Roads and paving, Fences and barriers, Nature, Vehicles, Safety and Utilities, with 60 kinds of object in all, from a control room, a warehouse and an electrical substation to roads, parking lots, fences, trees, rocks, fire hydrants, safety showers, lamp posts, tanks and a wind turbine. Two more categories hold your own objects and the terrain brushes. When the mouse passes over a category, its tiles open beside the menu, each with a picture of the object, its name and its estimated cost.
+
+- **Placing:** when you click a tile, a ghost of the object follows the mouse on a 1 m grid. The ghost is green where the object fits and red where it would stand on the equipment or on another object. R turns it, V shows its next look (trees, rocks and many buildings come in several looks), and a click builds it.
+
+- **Lines:** roads, footpaths, fences, walls, hedges and rows of trees are drawn by dragging, or by clicking their points and finishing with a double click or Enter. Shift holds the line to steps of 45 degrees.
+
+- **Areas:** paving, gravel, lawns, woods, parking lots and tank bunds are drawn as a rectangle by dragging, or as an outline by clicking their corners.
+
+- **Changing:** drag a built object to move it, T turns it, Del demolishes it and Ctrl+Z undoes each step. Demolish, in the Site menu, is a bulldozer that removes what you click, or everything that a dragged rectangle touches, and it leaves the equipment alone.
+
+- **The automatic site:** until you open a category of the Site menu for the first time, the window draws a fence, a road, cars and woods around the plant by itself. When you open one, these become objects that you can move or demolish like anything you build.
+
+- **The samples:** the samples that come with DWSIM, and many cases of the Case Library, already have a site built around the plant, with a control room, an administration building, a workshop, a substation, a gatehouse, parking and woods, so they open in the 3D window as a complete plant.
+
+Objects rise out of the ground with dust when they are built and sink when they are demolished, with sounds that follow the sound setting. The site is saved in the simulation file.
+
+
+
+
+![The Site menu with the Buildings category open. The Site budget row gives the cost of the site so far.](images/screens_3d/site_menu.png)
+
+*The Site menu with the Buildings category open. The Site budget row gives the cost of the site so far.*
+
+
+
+#### Terrain
+
+Terrain, the last category of the Site menu, shapes the ground with brushes in three sizes: Raise, Lower, Level (to the height where you press), Smooth, Pond (which digs a bowl and fills it with water) and Drain. Hold the left button and move over the ground. The platform of the plant (the equipment, the concrete pad and the gravel around it) stays flat, and the brush ring turns red over it. The ground turns from grass to bare earth on steep slopes, and the buildings, trees, roads and fences follow the ground where they stand.
+
+
+
+
+![A site built around the plant: a control room, an administration building, an access road, parking, a pond and woods.](images/screens_3d/site.jpg)
+
+*A site built around the plant: a control room, an administration building, an access road, parking, a pond and woods.*
+
+
+
+#### Your own objects
+
+The My objects category of the Site menu holds the 3D models you bring in yourself, such as trees, vehicles or buildings bought from a model store. Its Import... tile reads a file in the same formats as the plant model: glTF, GLB, FBX, OBJ, STL, PLY, 3D DWF and IFC, and STEP, IGES, Rhino and FreeCAD through SolidCraft. DWSIM stands the model on its base, guesses its unit from its size when the file does not give one, and keeps it in a library in your user data folder, with a picture for its tile. The name of the file gives the object its name and a category: a tree is nature, a truck is a vehicle, and anything else is utilities.
+
+Once an object is in the library, you place, turn, move and demolish it like the others, and it also shows among the objects of its category. A right click on its tile opens a panel where you change its name, its category, its cost and its height, or take it out of the library; the model is scaled to the new height the same in every direction. The category decides the line of the budget, and of the Techno-Economic Analysis, that the cost goes to, and the cost stays at zero until you give one.
+
+The simulation keeps only the name, the size, the cost and a fingerprint of each object it uses, and never the model, because the licence of a bought model seldom lets you pass it on. When the simulation opens on a computer whose library does not have the object, the window draws a see-through box of its size with a question mark, and the budget still counts it.
+
+A detailed model can have millions of triangles. When an object is small on the screen, the window draws its picture in its place, so a wood of such trees costs little seen from far. Seen up close, many copies of a heavy model still slow the window down, and the message of the import says so when a model has more than 300 000 triangles.
+
+
+
+
+![The My objects category of the Site menu, with the Import... tile and an imported tree.](images/screens_3d/site_my_objects.png)
+
+*The My objects category of the Site menu, with the Import... tile and an imported tree.*
+
+
+
+#### Site budget, TEA and LCA
+
+Every kind of object has an estimated cost (each, per metre or per square metre) in US dollars of 2026, shown on its tile before you build it. The Site budget row of the Site menu shows the cost of the whole site, and a click on it opens a panel with the count and the cost of each category, the earthworks (the volume of ground the terrain brushes moved), and the CO2 embodied in the concrete, steel and asphalt of the site and in the diesel of the earthworks. These are rough estimates for planning, and they do not replace a quote.
+
+DWSIM keeps a summary of the site in the simulation, and two tools of DWSIM Plus (Patreon) can use it:
+
+- **Techno-Economic Analysis:** an option on the Capital cost tab takes the Auxiliary Buildings (the buildings of the site), the Site Preparation (roads, paving, fences, nature and earthworks) and a Site Facilities item (safety, utilities and vehicles) from the site, brought to the date, the location and the currency of the case, instead of percentages of the purchased equipment cost. The Percentage of column shows 3D site on these lines, and turning the option off brings the percentages back.
+
+- **Life Cycle Assessment:** an option adds the construction of the site to the inventory as the concrete, steel, asphalt and earthworks diesel it takes, spread over a site lifetime that you set (20 years by default).
+
+Both options are off by default, and they are available only when the simulation has a site built in the 3D window.
+
+
+
+
+![The Capital cost tab of the Techno-Economic Analysis with the option on: Site Preparation, Auxiliary Buildings and Site Facilities come from the site built in the 3D window.](images/screens_3d/tea_site.png)
+
+*The Capital cost tab of the Techno-Economic Analysis with the option on: Site Preparation, Auxiliary Buildings and Site Facilities come from the site built in the 3D window.*
+
+
+
+#### Importing a 3D model of the plant
+
+When the plant already has a 3D model, such as the model of a plant design program, an IFC or STEP file from the designers or a scan of a plant in operation, the 3D window can show that model in the place of the equipment that DWSIM draws. The window splits the model into equipment, piping, structure and civil works, proposes the flowsheet object that each item of equipment stands for, and lets you check and correct the proposals in a review. The model file stays where it is: the simulation keeps its path, as it is and relative to the simulation file, and DWSIM keeps a prepared copy of the model in your user data folder.
+
+##### Formats
+
+- **glTF, GLB, OBJ, STL and PLY:** DWSIM reads them, with the names and the colours of the objects when the file has them.
+
+- **FBX:** the 3D window converts it.
+
+- **3D DWF and DWFX:** the files that Navisworks and the plant design programs publish. DWSIM reads the tree of the model (areas, equipment, lines) and the name of each object.
+
+- **IFC (IFC2x3 and IFC4):** DWSIM reads the tag and the name of each element, the assemblies that hold it, its colour and its class. The class says whether the element is equipment (a tank, a pump), a pipe or a part of the structure.
+
+- **STEP, IGES, Rhino (.3dm) and FreeCAD (.fcstd):** SolidCraft converts them, so it must be installed. The products of the file keep their names.
+
+When a file does not give its unit or its vertical axis, DWSIM guesses them from the size of the model. The first import moves the model so that the middle of its plan is at the origin and its lowest point is on the ground.
+
+##### Importing the model
+
+Import... on the Plant model row of the Settings panel opens the file dialog. DWSIM reads the model in the background, and the status line tells how the import goes; a model of a few million triangles takes from a few seconds to a minute. The model then appears in the plant, and the Show row turns the model and the equipment that DWSIM draws on and off. Remove takes the model out of the simulation, and Ctrl+Z brings it back.
+
+When you open the simulation on another computer, DWSIM looks for the model file at its path and next to the simulation file, and it prepares the model again once it finds the file. If DWSIM does not find the file, the window draws the equipment as it does without a model.
+
+When the designers save a new revision of the model file over the old one, DWSIM notices it while the 3D window is open and reads the model again where the old one stood. The groups you made keep their islands, each flowsheet object keeps the group that holds most of its old islands, and the cuts are made again where they were. The status line tells what was kept, and what was not found again shows in the review. Ctrl+Z goes back to the previous revision until you open the window again.
+
+##### Equipment, piping and structure
+
+DWSIM splits the model into groups, and each group is equipment, piping, structure or civil works. When the file keeps a tree of objects, the groups come from the tree: the words of the names say what a branch holds (EQUIPMENT, PIPING, STRUCTURE, CIVIL and their Portuguese forms), and an object whose name carries a tag, such as V-100 or P-250A, is an item of equipment. When the model is a single mesh, the groups come from the shapes. A round body of vessel size is a vessel or a column, and it takes the nozzles, heads, skirts and platforms that touch it; the pipes and fittings that touch each other make lines; a compact box of machine size is a machine; and the rest is structure. When a line touches two items of equipment, it joins them, as a pipe of the plant does.
+
+DWSIM then proposes, for each item of equipment, the flowsheet object it stands for. The tag weighs most: when the item and the object have the same tag, or when the name of the item is the tag of the object, the proposal is all but certain. When the items do not carry tags, DWSIM compares the kind of equipment, its size, its place in the plant and the lines that join it to the others, and it proposes only the clear cases. Match proposes again after you change the flowsheet, and it keeps the choices you already made.
+
+##### The review
+
+Review shows the model with its groups in colours: green for equipment that stands for a flowsheet object, yellow for a proposal, grey for equipment without an object, blue for piping, and sand and brown for structure and civil works. The panel lists the equipment with the proposals, and for the selected group it shows the size, the number of islands and the reasons for the proposal.
+
+- **Selecting:** a click selects a group, Ctrl+click adds groups to the selection, Alt+click picks single islands of a group, and a double click frames the group.
+
+- **Choosing the object:** Accept takes the proposal, Clear drops the object, and Assign chooses another object from the list. Add makes the group stand for one more object, as when the flowsheet draws one heat exchanger as two heaters. Create in flowsheet adds a flowsheet object of the kind of the group, where the group stands.
+
+- **Correcting the groups:** Set role changes what the selected groups are (equipment, piping, structure, civil works or hidden), Join makes the selected groups one, and Split makes the islands picked with Alt+click a group of their own.
+
+- **Missing connections:** the list shows the pairs of objects that a line of the model joins while a stream of the flowsheet does not. Connect -\> and Connect \<- add the stream in the direction you choose.
+
+Each change is one step of Ctrl+Z in the window, and DWSIM keeps the groups and the choices in the simulation.
+
+
+
+
+![The review of a model exported from the Natural Gas Processing Unit sample. Each item carries the tag of its flowsheet object, so all ten items are proposed (yellow), and the lines are blue.](images/screens_3d/model_review.png)
+
+*The review of a model exported from the Natural Gas Processing Unit sample. Each item carries the tag of its flowsheet object, so all ten items are proposed (yellow), and the lines are blue.*
+
+
+
+Once a group stands for a flowsheet object, the window draws the group of the model in the place of the equipment that DWSIM builds, and the object takes its place in the 3D layout from the group, so you cannot move it there by hand. Where the model has its own piping between two of its items, the lines that DWSIM routes between them give way to it.
+
+
+
+
+![The same plant after the proposals were accepted: the model stands in for the equipment, and the lines that DWSIM routes give way to the piping of the model.](images/screens_3d/model_in_place.png)
+
+*The same plant after the proposals were accepted: the model stands in for the equipment, and the lines that DWSIM routes give way to the piping of the model.*
+
+
+
+##### Scans and fused meshes
+
+A photogrammetry or a laser scan gives the whole plant as one continuous surface, and so does a program that fuses and remeshes a model. In that case DWSIM first takes out the floor, the plane that most of the surface facing up lies on, and then splits the rest where the surface bends into a concave crease, as where a pipe enters a vessel or a vessel stands on a skid. A region shaped as a run of pipe counts as a line, even where it bends. The regions then go through the same grouping and matching as the objects of a CAD file.
+
+When a region still holds two things, as a drum with its saddles in a noisy scan, the Cut row of the review splits it. Select the islands or the group, choose Horizontal, Across X or Across Y, move the plane with the slider, and click Cut: the faces beyond the plane become new islands. DWSIM keeps the cut with the model and makes it again each time it prepares the model.
+
+
+
+
+![A plant meshed as one continuous surface: the floor, the two drums, the line and the pump skid come out as groups of their own, and the plane of the Cut row crosses the selected drum.](images/screens_3d/model_scan_cut.png)
+
+*A plant meshed as one continuous surface: the floor, the two drums, the line and the pump skid come out as groups of their own, and the plane of the Cut row crosses the selected drum.*
+
+
+
+#### Point clouds: a laser scan of the plant
+
+A laser scan of a plant that is already built can be shown in the 3D window, over the plant of the flowsheet. You can measure on it, let DWSIM find the lines and the vessels in it, take the routes of the scanned lines to the Pipe Segments of the simulation, and check new equipment against what is there. The simulation only changes when you accept a value.
+
+##### Importing a cloud
+
+Import... on the Point cloud row of the Settings panel takes an E57, LAS, PTS, PTX, XYZ (also TXT, ASC and CSV) or PLY file. Scanner programs keep formats of their own (RCP, LGS, LFD, FLS), so export E57 from them. The scans of the file must already be registered, that is, they must share one system of coordinates.
+
+DWSIM indexes the file once, and the status line shows how far it is. A scan of some gigabytes takes a few minutes, and after that the cloud opens at once. The simulation file keeps the path of the cloud file and where the cloud sits in the plant, and it does not keep the points. The index is kept in a cache on your computer. When you open the simulation on another computer, DWSIM looks for the cloud file at its path and next to the simulation file, and it makes the index again when it finds the file.
+
+A new cloud is put with the middle of its base at the origin of the plant, because the coordinates of a site may be kilometres away from it. The rows at the bottom of the Measure panel move and turn the cloud, and Put this height at zero, after you measured a point of the ground, brings the ground of the scan to the ground of the plant.
+
+The rows under Point cloud choose what colours the points (the colour of the scan, the intensity, the height, the class or the deviation), the size of a point, a cut below and above a height, and a clip box round the selected items, so that you see one floor or one unit alone. The window draws as many points as the picture quality allows (2 million at Low, 5 million at Medium and 10 million at High) and takes more detail where the view is close.
+
+##### Measuring
+
+Measure opens a panel at the top right, and from then on a click on the cloud measures. Esc clears what was measured.
+
+- **Point, distance and angle:** one point gives its place and elevation, two points give the distance, the distance on the plan and the height difference, and three points give the angle at the second one.
+
+- **Pipe or shell:** a click on the side of a pipe or of a vessel fits a cylinder to the points round it. The panel shows the outside diameter, the length, the lean and the error of the fit.
+
+- **Follow line:** the same click, and DWSIM then follows the pipe through its bends until the points end. The panel shows the length along the centre line and the number of bends.
+
+- **Plane and sphere:** a floor, a wall or a plate, and a spherical tank or a head.
+
+When the diameter is within 3 mm or 2 % of a nominal size, the panel shows that size. When it falls between two sizes, the line is probably insulated, and the panel lists the pairs of size and usual insulation thickness that explain it. A scanner on the ground does not see the top of a line, so click on its side.
+
+Create makes a unit operation from a fitted cylinder or sphere, where the scan has it: a vessel takes the diameter and the length of the shell and lies down when the shell does. Give to the selected object gives the place and the size to an object that the flowsheet already has.
+
+##### Finding the plant
+
+Find plant looks for the whole plant in the cloud without a click. It runs in the background, and the same button cancels it. DWSIM finds the ground, the walls and the platforms, fits the pipes and joins them into lines with their bends and tees, and takes the larger cylinders and spheres as vessels, columns and spherical tanks. What is left near a shell is part of it, what is left on a line is a fitting, and what stands alone is a body.
+
+The result opens in the review of the plant model, described above, where each piece of equipment is matched with an object of the flowsheet by its kind, size, place and lines, and where you accept, assign, join, split or create objects. With Cloud colour \> Class, the ground shows brown, walls and platforms grey, pipes green, shells blue, spheres violet, bodies orange and fittings yellow. The points that the extraction did not use show dark grey, and they are where to look for what it missed.
+
+##### From the field to the simulation
+
+To the simulation... on the Field data row shows what Find plant found beside what the flowsheet has.
+
+- **Lines:** each line of the field becomes the hydraulic profile of a Pipe Segment: a straight section for each leg, with its length and its rise, an elbow at each change of direction, and the tees and reducers of the line. A scan only sees the outside of a pipe, so DWSIM reads the nominal size from the measured diameter and takes the wall from the schedule that you choose. Apply writes the profile to a Pipe Segment, or puts a new Pipe Segment in the place of a stream.
+
+- **Equipment:** for each object that a piece of equipment of the scan stands for, a table shows the diameter, the length, the orientation and the elevation of the simulation and of the field, and the field value is red when the two differ by more than 2 % or 2 cm. Write gives the ticked values to the object. A separator vessel takes the diameter, the length and the orientation, and a tank takes the volume that they give.
+
+The extraction does not tell valves, flanges and supports apart, so they are not in the profile: the panel says how many fittings the line has, and you add the valves in the editor of the Pipe Segment. Solve the flowsheet after an Apply to see the pressure drop.
+
+##### Checking an existing plant
+
+Existing plant... on the Field data row has the checks of a revamp against the scan of the plant.
+
+- **Hidden volumes:** put the clip box round a part of the cloud that was demolished or that stands in the way, and press Hide the clip box. Its points are left out of the drawing, of the clicks, of the clash list and of the deviation map, and Restore shows them again.
+
+- **Clashes:** Check clashes tests the new objects of the flowsheet against the cloud. An object is new when the scan did not see it, that is, when it did not take a piece of the extraction, a fitted shape or a line of the field, and a line is new when it starts or ends at a new piece of equipment. The list has the objects with points of the cloud deeper than the tolerance under their surface, and a click on a row takes the view there.
+
+- **Deviation map:** Compare measures the distance of every point of the cloud to the equipment and the lines of the flowsheet, or to an imported plant model. With Cloud colour \> Deviation the cloud is blue on the reference, red at the range that you gave and grey beyond it, and the panel says how many points are within the range and how far they are on average.
+
+- **Scanner positions:** when the file says where the scanner stood (an E57 with the pose of each scan, or a PTX), Go takes the view to that place and Walk starts the field operator from it.
+
+##### The assistant, scripts and the sample
+
+The AI Assistant lists the clouds, imports a file whose path you give, measures a pipe, a shell or a level at a place, finds the plant, lists what the field has against the simulation, lists the clashes and writes the deviation map. It reads the clouds and does not write to the flowsheet. Scripts reach the same tools through the Clouds part of the 3D plant in the Fluent API, which can also write a synthetic scan of the plant of a flowsheet to try the tools with.
+
+The sample DWSIM 3D - Existing Plant against a Point Cloud comes with a small synthetic scan beside it. Its drum V-201 is new, so the scan does not have it, and it stands across a scanned line.
+
+The extraction was tested on synthetic scans, drawn from flowsheets with the noise and the shadows of a real instrument, where it finds 96 to 100 % of the pipe length and every vessel and column. It was not run on a real scan yet. Expect it to miss pipes thinner than three spacings of the points, pipes hidden behind others and equipment that is not round, such as pumps, compressors and air coolers, and take out in the review the handrails and posts that come out as lines.
+
+#### Notes and limitations
+
+- **Models:** the window draws simple low-poly models. The equipment comes from its simulated sizes, so it looks like the plant in proportions but not in every detail, and the people and vehicles are stylized.
+
+- **Positions:** the 2D drawing and the 3D window keep separate positions, so arranging one does not rearrange the other.
+
+- **Language:** the window follows the language of DWSIM, but the names of the equipment and of their properties, and the texts that DWSIM writes for the window (the status of the twin, the instructions of a round, the legend of a flare study, the warnings of the field), stay in English.
+
+- **Simulation:** the site, the people and the effects do not take part in the simulation.
+
+- **Plant models:** the window shows an imported model as it is and does not edit its geometry. The openings of IFC walls and slabs are not cut, and a curved IFC edge is drawn through its control points. A scan without tags needs the review, because its shapes tell the kind of each item of equipment and leave open which flowsheet object it is.
+
+- **Point clouds:** the scans of a file must already be registered, since DWSIM does not align one scan with another. A field station and a screen of the control room do not draw the cloud, because its index is on the computer that runs DWSIM. The deviation does not have a sign, so a point inside a solid shows the same colour as one that far outside it.
+

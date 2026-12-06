@@ -1,0 +1,6 @@
+# Fisicoquímica de toda la planta
+
+Veintinueve compuestos representan los iones (calcio, magnesio, potasio, sodio, cloruro, hierro ferroso y férrico, aluminio), trece minerales (calcita, aragonito, fosfatos de calcio amorfos y cristalinos, estruvita, newberyita, magnesita, K-estruvita, sulfuro de hierro, vivianita y fosfato de aluminio), los óxidos férricos hidratados y el azufre elemental. La especiación sigue el módulo fisicoquímico de Flores-Alsina et al. (2015) con las constantes de minteq.v4, actividades ideales, de Davies o de Debye-Hückel de WATEQ, y la alcalinidad como cierre del balance de cargas. Los minerales precipitan y se disuelven con las velocidades de Flores-Alsina et al. (2016).
+
+El análisis de corrientes da entonces el pH, la fuerza iónica y los índices de saturación. El **Reactor de precipitación química** (*Chemical Precipitation Reactor*) modela cristalizadores de estruvita, despojadores de $\ce{CO2}$ y reactores de cal o de sales metálicas. El biorreactor puede calcular el pH de cada tanque con despojamiento de $\ce{CO2}$ y, como segunda opción, los minerales; también puede dosificar cloruro o sulfato férrico, cuyos óxidos férricos hidratados fijan el fosfato según el modelo de Solon (2017). El digestor puede reemplazar el balance de cargas de ADM1 por la especiación completa con los minerales y la reducción de los óxidos férricos.
+
