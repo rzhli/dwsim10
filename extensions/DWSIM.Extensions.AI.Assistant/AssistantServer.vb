@@ -75,6 +75,15 @@ Friend Module ReportExportHelper
     ''' token. When the interface language of DWSIM is one the assistant has, the address also carries
     ''' it as ui_lang, so that the page and the replies follow the language of DWSIM.
     ''' </summary>
+    ''' <summary>
+    ''' Adds a description to the address of the assistant page, so that the page shows it in its message box
+    ''' (the welcome screen passes the process that the user described). An empty description keeps the address.
+    ''' </summary>
+    Friend Function WithPrompt(url As String, prompt As String) As String
+        If String.IsNullOrWhiteSpace(prompt) Then Return url
+        Return url & "&prompt=" & Uri.EscapeDataString(prompt)
+    End Function
+
     Friend Function AssistantPageUrl(path As String) As String
         Dim url = "http://localhost:5834" & path & "?token=" & AssistantToken
         Dim lang = Global.DWSIM.Localization.L10n.Language

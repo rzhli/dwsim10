@@ -173,6 +173,8 @@ Public Class AIAssistantExtender
         If Flowsheet Is Nothing Then Return
 
         Dim fs = Flowsheet
+        Dim prompt = _prompt
+        _prompt = Nothing
 
         fs.ShowMessage(L10n.T("Starting the DWSIM Assistant..."), IFlowsheet.MessageType.Information)
 
@@ -193,7 +195,7 @@ Public Class AIAssistantExtender
                          Return
                      End If
 
-                     Dim url = ReportExportHelper.AssistantPageUrl("/")
+                     Dim url = ReportExportHelper.WithPrompt(ReportExportHelper.AssistantPageUrl("/"), prompt)
 
                      fs.DisplayWebPanel("DWSIM Assistant", url)
 
@@ -208,7 +210,12 @@ Public Class AIAssistantExtender
 
     End Sub
 
+    ''' <summary>The description that the next Run puts in the message box of the assistant, once.</summary>
+    Private _prompt As String
+
+    ''' <summary>"prompt": a description of the process that waits in the message box of the assistant page when it opens.</summary>
     Public Sub SetParameter(pname As String, pvalue As Object) Implements IExtender4.SetParameter
+        If String.Equals(pname, "prompt", StringComparison.OrdinalIgnoreCase) Then _prompt = TryCast(pvalue, String)
 
     End Sub
 

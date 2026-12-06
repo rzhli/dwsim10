@@ -1177,7 +1177,7 @@ Condenser Types
 
 ##### Key Component Specification and Recovery
 
-The user designates one component as the **light key (LK)**, the most volatile component that should primarily report to the bottoms, and one as the **heavy key (HK)**, the least volatile component that should primarily report to the distillate. All components lighter than the LK are assumed to report entirely to the distillate (light non-keys); all components heavier than the HK are assumed to report entirely to the bottoms (heavy non-keys).
+The user designates one component as the **light key (LK)**, the more volatile of the two key components, which should primarily report to the distillate, and one as the **heavy key (HK)**, the less volatile of the two, which should primarily report to the bottoms. All components lighter than the LK are assumed to report entirely to the distillate (light non-keys); all components heavier than the HK are assumed to report entirely to the bottoms (heavy non-keys).
 
 Recovery is controlled indirectly through two purity specifications:
 

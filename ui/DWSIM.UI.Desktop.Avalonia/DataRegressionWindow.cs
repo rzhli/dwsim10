@@ -787,7 +787,17 @@ public sealed class DataRegressionWindow : Window
         });
         var path = files?.FirstOrDefault()?.Path?.LocalPath;
         if (string.IsNullOrEmpty(path)) return;
+        LoadCaseFile(path);
+    }
 
+    /// <summary>Loads a regression case file once the window is open (the examples of the welcome screen).</summary>
+    public void LoadCaseOnOpen(string path)
+    {
+        Opened += (_, _) => LoadCaseFile(path);
+    }
+
+    private void LoadCaseFile(string path)
+    {
         try
         {
             var loaded = JsonConvert.DeserializeObject<RegressionCase>(File.ReadAllText(path));

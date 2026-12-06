@@ -1,0 +1,362 @@
+site_name: DWSIM 用户指南
+site_description: DWSIM 用户指南，开源化工过程模拟器
+docs_dir: build/zh-CN/docs
+site_dir: site/zh-CN
+use_directory_urls: true
+
+theme:
+  name: material
+  language: zh
+  font: false                # disable Google Fonts; use system Helvetica Neue
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.indexes
+    - navigation.expand
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色模式
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+      tex_inline_wrap: ['\(', '\)']
+      tex_block_wrap: ['\[', '\]']
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://polyfill.io/v3/polyfill.min.js?features=es6
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - 首页: index.md
+  - 许可证: 01.md
+  - 联系方式: 02.md
+  - 简介:
+    - 概述: 03.md
+  - 经典用户界面（Classic UI）:
+    - 欢迎界面: 05.md
+    - 模拟: 06.md
+    - 化合物创建器: 07.md
+    - 数据回归: 08.md
+    - 常规设置: 09.md
+  - 跨平台用户界面（CPUI）:
+    - 概述: 10-cpui.md
+    - 主界面: 11.md
+    - 配置模拟: 12.md
+    - 过程建模（流程图绘制）: 13.md
+  - AI 功能:
+    - AI 驱动的流程图分析: 15-ai.md
+    - AI 助手: 16-ai.md
+  - 生命周期与技术经济分析:
+    - 技术经济分析（TEA）: 18-tea.md
+    - 生命周期评价（LCA）: 19-lca.md
+    - TEA/LCA 集成: 20-tea-lca.md
+  - 单元操作模型:
+    - 物流: 22.md
+    - 单元操作: 23.md
+    - 反应器: 24.md
+    - 生物过程操作: 25.md
+    - 炼油单元操作: 26.md
+    - 逻辑操作: 27.md
+    - 联立流程图求解器: 28.md
+  - 动态建模与模拟:
+    - 简介: 30.md
+    - 动态模拟的结构与配置: 31.md
+    - 动态模拟流程图模块: 32.md
+    - 单元操作的动态属性: 33.md
+    - 动态模拟工具: 34.md
+    - 支持的单元操作: 35.md
+    - 操作员培训模拟器（OTS）: 36-ots.md
+  - 从其他流程模拟器导入模拟:
+    - 概述: 38.md
+    - 导入向导: 39.md
+    - 转换的内容: 40.md
+    - 局限性: 41.md
+  - 油藏耦合:
+    - 概述: 43.md
+    - 窗口: 44.md
+    - 限制: 45.md
+  - PVT 分析:
+    - 概述: 47.md
+    - 窗口: 48.md
+    - 重组分的表征: 49.md
+    - 相平衡: 50.md
+    - 黏度: 51.md
+    - 最小混相压力: 52.md
+    - 回归: 53.md
+    - 将流体发送到流程图: 54.md
+    - 导出: 55.md
+    - 验证: 56.md
+    - 局限性: 57.md
+    - 参考文献: 58.md
+  - 溶解度与溶剂筛选:
+    - 概述: 60.md
+    - 溶解度的计算方法: 61.md
+    - 窗口: 62.md
+    - 结果: 63.md
+    - ICH Q3C 类别: 64-ich-q3c.md
+    - 实测溶解度: 65.md
+    - 将 NRTL 拟合到实测点: 66-nrtl.md
+    - 固体形态: 67.md
+    - 说明和局限性: 68.md
+  - COSMO-SAC 物性包:
+    - 概述: 70.md
+    - 模型和数据: 71.md
+    - 组分和剖面: 72.md
+    - 预期结果: 73.md
+    - 说明和局限性: 74.md
+    - 参考文献: 75.md
+  - 糖溶液物性包:
+    - 概述: 77.md
+    - 组分: 78.md
+    - 活度模型: 79.md
+    - 物理性质: 80.md
+    - 预期结果: 81.md
+    - 糖物流分析: 82.md
+    - 构建糖厂: 83.md
+    - 说明和局限性: 84.md
+    - 参考文献: 85.md
+  - 制浆与造纸：Kraft Liquors 物性包和硫酸盐法制浆厂单元操作:
+    - 概述: 87.md
+    - 组分: 88.md
+    - Kraft Liquors 物性包: 89-kraft-liquors.md
+    - 纸浆物流分析: 90.md
+    - 硫酸盐法蒸煮器: 91.md
+    - 浆料洗涤机: 92.md
+    - 漂白段: 93.md
+    - 蒸发器系列: 94.md
+    - 碱回收锅炉: 95.md
+    - 苛化器和石灰窑: 96.md
+    - 构建硫酸盐法制浆厂: 97.md
+    - 说明和局限性: 98.md
+    - 参考文献: 99.md
+  - 氧化铝：Bayer Liquors 物性包和拜耳法精炼厂单元操作:
+    - 概述: 101.md
+    - 组分: 102.md
+    - Bayer Liquors 物性包: 103-bayer-liquors.md
+    - 拜耳法物流分析: 104.md
+    - 铝土矿溶出器: 105.md
+    - 赤泥沉降槽和赤泥洗涤槽系列: 106.md
+    - 分解槽系列: 107.md
+    - 氢氧化铝焙烧炉（Hydrate Calciner）: 108-hydrate-calciner.md
+    - 母液蒸发器（Liquor Evaporator）、拜耳苛化器（Bayer Causticizer）和草酸盐脱除（Oxalate Removal）: 109-liquor-evaporator-bayer-causticizer-oxalate-remova.md
+    - 构建氧化铝厂: 110.md
+    - 说明和局限性: 111.md
+    - 参考文献: 112.md
+  - 硫酸：H2O-H2SO4-SO3 物性包与接触法制酸装置单元操作:
+    - 概述: 114.md
+    - 硫酸（H2O-H2SO4-SO3）物性包: 115-h2o-h2so4-so3.md
+    - 浓酸塔（Strong Acid Tower）: 116-strong-acid-tower.md
+    - SO2转化器床层（SO2 Converter Bed）: 117-so2-so2-converter-bed.md
+    - 构建制酸装置: 118.md
+    - 说明和局限性: 119.md
+    - 参考文献: 120.md
+  - 大豆：植物油物性包与压榨和精炼单元操作:
+    - 概述: 122.md
+    - 组分: 123.md
+    - 植物油（NRTL）物性包: 124-nrtl.md
+    - 大豆物流分析（Soybean Stream Analysis）: 125-soybean-stream-analysis.md
+    - 渗滤浸出器（Percolation Extractor）: 126-percolation-extractor.md
+    - 脱溶烤粕机（Desolventizer-Toaster）: 127-desolventizer-toaster.md
+    - 粕干燥冷却器（Meal Dryer-Cooler）: 128-meal-dryer-cooler.md
+    - 油脂脱胶器（Oil Degummer）: 129-oil-degummer.md
+    - 碱炼中和器（Caustic Neutralizer）: 130-caustic-neutralizer.md
+    - 油脂脱色器（Oil Bleacher）: 131-oil-bleacher.md
+    - 油脂脱臭器（Oil Deodorizer）: 132-oil-deodorizer.md
+    - 构建制酸装置: 133.md
+    - 说明和局限性: 134.md
+    - 参考文献: 135.md
+  - 玉米乙醇：玉米物流、玉米物流分析与干法粉碎单元操作:
+    - 概述: 137.md
+    - 组分: 138.md
+    - Sugar Solutions 物性包中的玉米物流: 139-sugar-solutions.md
+    - 玉米物流分析（Corn Stream Analysis）: 140-corn-stream-analysis.md
+    - 淀粉液化（Starch Liquefaction）: 141-starch-liquefaction.md
+    - SSF发酵罐（SSF Fermenter）: 142-ssf-ssf-fermenter.md
+    - DDG回转滚筒干燥机（DDG Rotary Drum Dryer）: 143-ddg-ddg-rotary-drum-dryer.md
+    - 构建制酸装置: 144.md
+    - 说明和局限性: 145.md
+    - 参考文献: 146.md
+  - 橙汁：果汁物流、橙汁物流分析与果汁厂单元操作:
+    - 概述: 148.md
+    - 组分: 149.md
+    - Sugar Solutions 物性包中的果汁物流: 150-sugar-solutions.md
+    - 橙汁物流分析（Orange Juice Stream Analysis）: 151-orange-juice-stream-analysis.md
+    - TASTE蒸发器（TASTE Evaporator）: 152-taste-taste-evaporator.md
+    - 香精回收（Essence Recovery）: 153-essence-recovery.md
+    - 果皮油回收（Peel Oil Recovery）: 154-peel-oil-recovery.md
+    - 构建制酸装置: 155.md
+    - 说明和局限性: 156.md
+    - 参考文献: 157.md
+  - 绿色乙烯：乙醇脱水反应器与碱洗塔:
+    - 概述: 159.md
+    - 乙醇脱水反应器（Ethanol Dehydration Reactor）: 160-ethanol-dehydration-reactor.md
+    - 碱洗塔（Caustic Wash Tower）: 161-caustic-wash-tower.md
+    - 绿色乙烯工厂: 162.md
+    - 说明和局限性: 163.md
+    - 参考文献: 164.md
+  - 化肥：尿素、磷酸和硝酸铵:
+    - 概述: 166.md
+    - 尿素物性包: 167.md
+    - 尿素反应器: 168.md
+    - 尿素汽提塔: 169.md
+    - 造粒塔: 170.md
+    - 尿素装置: 171.md
+    - Phosphoric Acid (H3PO4-H2O) 物性包: 172-phosphoric-acid-h3po4-h2o.md
+    - 磷酸萃取槽: 173.md
+    - 磷石膏过滤机: 174.md
+    - 磷酸装置: 175.md
+    - Ammonium Nitrate (NH4NO3-H2O) 物性包: 176-ammonium-nitrate-nh4no3-h2o.md
+    - AN中和器: 177-an.md
+    - 说明和局限性: 178.md
+    - 参考文献: 179.md
+  - 氯碱：膜电解、盐水和产品:
+    - 概述: 181.md
+    - Chlor-Alkali (NaCl-NaOH-H2O) 物性包: 182-chlor-alkali-nacl-naoh-h2o.md
+    - 膜电解槽: 183.md
+    - 盐水回路: 184.md
+    - 蒸发器系列：从物性包获取沸点: 185.md
+    - 氯碱装置: 186.md
+    - 说明和局限性: 187.md
+    - 参考文献: 188.md
+  - 水泥和石灰：窑系统、熟料和石灰窑:
+    - 概述: 190.md
+    - 旋风预热器: 191.md
+    - 分解炉: 192.md
+    - 回转窑: 193.md
+    - 篦冷机: 194.md
+    - CEMCAP 参考窑的检查: 195-cemcap.md
+    - 用于石灰石和白云石的石灰窑: 196.md
+    - 水泥熟料装置: 197.md
+    - 说明和局限性: 198.md
+    - 参考文献: 199.md
+  - 废水处理：市政、厌氧和工业路线:
+    - 概述: 201.md
+    - 进水表征: 202.md
+    - 活性污泥生物反应器: 203.md
+    - 澄清池、污泥处理线和消化池: 204.md
+    - UASB 反应器和后处理: 205-uasb.md
+    - 工业预处理: 206.md
+    - 深度处理和消毒: 207.md
+    - ASM3 和氧化亚氮模型: 208-asm3.md
+    - 侧流厌氧氨氧化: 209.md
+    - 生物膜反应器、膜生物反应器和氧化沟: 210.md
+    - 序批式反应器和好氧颗粒污泥: 211.md
+    - 全厂物理化学: 212.md
+    - 沼气利用: 213.md
+    - 动态模式: 214.md
+    - 仪表和控制: 215.md
+    - 动态进水: 216.md
+    - 活性污泥装置设计: 217.md
+    - 不确定性和校准: 218.md
+    - 验证: 219.md
+    - 案例库中的装置: 220.md
+    - 技术经济分析和生命周期评价: 221.md
+    - 局限性: 222.md
+    - 数字孪生: 223.md
+  - 冻干机:
+    - 概述: 225.md
+    - 连接: 226.md
+    - 模型: 227.md
+    - 参数: 228.md
+    - 结果: 229.md
+    - 验证: 230.md
+    - 模型的局限: 231.md
+    - 参考文献: 232.md
+  - 接触式干燥器:
+    - 概述: 234.md
+    - 连接: 235.md
+    - 溶剂与固体: 236.md
+    - 模型: 237.md
+    - 参数: 238.md
+    - 结果: 239.md
+    - 验证: 240.md
+    - 模型的局限: 241.md
+    - 参考文献: 242.md
+  - CAD 工具：3D 装置模型与图纸:
+    - 概述: 244.md
+    - 3D 装置模型: 245-3d.md
+    - DWSIM 3D：以 3D 装置呈现流程图: 246-dwsim-3d-3d.md
+    - 使用 CADCraft 绘制图纸: 247-cadcraft.md
+    - 使用 AI 助手导入文档: 248-ai.md
+    - DEXPI 模型: 249-dexpi.md
+    - 通过脚本使用 CAD 工具: 250-cad.md
+    - 说明与局限性: 251.md
+  - 过程安全:
+    - 概述: 252.md
+    - 预先危险性分析 (PHA): 253-pha.md
+    - HAZOP 研究: 254-hazop.md
+    - LOPA 研究: 255-lopa.md
+    - 变更管理: 256.md
+  - 技术基础：方法与步骤:
+    - 简介: 258.md
+    - 热力学性质: 259.md
+    - 传递性质: 260.md
+    - 热性质: 261.md
+    - 水溶液性质: 262.md
+    - 专用模型/物性包: 263.md
+    - 反应: 264.md
+    - 性质估算方法: 265.md
+    - 其他性质: 266.md
+    - "腐蚀 & 结垢监测器": 267.md
+  - 操作教程:
+    - 甲烷蒸汽重整: 269.md
+    - 变压精馏: 270.md
+    - 使用 Python 脚本控制流程图: 271-python.md
+    - 基础动态模拟教程: 272.md
+  - 高级主题:
+    - Python 脚本: 274-python.md
+    - 模型定制: 275.md
+    - 覆盖计算所得的性质: 276.md
+    - 自动化: 277.md
+    - 用于热力学计算的 Excel 加载项: 278-excel.md
+    - 物性包的方法和关联式概览: 279.md
+    - CAPE-OPEN 子系统: 280-cape-open.md
+  - 其他资源:
+    - 在线课程和视频: 282.md
+    - 学习资源: 283.md
+    - 编程帮助: 284.md
+  - 附录：解析热力学导数:
+    - 概述: 285.md
+    - 范围和符号: 286.md
+    - 立方型状态方程（PR、SRK、PR78）: 287-prsrkpr78.md
+    - Peng-Robinson-Stryjek-Vera 2（PRSV2 和 PRSV2-VL）: 288-peng-robinson-stryjek-vera-2-prsv2-prsv2-vl.md
+    - Chao-Seader 和 Grayson-Streed: 289-chao-seader-grayson-streed.md
+    - Lee-Kesler-Plocker: 290-lee-kesler-plocker.md
+    - 活度系数模型: 291.md
+    - 电解质活度模型: 292.md
+    - 附加活度模型: 293.md
+    - 高级状态方程物性包: 294.md
+    - 在闪蒸和精馏塔求解器中的应用: 295.md

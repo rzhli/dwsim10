@@ -13000,6 +13000,403 @@ msgctxt "Thermodynamics/PP_USE_IDEAL_SOLID_FUGACITY"
 msgid "Use Ideal Solid Fugacity"
 msgstr ""
 
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Lean natural gas"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Rich associated gas"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Gas condensate"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "LPG (propane and butanes)"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Hydrogen-rich refinery gas"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Dense CO2 with impurities"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Depressurization Study"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Fluid"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Choose where the composition of the vessel content comes from."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "A Typical Fluid"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Natural gas, LPG, a gas condensate and a few other fluids, with the Peng-Robinson package."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "A Stream of My Simulation"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The study takes the compounds, the property package and the composition from a stream of a saved simulation."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "A Composition That I Type"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Type the compounds and their mole fractions."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Simulation"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Stream"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The tag of the stream, as the flowsheet shows it. If you leave it empty, you choose the stream in the tool."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Composition"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Use the names of the compound database, for example Methane or Carbon dioxide. The wizard normalizes the fractions."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Add at least one compound."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Compound"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Mole fraction"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Type the compounds and fractions that add up to more than zero."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Vessel"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The size of the vessel and the state of its content when the depressurization starts."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
+msgid "Orientation"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Vertical"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Horizontal"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The value must be greater than zero."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Inside diameter"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Length between tangent lines"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "For a vertical vessel, this is its height."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Liquid share of the volume (%)"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The liquid share must be between 0 and 100%."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "When the fluid has one phase at the initial state, the study ignores this value."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Initial pressure"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The initial pressure must be above the atmospheric pressure."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Initial temperature"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Scenario"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The case that the depressurization must handle, its target and the device that releases the gas."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Pool Fire (API 521)"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The fire heats the wetted wall, and the vessel must lose pressure before the wall weakens."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Depressurization Without Fire"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The content cools as it expands, and the study shows the lowest temperatures of the fluid and of the wall."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Target pressure"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "690 kPa gauge"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Half of the design pressure"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "No target"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Design pressure (gauge)"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Time to reach the target"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Device"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Restriction orifice"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Valve with a known Cv"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Orifice diameter"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Flow coefficient Cv (US gpm/psi^0.5)"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Back pressure"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The pressure at the outlet of the device, usually the pressure of the flare header."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The back pressure must be below the initial pressure."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The target pressure must be below the initial pressure."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Summary"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Check the study. When you click Finish, DWSIM opens the depressurization tool with these values."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "A stream of {0}, chosen in the tool."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "The stream {0} of {1}."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "{0} compounds that you typed, with the Peng-Robinson package, in a new simulation."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "{0}, with the Peng-Robinson package, in a new simulation."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Fluid: {0}"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Vessel: horizontal, {0} m in diameter and {1} m long, at {2} bar and {3} °C."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Vessel: vertical, {0} m in diameter and {1} m high, at {2} bar and {3} °C."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Scenario: pool fire by API 521."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Scenario: depressurization without fire."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Target: {0} bar (absolute) in {1} min."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Device: a valve with a Cv of {0}, discharging at {1} bar."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Device: a {0} mm orifice, discharging at {1} bar."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "The simulation doesn't have a material stream with the tag {0}."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The simulation doesn't have any material stream."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "The compound database doesn't have these compounds: {0}."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "New Dynamic Simulation"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Starting Point"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "The dynamic model starts from a converged steady-state simulation. Choose yours, or start from a dynamic example."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Start From a Dynamic Example"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "The Examples and Cases page shows the dynamic examples. Open one and change it."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Dynamic Setup"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "When you click Finish, DWSIM opens the simulation and the dynamics wizard."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+#, csharp-format
+msgid "Simulation: {0}"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "The dynamics wizard scans the simulation and lists the changes that the dynamic model needs. It applies the changes that you select, and then it can run a short test of the integration."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Describe for the AI Assistant"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Your Process"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Describe the process in your own words. The assistant asks about anything that is missing, and then it builds the flowsheet."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "What should the assistant build?"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "For example: a column that separates benzene and toluene at 1 atm"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "If you click an example, it replaces the text in the box. The AI provider and the model are chosen in the settings of the assistant."
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A distillation column that separates benzene and toluene at 1 atm, with 99% benzene at the top"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A propane refrigeration loop that cools a gas stream to -30 °C"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A natural gas dehydration unit with triethylene glycol"
+msgstr ""
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A methanol synthesis loop with a recycle and a purge"
+msgstr ""
+
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
 msgid "Line"
 msgstr ""
@@ -13014,10 +13411,6 @@ msgstr ""
 
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
 msgid "Shape and size"
-msgstr ""
-
-#: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
-msgid "Orientation"
 msgstr ""
 
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
@@ -14017,6 +14410,177 @@ msgstr ""
 
 #: engine/DWSIM.SharedClasses/Weather/WeatherProvider.vb
 msgid "Unable to get current weather conditions for the specified location."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Simulate"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Safety and Relief"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Flow and Production"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Plant Operation"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Data"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "New Simulation"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Choose the compounds, the property package and a typical process, and start from a ready flowsheet."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Turn a converged steady-state flowsheet into a dynamic model with controllers, events and an integrator."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "From a Drawing or Another Simulator"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Build the flowsheet from a PFD or a P&ID, or import a simulation made in another simulator."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Describe It to the AI Assistant"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Describe the process in your own words, and the assistant builds the flowsheet."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Follow the pressure and the temperature of a vessel during blowdown, with or without a fire."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Flare Network"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Rate an existing flare network or design a new one from the relief loads."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Fire Water System"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Design or check a hydrant, sprinkler, deluge or foam system against the standard of the site."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Process Safety Study"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Run a HAZOP, a preliminary hazard analysis, a LOPA or a management of change on a flowsheet."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Integrated Production"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Couple the reservoir, the wells and the gathering network up to the inlet of the plant."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Digital Twin"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Connect a flowsheet to the data of the plant and follow the process as it runs."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Operator Training"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Build an operator training simulator from a dynamic flowsheet, with an HMI and guided exercises."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Compounds and Data"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Create compounds and solids, regress interaction parameters and manage the compound databases."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Steady State"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Dynamic"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Thermodynamics and Data"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Choose the simulation."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Use the Open Simulation"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+#, csharp-format
+msgid "Work on {0}."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+#, csharp-format
+msgid "{0}, saved on {1}"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Another Simulation File"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Choose a simulation that you saved before."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Simulation file"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Simulation File"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Choose the simulation file."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+#, csharp-format
+msgid "The file {0} wasn't found."
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "A new empty simulation"
+msgstr ""
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "the open simulation"
 msgstr ""
 
 #: engine/DWSIM.SharedClassesCSharp/ColumnInternals/ColumnInternalsData.cs

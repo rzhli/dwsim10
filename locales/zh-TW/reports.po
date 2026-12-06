@@ -173,7 +173,7 @@ msgstr "流程圖、模擬基礎、物流表以及物料和能量衡算。"
 
 #: engine/DWSIM.Reports/Definition/ReportTemplates.cs
 msgid "Equipment Report"
-msgstr "裝置報告"
+msgstr "設備報告"
 
 #: engine/DWSIM.Reports/Definition/ReportTemplates.cs
 msgid "The diagram, every property of each unit operation, its profiles and its utilities."
@@ -197,7 +197,7 @@ msgstr "模板需要一個名稱。"
 
 #: engine/DWSIM.Reports/Model/Chart.cs engine/DWSIM.Reports/Sections/AnalysisSections.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
 msgid "Item"
-msgstr "專案"
+msgstr "項目"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 #, csharp-format
@@ -214,7 +214,7 @@ msgstr "點表"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 msgid "Chart of the objective function"
-msgstr "目標函式圖表"
+msgstr "目標函數圖表"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 #, csharp-format
@@ -307,7 +307,7 @@ msgstr "上次執行的迭代次數"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 msgid "Objective function at the end"
-msgstr "結束時的目標函式"
+msgstr "結束時的目標函數"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 msgid "Name"
@@ -335,7 +335,7 @@ msgstr "當前值"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 msgid "Objective function"
-msgstr "目標函式"
+msgstr "目標函數"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 msgid "Iteration"
@@ -355,7 +355,7 @@ msgstr "最佳化"
 
 #: engine/DWSIM.Reports/Sections/AnalysisSections.cs
 msgid "The optimization cases with their variables and the objective function along the last run."
-msgstr "最佳化案例及其變數，以及上次執行過程中的目標函式。"
+msgstr "最佳化案例及其變數，以及上次執行過程中的目標函數。"
 
 #: engine/DWSIM.Reports/Sections/BalanceSection.cs
 msgid "Highlight a mass difference above (%)"
@@ -475,7 +475,7 @@ msgstr "物件"
 
 #: engine/DWSIM.Reports/Sections/BalanceSection.cs engine/DWSIM.Reports/Sections/DiagnosticsSection.cs engine/DWSIM.Reports/Sections/SimulationBasisSection.cs
 msgid "Type"
-msgstr "型別"
+msgstr "類型"
 
 #: engine/DWSIM.Reports/Sections/BalanceSection.cs
 #, csharp-format
@@ -751,11 +751,11 @@ msgstr "流程圖中沒有單元操作。"
 
 #: engine/DWSIM.Reports/Sections/EquipmentSection.cs
 msgid "Equipment Summary"
-msgstr "裝置彙總"
+msgstr "設備彙總"
 
 #: engine/DWSIM.Reports/Sections/EquipmentSection.cs
 msgid "The unit operations by kind, with the objects in columns and their properties in rows."
-msgstr "按型別列出的單元操作，物件按列排列，其屬性按行排列。"
+msgstr "按類型列出的單元操作，物件按列排列，其屬性按行排列。"
 
 #: engine/DWSIM.Reports/Sections/FlowsheetDiagramSection.cs
 msgid "Turn 90 degrees to the left"

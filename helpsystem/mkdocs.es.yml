@@ -65,7 +65,7 @@ nav:
   - Información de contacto: 02-informacion-de-contacto.md
   - Introducción:
     - Descripción general: 03-introduccion.md
-  - "Interfaz de usuario clásica (*Classic UI*)":
+  - Interfaz de usuario clásica (Classic UI):
     - Pantalla de bienvenida: 05-pantalla-de-bienvenida.md
     - Simulación: 06-simulacion.md
     - Creador de compuestos: 07-creador-de-compuestos.md
@@ -170,16 +170,16 @@ nav:
     - Digestor de bauxita: 105-digestor-de-bauxita.md
     - Sedimentador de lodos y Tren de lavadores de lodos: 106-sedimentador-de-lodos-y-tren-de-lavadores-de-lodos.md
     - Tren de precipitadores: 107-tren-de-precipitadores.md
-    - "Calcinador de hidrato (*Hydrate Calciner*)": 108-calcinador-de-hidrato-hydrate-calciner.md
-    - "Evaporador de licor (*Liquor Evaporator*), Caustificador Bayer (*Bayer Causticizer*) y Remoción de oxalato (*Oxalate Removal*)": 109-evaporador-de-licor-liquor-evaporator-caustificado.md
+    - Calcinador de hidrato (Hydrate Calciner): 108-calcinador-de-hidrato-hydrate-calciner.md
+    - "Evaporador de licor (Liquor Evaporator), Caustificador Bayer (Bayer Causticizer) y Remoción de oxalato (Oxalate Removal)": 109-evaporador-de-licor-liquor-evaporator-caustificado.md
     - Construcción de una refinería: 110-construccion-de-una-refineria.md
     - Notas y limitaciones: 111-notas-y-limitaciones.md
     - Referencias: 112-referencias.md
   - "Ácido sulfúrico: paquete H2O-H2SO4-SO3 y operaciones unitarias de plantas de contacto":
     - Descripción general: 114-descripcion-general.md
     - Paquete de propiedades Ácido sulfúrico (H2O-H2SO4-SO3): 115-paquete-de-propiedades-acido-sulfurico-h2o-h2so4-s.md
-    - "Torre de ácido fuerte (*Strong Acid Tower*)": 116-torre-de-acido-fuerte-strong-acid-tower.md
-    - "Lecho convertidor de SO2 (*SO2 Converter Bed*)": 117-lecho-convertidor-de-so2-so2-converter-bed.md
+    - Torre de ácido fuerte (Strong Acid Tower): 116-torre-de-acido-fuerte-strong-acid-tower.md
+    - Lecho convertidor de SO2 (SO2 Converter Bed): 117-lecho-convertidor-de-so2-so2-converter-bed.md
     - Construcción de una planta: 118-construccion-de-una-planta.md
     - Notas y limitaciones: 119-notas-y-limitaciones.md
     - Referencias: 120-referencias.md
@@ -187,14 +187,14 @@ nav:
     - Descripción general: 122-descripcion-general.md
     - Compuestos: 123-compuestos.md
     - Paquete de propiedades Aceites vegetales (NRTL): 124-paquete-de-propiedades-aceites-vegetales-nrtl.md
-    - "Análisis de corrientes de soja (*Soybean Stream Analysis*)": 125-analisis-de-corrientes-de-soja-soybean-stream-anal.md
-    - "Extractor por percolación (*Percolation Extractor*)": 126-extractor-por-percolacion-percolation-extractor.md
-    - "Desolventizador-tostador (*Desolventizer-Toaster*)": 127-desolventizador-tostador-desolventizer-toaster.md
-    - "Secador-enfriador de harina (*Meal Dryer-Cooler*)": 128-secador-enfriador-de-harina-meal-dryer-cooler.md
-    - "Desgomador de aceite (*Oil Degummer*)": 129-desgomador-de-aceite-oil-degummer.md
-    - "Neutralizador cáustico (*Caustic Neutralizer*)": 130-neutralizador-caustico-caustic-neutralizer.md
-    - "Blanqueador de aceite (*Oil Bleacher*)": 131-blanqueador-de-aceite-oil-bleacher.md
-    - "Desodorizador de aceite (*Oil Deodorizer*)": 132-desodorizador-de-aceite-oil-deodorizer.md
+    - Análisis de corrientes de soja (Soybean Stream Analysis): 125-analisis-de-corrientes-de-soja-soybean-stream-anal.md
+    - Extractor por percolación (Percolation Extractor): 126-extractor-por-percolacion-percolation-extractor.md
+    - Desolventizador-tostador (Desolventizer-Toaster): 127-desolventizador-tostador-desolventizer-toaster.md
+    - Secador-enfriador de harina (Meal Dryer-Cooler): 128-secador-enfriador-de-harina-meal-dryer-cooler.md
+    - Desgomador de aceite (Oil Degummer): 129-desgomador-de-aceite-oil-degummer.md
+    - Neutralizador cáustico (Caustic Neutralizer): 130-neutralizador-caustico-caustic-neutralizer.md
+    - Blanqueador de aceite (Oil Bleacher): 131-blanqueador-de-aceite-oil-bleacher.md
+    - Desodorizador de aceite (Oil Deodorizer): 132-desodorizador-de-aceite-oil-deodorizer.md
     - Construcción de una planta: 133-construccion-de-una-planta.md
     - Notas y limitaciones: 134-notas-y-limitaciones.md
     - Referencias: 135-referencias.md
@@ -202,10 +202,10 @@ nav:
     - Descripción general: 137-descripcion-general.md
     - Compuestos: 138-compuestos.md
     - Corrientes de maíz en el paquete Sugar Solutions: 139-corrientes-de-maiz-en-el-paquete-sugar-solutions.md
-    - "Análisis de corrientes de maíz (*Corn Stream Analysis*)": 140-analisis-de-corrientes-de-maiz-corn-stream-analysi.md
-    - "Licuefacción de almidón (*Starch Liquefaction*)": 141-licuefaccion-de-almidon-starch-liquefaction.md
-    - "Fermentador SSF (*SSF Fermenter*)": 142-fermentador-ssf-ssf-fermenter.md
-    - "Secador rotatorio de DDG (*DDG Rotary Drum Dryer*)": 143-secador-rotatorio-de-ddg-ddg-rotary-drum-dryer.md
+    - Análisis de corrientes de maíz (Corn Stream Analysis): 140-analisis-de-corrientes-de-maiz-corn-stream-analysi.md
+    - Licuefacción de almidón (Starch Liquefaction): 141-licuefaccion-de-almidon-starch-liquefaction.md
+    - Fermentador SSF (SSF Fermenter): 142-fermentador-ssf-ssf-fermenter.md
+    - Secador rotatorio de DDG (DDG Rotary Drum Dryer): 143-secador-rotatorio-de-ddg-ddg-rotary-drum-dryer.md
     - Construcción de una planta: 144-construccion-de-una-planta.md
     - Notas y limitaciones: 145-notas-y-limitaciones.md
     - Referencias: 146-referencias.md
@@ -213,17 +213,17 @@ nav:
     - Descripción general: 148-descripcion-general.md
     - Compuestos: 149-compuestos.md
     - Corrientes de jugo en el paquete Sugar Solutions: 150-corrientes-de-jugo-en-el-paquete-sugar-solutions.md
-    - "Análisis de corrientes de jugo de naranja (*Orange Juice Stream Analysis*)": 151-analisis-de-corrientes-de-jugo-de-naranja-orange-j.md
-    - "Evaporador TASTE (*TASTE Evaporator*)": 152-evaporador-taste-taste-evaporator.md
-    - "Recuperación de esencias (*Essence Recovery*)": 153-recuperacion-de-esencias-essence-recovery.md
-    - "Recuperación de aceite de cáscara (*Peel Oil Recovery*)": 154-recuperacion-de-aceite-de-cascara-peel-oil-recover.md
+    - Análisis de corrientes de jugo de naranja (Orange Juice Stream Analysis): 151-analisis-de-corrientes-de-jugo-de-naranja-orange-j.md
+    - Evaporador TASTE (TASTE Evaporator): 152-evaporador-taste-taste-evaporator.md
+    - Recuperación de esencias (Essence Recovery): 153-recuperacion-de-esencias-essence-recovery.md
+    - Recuperación de aceite de cáscara (Peel Oil Recovery): 154-recuperacion-de-aceite-de-cascara-peel-oil-recover.md
     - Construcción de una planta: 155-construccion-de-una-planta.md
     - Notas y limitaciones: 156-notas-y-limitaciones.md
     - Referencias: 157-referencias.md
   - "Etileno verde: Reactor de deshidratación de etanol y torre de lavado cáustico":
     - Descripción general: 159-descripcion-general.md
-    - "Reactor de deshidratación de etanol (*Ethanol Dehydration Reactor*)": 160-reactor-de-deshidratacion-de-etanol-ethanol-dehydr.md
-    - "Torre de lavado cáustico (*Caustic Wash Tower*)": 161-torre-de-lavado-caustico-caustic-wash-tower.md
+    - Reactor de deshidratación de etanol (Ethanol Dehydration Reactor): 160-reactor-de-deshidratacion-de-etanol-ethanol-dehydr.md
+    - Torre de lavado cáustico (Caustic Wash Tower): 161-torre-de-lavado-caustico-caustic-wash-tower.md
     - Planta de etileno verde: 162-planta-de-etileno-verde.md
     - Notas y limitaciones: 163-notas-y-limitaciones.md
     - Referencias: 164-referencias.md

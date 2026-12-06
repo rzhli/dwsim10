@@ -52,6 +52,13 @@ Partial Public Class Utility
     Public Shared UserAccessLevel As Func(Of Integer) = Nothing
 
     ''' <summary>
+    ''' Shows the comparison of the Patreon membership levels over the given owner window (a WinForms Form or an
+    ''' Avalonia Window, or Nothing). Assigned by the Support layer; Nothing in the open edition, where the welcome
+    ''' screen opens the Patreon page instead.
+    ''' </summary>
+    Public Shared ShowLevelComparison As Action(Of Object) = Nothing
+
+    ''' <summary>
     ''' Raised when the Support layer has validated the licence again, so that the access level may
     ''' have changed (the licence check runs in the background after the palette is built). It may
     ''' be raised on any thread.

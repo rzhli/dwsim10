@@ -39,14 +39,14 @@ reboiler	再沸器
 stage	塔板|級
 tray	塔盤|塔板
 reflux ratio	迴流比
-recycle	迴圈	the logical block
+recycle	循環	the logical block
 adjust	調節	the logical block, not the verb
 specification	規定|規格
 spreadsheet	電子表格
 sensitivity analysis	靈敏度分析
 optimization	最佳化
 data regression	資料迴歸
-binary interaction parameter	二元互動引數
+binary interaction parameter	二元交互參數
 activity coefficient	活度係數
 fugacity	逸度
 enthalpy	焓

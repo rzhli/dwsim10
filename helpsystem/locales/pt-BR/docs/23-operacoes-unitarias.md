@@ -1177,7 +1177,7 @@ Tipos de condensador
 
 ##### Especificação dos componentes-chave e recuperação
 
-O usuário designa um componente como a **chave leve (LK)**, o componente mais volátil que deve ir principalmente para o fundo, e outro como a **chave pesada (HK)**, o componente menos volátil que deve ir principalmente para o destilado. Todos os componentes mais leves que a LK são considerados como indo inteiramente para o destilado (não chaves leves); todos os componentes mais pesados que a HK são considerados como indo inteiramente para o fundo (não chaves pesados).
+O usuário designa um componente como a **chave leve (LK)**, o mais volátil dos dois componentes-chave, que deve ir principalmente para o destilado, e outro como a **chave pesada (HK)**, o menos volátil dos dois, que deve ir principalmente para o fundo. Todos os componentes mais leves que a LK são considerados como indo inteiramente para o destilado (não chaves leves); todos os componentes mais pesados que a HK são considerados como indo inteiramente para o fundo (não chaves pesados).
 
 A recuperação é controlada indiretamente por meio de duas especificações de pureza:
 

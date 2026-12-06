@@ -143,14 +143,24 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
         /// </summary>
         private static readonly string[] OtherSiteLanguages = { "es" };
 
+        // Chinese cultures that are written in Traditional characters; the others read the Simplified site
+        private static readonly string[] TraditionalChinese = { "zh-TW", "zh-HK", "zh-MO", "zh-Hant" };
+
         /// <summary>
-        /// The language of the tutorials site for a culture name of the interface ("pt-BR", "es-MX", "de"):
-        /// pt-BR, one of the other languages of the site, or en when the site doesn't have the language.
+        /// The language of the tutorials site for a culture name of the interface ("pt-BR", "es-MX", "zh-HK", "de"):
+        /// pt-BR, zh-CN or zh-TW, one of the other languages of the site, or en when the site doesn't have the language.
         /// </summary>
         public static string SiteLanguage(string culture)
         {
             if (string.IsNullOrEmpty(culture)) return "en";
             if (culture.StartsWith("pt", StringComparison.OrdinalIgnoreCase)) return "pt-BR";
+            if (culture.Equals("zh", StringComparison.OrdinalIgnoreCase) || culture.StartsWith("zh-", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var traditional in TraditionalChinese)
+                    if (culture.StartsWith(traditional, StringComparison.OrdinalIgnoreCase))
+                        return "zh-TW";
+                return "zh-CN";
+            }
             foreach (var language in OtherSiteLanguages)
                 if (culture.Equals(language, StringComparison.OrdinalIgnoreCase) ||
                     culture.StartsWith(language + "-", StringComparison.OrdinalIgnoreCase))

@@ -193,8 +193,8 @@ nav:
     - Secador-Resfriador de Farelo: 128-secador-resfriador-de-farelo.md
     - Degomador de Óleo: 129-degomador-de-oleo.md
     - Neutralizador Cáustico: 130-neutralizador-caustico.md
-    - "Branqueador de Óleo (*Oil Bleacher*)": 131-branqueador-de-oleo-oil-bleacher.md
-    - "Desodorizador de Óleo (*Oil Deodorizer*)": 132-desodorizador-de-oleo-oil-deodorizer.md
+    - Branqueador de Óleo (Oil Bleacher): 131-branqueador-de-oleo-oil-bleacher.md
+    - Desodorizador de Óleo (Oil Deodorizer): 132-desodorizador-de-oleo-oil-deodorizer.md
     - Montagem de uma planta: 133-montagem-de-uma-planta.md
     - Observações e limitações: 134-observacoes-e-limitacoes.md
     - Referências: 135-referencias.md
@@ -202,10 +202,10 @@ nav:
     - Visão geral: 137-visao-geral.md
     - Componentes: 138-componentes.md
     - Correntes de milho no pacote Soluções Açucaradas: 139-correntes-de-milho-no-pacote-solucoes-acucaradas.md
-    - "Análise de Correntes de Milho (*Corn Stream Analysis*)": 140-analise-de-correntes-de-milho-corn-stream-analysis.md
-    - "Liquefação de Amido (*Starch Liquefaction*)": 141-liquefacao-de-amido-starch-liquefaction.md
-    - "Fermentador SSF (*SSF Fermenter*)": 142-fermentador-ssf-ssf-fermenter.md
-    - "Secador Rotativo de DDG (*DDG Rotary Drum Dryer*)": 143-secador-rotativo-de-ddg-ddg-rotary-drum-dryer.md
+    - Análise de Correntes de Milho (Corn Stream Analysis): 140-analise-de-correntes-de-milho-corn-stream-analysis.md
+    - Liquefação de Amido (Starch Liquefaction): 141-liquefacao-de-amido-starch-liquefaction.md
+    - Fermentador SSF (SSF Fermenter): 142-fermentador-ssf-ssf-fermenter.md
+    - Secador Rotativo de DDG (DDG Rotary Drum Dryer): 143-secador-rotativo-de-ddg-ddg-rotary-drum-dryer.md
     - Montagem de uma planta: 144-montagem-de-uma-planta.md
     - Observações e limitações: 145-observacoes-e-limitacoes.md
     - Referências: 146-referencias.md
@@ -213,33 +213,33 @@ nav:
     - Visão geral: 148-visao-geral.md
     - Componentes: 149-componentes.md
     - Correntes de suco no pacote Soluções Açucaradas: 150-correntes-de-suco-no-pacote-solucoes-acucaradas.md
-    - "Análise de Correntes de Suco de Laranja (*Orange Juice Stream Analysis*)": 151-analise-de-correntes-de-suco-de-laranja-orange-jui.md
-    - "Evaporador TASTE (*TASTE Evaporator*)": 152-evaporador-taste-taste-evaporator.md
-    - "Recuperação de Essência (*Essence Recovery*)": 153-recuperacao-de-essencia-essence-recovery.md
-    - "Recuperação de Óleo da Casca (*Peel Oil Recovery*)": 154-recuperacao-de-oleo-da-casca-peel-oil-recovery.md
+    - Análise de Correntes de Suco de Laranja (Orange Juice Stream Analysis): 151-analise-de-correntes-de-suco-de-laranja-orange-jui.md
+    - Evaporador TASTE (TASTE Evaporator): 152-evaporador-taste-taste-evaporator.md
+    - Recuperação de Essência (Essence Recovery): 153-recuperacao-de-essencia-essence-recovery.md
+    - Recuperação de Óleo da Casca (Peel Oil Recovery): 154-recuperacao-de-oleo-da-casca-peel-oil-recovery.md
     - Montagem de uma planta: 155-montagem-de-uma-planta.md
     - Observações e limitações: 156-observacoes-e-limitacoes.md
     - Referências: 157-referencias.md
   - "Eteno verde: Reator de Desidratação de Etanol e Torre de Lavagem Cáustica":
     - Visão geral: 159-visao-geral.md
-    - "Reator de Desidratação de Etanol (*Ethanol Dehydration Reactor*)": 160-reator-de-desidratacao-de-etanol-ethanol-dehydrati.md
-    - "Torre de Lavagem Cáustica (*Caustic Wash Tower*)": 161-torre-de-lavagem-caustica-caustic-wash-tower.md
+    - Reator de Desidratação de Etanol (Ethanol Dehydration Reactor): 160-reator-de-desidratacao-de-etanol-ethanol-dehydrati.md
+    - Torre de Lavagem Cáustica (Caustic Wash Tower): 161-torre-de-lavagem-caustica-caustic-wash-tower.md
     - Planta de eteno verde: 162-planta-de-eteno-verde.md
     - Observações e limitações: 163-observacoes-e-limitacoes.md
     - Referências: 164-referencias.md
   - "Fertilizantes: ureia, ácido fosfórico e nitrato de amônio":
     - Visão geral: 166-visao-geral.md
     - Pacotes de propriedades de ureia: 167-pacotes-de-propriedades-de-ureia.md
-    - "Reator de Ureia (*Urea Reactor*)": 168-reator-de-ureia-urea-reactor.md
-    - "Stripper de Ureia (*Urea Stripper*)": 169-stripper-de-ureia-urea-stripper.md
-    - "Torre de Perolação (*Prill Tower*)": 170-torre-de-perolacao-prill-tower.md
+    - Reator de Ureia (Urea Reactor): 168-reator-de-ureia-urea-reactor.md
+    - Stripper de Ureia (Urea Stripper): 169-stripper-de-ureia-urea-stripper.md
+    - Torre de Perolação (Prill Tower): 170-torre-de-perolacao-prill-tower.md
     - Planta de ureia: 171-planta-de-ureia.md
     - Pacote Phosphoric Acid (H3PO4-H2O): 172-pacote-phosphoric-acid-h3po4-h2o.md
-    - "Digestor de Ácido Fosfórico (*Phosphoric Acid Digester*)": 173-digestor-de-acido-fosforico-phosphoric-acid-digest.md
-    - "Filtro de Fosfogesso (*Phosphogypsum Filter*)": 174-filtro-de-fosfogesso-phosphogypsum-filter.md
+    - Digestor de Ácido Fosfórico (Phosphoric Acid Digester): 173-digestor-de-acido-fosforico-phosphoric-acid-digest.md
+    - Filtro de Fosfogesso (Phosphogypsum Filter): 174-filtro-de-fosfogesso-phosphogypsum-filter.md
     - Planta de ácido fosfórico: 175-planta-de-acido-fosforico.md
     - Pacote Ammonium Nitrate (NH4NO3-H2O): 176-pacote-ammonium-nitrate-nh4no3-h2o.md
-    - "Neutralizador de AN (*AN Neutralizer*)": 177-neutralizador-de-an-an-neutralizer.md
+    - Neutralizador de AN (AN Neutralizer): 177-neutralizador-de-an-an-neutralizer.md
     - Observações e limitações: 178-observacoes-e-limitacoes.md
     - Referências: 179-referencias.md
   - "Cloro-soda: eletrólise de membrana, salmoura e produtos":

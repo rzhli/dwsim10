@@ -171,7 +171,10 @@ of DWSIM show the language with the notice "machine translation" (`L10n.IsMachin
 Their entries aren't fuzzy, so DWSIM uses them. The Traditional Chinese (Taiwan) catalogs
 (`zh-TW`) and their glossary were converted from the `zh-CN` ones with OpenCC (`s2twp`, which also
 uses the terms of Taiwan, such as 軟體 and 檔案), and the quotes became 「」; they carry the same
-header. A Chinese catalog serves only the systems of its own script, so a system in zh-HK starts in
+header. Because s2twp uses the words of Taiwanese programmers, `tools/l10n-zh-tw.py` protects some
+words of engineering texts before OpenCC (參數 and not 引數, 類型 and not 型別, 項目 and not 專案,
+連接 and not 連線), and it looks at the English text to decide. When that list changes,
+`--refresh` converts again the entries that a reviewer didn't change. A Chinese catalog serves only the systems of its own script, so a system in zh-HK starts in
 `zh-TW`, and a system in zh-SG starts in `zh-CN`. When a reviewer has gone through the catalogs of a
 language, the header changes to `X-Translation-Review: reviewed` in all of them, and the notice
 goes away.

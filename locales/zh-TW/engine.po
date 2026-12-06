@@ -486,7 +486,7 @@ msgstr "Chao-Seader液體摩爾體積"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ChaoSeaderSolubilityParameter"
 msgid "Chao-Seader Solubility Parameter"
-msgstr "Chao-Seader溶解度引數"
+msgstr "Chao-Seader溶解度參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/CliqueemOKparalimparamalha"
@@ -596,7 +596,7 @@ msgstr "虛擬"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/CompMissingData"
 msgid "Some parameters are missing for this component."
-msgstr "該組分缺少部分引數。"
+msgstr "該組分缺少部分參數。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/CompNormal"
@@ -831,22 +831,22 @@ msgstr "熱導率（氣相）"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Conectadoaentrada"
 msgid "Connected to (inlet)"
-msgstr "連線到（入口）"
+msgstr "連接到（入口）"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Conectadoasada"
 msgid "Connected to (outlet)"
-msgstr "連線到（出口）"
+msgstr "連接到（出口）"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ConectarDesconectarO"
 msgid "Connect/Disconnect Object"
-msgstr "連線/斷開物件"
+msgstr "連接/斷開物件"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Conexes1"
 msgid "1. Connections"
-msgstr "1. 連線"
+msgstr "1. 連接"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Configuraes1"
@@ -1031,12 +1031,12 @@ msgstr "物流"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Correntedematriacone"
 msgid "Material stream connected to the input of Recycle."
-msgstr "連線到迴圈入口的物流。"
+msgstr "連接到循環入口的物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Correntedematriacone1"
 msgid "Material stream connected to the output of Recycle."
-msgstr "連線到迴圈出口的物流。"
+msgstr "連接到循環出口的物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Correntedesada"
@@ -1061,12 +1061,12 @@ msgstr "出口物流3"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/CorrentesdeEnergyFlowsp"
 msgid "Energy streams can only connect to ('energy stream' -> 'object'):"
-msgstr "能流只能連線到（「能流」 -> 「物件」）："
+msgstr "能流只能連接到（「能流」 -> 「物件」）："
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/CorrentesdeEnergyFlowsp2"
 msgid "Energy streams can only connect from ('object' -> 'energy stream'):"
-msgstr "能流只能從（「物件」 -> 「能流」）連線："
+msgstr "能流只能從（「物件」 -> 「能流」）連接："
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Corsemgradiente"
@@ -1186,7 +1186,7 @@ msgstr "冷凝器溫度（估計）"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCCondenserType"
 msgid "Condenser Type"
-msgstr "冷凝器型別"
+msgstr "冷凝器類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCCondenserVaporProduct"
@@ -1196,12 +1196,12 @@ msgstr "冷凝器（氣相產品）"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCConnectionMissingException"
 msgid "One or more of the stream connections to the column is missing. Please check input data and try again."
-msgstr "塔的一個或多個物流連線缺失。請檢查輸入資料後重試。"
+msgstr "塔的一個或多個物流連接缺失。請檢查輸入資料後重試。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCConnections"
 msgid "3. Connections"
-msgstr "3. 連線"
+msgstr "3. 連接"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCDistillateFlowRate"
@@ -1211,17 +1211,17 @@ msgstr "餾出物流量"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCEditConnections"
 msgid "Edit Connections"
-msgstr "編輯連線"
+msgstr "編輯連接"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCELIts"
 msgid "External loop iterations"
-msgstr "外迴圈迭代次數"
+msgstr "外循環迭代次數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCELTol"
 msgid "External Loop"
-msgstr "外迴圈"
+msgstr "外循環"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCEnthBalTol"
@@ -1251,12 +1251,12 @@ msgstr "求解塔時發現收斂錯誤。可能的原因有：規定不可行、
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCILIts"
 msgid "Internal loop iterations"
-msgstr "內迴圈迭代次數"
+msgstr "內循環迭代次數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCILTol"
 msgid "Internal Loop (IO method only)"
-msgstr "內迴圈（僅IO方法）"
+msgstr "內循環（僅IO方法）"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCInitialEstimates"
@@ -1301,7 +1301,7 @@ msgstr "塔頂產品"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCPumpArounds"
 msgid "Pump-Arounds"
-msgstr "中段迴圈"
+msgstr "中段循環"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCReboiledSideStrippers"
@@ -1391,12 +1391,12 @@ msgstr "在迭代次數處停止"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCStreamMissingException"
 msgid "One or more streams specified in the column connections window is missing. Please check input data and try again."
-msgstr "塔連線視窗中指定的一個或多個物流缺失。請檢查輸入資料後重試。"
+msgstr "塔連接視窗中指定的一個或多個物流缺失。請檢查輸入資料後重試。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCStreamNotCalculatedException"
 msgid "One or more streams specified in the column connections window is not calculated. Please check input data and try again."
-msgstr "塔連線視窗中指定的一個或多個物流尚未計算。請檢查輸入資料後重試。"
+msgstr "塔連接視窗中指定的一個或多個物流尚未計算。請檢查輸入資料後重試。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCSumBal"
@@ -1871,7 +1871,7 @@ msgstr "功率（單位時間的能量）"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/EnergyRecycle"
 msgid "Energy Recycle"
-msgstr "能量迴圈"
+msgstr "能量循環"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/EntalpiadeFormaodoGs"
@@ -2016,12 +2016,12 @@ msgstr "建立用於儲存備份副本的目錄時出錯。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Erroaodeterminarobje"
 msgid "Error determining object to disconnect."
-msgstr "確定要斷開連線的物件時出錯。"
+msgstr "確定要斷開連接的物件時出錯。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Erroaodeterminarobje1"
 msgid "Error determining object to disconnect."
-msgstr "確定要斷開連線的物件時出錯。"
+msgstr "確定要斷開連接的物件時出錯。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ErroaoleroarquivoXML"
@@ -2116,7 +2116,7 @@ msgstr "計算溫度時出錯。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Erronoclculododiagra"
 msgid "Error in the calculation of the diagram. Check the parameters."
-msgstr "計算圖表時出錯。請檢查引數。"
+msgstr "計算圖表時出錯。請檢查參數。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ErronomduloPetalasAz"
@@ -2876,7 +2876,7 @@ msgstr "熱負荷"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/HeatLoadOfEquipment"
 msgid "Heat load of the equipment"
-msgstr "裝置熱負荷"
+msgstr "設備熱負荷"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/HeatTransferArea"
@@ -3526,7 +3526,7 @@ msgstr "收斂加速方法"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Mtododeaceleraodacon"
 msgid "Method for accelerating recycle convergence. "
-msgstr "加速迴圈收斂的方法。 "
+msgstr "加速循環收斂的方法。 "
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Mximodeiteraesatingi"
@@ -3631,7 +3631,7 @@ msgstr "已達到最大迭代次數。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nmeromximodeiteraesd"
 msgid "Maximum number of iterations of recycle."
-msgstr "迴圈的最大迭代次數。"
+msgstr "循環的最大迭代次數。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/nNonanonC9"
@@ -3721,67 +3721,67 @@ msgstr "渦輪機沒有關聯的能流。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac10"
 msgid "No material stream connected to the inlet of the object."
-msgstr "物件的入口沒有連線物流。"
+msgstr "物件的入口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac11"
 msgid "No material stream connected to the outlet of the object."
-msgstr "物件的出口沒有連線物流。"
+msgstr "物件的出口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac12"
 msgid "No material stream connected to the outlet of the object."
-msgstr "物件的出口沒有連線物流。"
+msgstr "物件的出口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac13"
 msgid "No material stream connected to the inlet of the object."
-msgstr "物件的入口沒有連線物流。"
+msgstr "物件的入口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac14"
 msgid "No material stream connected to the outlet of the object."
-msgstr "物件的出口沒有連線物流。"
+msgstr "物件的出口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac15"
 msgid "There is no material stream connected to the outlet port of the reactor."
-msgstr "反應器的出口埠沒有連線物流。"
+msgstr "反應器的出口埠沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac16"
 msgid "There is no material stream connected to the inlet port of the reactor."
-msgstr "反應器的入口埠沒有連線物流。"
+msgstr "反應器的入口埠沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac6"
 msgid "No material stream connected to the outlet of the mixer."
-msgstr "混合器的出口沒有連線物流。"
+msgstr "混合器的出口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac7"
 msgid "No material stream connected to the outlet of recycling."
-msgstr "迴圈的出口沒有連線物流。"
+msgstr "循環的出口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac8"
 msgid "No material stream connected to the outlet of the splitter."
-msgstr "分流器的出口沒有連線物流。"
+msgstr "分流器的出口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohcorrentedematriac9"
 msgid "No material stream connected to the outlet of the mixer."
-msgstr "混合器的出口沒有連線物流。"
+msgstr "混合器的出口沒有連接物流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohobjetosaseremcone"
 msgid "No objects to be connected."
-msgstr "沒有可連線的物件。"
+msgstr "沒有可連接的物件。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nohobjetosaseremdesc"
 msgid "No objects to be disconnected from the selected object."
-msgstr "所選物件沒有可斷開連線的物件。"
+msgstr "所選物件沒有可斷開連接的物件。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nome"
@@ -3801,7 +3801,7 @@ msgstr "無法刪除表格"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Nopossvelrealizaress"
 msgid "You can't make that kind of connection."
-msgstr "無法建立這種連線。"
+msgstr "無法建立這種連接。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/NotequesemprequeoPac"
@@ -4011,37 +4011,37 @@ msgstr "為使 DWSIM 正常執行，小數分隔符必須是逗號 (',')。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Parmetroinvlido"
 msgid "Invalid parameter"
-msgstr "無效引數"
+msgstr "無效參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Parmetros2"
 msgid "2. Parameters"
-msgstr "2. 引數"
+msgstr "2. 參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Parmetros3"
 msgid "3. Parameters"
-msgstr "3. 引數"
+msgstr "3. 參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Parmetrosdeclculo2"
 msgid "2. Calculation parameters"
-msgstr "2. 計算引數"
+msgstr "2. 計算參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Parmetrosdeconvergn3"
 msgid "3. Convergence parameters"
-msgstr "3. 收斂引數"
+msgstr "3. 收斂參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ParmetrosdomtododeWe"
 msgid "Wegstein parameters"
-msgstr "Wegstein 引數"
+msgstr "Wegstein 參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ParmetrosWegstein"
 msgid "Parameters (Wegstein)"
-msgstr "引數 (Wegstein)"
+msgstr "參數 (Wegstein)"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Pbol"
@@ -4246,12 +4246,12 @@ msgstr "壓縮機所需功率"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PHFELT"
 msgid "PH Flash - External Loop Tolerance"
-msgstr "PH 閃蒸 - 外迴圈容差"
+msgstr "PH 閃蒸 - 外循環容差"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PHFILT"
 msgid "PH Flash - Internal Loop Tolerance"
-msgstr "PH 閃蒸 - 內迴圈容差"
+msgstr "PH 閃蒸 - 內循環容差"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PHFMEI"
@@ -4266,12 +4266,12 @@ msgstr "PH 閃蒸 - 最大內迭代次數 "
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PSFELT"
 msgid "PS Flash - External Loop Tolerance"
-msgstr "PS 閃蒸 - 外迴圈容差"
+msgstr "PS 閃蒸 - 外循環容差"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PSFILT"
 msgid "PS Flash - Internal Loop Tolerance"
-msgstr "PS 閃蒸 - 內迴圈容差"
+msgstr "PS 閃蒸 - 內循環容差"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PSFMEI"
@@ -4286,12 +4286,12 @@ msgstr "PS 閃蒸 - 最大內迭代次數"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PTFELT"
 msgid "PT/PV Flash - External Loop Tolerance"
-msgstr "PT/PV 閃蒸 - 外迴圈容差"
+msgstr "PT/PV 閃蒸 - 外循環容差"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PTFILT"
 msgid "PT/PV Flash - Internal Loop Tolerance"
-msgstr "PT/PV 閃蒸 - 內迴圈容差"
+msgstr "PT/PV 閃蒸 - 內循環容差"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_PTFMEI"
@@ -4571,7 +4571,7 @@ msgstr "最大 Q"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Quandoumasubstnciare"
 msgid "When a component is removed, any binary interaction parameter related to it is lost."
-msgstr "刪除組分時，與其相關的所有二元互動引數都會丟失。"
+msgstr "刪除組分時，與其相關的所有二元交互參數都會丟失。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Quantidade"
@@ -4751,7 +4751,7 @@ msgstr "重新計算(&R)"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Reciclo"
 msgid "Recycle"
-msgstr "迴圈"
+msgstr "循環"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Recomendadaparausoco"
@@ -4966,7 +4966,7 @@ msgstr "冷凝器壓力"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/SCCondenserType"
 msgid "Condenser Type"
-msgstr "冷凝器型別"
+msgstr "冷凝器類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/SCDistillate"
@@ -5161,7 +5161,7 @@ msgstr "選擇用作規定目標的變數。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Selecioneotipodeclcu"
 msgid "Select the type of calculation Flash running on Recycle."
-msgstr "選擇迴圈上執行的閃蒸計算型別。"
+msgstr "選擇循環上執行的閃蒸計算類型。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Selecionesedeveserut"
@@ -5491,22 +5491,22 @@ msgstr "框中顯示的文本"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Tipo"
 msgid "Type"
-msgstr "型別"
+msgstr "類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/TipodeFlash"
 msgid "Flash Type"
-msgstr "閃蒸型別"
+msgstr "閃蒸類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Tipodesuavizaoaplica"
 msgid "Type of smoothing applied to the text of the table"
-msgstr "應用於表格文本的平滑型別"
+msgstr "應用於表格文本的平滑類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/TipodoObjeto"
 msgid "Object Type"
-msgstr "物件型別"
+msgstr "物件類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/titulo"
@@ -5526,7 +5526,7 @@ msgstr "TocItems"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Todasasconexespossve"
 msgid "All connection points for the selected object are already occupied."
-msgstr "所選物件的所有連線點均已被佔用。"
+msgstr "所選物件的所有連接點均已被佔用。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Tolerncia"
@@ -5616,7 +5616,7 @@ msgstr "湍流"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Type"
 msgid "Component Type"
-msgstr "組分型別"
+msgstr "組分類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/UDBAdded"
@@ -5996,7 +5996,7 @@ msgstr "蒸氣流速 (m/s)"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Verifiqueasconexesdo"
 msgid "Check the connections of the object."
-msgstr "請檢查物件的連線。"
+msgstr "請檢查物件的連接。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/VerifiqueEstequiometria"
@@ -6311,7 +6311,7 @@ msgstr "自定義 4"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/OPTFunctionValue"
 msgid "Objective Function Value"
-msgstr "目標函式值"
+msgstr "目標函數值"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/OPTIterationNo"
@@ -6391,7 +6391,7 @@ msgstr "摩爾熵"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/HXCalcError"
 msgid "Error calculating the exchanger: input parameters generated a physically inconsistent solution."
-msgstr "換熱器計算出錯：輸入引數產生了物理上不一致的解。"
+msgstr "換熱器計算出錯：輸入參數產生了物理上不一致的解。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/TKResTime"
@@ -6451,7 +6451,7 @@ msgstr "冷凝器規定"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCCondenserSpecType"
 msgid "Type"
-msgstr "型別"
+msgstr "類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCCondenserSpecUnit"
@@ -6476,7 +6476,7 @@ msgstr "再沸器規定"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCReboilerSpecType"
 msgid "Type"
-msgstr "型別"
+msgstr "類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCReboilerSpecUnit"
@@ -6776,7 +6776,7 @@ msgstr "吸收塔的嚴格模型。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Ajuste_Desc"
 msgid "Logic operation for setting a property as a function of a property of another object."
-msgstr "邏輯操作，用於將某一屬性設定為另一物件屬性的函式。"
+msgstr "邏輯操作，用於將某一屬性設定為另一物件屬性的函數。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Aquecedor_Desc"
@@ -6826,7 +6826,7 @@ msgstr "用於將能流返回到流程圖中上游的位置。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Especificao_Desc"
 msgid "Specify an object property as a function of another, from another object."
-msgstr "將某一物件的屬性規定為另一物件另一屬性的函式。"
+msgstr "將某一物件的屬性規定為另一物件另一屬性的函數。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/HeatExchanger_Desc"
@@ -7056,7 +7056,7 @@ msgstr "CAPE-OPEN 單元操作"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DescCOPP"
 msgid "A CAPE-OPEN Property Package is a complete, consistent, reusable, ready-to-use collection of methods, Compounds and model parameters for calculating any of a set of known Physical Properties for the Phases of a Material. It includes all the pure Compound methods and data, together with the relevant mixing rules and interaction parameters. A Property Package normally covers only a small subset of the Compounds and methods accessible through a Physical Properties System."
-msgstr "CAPE-OPEN 物性包是一套完整、一致、可重複使用且可直接使用的方法、組分和模型引數的集合，用於計算物料各相的任意一組已知物理性質。它包括所有純組分的方法和資料，以及相關的混合規則和互動引數。物性包通常只涵蓋物性系統所能訪問的組分和方法中的一小部分。"
+msgstr "CAPE-OPEN 物性包是一套完整、一致、可重複使用且可直接使用的方法、組分和模型參數的集合，用於計算物料各相的任意一組已知物理性質。它包括所有純組分的方法和資料，以及相關的混合規則和交互參數。物性包通常只涵蓋物性系統所能訪問的組分和方法中的一小部分。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/BuildDate"
@@ -7101,7 +7101,7 @@ msgstr "阻尼因子最小值"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DCExtLoopDeltaT"
 msgid "Temperature perturbation on external loop (K)"
-msgstr "外迴圈中的溫度擾動 (K)"
+msgstr "外循環中的溫度擾動 (K)"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/COWarningMsg1"
@@ -7111,7 +7111,7 @@ msgstr "更改物性包設定後，請記得將 CAPE-OPEN 物性包中的組分�
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/COWarningMsg2"
 msgid "The current Property Package instance will be replaced by the selected one. Proceed?"
-msgstr "當前物性包例項將被所選例項替換。是否繼續？"
+msgstr "當前物性包實例將被所選實例替換。是否繼續？"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/COWarningMsg3"
@@ -7136,7 +7136,7 @@ msgid ""
 msgstr ""
 "擾動鏈 SAFT（Perturbed Chain SAFT）模型是一種先進的、面向工程應用的狀態方程。它適用於對各類物質的混合物進行建模：氣體、溶劑和聚合物。\n"
 "\n"
-"Perturbed-Chain SAFT 適用於計算純組分和混合物的相平衡及熱物理性質。它已用大量體系的實驗資料進行了檢驗，結果非常出色。與其他狀態方程相比，Perturbed-Chain SAFT 在實驗資料關聯方面更精確，應用於混合物時預測性更強。在引數擬合區域之外進行外推時，它也非常可靠。\n"
+"Perturbed-Chain SAFT 適用於計算純組分和混合物的相平衡及熱物理性質。它已用大量體系的實驗資料進行了檢驗，結果非常出色。與其他狀態方程相比，Perturbed-Chain SAFT 在實驗資料關聯方面更精確，應用於混合物時預測性更強。在參數擬合區域之外進行外推時，它也非常可靠。\n"
 "\n"
 "* 一般資訊 *\n"
 "\n"
@@ -7156,9 +7156,9 @@ msgid ""
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
 msgstr ""
-"PRSV2 狀態方程具有三個純組分引數（k1、k2 和 k3）以及兩個 Margules 型二元互動引數（kij 和 kji）。\n"
+"PRSV2 狀態方程具有三個純組分參數（k1、k2 和 k3）以及兩個 Margules 型二元交互參數（kij 和 kji）。\n"
 "\n"
-"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程引力項的修正（PRSV），通過引入一個可調的純組分引數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述引力項修正的基礎上又引入了兩個純組分引數，進一步提高了模型的精度。\n"
+"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程引力項的修正（PRSV），通過引入一個可調的純組分參數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述引力項修正的基礎上又引入了兩個純組分參數，進一步提高了模型的精度。\n"
 "\n"
 "PRSV2 特別適用於 VLE 計算。雖然 PRSV1 在描述熱力學行為方面相對於 Peng-Robinson 模型具有優勢，但對於相平衡計算而言，其精度通常仍然不夠。"
 
@@ -7171,9 +7171,9 @@ msgid ""
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
 msgstr ""
-"PRSV2 狀態方程具有三個純組分引數（k1、k2 和 k3）以及兩個 Van Laar 型二元互動引數（kij 和 kji）。\n"
+"PRSV2 狀態方程具有三個純組分參數（k1、k2 和 k3）以及兩個 Van Laar 型二元交互參數（kij 和 kji）。\n"
 "\n"
-"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程引力項的修正（PRSV），通過引入一個可調的純組分引數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述引力項修正的基礎上又引入了兩個純組分引數，進一步提高了模型的精度。\n"
+"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程引力項的修正（PRSV），通過引入一個可調的純組分參數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述引力項修正的基礎上又引入了兩個純組分參數，進一步提高了模型的精度。\n"
 "\n"
 "PRSV2 特別適用於 VLE 計算。雖然 PRSV1 在描述熱力學行為方面相對於 Peng-Robinson 模型具有優勢，但對於相平衡計算而言，其精度通常仍然不夠。"
 
@@ -7195,7 +7195,7 @@ msgstr "要顯示的屬性"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/MT_ObjectFamily"
 msgid "Object Type"
-msgstr "物件型別"
+msgstr "物件類型"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Fundo"
@@ -7621,12 +7621,12 @@ msgstr "已鎖定"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/NoRegParmsAvail"
 msgid "No regressed parameters available! No data saved."
-msgstr "沒有可用的迴歸引數！未儲存任何資料。"
+msgstr "沒有可用的迴歸參數！未儲存任何資料。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ParametrosAdicionadosComSucesso"
 msgid "Interaction Parameters successfully added to the database."
-msgstr "互動引數已成功新增到資料庫。"
+msgstr "交互參數已成功新增到資料庫。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/SplitterOperationMode"
@@ -7666,7 +7666,7 @@ msgstr "閃蒸計算規定"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/FlashSpecificationDesc"
 msgid "Select the flash calculation type to be done to solve the energy balance in the vessel."
-msgstr "選擇用於求解容器內能量衡算的閃蒸計算型別。"
+msgstr "選擇用於求解容器內能量衡算的閃蒸計算類型。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/HydrateEquilibriumCurve"
@@ -7676,7 +7676,7 @@ msgstr "水合物平衡曲線"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PhaseIdentificationParameter"
 msgid "Phase Identification Parameter = 1"
-msgstr "相識別引數 = 1"
+msgstr "相識別參數 = 1"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PontosdeOrvalhoWF"
@@ -7766,7 +7766,7 @@ msgstr "所載入的模擬包含一個新的使用者單位制定義。是否將
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/EnergyStreamRequired"
 msgid "The current calculation mode requires an Energy Stream to be connected to the Unit Operation."
-msgstr "當前計算模式要求單元操作連線一個能流。"
+msgstr "當前計算模式要求單元操作連接一個能流。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/RemoveScriptQuestion"
@@ -7861,7 +7861,7 @@ msgstr "控制面板"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/FlowsheetUOEditorDesc"
 msgid "Initialize the flowsheet, define material stream links, expose object properties and select the mass transfer mode between streams."
-msgstr "初始化流程圖、定義物流連線、公開物件屬性，並選擇物流之間的傳質模式。"
+msgstr "初始化流程圖、定義物流連接、公開物件屬性，並選擇物流之間的傳質模式。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/FlowsheetUOViewer"
@@ -7901,12 +7901,12 @@ msgstr "電子表格定義檔案"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/LinkedInputParms"
 msgid "3. Linked input parameters"
-msgstr "3. 已關聯的輸入引數"
+msgstr "3. 已關聯的輸入參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/LinkedOutputParms"
 msgid "4. Linked output parameters"
-msgstr "4. 已關聯的輸出引數"
+msgstr "4. 已關聯的輸出參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/MassBalanceError"
@@ -7976,17 +7976,17 @@ msgstr "求解器未能在指定的超時時間內完成流程圖計算。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/RecycleMaxItsReached"
 msgid "Recycle reached the maximum number of iterations without converging."
-msgstr "迴圈達到最大迭代次數仍未收斂。"
+msgstr "循環達到最大迭代次數仍未收斂。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ClientConnected"
 msgid "Connected to the network server."
-msgstr "已連線到網路伺服器。"
+msgstr "已連接到網路伺服器。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ClientConnectingError"
 msgid "Error connecting to the server"
-msgstr "連線伺服器時出錯"
+msgstr "連接伺服器時出錯"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ClientDataProcessingError"
@@ -8041,12 +8041,12 @@ msgstr "正在檢查 Service Bus 終結點上是否有活動的伺服器..."
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/AzureClientConnectingtoSB"
 msgid "Connecting to Azure Service Bus..."
-msgstr "正在連線到 Azure Service Bus..."
+msgstr "正在連接到 Azure Service Bus..."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/AzureClientNoServerOnEndpoint"
 msgid "There are no servers connected to the Service Bus at the moment. Try again later or start a server somewhere."
-msgstr "目前沒有伺服器連線到 Service Bus。請稍後再試，或在某處啟動一個伺服器。"
+msgstr "目前沒有伺服器連接到 Service Bus。請稍後再試，或在某處啟動一個伺服器。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/AzureClientServerFoundOnEndpoint"
@@ -8066,12 +8066,12 @@ msgstr "啟用閃蒸演算法快速模式（0 = 停用，1 = 啟用）"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/RecycleStreamNotCalculated"
 msgid "The Recycle Inlet Stream is not calculated or not at equilibrium."
-msgstr "迴圈入口物流尚未計算，或未處於平衡狀態。"
+msgstr "循環入口物流尚未計算，或未處於平衡狀態。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DescNUPP"
 msgid "New modified UNIFAC property prediction model parameters are reported for 89 main groups and 984 group–group interactions by using critically evaluated phase equilibrium data including vapor–liquid equilibrium (VLE), liquid–liquid equilibrium (LLE), solid–liquid equilibrium (SLE), excess enthalpy (HE), infinite dilution activity coefficient (AINF) and excess heat capacity (CPE) data. Obtained parameters are recommended primarily for correlations of the VLE data."
-msgstr "文中給出了修正 UNIFAC 性質預測模型針對 89 個主基團和 984 種基團間相互作用的新引數，這些引數基於經過嚴格評價的相平衡資料得到，包括汽液平衡 (VLE)、液液平衡 (LLE)、固液平衡 (SLE)、過量焓 (HE)、無限稀釋活度係數 (AINF) 和過量熱容 (CPE) 資料。所得引數主要推薦用於 VLE 資料的關聯。"
+msgstr "文中給出了修正 UNIFAC 性質預測模型針對 89 個主基團和 984 種基團間相互作用的新參數，這些參數基於經過嚴格評價的相平衡資料得到，包括汽液平衡 (VLE)、液液平衡 (LLE)、固液平衡 (SLE)、過量焓 (HE)、無限稀釋活度係數 (AINF) 和過量熱容 (CPE) 資料。所得參數主要推薦用於 VLE 資料的關聯。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ExpData"
@@ -8221,7 +8221,7 @@ msgstr "管程雷諾數"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/SeparatorVessel_SecondLiquidPhaseFound"
 msgid "A second liquid phase was found, please connect another stream to the second liquid phase vessel outlet."
-msgstr "發現了第二液相。請將另一股物流連線到容器的第二液相出口。"
+msgstr "發現了第二液相。請將另一股物流連接到容器的第二液相出口。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Solving"
@@ -8346,7 +8346,7 @@ msgstr "正在除錯物件"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/DescEUPP"
 msgid "This model is a combination of the extended UNIQUAC model for electrolytes and the Soave–Redlich–Kwong cubic equation of state. The model has been applied to aqueous systems containing ammonia and/or carbon dioxide along with various salts. Model parameters valid in the temperature range 0–110°C, the pressure range from 0–100 bar, and the concentration range up to approximately 80 molal ammonia are given. The model parameters were evaluated on the basis of more than 7000 experimental data points."
-msgstr "該模型將電解質擴充套件 UNIQUAC 模型與 Soave–Redlich–Kwong 立方狀態方程相結合，已應用於含氨和/或二氧化碳以及多種鹽的水體系。文中給出的模型引數適用於 0–110°C 的溫度範圍、0–100 bar 的壓力範圍，以及氨濃度最高約 80 molal 的濃度範圍。這些模型引數是基於 7000 多個實驗資料點評估得到的。"
+msgstr "該模型將電解質擴充套件 UNIQUAC 模型與 Soave–Redlich–Kwong 立方狀態方程相結合，已應用於含氨和/或二氧化碳以及多種鹽的水體系。文中給出的模型參數適用於 0–110°C 的溫度範圍、0–100 bar 的壓力範圍，以及氨濃度最高約 80 molal 的濃度範圍。這些模型參數是基於 7000 多個實驗資料點評估得到的。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ErrorNoUserdatabase"
@@ -8371,7 +8371,7 @@ msgstr "Length = 指定管段長度以計算出口壓力和溫度；OutletPressu
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PipeOutletPressureRestriction"
 msgid "When in \"Outlet Pressure\" calculation mode, the pipe must have a single segment only, and it must of \"Straight Tube\" type."
-msgstr "在「出口壓力」計算模式下，管道只能有一個管段，並且該管段必須為「直管」型別。"
+msgstr "在「出口壓力」計算模式下，管道只能有一個管段，並且該管段必須為「直管」類型。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/CompoundNotFound"
@@ -8433,7 +8433,7 @@ msgstr "忽略 LMTD 錯誤"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/HXIgnoreLMTDErrorDesc"
 msgid "If True, an error on LMTD calculation doesn't throw an exception - a \"temperature cross\" message is shown instead. Useful for simulations with recycles."
-msgstr "如果為 True，LMTD 計算出錯時不會丟擲異常，而是顯示「溫度交叉」訊息。適用於含迴圈的模擬。"
+msgstr "如果為 True，LMTD 計算出錯時不會丟擲異常，而是顯示「溫度交叉」訊息。適用於含循環的模擬。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 #, csharp-format
@@ -8469,7 +8469,7 @@ msgstr "已新增物件：{0}"
 #, csharp-format
 msgctxt "Strings/UndoRedo_ObjectConnected"
 msgid "Objects connected: {0} to {1}"
-msgstr "已連線物件：{0} 到 {1}"
+msgstr "已連接物件：{0} 到 {1}"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 #, csharp-format
@@ -8493,7 +8493,7 @@ msgstr "已新增物性包：{0}"
 #, csharp-format
 msgctxt "Strings/UndoRedo_PropertyPackagePropertyChanged"
 msgid "Parameter changed: {0}, {1} from {2} to {3}"
-msgstr "引數已更改：{0}，{1} 從 {2} 改為 {3}"
+msgstr "參數已更改：{0}，{1} 從 {2} 改為 {3}"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 #, csharp-format
@@ -8554,7 +8554,7 @@ msgstr "選擇以編輯"
 #, csharp-format
 msgctxt "Strings/SolvingUtility"
 msgid "Updating utility {0} attached to {1}..."
-msgstr "正在更新連線到{1}的公用工程{0}..."
+msgstr "正在更新連接到{1}的公用工程{0}..."
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/Deleterectangle"
@@ -8734,7 +8734,7 @@ msgstr "使用壓縮液體粘度校正（0 = 停用，1 = 啟用）"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PP_IGNORE_MISSING_IPS"
 msgid "Ignore Missing Interaction Parameters (0 = Disabled, 1 = Enabled)"
-msgstr "忽略缺失的互動引數（0 = 停用，1 = 啟用）"
+msgstr "忽略缺失的交互參數（0 = 停用，1 = 啟用）"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/GibbsLocalEquilibrium"
@@ -8819,12 +8819,12 @@ msgstr "您尚未向模擬中新增任何物性包。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/SecondaryEnergyStreamRequired"
 msgid "This calculation mode requires an energy stream connected to the secondary port."
-msgstr "此計算模式需要將能流連線到輔助埠。"
+msgstr "此計算模式需要將能流連接到輔助埠。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PrimaryEnergyStreamRequired"
 msgid "This calculation mode requires an energy stream connected to the primary port."
-msgstr "此計算模式需要將能流連線到主埠。"
+msgstr "此計算模式需要將能流連接到主埠。"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/PressureDropFriction"
@@ -8974,12 +8974,12 @@ msgstr "穩態控制器"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/OT_EnergyRecycle"
 msgid "Energy Stream Recycle"
-msgstr "能流迴圈"
+msgstr "能流循環"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/OT_Recycle"
 msgid "Material Stream Recycle"
-msgstr "物流迴圈"
+msgstr "物流循環"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/OT_Spec"
@@ -9044,7 +9044,7 @@ msgstr "計算活度係數時僅包含 Debye-Hückel 項。"
 #: engine/DWSIM.FlowsheetBase/Strings/Strings.resx
 msgctxt "Strings/ShareTypeNotSupported"
 msgid "This file type is not supported for sharing."
-msgstr "不支援共享此檔案型別。"
+msgstr "不支援共享此檔案類型。"
 
 #. 1
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
@@ -9312,7 +9312,7 @@ msgstr "攪拌槳轉速"
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
 msgctxt "Properties/PROP_CS_32"
 msgid "Impeller Type"
-msgstr "攪拌槳型別"
+msgstr "攪拌槳類型"
 
 #. 1
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
@@ -9420,7 +9420,7 @@ msgstr "濾餅相對溼度（%）"
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
 msgctxt "Properties/PROP_FT_3"
 msgid "Cycle Time"
-msgstr "迴圈時間"
+msgstr "循環時間"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
 msgctxt "Properties/PROP_FT_4"
@@ -11611,7 +11611,7 @@ msgstr "開度"
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
 msgctxt "Properties/PROP_VA_6"
 msgid "Characteristic Parameter"
-msgstr "特性引數"
+msgstr "特性參數"
 
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
 msgctxt "Properties/PROP_MS_260"
@@ -11935,13 +11935,13 @@ msgstr "塔釜液位"
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
 msgctxt "Properties/PROP_HX_35"
 msgid "TEMA Front Head Type"
-msgstr "TEMA前封頭型別"
+msgstr "TEMA前封頭類型"
 
 #. 0
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
 msgctxt "Properties/PROP_HX_36"
 msgid "TEMA Rear Head Type"
-msgstr "TEMA後封頭型別"
+msgstr "TEMA後封頭類型"
 
 #. 0
 #: engine/DWSIM.FlowsheetBase/Strings/Properties.resx
@@ -12200,7 +12200,7 @@ msgstr "壓縮機"
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/CONV_Desc"
 msgid "Supports reactions defined by amounts of reactant converted as a function of temperature"
-msgstr "支援以反應物轉化量隨溫度變化的函式定義的反應"
+msgstr "支援以反應物轉化量隨溫度變化的函數定義的反應"
 
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/CONV_Name"
@@ -12305,7 +12305,7 @@ msgstr "能流邏輯模組"
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/ERECY_Name"
 msgid "Energy Recycle Block"
-msgstr "能量迴圈模組"
+msgstr "能量循環模組"
 
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/ESTR_Desc"
@@ -12430,12 +12430,12 @@ msgstr "物流混合器"
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/MRECY_Desc"
 msgid "Block for connecting tear Material Streams"
-msgstr "用於連線撕裂物流的模組"
+msgstr "用於連接撕裂物流的模組"
 
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/MRECY_Name"
 msgid "Recycle Block"
-msgstr "迴圈模組"
+msgstr "循環模組"
 
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/ORIF_Desc"
@@ -12485,7 +12485,7 @@ msgstr "泵模型"
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/PUMP_Err1"
 msgid "No type defined!"
-msgstr "未定義型別！"
+msgstr "未定義類型！"
 
 #: engine/DWSIM.UnitOperations/Languages/Strings.en.resx
 msgctxt "UnitOperations/PUMP_Err2"
@@ -12600,7 +12600,7 @@ msgstr "簡化的物性包，用於涉及石油流體的快速過程計算，這
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescCOPP"
 msgid "A CAPE-OPEN Property Package is a complete, consistent, reusable, ready-to-use collection of methods, Compounds and model parameters for calculating any of a set of known Physical Properties for the Phases of a Material. It includes all the pure Compound methods and data, together with the relevant mixing rules and interaction parameters. A Property Package normally covers only a small subset of the Compounds and methods accessible through a Physical Properties System."
-msgstr "CAPE-OPEN 物性包是一套完整、一致、可重複使用且即用型的方法、組分和模型引數的集合，用於計算物料各相的一系列已知物理性質中的任意一種。它包含所有純組分的方法和資料，以及相關的混合規則和互動引數。一個物性包通常只覆蓋通過物性系統可訪問的組分和方法中的一小部分。"
+msgstr "CAPE-OPEN 物性包是一套完整、一致、可重複使用且即用型的方法、組分和模型參數的集合，用於計算物料各相的一系列已知物理性質中的任意一種。它包含所有純組分的方法和資料，以及相關的混合規則和交互參數。一個物性包通常只覆蓋通過物性系統可訪問的組分和方法中的一小部分。"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescCPPP"
@@ -12620,7 +12620,7 @@ msgstr "液相活度係數由 Rafael Soares 和 Renan Gerber 實現的 COSMO-SAC
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescEUPP"
 msgid "This model is a combination of the extended UNIQUAC model for electrolytes and the Soave–Redlich–Kwong cubic equation of state. The model has been applied to aqueous systems containing ammonia and/or carbon dioxide along with various salts. Model parameters valid in the temperature range 0–110°C, the pressure range from 0–100 bar, and the concentration range up to approximately 80 molal ammonia are given. The model parameters were evaluated on the basis of more than 7000 experimental data points."
-msgstr "該模型是電解質擴充套件 UNIQUAC 模型與 Soave–Redlich–Kwong 立方狀態方程的組合。該模型已應用於含有氨和/或二氧化碳以及多種鹽的水溶液體系。文中給出了在 0–110°C 溫度範圍、0–100 bar 壓力範圍以及氨濃度最高約 80 molal 的範圍內有效的模型引數。模型引數基於 7000 多個實驗資料點評估得出。"
+msgstr "該模型是電解質擴充套件 UNIQUAC 模型與 Soave–Redlich–Kwong 立方狀態方程的組合。該模型已應用於含有氨和/或二氧化碳以及多種鹽的水溶液體系。文中給出了在 0–110°C 溫度範圍、0–100 bar 壓力範圍以及氨濃度最高約 80 molal 的範圍內有效的模型參數。模型參數基於 7000 多個實驗資料點評估得出。"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescFPP"
@@ -12656,7 +12656,7 @@ msgstr "在此物性包中，採用 NRTL（Non-Random Two-Liquid）模型計算�
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescNUPP"
 msgid "New modified UNIFAC property prediction model parameters are reported for 89 main groups and 984 group–group interactions by using critically evaluated phase equilibrium data including vapor–liquid equilibrium (VLE), liquid–liquid equilibrium (LLE), solid–liquid equilibrium (SLE), excess enthalpy (HE), infinite dilution activity coefficient (AINF) and excess heat capacity (CPE) data. Obtained parameters are recommended primarily for correlations of the VLE data."
-msgstr "報告了適用於 89 個主基團和 984 個基團-基團相互作用的新修正 UNIFAC 性質預測模型引數，這些引數基於經過嚴格評估的相平衡資料得到，包括汽液平衡（VLE）、液液平衡（LLE）、固液平衡（SLE）、過量焓（HE）、無限稀釋活度係數（AINF）和過量熱容（CPE）資料。所得引數主要推薦用於 VLE 資料的關聯。"
+msgstr "報告了適用於 89 個主基團和 984 個基團-基團相互作用的新修正 UNIFAC 性質預測模型參數，這些參數基於經過嚴格評估的相平衡資料得到，包括汽液平衡（VLE）、液液平衡（LLE）、固液平衡（SLE）、過量焓（HE）、無限稀釋活度係數（AINF）和過量熱容（CPE）資料。所得參數主要推薦用於 VLE 資料的關聯。"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/DescPCSAFTPP"
@@ -12676,7 +12676,7 @@ msgid ""
 msgstr ""
 "Perturbed Chain SAFT 模型是一種先進的、面向工程應用的狀態方程，適用於對各類物質的混合物進行建模：氣體、溶劑和聚合物。\n"
 "\n"
-"Perturbed-Chain SAFT 適用於計算純組分和混合物的相平衡及熱物理性質。它已針對大量體系的實驗資料進行了測試，結果表現優異。與其他狀態方程相比，Perturbed-Chain SAFT 在關聯實驗資料時更精確，應用於混合物時更具預測性。在引數擬合區域之外進行外推時，它也非常可靠。\n"
+"Perturbed-Chain SAFT 適用於計算純組分和混合物的相平衡及熱物理性質。它已針對大量體系的實驗資料進行了測試，結果表現優異。與其他狀態方程相比，Perturbed-Chain SAFT 在關聯實驗資料時更精確，應用於混合物時更具預測性。在參數擬合區域之外進行外推時，它也非常可靠。\n"
 "\n"
 "* 一般資訊 *\n"
 "\n"
@@ -12716,9 +12716,9 @@ msgid ""
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
 msgstr ""
-"PRSV2 狀態方程，含三個純組分引數（k1、k2 和 k3）和兩個 Margules 型二元互動引數（kij 和 kji）。\n"
+"PRSV2 狀態方程，含三個純組分參數（k1、k2 和 k3）和兩個 Margules 型二元交互參數（kij 和 kji）。\n"
 "\n"
-"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程吸引項的一項修正（PRSV），通過引入一個可調的純組分引數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述吸引項修正的基礎上又引入了兩個純組分引數，進一步提高了模型的精度。\n"
+"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程吸引項的一項修正（PRSV），通過引入一個可調的純組分參數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述吸引項修正的基礎上又引入了兩個純組分參數，進一步提高了模型的精度。\n"
 "\n"
 "PRSV2 特別適用於汽液平衡計算。雖然 PRSV1 在描述熱力學行為方面比 Peng-Robinson 模型更具優勢，但總體而言，其精度仍不足以用於相平衡計算。"
 
@@ -12731,9 +12731,9 @@ msgid ""
 "\n"
 "PRSV2 is particularly advantageous for VLE calculations. While PRSV1 does offer an advantage over the Peng-Robinson model for describing thermodynamic behavior, it is still not accurate enough, in general, for phase equilibrium calculations."
 msgstr ""
-"PRSV2 狀態方程，含三個純組分引數（k1、k2 和 k3）和兩個 Van Laar 型二元互動引數（kij 和 kji）。\n"
+"PRSV2 狀態方程，含三個純組分參數（k1、k2 和 k3）和兩個 Van Laar 型二元交互參數（kij 和 kji）。\n"
 "\n"
-"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程吸引項的一項修正（PRSV），通過引入一個可調的純組分引數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述吸引項修正的基礎上又引入了兩個純組分引數，進一步提高了模型的精度。\n"
+"Stryjek 和 Vera 於 1986 年發表了對 Peng-Robinson 狀態方程吸引項的一項修正（PRSV），通過引入一個可調的純組分參數並修改偏心因子的多項式擬合，顯著提高了模型的精度。隨後同樣於 1986 年發表的修正（PRSV2）在前述吸引項修正的基礎上又引入了兩個純組分參數，進一步提高了模型的精度。\n"
 "\n"
 "PRSV2 特別適用於汽液平衡計算。雖然 PRSV1 在描述熱力學行為方面比 Peng-Robinson 模型更具優勢，但總體而言，其精度仍不足以用於相平衡計算。"
 
@@ -12831,62 +12831,62 @@ msgstr "忽略最大鹽度限值（0 = 停用，1 = 啟用）"
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PHFELT"
 msgid "PH Flash - External Loop Tolerance"
-msgstr "PH 閃蒸 - 外迴圈容差"
+msgstr "PH 閃蒸 - 外循環容差"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PHFILT"
 msgid "PH Flash - Internal Loop Tolerance"
-msgstr "PH 閃蒸 - 內迴圈容差"
+msgstr "PH 閃蒸 - 內循環容差"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PHFMEI"
 msgid "PH Flash - Maximum External Iterations "
-msgstr "PH 閃蒸 - 最大外迴圈迭代次數 "
+msgstr "PH 閃蒸 - 最大外循環迭代次數 "
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PHFMII"
 msgid "PH Flash - Maximum Internal Iterations "
-msgstr "PH 閃蒸 - 最大內迴圈迭代次數 "
+msgstr "PH 閃蒸 - 最大內循環迭代次數 "
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PSFELT"
 msgid "PS Flash - External Loop Tolerance"
-msgstr "PS 閃蒸 - 外迴圈容差"
+msgstr "PS 閃蒸 - 外循環容差"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PSFILT"
 msgid "PS Flash - Internal Loop Tolerance"
-msgstr "PS 閃蒸 - 內迴圈容差"
+msgstr "PS 閃蒸 - 內循環容差"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PSFMEI"
 msgid "PS Flash - Maximum External Iterations"
-msgstr "PS 閃蒸 - 最大外迴圈迭代次數"
+msgstr "PS 閃蒸 - 最大外循環迭代次數"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PSFMII"
 msgid "PS Flash - Maximum Internal Iterations"
-msgstr "PS 閃蒸 - 最大內迴圈迭代次數"
+msgstr "PS 閃蒸 - 最大內循環迭代次數"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PTFELT"
 msgid "PT/PV Flash - External Loop Tolerance"
-msgstr "PT/PV 閃蒸 - 外迴圈容差"
+msgstr "PT/PV 閃蒸 - 外循環容差"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PTFILT"
 msgid "PT/PV Flash - Internal Loop Tolerance"
-msgstr "PT/PV 閃蒸 - 內迴圈容差"
+msgstr "PT/PV 閃蒸 - 內循環容差"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PTFMEI"
 msgid "PT/PV Flash - Maximum External Iterations"
-msgstr "PT/PV 閃蒸 - 最大外迴圈迭代次數"
+msgstr "PT/PV 閃蒸 - 最大外循環迭代次數"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_PTFMII"
 msgid "PT/PV Flash - Maximum Internal Iterations"
-msgstr "PT/PV 閃蒸 - 最大內迴圈迭代次數"
+msgstr "PT/PV 閃蒸 - 最大內循環迭代次數"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_RIG_BUB_DEW_FLASH_INIT"
@@ -12941,12 +12941,12 @@ msgstr "PH 閃蒸：計算平衡溫度時出錯。"
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PropPack_FlashPHMaxExtIt"
 msgid "PH Flash: Maximum number of external iterations reached."
-msgstr "PH 閃蒸：已達到最大外迴圈迭代次數。"
+msgstr "PH 閃蒸：已達到最大外循環迭代次數。"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PropPack_FlashPHMaxIntIt"
 msgid "PH Flash: Maximum number of internal iterations reached."
-msgstr "PH 閃蒸：已達到最大內迴圈迭代次數。"
+msgstr "PH 閃蒸：已達到最大內循環迭代次數。"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PropPack_FlasHPHTempError"
@@ -12966,12 +12966,12 @@ msgstr "PS 閃蒸：計算平衡溫度時出錯。"
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PropPack_FlashPSMaxExtIt"
 msgid "PS Flash: Maximum number of external iterations reached."
-msgstr "PS 閃蒸：已達到最大外迴圈迭代次數。"
+msgstr "PS 閃蒸：已達到最大外循環迭代次數。"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PropPack_FlashPSMaxIntIt"
 msgid "PS Flash: Maximum number of internal iterations reached."
-msgstr "PS 閃蒸：已達到最大內迴圈迭代次數。"
+msgstr "PS 閃蒸：已達到最大內循環迭代次數。"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PropPack_FlasHPSTempError"
@@ -13046,7 +13046,7 @@ msgstr "使用壓縮液體粘度校正（0 = 停用，1 = 啟用）"
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_IGNORE_MISSING_IPS"
 msgid "Ignore Missing Interaction Parameters (0 = Disabled, 1 = Enabled)"
-msgstr "忽略缺失的互動引數（0 = 停用，1 = 啟用）"
+msgstr "忽略缺失的交互參數（0 = 停用，1 = 啟用）"
 
 #: engine/DWSIM.Thermodynamics/Languages/Strings.en.resx
 msgctxt "Thermodynamics/PP_USE_IDEAL_LIQUID_FUGACITY_FOR_SOLID_FUGACITY_CALC"
@@ -13057,6 +13057,403 @@ msgstr "使用理想液體逸度計算固體逸度"
 msgctxt "Thermodynamics/PP_USE_IDEAL_SOLID_FUGACITY"
 msgid "Use Ideal Solid Fugacity"
 msgstr "使用理想固體逸度"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Lean natural gas"
+msgstr "貧天然氣"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Rich associated gas"
+msgstr "富伴生氣"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Gas condensate"
+msgstr "凝析氣"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "LPG (propane and butanes)"
+msgstr "液化石油氣（丙烷和丁烷）"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Hydrogen-rich refinery gas"
+msgstr "富氫煉廠氣"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Dense CO2 with impurities"
+msgstr "含雜質的密相 CO2"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Depressurization Study"
+msgstr "洩壓研究"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Fluid"
+msgstr "流體"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Choose where the composition of the vessel content comes from."
+msgstr "選擇容器內物料組成的來源。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "A Typical Fluid"
+msgstr "典型流體"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Natural gas, LPG, a gas condensate and a few other fluids, with the Peng-Robinson package."
+msgstr "天然氣、液化石油氣、凝析氣和其他幾種流體，使用 Peng-Robinson 物性包。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "A Stream of My Simulation"
+msgstr "我的模擬中的物流"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The study takes the compounds, the property package and the composition from a stream of a saved simulation."
+msgstr "研究從已儲存模擬的某個物流中獲取組分、物性包和組成。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "A Composition That I Type"
+msgstr "我輸入的組成"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Type the compounds and their mole fractions."
+msgstr "輸入組分及其摩爾分數。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Simulation"
+msgstr "模擬"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Stream"
+msgstr "物流"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The tag of the stream, as the flowsheet shows it. If you leave it empty, you choose the stream in the tool."
+msgstr "物流的位號，與流程圖中顯示的一致。如果留空，則在工具中選擇物流。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Composition"
+msgstr "組成"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Use the names of the compound database, for example Methane or Carbon dioxide. The wizard normalizes the fractions."
+msgstr "請使用組分資料庫中的名稱，例如 Methane 或 Carbon dioxide。嚮導會對分數進行歸一化。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Add at least one compound."
+msgstr "請至少新增一個組分。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Compound"
+msgstr "組分"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Mole fraction"
+msgstr "摩爾分數"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Type the compounds and fractions that add up to more than zero."
+msgstr "請輸入組分和分數，分數之和必須大於零。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Vessel"
+msgstr "容器"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The size of the vessel and the state of its content when the depressurization starts."
+msgstr "容器的尺寸，以及洩壓開始時容器內物料的狀態。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
+msgid "Orientation"
+msgstr "方向"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Vertical"
+msgstr "立式"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Horizontal"
+msgstr "臥式"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The value must be greater than zero."
+msgstr "該值必須大於零。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Inside diameter"
+msgstr "內徑"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Length between tangent lines"
+msgstr "切線間長度"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "For a vertical vessel, this is its height."
+msgstr "對於立式容器，此值即為其高度。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Liquid share of the volume (%)"
+msgstr "液體佔容積的比例 (%)"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The liquid share must be between 0 and 100%."
+msgstr "液體比例必須在 0 到 100% 之間。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "When the fluid has one phase at the initial state, the study ignores this value."
+msgstr "如果流體在初始狀態下為單相，研究會忽略此值。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Initial pressure"
+msgstr "初始壓力"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The initial pressure must be above the atmospheric pressure."
+msgstr "初始壓力必須高於大氣壓。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Initial temperature"
+msgstr "初始溫度"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Scenario"
+msgstr "場景"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The case that the depressurization must handle, its target and the device that releases the gas."
+msgstr "洩壓需要應對的工況、洩壓目標以及釋放氣體的洩放裝置。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Pool Fire (API 521)"
+msgstr "池火（API 521）"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The fire heats the wetted wall, and the vessel must lose pressure before the wall weakens."
+msgstr "火焰加熱潤溼壁，容器必須在器壁強度下降之前完成降壓。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Depressurization Without Fire"
+msgstr "無火災洩壓"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The content cools as it expands, and the study shows the lowest temperatures of the fluid and of the wall."
+msgstr "容器內物料在膨脹時降溫，研究會給出流體和器壁的最低溫度。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Target pressure"
+msgstr "目標壓力"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "690 kPa gauge"
+msgstr "690 kPa（表壓）"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Half of the design pressure"
+msgstr "設計壓力的一半"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "No target"
+msgstr "無目標"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Design pressure (gauge)"
+msgstr "設計壓力（表壓）"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Time to reach the target"
+msgstr "達到目標的時間"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Device"
+msgstr "洩放裝置"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Restriction orifice"
+msgstr "限流孔板"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Valve with a known Cv"
+msgstr "已知 Cv 的閥門"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Orifice diameter"
+msgstr "孔徑"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Flow coefficient Cv (US gpm/psi^0.5)"
+msgstr "流量係數 Cv (US gpm/psi^0.5)"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Back pressure"
+msgstr "背壓"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The pressure at the outlet of the device, usually the pressure of the flare header."
+msgstr "洩放裝置出口處的壓力，通常為火炬集管的壓力。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The back pressure must be below the initial pressure."
+msgstr "背壓必須低於初始壓力。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The target pressure must be below the initial pressure."
+msgstr "目標壓力必須低於初始壓力。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Summary"
+msgstr "摘要"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Check the study. When you click Finish, DWSIM opens the depressurization tool with these values."
+msgstr "請檢查研究。單擊「完成」後，DWSIM 將使用這些值開啟洩壓工具。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "A stream of {0}, chosen in the tool."
+msgstr "{0} 中的一個物流，在工具中選擇。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "The stream {0} of {1}."
+msgstr "{1} 中的物流 {0}。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "{0} compounds that you typed, with the Peng-Robinson package, in a new simulation."
+msgstr "在新模擬中使用您輸入的 {0} 個組分和 Peng-Robinson 物性包。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "{0}, with the Peng-Robinson package, in a new simulation."
+msgstr "在新模擬中使用{0}和 Peng-Robinson 物性包。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Fluid: {0}"
+msgstr "流體：{0}"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Vessel: horizontal, {0} m in diameter and {1} m long, at {2} bar and {3} °C."
+msgstr "容器：臥式，直徑 {0} m，長 {1} m，處於 {2} bar 和 {3} °C。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Vessel: vertical, {0} m in diameter and {1} m high, at {2} bar and {3} °C."
+msgstr "容器：立式，直徑 {0} m，高 {1} m，處於 {2} bar 和 {3} °C。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Scenario: pool fire by API 521."
+msgstr "場景：按 API 521 計算的池火。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "Scenario: depressurization without fire."
+msgstr "場景：無火災洩壓。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Target: {0} bar (absolute) in {1} min."
+msgstr "目標：在 {1} min 內降至 {0} bar（絕壓）。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Device: a valve with a Cv of {0}, discharging at {1} bar."
+msgstr "洩放裝置：Cv 為 {0} 的閥門，排放壓力為 {1} bar。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "Device: a {0} mm orifice, discharging at {1} bar."
+msgstr "洩放裝置：{0} mm 的孔板，排放壓力為 {1} bar。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "The simulation doesn't have a material stream with the tag {0}."
+msgstr "模擬中沒有位號為 {0} 的物流。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+msgid "The simulation doesn't have any material stream."
+msgstr "模擬中沒有任何物流。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DepressurizationWizard.cs
+#, csharp-format
+msgid "The compound database doesn't have these compounds: {0}."
+msgstr "組分資料庫中沒有以下組分：{0}。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "New Dynamic Simulation"
+msgstr "新建動態模擬"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Starting Point"
+msgstr "起點"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "The dynamic model starts from a converged steady-state simulation. Choose yours, or start from a dynamic example."
+msgstr "動態模型從已收斂的穩態模擬開始。請選擇您的模擬，或從動態示例開始。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Start From a Dynamic Example"
+msgstr "從動態示例開始"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "The Examples and Cases page shows the dynamic examples. Open one and change it."
+msgstr "「示例與案例」頁面列出了動態示例。開啟其中一個並進行修改。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Dynamic Setup"
+msgstr "動態設定"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "When you click Finish, DWSIM opens the simulation and the dynamics wizard."
+msgstr "單擊「完成」後，DWSIM 將開啟模擬和動態嚮導。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+#, csharp-format
+msgid "Simulation: {0}"
+msgstr "模擬：{0}"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "The dynamics wizard scans the simulation and lists the changes that the dynamic model needs. It applies the changes that you select, and then it can run a short test of the integration."
+msgstr "動態嚮導會掃描模擬，並列出動態模型所需的更改。它會應用您選擇的更改，然後可以執行一次簡短的積分測試。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Describe for the AI Assistant"
+msgstr "向 AI 助手描述"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Your Process"
+msgstr "您的工藝"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "Describe the process in your own words. The assistant asks about anything that is missing, and then it builds the flowsheet."
+msgstr "用您自己的話描述工藝。助手會詢問缺少的資訊，然後構建流程圖。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "What should the assistant build?"
+msgstr "助手應該構建什麼？"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "For example: a column that separates benzene and toluene at 1 atm"
+msgstr "例如：一個在 1 atm 下分離苯和甲苯的塔"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "If you click an example, it replaces the text in the box. The AI provider and the model are chosen in the settings of the assistant."
+msgstr "單擊某個示例後，它會替換框中的文本。AI 提供商和模型在助手的設定中選擇。"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A distillation column that separates benzene and toluene at 1 atm, with 99% benzene at the top"
+msgstr "一個在 1 atm 下分離苯和甲苯的精餾塔，塔頂苯含量為 99%"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A propane refrigeration loop that cools a gas stream to -30 °C"
+msgstr "一個將氣體物流冷卻到 -30 °C 的丙烷製冷循環"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A natural gas dehydration unit with triethylene glycol"
+msgstr "一個使用三甘醇的天然氣脫水裝置"
+
+#: engine/DWSIM.Automation.DynamicRunner/DynamicSimulationWizard.cs
+msgid "A methanol synthesis loop with a recycle and a purge"
+msgstr "一個帶循環和弛放氣的甲醇合成迴路"
 
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
 msgid "Line"
@@ -13073,10 +13470,6 @@ msgstr "文本"
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
 msgid "Shape and size"
 msgstr "形狀和大小"
-
-#: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
-msgid "Orientation"
-msgstr "方向"
 
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
 msgid "Position"
@@ -13332,7 +13725,7 @@ msgstr "旋轉（度）"
 
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
 msgid "Clockwise rotation of the object around its center. Use 0, 90, 180 or 270 for objects connected to streams, so the ports stay on the sides."
-msgstr "物件繞其中心順時針旋轉的角度。對於連線物流的物件，請使用0、90、180或270，使埠保持在兩側。"
+msgstr "物件繞其中心順時針旋轉的角度。對於連接物流的物件，請使用0、90、180或270，使埠保持在兩側。"
 
 #: engine/DWSIM.Drawing.SkiaSharp/Appearance/AppearanceDescriptors.vb
 msgid "Flip horizontally"
@@ -13373,11 +13766,11 @@ msgstr "執行指令碼「{0}」時出錯：{1}"
 
 #: engine/DWSIM.Drawing.SkiaSharp/GraphicsSurface/DesignSurface.vb
 msgid "This connection is not allowed."
-msgstr "不允許此連線。"
+msgstr "不允許此連接。"
 
 #: engine/DWSIM.Drawing.SkiaSharp/GraphicsSurface/DesignSurface.vb
 msgid "The requested connection between the given objects cannot be done."
-msgstr "無法在指定物件之間建立所請求的連線。"
+msgstr "無法在指定物件之間建立所請求的連接。"
 
 #: engine/DWSIM.DrawingTools.SkiaSharp.Extended/GraphicObjects/Charts/OxyPlotGraphic.cs
 msgid "Chart not ready, please solve the flowsheet"
@@ -13486,15 +13879,15 @@ msgstr "管道工具"
 
 #: engine/DWSIM.DrawingTools.SkiaSharp.Extended/PlantDesigner/PlantView.cs
 msgid "put the item there"
-msgstr "將專案放在此處"
+msgstr "將項目放在此處"
 
 #: engine/DWSIM.DrawingTools.SkiaSharp.Extended/PlantDesigner/PlantView.cs
 msgid "split it and put the item there"
-msgstr "拆分並將專案放在此處"
+msgstr "拆分並將項目放在此處"
 
 #: engine/DWSIM.DrawingTools.SkiaSharp.Extended/PlantDesigner/PlantView.cs
 msgid "put the item on a new point"
-msgstr "將專案放在新點上"
+msgstr "將項目放在新點上"
 
 #: engine/DWSIM.DrawingTools.SkiaSharp.Extended/PlantDesigner/PlantView.cs
 msgid "select (Ctrl adds)"
@@ -13538,7 +13931,7 @@ msgstr "標籤 / 網格"
 
 #: engine/DWSIM.DrawingTools.SkiaSharp.Extended/Renderers/OxyPlot.cs
 msgid "Invalid join type."
-msgstr "無效的連線型別。"
+msgstr "無效的連接類型。"
 
 #: engine/DWSIM.FlowsheetBase/FlowsheetBase.vb
 msgid "Error Loading Flowsheet Settings"
@@ -13619,11 +14012,11 @@ msgstr "載入流程圖圖形物件時出錯"
 
 #: engine/DWSIM.FlowsheetBase/FlowsheetBase.vb engine/DWSIM.UnitOperations/UnitOperations/FlowsheetUO.vb
 msgid "Error Loading Flowsheet Object Connection Information"
-msgstr "載入流程圖物件連線資訊時出錯"
+msgstr "載入流程圖物件連接資訊時出錯"
 
 #: engine/DWSIM.FlowsheetBase/FlowsheetBase.vb engine/DWSIM.UnitOperations/UnitOperations/FlowsheetUO.vb
 msgid "Error Loading Unit Operation Connection Information"
-msgstr "載入單元操作連線資訊時出錯"
+msgstr "載入單元操作連接資訊時出錯"
 
 #: engine/DWSIM.FlowsheetBase/FlowsheetBase.vb
 #, csharp-format
@@ -13661,7 +14054,7 @@ msgstr "此錯誤發生在單元操作或物流的計算過程中。"
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
 msgid "Check input parameters. If this error keeps occurring, try another Property Package and/or Flash Algorithm."
-msgstr "請檢查輸入引數。如果此錯誤持續出現，請嘗試其他物性包和/或閃蒸演算法。"
+msgstr "請檢查輸入參數。如果此錯誤持續出現，請嘗試其他物性包和/或閃蒸演算法。"
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb
 msgid "Calculation Aborted"
@@ -13669,7 +14062,7 @@ msgstr "計算已中止"
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "Infinite loop detected while obtaining flowsheet object calculation order. Please insert recycle blocks where needed."
-msgstr "獲取流程圖物件計算順序時檢測到無限迴圈。請在需要的位置插入迴圈模組。"
+msgstr "獲取流程圖物件計算順序時檢測到無限循環。請在需要的位置插入循環模組。"
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb
 #, csharp-format
@@ -13684,7 +14077,7 @@ msgstr "{0}已交回流程圖；正在執行序貫求解器。"
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
 #, csharp-format
 msgid "Recycle loop #{0}, average recycle error: {1}%"
-msgstr "迴圈迴路#{0}，平均迴圈誤差：{1}%"
+msgstr "循環迴路#{0}，平均循環誤差：{1}%"
 
 #: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb
 msgid "Flowsheet solving stopped by the user."
@@ -13910,7 +14303,7 @@ msgstr "輸送"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "Refrigeration cycle"
-msgstr "製冷迴圈"
+msgstr "製冷循環"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 msgid "3D model"
@@ -13981,7 +14374,7 @@ msgstr "使用 DWSIM {0} 儲存"
 #, csharp-format
 msgid "{0} item placed in the 3D window"
 msgid_plural "{0} items placed in the 3D window"
-msgstr[0] "3D 視窗中放置了 {0} 個專案"
+msgstr[0] "3D 視窗中放置了 {0} 個項目"
 
 #: engine/DWSIM.SharedClasses/Misc/FlowsheetFileInfo.vb
 #, csharp-format
@@ -14052,7 +14445,7 @@ msgstr "未知標籤{0}"
 #: engine/DWSIM.SharedClasses/ProcessCatalog/ProcessCatalog.vb
 #, csharp-format
 msgid "type mismatch for {0}"
-msgstr "{0}的型別不匹配"
+msgstr "{0}的類型不匹配"
 
 #: engine/DWSIM.SharedClasses/ProcessCatalog/ProcessCatalog.vb
 msgid "a string is expected"
@@ -14072,13 +14465,184 @@ msgstr "{0}的校驗和與GitHub上釋出的不一致。"
 msgid "Unable to get current weather conditions for the specified location."
 msgstr "無法獲取指定地點的當前天氣狀況。"
 
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Simulate"
+msgstr "模擬"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Safety and Relief"
+msgstr "安全與洩放"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Flow and Production"
+msgstr "流動與生產"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Plant Operation"
+msgstr "裝置執行"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Data"
+msgstr "資料"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "New Simulation"
+msgstr "新建模擬"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Choose the compounds, the property package and a typical process, and start from a ready flowsheet."
+msgstr "選擇組分、物性包和典型工藝，從現成的流程圖開始。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Turn a converged steady-state flowsheet into a dynamic model with controllers, events and an integrator."
+msgstr "將已收斂的穩態流程圖轉換為帶有控制器、事件和積分器的動態模型。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "From a Drawing or Another Simulator"
+msgstr "從圖紙或其他模擬軟體開始"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Build the flowsheet from a PFD or a P&ID, or import a simulation made in another simulator."
+msgstr "根據 PFD 或 P&ID 構建流程圖，或匯入在其他模擬軟體中完成的模擬。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Describe It to the AI Assistant"
+msgstr "向 AI 助手描述"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Describe the process in your own words, and the assistant builds the flowsheet."
+msgstr "用您自己的話描述工藝，助手會構建流程圖。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Follow the pressure and the temperature of a vessel during blowdown, with or without a fire."
+msgstr "跟蹤容器在洩壓過程中的壓力和溫度，可考慮或不考慮火災。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Flare Network"
+msgstr "火炬管網"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Rate an existing flare network or design a new one from the relief loads."
+msgstr "評估現有火炬管網，或根據洩放負荷設計新的管網。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Fire Water System"
+msgstr "消防水系統"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Design or check a hydrant, sprinkler, deluge or foam system against the standard of the site."
+msgstr "按照現場標準設計或校核消火栓、噴淋、雨淋或泡沫系統。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Process Safety Study"
+msgstr "過程安全研究"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Run a HAZOP, a preliminary hazard analysis, a LOPA or a management of change on a flowsheet."
+msgstr "在流程圖上進行 HAZOP、預先危險性分析、LOPA 或變更管理。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Integrated Production"
+msgstr "一體化生產"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Couple the reservoir, the wells and the gathering network up to the inlet of the plant."
+msgstr "將油藏、井和集輸管網一直耦合到裝置入口。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Digital Twin"
+msgstr "數字孿生"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Connect a flowsheet to the data of the plant and follow the process as it runs."
+msgstr "將流程圖連接到裝置資料，在執行中跟蹤工藝過程。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Operator Training"
+msgstr "操作員培訓"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Build an operator training simulator from a dynamic flowsheet, with an HMI and guided exercises."
+msgstr "根據動態流程圖構建操作員培訓模擬器，包含人機介面和引導練習。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Compounds and Data"
+msgstr "組分與資料"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Create compounds and solids, regress interaction parameters and manage the compound databases."
+msgstr "建立組分和固體，迴歸交互參數，並管理組分資料庫。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Steady State"
+msgstr "穩態"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Dynamic"
+msgstr "動態"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeExamples.vb
+msgid "Thermodynamics and Data"
+msgstr "熱力學與資料"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Choose the simulation."
+msgstr "請選擇模擬。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Use the Open Simulation"
+msgstr "使用已開啟的模擬"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+#, csharp-format
+msgid "Work on {0}."
+msgstr "在 {0} 上進行操作。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+#, csharp-format
+msgid "{0}, saved on {1}"
+msgstr "{0}，保存於 {1}"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Another Simulation File"
+msgstr "其他模擬檔案"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Choose a simulation that you saved before."
+msgstr "選擇您之前儲存的模擬。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Simulation file"
+msgstr "模擬檔案"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Simulation File"
+msgstr "模擬檔案"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "Choose the simulation file."
+msgstr "請選擇模擬檔案。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+#, csharp-format
+msgid "The file {0} wasn't found."
+msgstr "未找到檔案 {0}。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "A new empty simulation"
+msgstr "一個新的空白模擬"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeWizardSteps.vb
+msgid "the open simulation"
+msgstr "已開啟的模擬"
+
 #: engine/DWSIM.SharedClassesCSharp/ColumnInternals/ColumnInternalsData.cs
 msgid "The file is not a column internals case."
 msgstr "該檔案不是塔內件案例。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "The specifications of this type are not catalogued; check its editor."
-msgstr "此型別的規定未編入目錄；請檢查其編輯器。"
+msgstr "此類型的規定未編入目錄；請檢查其編輯器。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 #, csharp-format
@@ -14234,7 +14798,7 @@ msgstr "來自能流的熱負荷"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Connect an energy stream to the unit and set its energy flow."
-msgstr "將能流連線到單元並設定其能量流量。"
+msgstr "將能流連接到單元並設定其能量流量。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Pressure drop"
@@ -14266,7 +14830,7 @@ msgstr "來自能流的功率"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Connect an energy stream to the pump and set its energy flow."
-msgstr "將能流連線到泵並設定其能量流量。"
+msgstr "將能流連接到泵並設定其能量流量。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Performance curves"
@@ -14286,7 +14850,7 @@ msgstr "一個壓力或功率規定加上一個效率確定出口。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Connect an energy stream and set its energy flow."
-msgstr "連線能流並設定其能量流量。"
+msgstr "連接能流並設定其能量流量。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Pressure ratio"
@@ -14446,7 +15010,7 @@ msgstr "再沸器壓力"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Condenser type"
-msgstr "冷凝器型別"
+msgstr "冷凝器類型"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "Two key recoveries, a reflux ratio and two pressures fix the column."
@@ -14612,7 +15176,7 @@ msgstr "規定模組從另一個值寫入一個值，代替您原本需要輸入
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/DegreesOfFreedom.cs
 msgid "A recycle doesn't need a specification; it tears the loop and iterates until its inlet matches its outlet."
-msgstr "迴圈不需要規定；它斷開回路並迭代，直到其入口與出口一致。"
+msgstr "循環不需要規定；它斷開回路並迭代，直到其入口與出口一致。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/Finding.cs
 msgid "The flowsheet doesn't have a dynamics schedule."
@@ -14760,7 +15324,7 @@ msgstr "流程圖上沒有可求解的內容。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "A simulation is a set of streams and unit operations connected in the order the material flows. Until at least one stream exists there isn't anything for the solver to compute."
-msgstr "模擬是按物料流動順序連線的一組物流和單元操作。在至少存在一條物流之前，求解器沒有可計算的內容。"
+msgstr "模擬是按物料流動順序連接的一組物流和單元操作。在至少存在一條物流之前，求解器沒有可計算的內容。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Add the compounds, choose a property package, then insert a material stream and the first unit operation."
@@ -14812,7 +15376,7 @@ msgstr "調節器、規定、指令碼和自動化工具都通過名稱引用物
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Rename the objects so every tag is unique. A prefix per equipment type (H-101, P-201) keeps them tidy."
-msgstr "請重新命名這些物件，使每個位號唯一。按裝置型別加字首（H-101、P-201）可以使命名保持整齊。"
+msgstr "請重新命名這些物件，使每個位號唯一。按設備類型加字首（H-101、P-201）可以使命名保持整齊。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Dangling stream"
@@ -14820,31 +15384,31 @@ msgstr "懸空物流"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "A stream is not connected to anything at either end."
-msgstr "物流的兩端都未連線任何物件。"
+msgstr "物流的兩端都未連接任何物件。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "A stream only has meaning as the inlet or outlet of a unit operation. One that doesn't touch anything is not part of the process; it is a leftover from an edit, or a stream that was meant to be connected and was not."
-msgstr "物流只有作為單元操作的入口或出口才有意義。如果物流沒有連線任何物件，它就不屬於工藝過程；它可能是編輯時的殘留，或者是本應連線卻未連線的物流。"
+msgstr "物流只有作為單元操作的入口或出口才有意義。如果物流沒有連接任何物件，它就不屬於工藝過程；它可能是編輯時的殘留，或者是本應連接卻未連接的物流。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Drag the stream onto a port of the unit it belongs to, or delete it. A feed is connected at its outlet only; a product at its inlet only."
-msgstr "請將物流拖到其所屬單元的埠上，或將其刪除。進料只連線其出口端；產品只連線其入口端。"
+msgstr "請將物流拖到其所屬單元的埠上，或將其刪除。進料只連接其出口端；產品只連接其入口端。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Unconnected unit operation"
-msgstr "未連線的單元操作"
+msgstr "未連接的單元操作"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "A unit operation doesn't have a stream attached to any of its ports."
-msgstr "單元操作的所有埠上都沒有連線物流。"
+msgstr "單元操作的所有埠上都沒有連接物流。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "The solver walks from the feeds through the units in flow order. A unit without connections is not on any path, so it never receives anything to compute."
-msgstr "求解器從進料出發，按流動順序遍歷各單元。由於沒有連線的單元不在任何路徑上，它永遠不會收到需要計算的內容。"
+msgstr "求解器從進料出發，按流動順序遍歷各單元。由於沒有連接的單元不在任何路徑上，它永遠不會收到需要計算的內容。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Connect an inlet stream and an outlet stream, or remove the unit."
-msgstr "請連線一股入口物流和一股出口物流，或刪除該單元。"
+msgstr "請連接一股入口物流和一股出口物流，或刪除該單元。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Unit without a feed"
@@ -14860,7 +15424,7 @@ msgstr "單元對進入它的物料進行轉化。沒有入口，就沒有可依
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Connect a material stream to one of the inlet ports. If the unit is the first in the process, that stream is a feed and you specify it by hand."
-msgstr "請將一股物流連線到某個入口埠。如果該單元是流程中的第一個單元，則該物流就是進料，需要手動規定。"
+msgstr "請將一股物流連接到某個入口埠。如果該單元是流程中的第一個單元，則該物流就是進料，需要手動規定。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Unit without a product"
@@ -14876,7 +15440,7 @@ msgstr "單元的計算結果寫入其出口物流。如果沒有連接出口物
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Connect a material stream to the outlet port. A separator needs one outlet per phase it produces."
-msgstr "請將一股物流連線到出口埠。分離器產生的每一相都需要一個出口。"
+msgstr "請將一股物流連接到出口埠。分離器產生的每一相都需要一個出口。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Feed without a pressure"
@@ -15000,7 +15564,7 @@ msgstr "泵、壓縮機、膨脹機、加熱器或冷卻器的效率小於等於
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Efficiency compares the real duty with the ideal one. It is entered in percent, so 75 means 75 %. Entering 0.75 gives an almost useless machine, and 0 makes it divide by zero."
-msgstr "效率是實際功耗與理想功耗之比。它以百分數輸入，因此 75 表示 75 %。如果輸入 0.75，裝置幾乎毫無作用；輸入 0 則會導致除以零。"
+msgstr "效率是實際功耗與理想功耗之比。它以百分數輸入，因此 75 表示 75 %。如果輸入 0.75，設備幾乎毫無作用；輸入 0 則會導致除以零。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Enter the efficiency as a percentage between 0 and 100. Typical values: 70 to 85 % for pumps and compressors, 100 % for a heater whose losses you ignore."
@@ -15036,23 +15600,23 @@ msgstr "反應器就是帶化學反應的閃蒸。化學反應定義在反應管
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Create the reactions in the reaction manager, add them to a reaction set, and select that set on the reactor. Check that the reaction type matches the reactor type: conversion reactions for a conversion reactor, kinetic ones for a CSTR or PFR."
-msgstr "請在反應管理器中建立反應，將其加入一個反應集，並在反應器中選擇該反應集。請檢查反應型別與反應器型別是否匹配：轉化反應器使用轉化反應，CSTR 或 PFR 使用動力學反應。"
+msgstr "請在反應管理器中建立反應，將其加入一個反應集，並在反應器中選擇該反應集。請檢查反應類型與反應器類型是否匹配：轉化反應器使用轉化反應，CSTR 或 PFR 使用動力學反應。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Recycle without an estimate"
-msgstr "迴圈沒有初值"
+msgstr "循環沒有初值"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "A recycle block starts iterating from an empty stream."
-msgstr "迴圈模組從一股空物流開始迭代。"
+msgstr "循環模組從一股空物流開始迭代。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "A recycle breaks a loop: the solver guesses the recycled stream, solves the loop, compares the result with the guess and repeats until they agree. Starting from zero flow is a poor guess, so the loop takes many iterations, and on a sensitive process it may never settle."
-msgstr "迴圈模組用於斷開回路：求解器先猜測迴圈物流，求解迴路，將結果與猜測值比較，並重復直到二者一致。從零流量開始是很差的初值，因此迴路需要很多次迭代，對於敏感的流程甚至可能永遠無法穩定。"
+msgstr "循環模組用於斷開回路：求解器先猜測循環物流，求解迴路，將結果與猜測值比較，並重復直到二者一致。從零流量開始是很差的初值，因此迴路需要很多次迭代，對於敏感的流程甚至可能永遠無法穩定。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Solve the flowsheet once without the recycle stream to see roughly what comes back, then enter those values on the recycle outlet. Even a rough estimate cuts the iterations sharply."
-msgstr "請先去掉迴圈物流求解一次流程圖，大致瞭解返回的物流情況，然後將這些值輸入到迴圈模組的出口物流中。即使是粗略的估計也能大幅減少迭代次數。"
+msgstr "請先去掉循環物流求解一次流程圖，大致瞭解返回的物流情況，然後將這些值輸入到循環模組的出口物流中。即使是粗略的估計也能大幅減少迭代次數。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Adjust or specification without a target"
@@ -15088,7 +15652,7 @@ msgstr "請閱讀訊息，開啟其中指出的單元，並將其規定與進料
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Loop without a recycle"
-msgstr "迴路中沒有迴圈模組"
+msgstr "迴路中沒有循環模組"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "The solver found a cycle of units it cannot order."
@@ -15096,11 +15660,11 @@ msgstr "求解器發現一個無法排序的單元環路。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "A sequential-modular solver computes units one after another, each from its inlets. When a unit's inlet depends on its own outlet, through a loop, there isn't a first unit to start from. A recycle block tears the loop by supplying a guess for one stream."
-msgstr "序貫模組法求解器逐個計算單元，每個單元都根據其入口計算。當某個單元的入口通過迴路依賴於它自己的出口時，就找不到可以作為起點的第一個單元。迴圈模組通過為一股物流提供猜測值來斷開回路。"
+msgstr "序貫模組法求解器逐個計算單元，每個單元都根據其入口計算。當某個單元的入口通過迴路依賴於它自己的出口時，就找不到可以作為起點的第一個單元。循環模組通過為一股物流提供猜測值來斷開回路。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Insert a Recycle block on one stream of the loop, usually the one with the smallest flow or the one you can estimate best."
-msgstr "請在迴路中的一股物流上插入迴圈模組，通常選擇流量最小或最容易估計的那股物流。"
+msgstr "請在迴路中的一股物流上插入循環模組，通常選擇流量最小或最容易估計的那股物流。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Unit not solved"
@@ -15116,7 +15680,7 @@ msgstr "原因可能是該單元從未收到已求解的入口物流（因為上
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Find the first unit in the list, read its error message, and check its specification and its feed. For a column, look at the initial estimates and the specifications; for a recycle, the tolerances."
-msgstr "請找到列表中的第一個單元，閱讀其錯誤訊息，並檢查其規定和進料。對於塔，請檢查初值和規定；對於迴圈模組，請檢查容差。"
+msgstr "請找到列表中的第一個單元，閱讀其錯誤訊息，並檢查其規定和進料。對於塔，請檢查初值和規定；對於循環模組，請檢查容差。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Stream with an invalid number"
@@ -15228,7 +15792,7 @@ msgstr "泵和壓縮機通過做功提高壓力；閥門和膨脹機則使壓力
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Check the outlet pressure or the pressure change against the inlet pressure. If the pressure really has to move the other way, use the equipment that does that."
-msgstr "請將出口壓力或壓力變化與入口壓力進行對照。如果壓力確實需要朝另一個方向變化，請使用能實現該變化的裝置。"
+msgstr "請將出口壓力或壓力變化與入口壓力進行對照。如果壓力確實需要朝另一個方向變化，請使用能實現該變化的設備。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Temperature cross in a heat exchanger"
@@ -15324,7 +15888,7 @@ msgstr "泵用於輸送液體。其揚程和功率由液體的體積流量和密
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Cool or pressurise the feed until it is liquid, connect the pump to the liquid product of the separator, or use a compressor if the stream really is a gas."
-msgstr "請冷卻進料或提高其壓力直至成為液體，或將泵連線到分離器的液相產品上；如果物流確實是氣體，請改用壓縮機。"
+msgstr "請冷卻進料或提高其壓力直至成為液體，或將泵連接到分離器的液相產品上；如果物流確實是氣體，請改用壓縮機。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
 msgid "Results from a replaced property package"
@@ -15415,19 +15979,19 @@ msgstr "請為該流體的所有物流和該單元分配同一個物性包，然
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "This stream isn't connected to anything at either end."
-msgstr "此物流的兩端都未連線任何物件。"
+msgstr "此物流的兩端都未連接任何物件。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "Connect it to a unit operation, or remove it."
-msgstr "請將其連線到某個單元操作，或將其刪除。"
+msgstr "請將其連接到某個單元操作，或將其刪除。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "This unit operation doesn't have anything connected to it."
-msgstr "此單元操作沒有連線任何物件。"
+msgstr "此單元操作沒有連接任何物件。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "Connect a feed and a product, or remove it."
-msgstr "請連線一股進料和一股產品，或將其刪除。"
+msgstr "請連接一股進料和一股產品，或將其刪除。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "This unit operation doesn't have a feed, so it doesn't have anything to process."
@@ -15435,7 +15999,7 @@ msgstr "此單元操作沒有進料，因此沒有可處理的物料。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "Connect a material stream to one of its inlet ports."
-msgstr "請將一股物流連線到它的某個入口埠。"
+msgstr "請將一股物流連接到它的某個入口埠。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "This unit operation doesn't have a product, so its result can't go anywhere."
@@ -15443,7 +16007,7 @@ msgstr "此單元操作沒有產品，因此其結果無處可去。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "Connect a material stream to one of its outlet ports."
-msgstr "請將一股物流連線到它的某個出口埠。"
+msgstr "請將一股物流連接到它的某個出口埠。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "This feed doesn't have a pressure, so it cannot be flashed."
@@ -15546,11 +16110,11 @@ msgstr "請在反應管理器中建立反應，將其放入一個反應集，並
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "This recycle starts from a zero estimate, which converges slowly on a tight loop."
-msgstr "此迴圈模組從零初值開始，在緊密迴路中收斂緩慢。"
+msgstr "此循環模組從零初值開始，在緊密迴路中收斂緩慢。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "Set the outlet stream of the recycle to a rough guess of the converged values."
-msgstr "請將迴圈模組的出口物流設為收斂值的粗略估計。"
+msgstr "請將循環模組的出口物流設為收斂值的粗略估計。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 #, csharp-format
@@ -15563,11 +16127,11 @@ msgstr "請設定其源物件、目標物件及相應屬性。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "The solver found a cycle it cannot order, which means a loop without a recycle to tear it."
-msgstr "求解器發現一個無法排序的環路，這表示存在一個沒有迴圈模組來斷開的迴路。"
+msgstr "求解器發現一個無法排序的環路，這表示存在一個沒有循環模組來斷開的迴路。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "Put a Recycle block on one stream of the loop."
-msgstr "請在迴路中的一股物流上放置迴圈模組。"
+msgstr "請在迴路中的一股物流上放置循環模組。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs engine/DWSIM.UnitOperations/UnitOperations/Pump.vb
 msgid "The inlet stream doesn't carry any liquid, so the pump doesn't have anything to move. Cool or pressurise the feed until it condenses, or use a compressor if it is a gas."
@@ -15633,7 +16197,7 @@ msgstr "{0}用於提高壓力；其出口壓力或升壓值必須高於入口壓
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 #, csharp-format
 msgid "This {0} took the pressure from {1} Pa to {2} Pa, the wrong way for this equipment."
-msgstr "此{0}將壓力從 {1} Pa 變為 {2} Pa，變化方向與該裝置的作用相反。"
+msgstr "此{0}將壓力從 {1} Pa 變為 {2} Pa，變化方向與該設備的作用相反。"
 
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "The hot side left hotter than it came in, or the cold side left colder: heat flowed from the cold side to the hot side."
@@ -16062,11 +16626,11 @@ msgstr "熔點、熔化熱以及單點固體密度。僅當該化合物可能析
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Model-specific parameters"
-msgstr "模型專用引數"
+msgstr "模型專用參數"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Extra constants that particular property packages read: volume translation for cubic equations of state, UNIQUAC size parameters, Chao-Seader, COSTALD, PC-SAFT and transport-property helpers. Leave them at zero unless the package you use asks for them."
-msgstr "特定物性包讀取的附加常數：立方型狀態方程的體積平移、UNIQUAC 尺寸引數、Chao-Seader、COSTALD、PC-SAFT 以及傳遞性質輔助引數。除非所用物性包需要，否則請保持為零。"
+msgstr "特定物性包讀取的附加常數：立方型狀態方程的體積平移、UNIQUAC 尺寸參數、Chao-Seader、COSTALD、PC-SAFT 以及傳遞性質輔助參數。除非所用物性包需要，否則請保持為零。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Structure and groups"
@@ -16242,7 +16806,7 @@ msgstr "偏心因子"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Pitzer's acentric factor, dimensionless, a measure of how non-spherical the molecule is. Equations of state use it in their temperature function, and the Lee-Kesler vapor-pressure estimate and the Rackett liquid-density estimate depend on it when the dedicated equations are missing. Values above about 0.8 are outside where those estimates are reliable."
-msgstr "Pitzer偏心因子，無量綱，衡量分子偏離球形的程度。狀態方程在其溫度函式中使用它；在缺少專用方程時，Lee-Kesler蒸氣壓估算和Rackett液體密度估算都依賴它。大於約0.8的值超出了這些估算的可靠範圍。"
+msgstr "Pitzer偏心因子，無量綱，衡量分子偏離球形的程度。狀態方程在其溫度函數中使用它；在缺少專用方程時，Lee-Kesler蒸氣壓估算和Rackett液體密度估算都依賴它。大於約0.8的值超出了這些估算的可靠範圍。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Normal boiling point"
@@ -16254,7 +16818,7 @@ msgstr "1 atm下的沸騰溫度。用於導熱係數及其他估算方法，並�
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Rackett parameter (ZRA)"
-msgstr "Rackett引數（ZRA）"
+msgstr "Rackett參數（ZRA）"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "The Rackett compressibility used to estimate saturated liquid density when a liquid-density equation isn't set. Leave it at zero to let DWSIM derive it from the acentric factor (ZRA = 0.29056 - 0.08775 w)."
@@ -16394,7 +16958,7 @@ msgstr "UNIQUAC q（面積）"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Relative van der Waals surface area of the molecule, the second UNIQUAC size parameter."
-msgstr "分子的相對van der Waals表面積，即UNIQUAC的第二個尺寸引數。"
+msgstr "分子的相對van der Waals表面積，即UNIQUAC的第二個尺寸參數。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Chao-Seader acentric factor"
@@ -16406,11 +16970,11 @@ msgstr "為Chao-Seader和Grayson-Streed模型列表給出的偏心因子。只�
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Chao-Seader solubility parameter"
-msgstr "Chao-Seader溶解度引數"
+msgstr "Chao-Seader溶解度參數"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Hildebrand solubility parameter in (cal/mL)^0.5 for the Chao-Seader and Grayson-Streed models."
-msgstr "用於Chao-Seader和Grayson-Streed模型的Hildebrand溶解度引數，單位(cal/mL)^0.5。"
+msgstr "用於Chao-Seader和Grayson-Streed模型的Hildebrand溶解度參數，單位(cal/mL)^0.5。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Chao-Seader liquid molar volume"
@@ -16426,7 +16990,7 @@ msgstr "PC-SAFT鏈節數（m）"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Number of segments per molecule in the PC-SAFT equation of state. Zero means the PC-SAFT parameters are not available for this compound."
-msgstr "PC-SAFT狀態方程中每個分子的鏈節數。零表示該化合物沒有可用的PC-SAFT引數。"
+msgstr "PC-SAFT狀態方程中每個分子的鏈節數。零表示該化合物沒有可用的PC-SAFT參數。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "PC-SAFT segment diameter (sigma)"
@@ -16638,7 +17202,7 @@ msgstr "物種在溶液中標準態下的偏摩爾體積，單位cm3/mol。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Molar volume parameter v2"
-msgstr "摩爾體積引數v2"
+msgstr "摩爾體積參數v2"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Coefficient of the apparent molar volume correlation used by electrolyte packages."
@@ -16646,19 +17210,19 @@ msgstr "電解質物性包所用表觀摩爾體積關聯式的係數。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Molar volume parameter v3"
-msgstr "摩爾體積引數v3"
+msgstr "摩爾體積參數v3"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Molar volume parameter k1"
-msgstr "摩爾體積引數k1"
+msgstr "摩爾體積參數k1"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Molar volume parameter k2"
-msgstr "摩爾體積引數k2"
+msgstr "摩爾體積參數k2"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Molar volume parameter k3"
-msgstr "摩爾體積引數k3"
+msgstr "摩爾體積參數k3"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Aqueous Cp coefficient a"
@@ -16838,19 +17402,19 @@ msgstr "餾分在60 F下相對於水的相對密度。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Viscosity parameter A"
-msgstr "黏度引數A"
+msgstr "黏度參數A"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "First parameter of the fraction's viscosity-temperature correlation."
-msgstr "餾分黏溫關聯式的第一個引數。"
+msgstr "餾分黏溫關聯式的第一個參數。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Viscosity parameter B"
-msgstr "黏度引數B"
+msgstr "黏度參數B"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Second parameter of the fraction's viscosity-temperature correlation."
-msgstr "餾分黏溫關聯式的第二個引數。"
+msgstr "餾分黏溫關聯式的第二個參數。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Viscosity at T1"
@@ -16918,7 +17482,7 @@ msgstr "蒸氣壓"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Saturation pressure of the pure compound as a function of temperature: the property that decides how volatile the compound is in every flash. T is in K and the equation must return Pa. When an equation isn't set, DWSIM estimates it with the Lee-Kesler correlation from Tc, Pc and the acentric factor, which is fine for a non-volatile pseudo-compound but rough for anything that actually boils in the process."
-msgstr "純化合物的飽和壓力隨溫度的函式：決定化合物在每次閃蒸中揮發程度的性質。T的單位為K，方程必須返回Pa。未設定方程時，DWSIM用Lee-Kesler關聯式根據Tc、Pc和偏心因子進行估算，這對不揮發的虛擬化合物足夠，但對過程中實際沸騰的物質則較粗略。"
+msgstr "純化合物的飽和壓力隨溫度的函數：決定化合物在每次閃蒸中揮發程度的性質。T的單位為K，方程必須返回Pa。未設定方程時，DWSIM用Lee-Kesler關聯式根據Tc、Pc和偏心因子進行估算，這對不揮發的虛擬化合物足夠，但對過程中實際沸騰的物質則較粗略。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Ideal gas heat capacity"
@@ -16926,7 +17490,7 @@ msgstr "理想氣體熱容"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Heat capacity of the compound as an ideal gas. It is the backbone of every enthalpy and entropy DWSIM computes: liquid and real-gas values are built from it plus departure functions. T is in K; for a User or ChemSep compound the equation must return J/(kmol.K), which DWSIM then divides by 1000 and by the molecular weight. If the block is empty the compound gets a constant default of 3.5 R, which keeps the simulation running but makes heat duties wrong."
-msgstr "化合物作為理想氣體的熱容。它是DWSIM計算的所有焓和熵的基礎：液體和真實氣體的值由它加上偏離函式構建。T的單位為K；對於User或ChemSep化合物，方程必須返回J/(kmol.K)，DWSIM隨後將其除以1000和分子量。若該塊為空，化合物將獲得恆定預設值3.5 R，這能使模擬繼續執行，但熱負荷會出錯。"
+msgstr "化合物作為理想氣體的熱容。它是DWSIM計算的所有焓和熵的基礎：液體和真實氣體的值由它加上偏離函數構建。T的單位為K；對於User或ChemSep化合物，方程必須返回J/(kmol.K)，DWSIM隨後將其除以1000和分子量。若該塊為空，化合物將獲得恆定預設值3.5 R，這能使模擬繼續執行，但熱負荷會出錯。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Enthalpy of vaporization"
@@ -16950,7 +17514,7 @@ msgstr "蒸氣黏度"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Dynamic viscosity of the vapor, used by pipe and equipment pressure-drop calculations. T is in K and the equation returns Pa.s. When empty DWSIM uses the Lucas estimate."
-msgstr "蒸氣的動力黏度，用於管道和裝置的壓降計算。T的單位為K，方程返回Pa.s。為空時DWSIM使用Lucas估算。"
+msgstr "蒸氣的動力黏度，用於管道和設備的壓降計算。T的單位為K，方程返回Pa.s。為空時DWSIM使用Lucas估算。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundPropertyDescriptors.vb
 msgid "Liquid density"
@@ -17042,7 +17606,7 @@ msgstr "缺少臨界壓力。狀態方程以及蒸氣壓和液體密度估算都
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundValidator.vb
 msgid "The acentric factor is zero. Equations of state use it in their temperature function, and the vapor-pressure and liquid-density estimates depend on it."
-msgstr "偏心因子為零。狀態方程在其溫度函式中使用它，蒸氣壓和液體密度估算也依賴它。"
+msgstr "偏心因子為零。狀態方程在其溫度函數中使用它，蒸氣壓和液體密度估算也依賴它。"
 
 #: engine/DWSIM.Thermodynamics/HelperClasses/CompoundEditing/CompoundValidator.vb
 msgid "The normal boiling point is missing. Some estimation methods (thermal conductivity, Joback) use it."
@@ -17232,7 +17796,7 @@ msgstr "臨界點"
 
 #: engine/DWSIM.Thermodynamics/Interfaces/Thermodynamics.vb
 msgid "Flash type not yet supported."
-msgstr "尚不支援該閃蒸型別。"
+msgstr "尚不支援該閃蒸類型。"
 
 #: engine/DWSIM.Thermodynamics/Main/Calculator.vb
 msgid "This calculation will use a native (C++/FORTRAN) library which doesn't support multithreading, that is, cannot do multiple calculations at once."
@@ -17572,7 +18136,7 @@ msgstr "輸入資料無效。必須至少提供一個評價性質。"
 
 #: engine/DWSIM.Thermodynamics/PetroleumCharacterization/GenerateCompounds.vb
 msgid "Invalid characterization, please try different parameters/settings and try again."
-msgstr "表徵無效，請嘗試不同的引數/設定後重試。"
+msgstr "表徵無效，請嘗試不同的參數/設定後重試。"
 
 #: engine/DWSIM.Thermodynamics/PetroleumCharacterization/PseudoBuilder.vb
 #, csharp-format
@@ -17582,7 +18146,7 @@ msgstr "擬合{0}的偏心因子時出錯：{1}"
 #: engine/DWSIM.Thermodynamics/PetroleumCharacterization/PseudoBuilder.vb
 #, csharp-format
 msgid "Error fitting the Rackett parameter of {0}: {1}"
-msgstr "擬合{0}的Rackett引數時出錯：{1}"
+msgstr "擬合{0}的Rackett參數時出錯：{1}"
 
 #: engine/DWSIM.Thermodynamics/PetroleumCharacterization/PseudoEstimator.vb
 #, csharp-format
@@ -17688,7 +18252,7 @@ msgstr "PVF閃蒸：{0}"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Base/PropertyPackage.vb
 msgid "Obsolete function"
-msgstr "已過時的函式"
+msgstr "已過時的函數"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Base/PropertyPackage.vb
 #, csharp-format
@@ -17833,7 +18397,7 @@ msgstr "DWSIM與CAPE-OPEN物性包中的組分不匹配。請在DWSIM的物性�
 #: engine/DWSIM.Thermodynamics/PropertyPackages/CAPEOPENSocket.vb engine/DWSIM.Thermodynamics/PropertyPackages/CAPEOPENSocketSelection.vb
 #, csharp-format
 msgid "Error creating CAPE-OPEN Thermo Server / Property Package Manager instance '{0}'."
-msgstr "建立CAPE-OPEN熱力學伺服器/物性包管理器例項「{0}」時出錯。"
+msgstr "建立CAPE-OPEN熱力學伺服器/物性包管理器實例「{0}」時出錯。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/CAPEOPENSocket.vb
 #, csharp-format
@@ -18017,7 +18581,7 @@ msgstr "CoolProp警告：P超出{0}在T = {1} K、P = {2} Pa下液體黏度的�
 #: engine/DWSIM.Thermodynamics/PropertyPackages/CoolProp.vb
 #, csharp-format
 msgid "CoolProp: Liquid Viscosity returned non-finite or non-positive for {0}; falling back to base AUX_LIQVISCi."
-msgstr "CoolProp：{0}的液體黏度返回非有限值或非正值，改用基礎函式AUX_LIQVISCi。"
+msgstr "CoolProp：{0}的液體黏度返回非有限值或非正值，改用基礎函數AUX_LIQVISCi。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/CoolProp.vb
 #, csharp-format
@@ -18077,7 +18641,7 @@ msgstr "CoolProp警告：不支援組分{0}。正在估算氣相黏度..."
 #: engine/DWSIM.Thermodynamics/PropertyPackages/CoolProp.vb
 #, csharp-format
 msgid "CoolProp: Vapor Viscosity returned non-finite or non-positive for {0}; falling back to base AUX_VAPVISCi."
-msgstr "CoolProp：{0}的氣相黏度返回非有限值或非正值，改用基礎函式AUX_VAPVISCi。"
+msgstr "CoolProp：{0}的氣相黏度返回非有限值或非正值，改用基礎函數AUX_VAPVISCi。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/CoolProp.vb
 #, csharp-format
@@ -18222,12 +18786,12 @@ msgstr "焓計算出錯[LK]。"
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/MODFAC.vb
 #, csharp-format
 msgid "MODFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system."
-msgstr "MODFAC錯誤：找不到基團{0} / {1}的互動引數。該體系的活度係數計算結果將不一致。"
+msgstr "MODFAC錯誤：找不到基團{0} / {1}的交互參數。該體系的活度係數計算結果將不一致。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/NISTMFAC.vb
 #, csharp-format
 msgid "NIST-MODFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system."
-msgstr "NIST-MODFAC錯誤：找不到基團{0} / {1}的互動引數。該體系的活度係數計算結果將不一致。"
+msgstr "NIST-MODFAC錯誤：找不到基團{0} / {1}的交互參數。該體系的活度係數計算結果將不一致。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/PengRobinson.vb
 msgid "PR EOS: unable to calculate a valid compressibility factor."
@@ -18236,15 +18800,15 @@ msgstr "PR狀態方程：無法計算有效的壓縮因子。"
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/PengRobinson.vb engine/DWSIM.Thermodynamics/PropertyPackages/Models/PengRobinson78.vb
 #, csharp-format
 msgid "PR EOS: unable to find a root with provided parameters [T = {0} K, P = {1} Pa, MoleFracs={2}]"
-msgstr "PR狀態方程：無法用給定引數找到根[T = {0} K, P = {1} Pa, MoleFracs={2}]"
+msgstr "PR狀態方程：無法用給定參數找到根[T = {0} K, P = {1} Pa, MoleFracs={2}]"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/PengRobinson.vb engine/DWSIM.Thermodynamics/PropertyPackages/Models/PengRobinson78.vb
 msgid "This error occurs when the PR EOS is unable to find a density root with the given parameters."
-msgstr "當PR狀態方程無法用給定引數找到密度根時，會出現此錯誤。"
+msgstr "當PR狀態方程無法用給定參數找到密度根時，會出現此錯誤。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/PengRobinson.vb engine/DWSIM.Thermodynamics/PropertyPackages/Models/PengRobinson78.vb
 msgid "Check if the parameters are valid (T, P, composition). If this error keeps occuring, try another Property Package or check the Material Stream / Unit Operation properties."
-msgstr "請檢查引數（T、P、組成）是否有效。如果此錯誤持續出現，請嘗試其他物性包，或檢查物流/單元操作的屬性。"
+msgstr "請檢查參數（T、P、組成）是否有效。如果此錯誤持續出現，請嘗試其他物性包，或檢查物流/單元操作的屬性。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/Seawater.vb
 #, csharp-format
@@ -18258,31 +18822,31 @@ msgstr "SRK狀態方程：無法計算有效的壓縮因子。"
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/SoaveRedlichKwong2.vb
 #, csharp-format
 msgid "SRK EOS: unable to find a root with provided parameters [T = {0} K, P = {1} Pa, MoleFracs={2}]"
-msgstr "SRK狀態方程：無法用給定引數找到根[T = {0} K, P = {1} Pa, MoleFracs={2}]"
+msgstr "SRK狀態方程：無法用給定參數找到根[T = {0} K, P = {1} Pa, MoleFracs={2}]"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/Models/UNIFAC.vb
 #, csharp-format
 msgid "UNIFAC Error: Could not find interaction parameter for groups {0} / {1}. Activity coefficient calculation will give you inconsistent results for this system."
-msgstr "UNIFAC錯誤：找不到基團{0} / {1}的互動引數。該體系的活度係數計算結果將不一致。"
+msgstr "UNIFAC錯誤：找不到基團{0} / {1}的交互參數。該體系的活度係數計算結果將不一致。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/NRTL.vb
 #, csharp-format
 msgid "NRTL error: missing interaction parameters for binary pair {0}/{1}."
-msgstr "NRTL錯誤：二元對{0}/{1}缺少互動引數。"
+msgstr "NRTL錯誤：二元對{0}/{1}缺少交互參數。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/NRTL.vb
 msgid "Modified UNIFAC (NIST) was unable to estimate a valid set of NRTL parameters"
-msgstr "修正UNIFAC（NIST）無法估算出一組有效的NRTL引數"
+msgstr "修正UNIFAC（NIST）無法估算出一組有效的NRTL參數"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/NRTL.vb
 #, csharp-format
 msgid "Estimated NRTL IP set for {0}/{1}: {2:N2}/{3:N2}/{4}"
-msgstr "{0}/{1}的NRTL互動引數估算值：{2:N2}/{3:N2}/{4}"
+msgstr "{0}/{1}的NRTL互動參數估算值：{2:N2}/{3:N2}/{4}"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/NRTL.vb
 #, csharp-format
 msgid "Could not estimate the NRTL interaction parameters for {0}/{1}: {2}. The pair is treated as ideal; enter its parameters by hand or pick a package with data for it."
-msgstr "無法估算{0}/{1}的NRTL互動引數：{2}。該二元對按理想處理；請手動輸入其引數，或選擇一個有該二元對資料的物性包。"
+msgstr "無法估算{0}/{1}的NRTL交互參數：{2}。該二元對按理想處理；請手動輸入其參數，或選擇一個有該二元對資料的物性包。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/PropertyPackageFactory.vb
 msgid "Property Package not found."
@@ -18327,40 +18891,40 @@ msgstr "水蒸氣表熵計算：溫度超出有效範圍（{0} > {1}），正在
 #: engine/DWSIM.Thermodynamics/PropertyPackages/UNIQUAC.vb
 #, csharp-format
 msgid "UNIQUAC error: missing interaction parameters for binary pair {0}/{1}."
-msgstr "UNIQUAC錯誤：二元對{0}/{1}缺少互動引數。"
+msgstr "UNIQUAC錯誤：二元對{0}/{1}缺少交互參數。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/UNIQUAC.vb
 msgid "Modified UNIFAC (NIST) was unable to estimate a valid set of UNIQUAC parameters"
-msgstr "修正UNIFAC（NIST）無法估算出一組有效的UNIQUAC引數"
+msgstr "修正UNIFAC（NIST）無法估算出一組有效的UNIQUAC參數"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/UNIQUAC.vb
 #, csharp-format
 msgid "Estimated UNIQUAC IP set for {0}/{1}: {2:N2}/{3:N2}"
-msgstr "{0}/{1}的UNIQUAC互動引數估算值：{2:N2}/{3:N2}"
+msgstr "{0}/{1}的UNIQUAC互動參數估算值：{2:N2}/{3:N2}"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/UNIQUAC.vb
 #, csharp-format
 msgid "Could not estimate the UNIQUAC interaction parameters for {0}/{1}: {2}. The pair is treated as ideal; enter its parameters by hand or pick a package with data for it."
-msgstr "無法估算{0}/{1}的UNIQUAC互動引數：{2}。該二元對按理想處理；請手動輸入其引數，或選擇一個有該二元對資料的物性包。"
+msgstr "無法估算{0}/{1}的UNIQUAC交互參數：{2}。該二元對按理想處理；請手動輸入其參數，或選擇一個有該二元對資料的物性包。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/WilsonPropertyPackage.vb
 #, csharp-format
 msgid "Wilson error: missing interaction parameters for binary pair {0}/{1}."
-msgstr "Wilson錯誤：二元對{0}/{1}缺少互動引數。"
+msgstr "Wilson錯誤：二元對{0}/{1}缺少交互參數。"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/WilsonPropertyPackage.vb
 msgid "UNIFAC was unable to estimate a valid set of Wilson parameters"
-msgstr "UNIFAC無法估算出一組有效的Wilson引數"
+msgstr "UNIFAC無法估算出一組有效的Wilson參數"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/WilsonPropertyPackage.vb
 #, csharp-format
 msgid "Estimated Wilson IP set for {0}/{1}: {2:N2}/{3:N2}"
-msgstr "{0}/{1}的Wilson互動引數估算值：{2:N2}/{3:N2}"
+msgstr "{0}/{1}的Wilson互動參數估算值：{2:N2}/{3:N2}"
 
 #: engine/DWSIM.Thermodynamics/PropertyPackages/WilsonPropertyPackage.vb
 #, csharp-format
 msgid "Could not estimate the Wilson interaction parameters for {0}/{1}: {2}. The pair is treated as ideal; enter its parameters by hand or pick a package with data for it."
-msgstr "無法估算{0}/{1}的Wilson互動引數：{2}。該二元對按理想處理；請手動輸入其引數，或選擇一個有該二元對資料的物性包。"
+msgstr "無法估算{0}/{1}的Wilson交互參數：{2}。該二元對按理想處理；請手動輸入其參數，或選擇一個有該二元對資料的物性包。"
 
 #: engine/DWSIM.Thermodynamics/Utilities/DistillationCurves.vb
 msgid "The stream doesn't have a composition."
@@ -18492,7 +19056,7 @@ msgstr "Python控制器"
 #: engine/DWSIM.UnitOperations/EnergyStream/Streams.vb
 #, csharp-format
 msgid "Energy stream {0} doesn't have a parameter {1}"
-msgstr "能流{0}沒有引數{1}"
+msgstr "能流{0}沒有參數{1}"
 
 #: engine/DWSIM.UnitOperations/EnergyStream/Streams.vb
 #, csharp-format
@@ -18605,11 +19169,11 @@ msgstr "AnaerobicDigester：未選擇有機底物組分。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "AnaerobicDigester: Feed stream not connected."
-msgstr "AnaerobicDigester：進料物流未連線。"
+msgstr "AnaerobicDigester：進料物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "AnaerobicDigester: Effluent stream not connected."
-msgstr "AnaerobicDigester：出水物流未連線。"
+msgstr "AnaerobicDigester：出水物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "AnaerobicDigester: Working volume must be positive."
@@ -18649,11 +19213,11 @@ msgstr "AnaerobicDigester（ADM1-Lite）：未選擇有機底物組分。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "AnaerobicDigester (ADM1-Lite): Feed stream not connected."
-msgstr "AnaerobicDigester（ADM1-Lite）：進料物流未連線。"
+msgstr "AnaerobicDigester（ADM1-Lite）：進料物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "AnaerobicDigester (ADM1-Lite): Both Effluent and Biogas outlets must be connected."
-msgstr "AnaerobicDigester（ADM1-Lite）：出水和沼氣出口都必須連線。"
+msgstr "AnaerobicDigester（ADM1-Lite）：出水和沼氣出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 #, csharp-format
@@ -18682,11 +19246,11 @@ msgstr "AnaerobicDigester（ADM1-Full）：未選擇有機底物組分。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "AnaerobicDigester (ADM1-Full): Feed stream not connected."
-msgstr "AnaerobicDigester（ADM1-Full）：進料物流未連線。"
+msgstr "AnaerobicDigester（ADM1-Full）：進料物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "AnaerobicDigester (ADM1-Full): Both Effluent and Biogas outlets must be connected."
-msgstr "AnaerobicDigester（ADM1-Full）：出水和沼氣出口都必須連線。"
+msgstr "AnaerobicDigester（ADM1-Full）：出水和沼氣出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 #, csharp-format
@@ -18845,12 +19409,12 @@ msgstr "出口溫度：      {0} K"
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 #, csharp-format
 msgid "{0}: the ADM1 parameters couldn't be loaded from {1}: {2}"
-msgstr "{0}：無法從{1}載入ADM1引數：{2}"
+msgstr "{0}：無法從{1}載入ADM1參數：{2}"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 #, csharp-format
 msgid "{0}: the ADM1 parameters couldn't be saved to {1}: {2}"
-msgstr "{0}：無法將ADM1引數儲存到{1}：{2}"
+msgstr "{0}：無法將ADM1參數儲存到{1}：{2}"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "General"
@@ -18870,7 +19434,7 @@ msgstr "進料氮與鹼度（ADM1 Full和ADM1-S）"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "Parameters"
-msgstr "引數"
+msgstr "參數"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "Results && Diagnostics"
@@ -18878,7 +19442,7 @@ msgstr "結果&&診斷"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "Parameter Set"
-msgstr "引數集"
+msgstr "參數集"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "ADM1 Final-State Summary"
@@ -18894,11 +19458,11 @@ msgstr "硫酸鹽硫不攜帶COD，因此將其還原為硫化物需要從甲烷
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "With Inorganic N from Feed on, the ammonia and the ammonium ion the feed stream carries enter the influent inorganic nitrogen (on top of Sin_IN in the ADM1 parameters), the ammonium with its bicarbonate, and the digestate leaves with the ammonia nitrogen of the reactor. Feed Alkalinity is the strong-cation excess of the substrate (eq/L), calibrated to the measured pH of the feed or digestate; it isn't the titrated alkalinity, which already counts the ammonia and bicarbonate the model adds itself."
-msgstr "啟用「來自進料的無機氮」時，進料物流攜帶的氨和銨離子進入進水無機氮（在ADM1引數中的Sin_IN之外另行計入），銨連同其碳酸氫鹽一起計入，消化液以反應器的氨氮離開。進料鹼度是底物的強陽離子過量（eq/L），根據實測的進料或消化液pH校準；它不是滴定鹼度，因為滴定鹼度已包含模型自身加入的氨和碳酸氫鹽。"
+msgstr "啟用「來自進料的無機氮」時，進料物流攜帶的氨和銨離子進入進水無機氮（在ADM1參數中的Sin_IN之外另行計入），銨連同其碳酸氫鹽一起計入，消化液以反應器的氨氮離開。進料鹼度是底物的強陽離子過量（eq/L），根據實測的進料或消化液pH校準；它不是滴定鹼度，因為滴定鹼度已包含模型自身加入的氨和碳酸氫鹽。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "Black-box Buswell / COD-removal parameters."
-msgstr "黑箱Buswell/COD去除引數。"
+msgstr "黑箱Buswell/COD去除參數。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "ADM1-Lite initial concentrations (g/L)."
@@ -18910,7 +19474,7 @@ msgstr "(未初始化)"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "These parameters are read by the ADM1 Full and ADM1-S models. A value takes effect when you press Enter or leave the field, and the next calculation of the digester uses it. Load a parameter set saved as JSON, or one of the sets that ship with DWSIM (BSM2 mesophilic, swine manure, thermophilic) from the Samples folder."
-msgstr "ADM1 Full和ADM1-S模型讀取這些引數。按Enter鍵或離開該欄位時數值即生效，消化器的下一次計算將使用該值。可以載入以JSON儲存的引數集，或從Samples資料夾載入DWSIM自帶的引數集之一（BSM2中溫、豬糞、高溫）。"
+msgstr "ADM1 Full和ADM1-S模型讀取這些參數。按Enter鍵或離開該欄位時數值即生效，消化器的下一次計算將使用該值。可以載入以JSON儲存的參數集，或從Samples資料夾載入DWSIM自帶的參數集之一（BSM2中溫、豬糞、高溫）。"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "An ADM1 trajectory isn't available. Run the digester in ADM1-Lite or ADM1 Full mode first."
@@ -18970,7 +19534,7 @@ msgstr "進料中的無機氮"
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "Simplified Model Parameters..."
-msgstr "簡化模型引數..."
+msgstr "簡化模型參數..."
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "ADM1-Lite Initial Conditions && Kinetics..."
@@ -18978,7 +19542,7 @@ msgstr "ADM1-Lite初始條件&&動力學..."
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "ADM1 Full Parameters (Batstone)..."
-msgstr "ADM1 Full引數（Batstone）..."
+msgstr "ADM1 Full參數（Batstone）..."
 
 #: engine/DWSIM.UnitOperations/Reactors/AnaerobicDigester.vb
 msgid "ADM1 Trajectory Results..."
@@ -19104,11 +19668,11 @@ msgstr "BioReactor：未選擇底物組分。"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "BioReactor: Inlet stream not connected."
-msgstr "BioReactor：入口物流未連線。"
+msgstr "BioReactor：入口物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "BioReactor: Outlet stream not connected."
-msgstr "BioReactor：出口物流未連線。"
+msgstr "BioReactor：出口物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "BioReactor: Working volume must be positive."
@@ -19149,11 +19713,11 @@ msgstr "BioReactor（EH）：未選擇產物（葡萄糖）組分。"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "BioReactor (EH): Inlet stream not connected."
-msgstr "BioReactor（EH）：入口物流未連線。"
+msgstr "BioReactor（EH）：入口物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "BioReactor (EH): Outlet stream not connected."
-msgstr "BioReactor（EH）：出口物流未連線。"
+msgstr "BioReactor（EH）：出口物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "BioReactor (EH): Working volume must be positive."
@@ -19184,7 +19748,7 @@ msgstr "動力學模型：{0}"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "Kinetic Parameters"
-msgstr "動力學引數"
+msgstr "動力學參數"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 #, csharp-format
@@ -19193,7 +19757,7 @@ msgstr "mu_max：{0} 1/h"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 msgid "Enzymatic Hydrolysis Parameters"
-msgstr "酶水解引數"
+msgstr "酶水解參數"
 
 #: engine/DWSIM.UnitOperations/Reactors/BioReactor.vb
 #, csharp-format
@@ -19380,11 +19944,11 @@ msgstr "時間（h）"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 msgid "CFB Fast Pyrolysis: biomass inlet not connected."
-msgstr "CFB快速熱解：生物質入口未連線。"
+msgstr "CFB快速熱解：生物質入口未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 msgid "CFB Fast Pyrolysis: product outlet not connected."
-msgstr "CFB快速熱解：產品出口未連線。"
+msgstr "CFB快速熱解：產品出口未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 msgid "CFB Fast Pyrolysis: biomass compound role not set."
@@ -19442,7 +20006,7 @@ msgstr "生物質組成（幹基）"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 msgid "Sand loop"
-msgstr "砂迴圈迴路"
+msgstr "砂循環迴路"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 #, csharp-format
@@ -19471,7 +20035,7 @@ msgstr "蒸氣停留時間：{0} s"
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 #, csharp-format
 msgid "Sand circulation:  {0} kg/s"
-msgstr "砂迴圈量：{0} kg/s"
+msgstr "砂循環量：{0} kg/s"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 #, csharp-format
@@ -19507,7 +20071,7 @@ msgstr "床層材料（砂）"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 msgid "Sand Circulation Mode"
-msgstr "砂迴圈模式"
+msgstr "砂循環模式"
 
 #: engine/DWSIM.UnitOperations/Reactors/CFBFastPyrolysisReactor.vb
 msgid "Biomass Composition (mass frac, dry ash-free)"
@@ -19645,7 +20209,7 @@ msgstr "反應{0}的轉化率表示式得到的值超出有效範圍（0至100%�
 
 #: engine/DWSIM.UnitOperations/Reactors/Conversion.vb engine/DWSIM.UnitOperations/Reactors/CSTR.vb engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb engine/DWSIM.UnitOperations/Reactors/PFR.vb engine/DWSIM.UnitOperations/UnitOperations/Compressor.vb engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb engine/DWSIM.UnitOperations/UnitOperations/Expander.vb engine/DWSIM.UnitOperations/UnitOperations/Heater.vb engine/DWSIM.UnitOperations/UnitOperations/HeatExchanger.vb engine/DWSIM.UnitOperations/UnitOperations/Pump.vb engine/DWSIM.UnitOperations/UnitOperations/Valve.vb
 msgid "Calculation Parameters"
-msgstr "計算引數"
+msgstr "計算參數"
 
 #: engine/DWSIM.UnitOperations/Reactors/Conversion.vb engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb engine/DWSIM.UnitOperations/UnitOperations/Filter.vb engine/DWSIM.UnitOperations/UnitOperations/Heater.vb engine/DWSIM.UnitOperations/UnitOperations/Pump.vb engine/DWSIM.UnitOperations/UnitOperations/Valve.vb
 #, csharp-format
@@ -19706,7 +20270,7 @@ msgstr "輸入該反應器所需的壓降。"
 
 #: engine/DWSIM.UnitOperations/Reactors/Conversion.vb engine/DWSIM.UnitOperations/Reactors/CSTR.vb engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb engine/DWSIM.UnitOperations/Reactors/PFR.vb engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb engine/DWSIM.UnitOperations/UnitOperations/Heater.vb
 msgid "If you chose 'Outlet Temperature' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
-msgstr "如果選擇「出口溫度」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此引數。"
+msgstr "如果選擇「出口溫度」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此參數。"
 
 #: engine/DWSIM.UnitOperations/Reactors/CSTR.vb
 msgid "Minimum Dynamic Pressure for this Reactor."
@@ -19887,7 +20451,7 @@ msgstr "無效解"
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
 msgid "The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K)."
-msgstr "絕熱出口溫度迴圈在{0}次迭代後未收斂（最後一次溫度變化：{1:F2} K）。"
+msgstr "絕熱出口溫度循環在{0}次迭代後未收斂（最後一次溫度變化：{1:F2} K）。"
 
 #: engine/DWSIM.UnitOperations/Reactors/Equilibrium.vb engine/DWSIM.UnitOperations/Reactors/Gibbs.vb
 #, csharp-format
@@ -20032,11 +20596,11 @@ msgstr "聚合物產品不是標準組分。"
 
 #: engine/DWSIM.UnitOperations/Reactors/Polymerization.vb
 msgid "A feed material stream isn't connected."
-msgstr "進料物流未連線。"
+msgstr "進料物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/Polymerization.vb
 msgid "A product material stream isn't connected."
-msgstr "產品物流未連線。"
+msgstr "產品物流未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/Polymerization.vb
 msgid "A monomer compound isn't selected."
@@ -20148,11 +20712,11 @@ msgstr "dW / dlog M（歸一化）"
 
 #: engine/DWSIM.UnitOperations/Reactors/Pretreatment.vb
 msgid "Pretreatment: Biomass slurry inlet not connected."
-msgstr "預處理：生物質漿料入口未連線。"
+msgstr "預處理：生物質漿料入口未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/Pretreatment.vb
 msgid "Pretreatment: Pretreated slurry outlet not connected."
-msgstr "預處理：預處理後漿料出口未連線。"
+msgstr "預處理：預處理後漿料出口未連接。"
 
 #: engine/DWSIM.UnitOperations/Reactors/Pretreatment.vb
 msgid "Biomass pretreatment reactor (dilute-acid / steam-explosion / alkaline / organosolv)"
@@ -20437,11 +21001,11 @@ msgstr "值單位"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/BiogasUpgrader.vb
 msgid "BiogasUpgrader: Biogas feed not connected."
-msgstr "BiogasUpgrader：沼氣進料未連線。"
+msgstr "BiogasUpgrader：沼氣進料未連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/BiogasUpgrader.vb
 msgid "BiogasUpgrader: Both Upgraded and Offgas outlets must be connected."
-msgstr "BiogasUpgrader：提純氣出口和尾氣出口都必須連線。"
+msgstr "BiogasUpgrader：提純氣出口和尾氣出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/BiogasUpgrader.vb
 #, csharp-format
@@ -20635,7 +21199,7 @@ msgstr "建立CAPE-OPEN單元操作時出錯：{0}"
 #: engine/DWSIM.UnitOperations/UnitOperations/CapeOpenUO.vb
 #, csharp-format
 msgid "Error creating CAPE-OPEN Unit Operation instance: {0}"
-msgstr "建立CAPE-OPEN單元操作例項時出錯：{0}"
+msgstr "建立CAPE-OPEN單元操作實例時出錯：{0}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CapeOpenUO.vb
 #, csharp-format
@@ -20655,7 +21219,7 @@ msgstr "{0}：從CAPE-OPEN物件儲存資料時出錯 - {1}"
 #: engine/DWSIM.UnitOperations/UnitOperations/CapeOpenUO.vb
 #, csharp-format
 msgid "{0}: the component did not accept the value of parameter '{1}': {2}"
-msgstr "{0}：元件未接受引數'{1}'的值：{2}"
+msgstr "{0}：元件未接受參數'{1}'的值：{2}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CapeOpenUO.vb
 #, csharp-format
@@ -20675,7 +21239,7 @@ msgstr "{0}：單元操作的求解器顯示了一條訊息，DWSIM已將其關�
 #: engine/DWSIM.UnitOperations/UnitOperations/CapeOpenUO.vb
 #, csharp-format
 msgid "{0}: parameter '{1}' is an output of the component; change it in the component's own editor."
-msgstr "{0}：引數'{1}'是元件的輸出；請在元件自身的編輯器中修改。"
+msgstr "{0}：參數'{1}'是元件的輸出；請在元件自身的編輯器中修改。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CapeOpenUOChemSepProfiles.vb
 #, csharp-format
@@ -20688,11 +21252,11 @@ msgstr "ChemSep塔還沒有結果。請先求解。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CellLysis.vb
 msgid "CellLysis: Feed not connected."
-msgstr "CellLysis：進料未連線。"
+msgstr "CellLysis：進料未連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CellLysis.vb
 msgid "CellLysis: Both Lysate and Debris outlets must be connected."
-msgstr "CellLysis：裂解液出口和細胞碎片出口都必須連線。"
+msgstr "CellLysis：裂解液出口和細胞碎片出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CellLysis.vb
 msgid "Cell Lysis / High-Pressure Homogenizer"
@@ -20738,11 +21302,11 @@ msgstr "破碎配置"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CellLysis.vb
 msgid "Hetherington Parameters (R = 1 - exp(-k*N*P^alpha))"
-msgstr "Hetherington引數（R = 1 - exp(-k*N*P^alpha)）"
+msgstr "Hetherington參數（R = 1 - exp(-k*N*P^alpha)）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CellLysis.vb
 msgid "Ultrasound Parameters (R = 1 - exp(-k*P^beta*t))"
-msgstr "超聲引數（R = 1 - exp(-k*P^beta*t)）"
+msgstr "超聲參數（R = 1 - exp(-k*P^beta*t)）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CellLysis.vb
 msgid "Number of Passes (N)"
@@ -20818,11 +21382,11 @@ msgstr "離心機（Sigma理論）：Sigma必須為正值；請設定Sigma因子
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Centrifuge.vb
 msgid "Centrifuge: Feed not connected."
-msgstr "離心機：進料未連線。"
+msgstr "離心機：進料未連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Centrifuge.vb
 msgid "Centrifuge: Both Heavy and Light outlets must be connected."
-msgstr "離心機：重相出口和輕相出口都必須連線。"
+msgstr "離心機：重相出口和輕相出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Centrifuge.vb
 msgid "Centrifuge"
@@ -20928,7 +21492,7 @@ msgstr "進入重相的預設回收率（0-1）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Centrifuge.vb
 msgid "Centrifuge Type"
-msgstr "離心機型別"
+msgstr "離心機類型"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Centrifuge.vb
 msgid "Disk-Stack"
@@ -20952,11 +21516,11 @@ msgstr "Sigma 理論"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Chromatography.vb
 msgid "Chromatography: Feed not connected."
-msgstr "色譜：進料未連線。"
+msgstr "色譜：進料未連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Chromatography.vb
 msgid "Chromatography: Both Product and Waste outlets must be connected."
-msgstr "色譜：產品出口和廢液出口都必須連線。"
+msgstr "色譜：產品出口和廢液出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Chromatography.vb
 #, csharp-format
@@ -21142,7 +21706,7 @@ msgstr "PEM 燃料電池（OPEM Amphlett 穩態模型）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CleanEnergies/PEMFC_Amphlett.vb
 msgid "Please update your model and connect a second inlet stream to this Fuel Cell."
-msgstr "請更新模型，併為此燃料電池連線第二股入口物流。"
+msgstr "請更新模型，併為此燃料電池連接第二股入口物流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CleanEnergies/PEMFC_Amphlett.vb
 msgid "Needs Water compound"
@@ -21202,7 +21766,7 @@ msgstr "水電解槽"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CleanEnergies/WaterElectrolyzer.vb
 msgid "Please update your model and connect a second outlet stream to this electrolyzer."
-msgstr "請更新模型，併為此電解槽連線第二股出口物流。"
+msgstr "請更新模型，併為此電解槽連接第二股出口物流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CleanEnergies/WaterElectrolyzer.vb
 msgid "Needs Deuterium compound."
@@ -21515,7 +22079,7 @@ msgstr "根據可用資料選擇熱力學路徑。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Compressor.vb engine/DWSIM.UnitOperations/UnitOperations/Expander.vb
 msgid "Enter the Rotation Speed of the Equipment in rpm."
-msgstr "輸入裝置的轉速（rpm）。"
+msgstr "輸入設備的轉速（rpm）。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb engine/DWSIM.UnitOperations/UnitOperations/Heater.vb
 #, csharp-format
@@ -21576,7 +22140,7 @@ msgstr "摩爾組成：{0}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb engine/DWSIM.UnitOperations/UnitOperations/FlowsheetUO.vb engine/DWSIM.UnitOperations/UnitOperations/Heater.vb engine/DWSIM.UnitOperations/UnitOperations/HeatExchanger.vb engine/DWSIM.UnitOperations/UnitOperations/OrificePlate.vb engine/DWSIM.UnitOperations/UnitOperations/Pump.vb engine/DWSIM.UnitOperations/UnitOperations/PythonScriptUO.vb engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb engine/DWSIM.UnitOperations/UnitOperations/ShortcutColumn.vb engine/DWSIM.UnitOperations/UnitOperations/Spreadsheet.vb engine/DWSIM.UnitOperations/UnitOperations/Valve.vb
 msgid "Calculation parameters"
-msgstr "計算引數"
+msgstr "計算參數"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb
 #, csharp-format
@@ -21611,7 +22175,7 @@ msgstr "輸入加熱器/冷卻器所需的壓降。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb
 msgid "If you chose 'Heat Removed' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
-msgstr "如果選擇「移除熱量」作為計算模式，請輸入所需的值。如果選擇了其他計算模式，將計算此引數。"
+msgstr "如果選擇「移除熱量」作為計算模式，請輸入所需的值。如果選擇了其他計算模式，將計算此參數。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb engine/DWSIM.UnitOperations/UnitOperations/Heater.vb
 msgid "Enter the desired efficiency of the heating/cooling process. This defines how much energy flow is actually added or removed to/from the inlet stream."
@@ -21619,15 +22183,15 @@ msgstr "輸入加熱/冷卻過程所需的效率。它決定實際向入口物�
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Cooler.vb engine/DWSIM.UnitOperations/UnitOperations/Heater.vb
 msgid "If you chose 'Outlet Vapor Fraction' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
-msgstr "如果選擇「出口汽化分率」作為計算模式，請輸入所需的值。如果選擇了其他計算模式，將計算此引數。"
+msgstr "如果選擇「出口汽化分率」作為計算模式，請輸入所需的值。如果選擇了其他計算模式，將計算此參數。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CrossflowUF.vb
 msgid "CrossflowUF: Feed stream not connected."
-msgstr "CrossflowUF：進料物流未連線。"
+msgstr "CrossflowUF：進料物流未連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CrossflowUF.vb
 msgid "CrossflowUF: Both Retentate and Permeate outlets must be connected."
-msgstr "CrossflowUF：截留液出口和透過液出口都必須連線。"
+msgstr "CrossflowUF：截留液出口和透過液出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/CrossflowUF.vb
 msgid "Crossflow UF/DF (sieving-coefficient membrane separator)"
@@ -21743,16 +22307,16 @@ msgstr "結晶器：未選擇溶劑組分。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Crystallizer: Feed not connected."
-msgstr "結晶器：進料未連線。"
+msgstr "結晶器：進料未連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 msgid "Crystallizer: Both Crystals and Mother Liquor outlets must be connected."
-msgstr "結晶器：晶體出口和母液出口都必須連線。"
+msgstr "結晶器：晶體出口和母液出口都必須連接。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 #, csharp-format
 msgid "{0}: a Vapor outlet isn't connected, the evaporated solvent stays in the Mother Liquor outlet."
-msgstr "{0}：未連線氣相出口，蒸發的溶劑留在母液出口中。"
+msgstr "{0}：未連接氣相出口，蒸發的溶劑留在母液出口中。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Crystallizer.vb
 #, csharp-format
@@ -22173,7 +22737,7 @@ msgstr "加入熱量"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Heater.vb
 msgid "If you chose 'Heat Added' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
-msgstr "如果選擇「加入熱量」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此引數。"
+msgstr "如果選擇「加入熱量」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此參數。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/HeatExchanger.vb
 msgid "Flow Conductance (inverse of Resistance) for the Cold Fluid."
@@ -22240,7 +22804,7 @@ msgstr "輸入無效：管間距（節距）小於管外徑。"
 #: engine/DWSIM.UnitOperations/UnitOperations/HeatExchanger.vb
 #, csharp-format
 msgid "The outlet vapor fraction specified for {0} needs {1} heat, but {0} is the {2} side of the exchanger. Specify the vapor fraction of the other stream, or check which stream is on each inlet."
-msgstr "為 {0} 指定的出口汽化分率需要 {1} 熱量，但 {0} 是換熱器的{2}側。請指定另一股物流的汽化分率，或檢查每個入口連線的是哪股物流。"
+msgstr "為 {0} 指定的出口汽化分率需要 {1} 熱量，但 {0} 是換熱器的{2}側。請指定另一股物流的汽化分率，或檢查每個入口連接的是哪股物流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/HeatExchanger.vb
 msgid "Defined heat exchange is invalid (higher than the theoretical maximum)."
@@ -22313,7 +22877,7 @@ msgstr "入口條件（物流 2）"
 #: engine/DWSIM.UnitOperations/UnitOperations/HeatExchanger.vb
 #, csharp-format
 msgid "Exchanger type: {0}"
-msgstr "換熱器型別：{0}"
+msgstr "換熱器類型：{0}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/HeatExchanger.vb
 #, csharp-format
@@ -22756,11 +23320,11 @@ msgstr "如果計算模式為「出口溫度」，請輸入所需的值。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Pipe.vb
 msgid "Define the tolerance for the pressure loop convergence of a segment."
-msgstr "定義管段壓力迴圈收斂的容差。"
+msgstr "定義管段壓力循環收斂的容差。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Pipe.vb
 msgid "Define the tolerance for the temperature loop convergence of a segment."
-msgstr "定義管段溫度迴圈收斂的容差。"
+msgstr "定義管段溫度循環收斂的容差。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Pipe.vb
 msgid "Includes the Joule-Thomson effect in the calculation of the fluid temperature as it flows through the pipe."
@@ -22891,11 +23455,11 @@ msgstr "選擇泵的計算模式。它決定需要規定哪些變數。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Pump.vb
 msgid "If you chose 'Pressure Increase' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
-msgstr "如果選擇「壓力升高」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此引數。"
+msgstr "如果選擇「壓力升高」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此參數。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Pump.vb engine/DWSIM.UnitOperations/UnitOperations/Valve.vb
 msgid "If you chose 'Outlet Pressure' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
-msgstr "如果選擇「出口壓力」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此引數。"
+msgstr "如果選擇「出口壓力」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此參數。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Pump.vb
 msgid "If you chose 'Power' as the calculation mode, enter the desired value."
@@ -22987,7 +23551,7 @@ msgstr "黏度係數（Kv）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/ReliefValve.vb
 msgid "Characteristic Parameter (Quick Opening)"
-msgstr "特性引數（快開）"
+msgstr "特性參數（快開）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/ReliefValve.vb
 msgid "Kv Expression (User-Defined, uses OP)"
@@ -23003,7 +23567,7 @@ msgstr "（選擇以應用）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/ReliefValve.vb
 msgid "Relationship Type"
-msgstr "關係型別"
+msgstr "關係類型"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/ReliefValve.vb
 msgid "Linear"
@@ -23032,7 +23596,7 @@ msgstr "除冷凝器和再沸器外，該塔至少需要兩個塔板才能轉換
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 #, csharp-format
 msgid "The stream {0} is connected to the {1}. Move it to another stage before converting the column."
-msgstr "物流{0}連線在{1}上。轉換該塔之前，請將其移到另一個塔板。"
+msgstr "物流{0}連接在{1}上。轉換該塔之前，請將其移到另一個塔板。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 msgid "The column doesn't have a free inlet for the reflux or the boilup."
@@ -23055,7 +23619,7 @@ msgstr "精餾塔：{0}"
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb engine/DWSIM.UnitOperations/UnitOperations/ShortcutColumn.vb
 #, csharp-format
 msgid "Condenser type: {0}"
-msgstr "冷凝器型別：{0}"
+msgstr "冷凝器類型：{0}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 #, csharp-format
@@ -23165,7 +23729,7 @@ msgstr "塔需要（重新）初始化"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 msgid "A side connector isn't available for the free water product"
-msgstr "游離水產品沒有可用的側線連線口"
+msgstr "游離水產品沒有可用的側線連接口"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 msgid "Invalid number of stages"
@@ -23208,19 +23772,19 @@ msgstr "該塔沒有名為「{0}」的塔板。其塔板為Stage1至Stage{1}。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 msgid "The absorber needs a feed stream connected to the first stage."
-msgstr "吸收塔需要一股連線到第一塊塔板的進料物流。"
+msgstr "吸收塔需要一股連接到第一塊塔板的進料物流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 msgid "The absorber needs a feed stream connected to the last stage."
-msgstr "吸收塔需要一股連線到最後一塊塔板的進料物流。"
+msgstr "吸收塔需要一股連接到最後一塊塔板的進料物流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 msgid "Your column is configured as a Liquid-Liquid Extractor, but the Property Package / Flash Algorithm set associated with the column is unable to generate an initial estimate for two liquid phases. Please select a different set or change the Flash Algorithm's Stability Analysis parameters and try again."
-msgstr "該塔被配置為液液萃取塔，但與該塔關聯的物性包/閃蒸演算法組合無法為兩個液相生成初始估值。請選擇其他組合，或修改閃蒸演算法的穩定性分析引數後重試。"
+msgstr "該塔被配置為液液萃取塔，但與該塔關聯的物性包/閃蒸演算法組合無法為兩個液相生成初始估值。請選擇其他組合，或修改閃蒸演算法的穩定性分析參數後重試。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 msgid "The absorber needs at least one feed stream connected."
-msgstr "吸收塔至少需要連線一股進料物流。"
+msgstr "吸收塔至少需要連接一股進料物流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 #, csharp-format
@@ -23235,7 +23799,7 @@ msgstr "{0}：從預測的估值出發，塔未收斂（{1}）。DWSIM將從預�
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 #, csharp-format
 msgid "{0}: Column Solver did not converge. Will reset some parameters and try again shortly..."
-msgstr "{0}：塔求解器未收斂。將重置部分引數並稍後重試..."
+msgstr "{0}：塔求解器未收斂。將重置部分參數並稍後重試..."
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumn.vb
 #, csharp-format
@@ -23357,12 +23921,12 @@ msgstr "PH閃蒸得到的塔底進料氣相組成無效。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumnSolvers/NewtonRaphson.vb
 msgid "Error evaluating error functions."
-msgstr "計算誤差函式時出錯。"
+msgstr "計算誤差函數時出錯。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumnSolvers/NewtonRaphson.vb
 #, csharp-format
 msgid "{0}: [NR Solver] final objective function (error) value = {1}"
-msgstr "{0}：[NR求解器]最終目標函式（誤差）值 = {1}"
+msgstr "{0}：[NR求解器]最終目標函數（誤差）值 = {1}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/RigorousColumnSolvers/NewtonRaphson.vb engine/DWSIM.UnitOperations/UnitOperations/RigorousColumnSolvers/SumRates.vb
 msgid "Invalid result - converged to the trivial solution."
@@ -23536,7 +24100,7 @@ msgstr "輸入此塔再沸器的壓力。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/ShortcutColumn.vb
 msgid "Select the type of the condenser on this column."
-msgstr "選擇此塔冷凝器的型別。"
+msgstr "選擇此塔冷凝器的類型。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/SolidsSeparator.vb
 msgid "Current accumulated solids mass (kg)."
@@ -23552,7 +24116,7 @@ msgstr "正在排出固體時為True。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Splitter.vb
 msgid "Outlet streams must be connected sequentially (first one to the first port, second one to the second port and so on)"
-msgstr "出口物流必須按順序連線（第一股連線到第一個埠，第二股連線到第二個埠，依此類推）"
+msgstr "出口物流必須按順序連接（第一股連接到第一個埠，第二股連接到第二個埠，依此類推）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Splitter.vb
 msgid "Define how you will specify this splitter block."
@@ -23568,15 +24132,15 @@ msgstr "如果選擇「分流比」作為規定模式，請輸入入口質量流
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Splitter.vb
 msgid "If you chose 'Split Ratios' as the specification mode and have 3 outlet streams connected to this splitter, enter the fraction of the inlet mass flow that will be directed to the outlet stream 3."
-msgstr "如果選擇「分流比」作為規定模式，並且此分流器連線了3股出口物流，請輸入入口質量流量中流向出口物流3的分率。"
+msgstr "如果選擇「分流比」作為規定模式，並且此分流器連接了3股出口物流，請輸入入口質量流量中流向出口物流3的分率。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Splitter.vb
 msgid "If you chose a Flow Spec as the specification mode, enter the flow amount of the stream 1. If only two outlet streams are connected, you don't need to specify a flow amount for the stream 2 as it will be calculated to close the mass balance."
-msgstr "如果選擇流量規定作為規定模式，請輸入物流1的流量。如果只連線了兩股出口物流，則無需規定物流2的流量，它將通過封閉質量衡算計算得出。"
+msgstr "如果選擇流量規定作為規定模式，請輸入物流1的流量。如果只連接了兩股出口物流，則無需規定物流2的流量，它將通過封閉質量衡算計算得出。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Splitter.vb
 msgid "If you chose a Flow Spec as the specification mode, enter the flow amount of the stream 2. This is required only if you have 3 outlet streams connected to this splitter."
-msgstr "如果選擇流量規定作為規定模式，請輸入物流2的流量。僅當此分流器連線了3股出口物流時才需要。"
+msgstr "如果選擇流量規定作為規定模式，請輸入物流2的流量。僅當此分流器連接了3股出口物流時才需要。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Spreadsheet.vb
 #, csharp-format
@@ -23598,12 +24162,12 @@ msgstr "工作簿需要一個「Input」工作表和一個「Output」工作表�
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Spreadsheet.vb
 msgid "The workbook has a circular reference, which the internal spreadsheet engine does not iterate. Use Excel or remove the circular reference."
-msgstr "工作簿中有迴圈引用，內部電子表格引擎不對其進行迭代。請使用Excel或刪除該迴圈引用。"
+msgstr "工作簿中有循環引用，內部電子表格引擎不對其進行迭代。請使用Excel或刪除該循環引用。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Spreadsheet.vb
 #, csharp-format
 msgid "{0}: parameters that did not evaluate to a number in the internal spreadsheet engine: {1}"
-msgstr "{0}：在內部電子表格引擎中未計算為數字的引數：{1}"
+msgstr "{0}：在內部電子表格引擎中未計算為數字的參數：{1}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Spreadsheet.vb
 #, csharp-format
@@ -23617,11 +24181,11 @@ msgstr "電子表格路徑：{0}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Spreadsheet.vb
 msgid "Input Parameters"
-msgstr "輸入引數"
+msgstr "輸入參數"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Spreadsheet.vb
 msgid "Output Parameters"
-msgstr "輸出引數"
+msgstr "輸出參數"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Tank.vb
 msgid "Available Liquid Height"
@@ -23748,7 +24312,7 @@ msgstr "選擇此閥門的計算模式。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Valve.vb
 msgid "If you chose 'Pressure Drop' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
-msgstr "如果選擇「壓降」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此引數。"
+msgstr "如果選擇「壓降」作為計算模式，請輸入所需的值。如果選擇其他計算模式，將計算此參數。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "Vertical or Horizontal (V = 0, H = 1)"
@@ -23760,7 +24324,7 @@ msgstr "當前容器操作壓力"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "Calculate volume from dimensions (Diameter, Height and Head Type)"
-msgstr "由尺寸計算容積（直徑、高度和封頭型別）"
+msgstr "由尺寸計算容積（直徑、高度和封頭類型）"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "Vessel Volume (define if dimensions aren't set)"
@@ -23910,7 +24474,7 @@ msgstr "{0}：在此計算模式下將忽略Heat-Out能流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "Heat-Out energy stream needs to be connected."
-msgstr "必須連線Heat-Out能流。"
+msgstr "必須連接Heat-Out能流。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 #, csharp-format
@@ -23953,7 +24517,7 @@ msgstr "液相體積流量：{0} {1}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "Sizing parameters"
-msgstr "尺寸計算引數"
+msgstr "尺寸計算參數"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 #, csharp-format
@@ -24005,7 +24569,7 @@ msgstr "分離器長度：{0} {1}"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "[Legacy mode only] Overrides the separation pressure. Enabling this setting requires an energy stream connected to the separator."
-msgstr "[僅限舊版模式] 覆蓋分離壓力。啟用此設定需要將一個能流連線到分離器。"
+msgstr "[僅限舊版模式] 覆蓋分離壓力。啟用此設定需要將一個能流連接到分離器。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "[Legacy mode only] If the separation pressure is overriden, enter the desired value."
@@ -24013,7 +24577,7 @@ msgstr "[僅限舊版模式] 如果覆蓋了分離壓力，請輸入所需的值
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "[Legacy mode only] Overrides the separation temperature. Enabling this setting requires an energy stream connected to the separator."
-msgstr "[僅限舊版模式] 覆蓋分離溫度。啟用此設定需要將一個能流連線到分離器。"
+msgstr "[僅限舊版模式] 覆蓋分離溫度。啟用此設定需要將一個能流連接到分離器。"
 
 #: engine/DWSIM.UnitOperations/UnitOperations/Vessel.vb
 msgid "[Legacy mode only] If the separation temperature is overriden, enter the desired value."

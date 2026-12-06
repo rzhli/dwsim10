@@ -19,7 +19,8 @@ The translations of the guide are LyX sources too: `DWSIM_Private/scripts/user_g
 
 - its pages go to `locales/<language>/docs` and its config to `mkdocs.<language>.yml`;
 - it doesn't have images of its own: the build copies its pages and the English images, scripts and styles to `build/<language>/docs`, which MkDocs reads;
-- the navigation labels, the captions ("Figure 1:") and the site name come from `LABELS` in `build.py`, and the MkDocs theme is set to the language;
+- the navigation labels, the captions ("Figure 1:") and the site name come from `LABELS` in `build.py`, and the MkDocs theme is set to the language (`THEME_LANGUAGE` holds the codes of the theme that differ from the codes of DWSIM, such as `zh` for zh-CN);
+- the page names come from the titles without their accents, and when a title doesn't keep any Latin letters (Chinese), the page name is only its number;
 - the offline bundle goes to `dist/dwsim-help.<language>`, and DWSIM opens it from `docs/dwsim-help.<language>` when its interface is in that language (`L10n.LocalizedFolder`).
 
 `DWSIM_Private/scripts/user_guide/build_help.py` converts English and every language that has a catalog, so the help has the same languages as the translated PDFs. Run it after the guide or a catalog changes, and commit `docs/`, `locales/` and the `mkdocs*.yml` files.

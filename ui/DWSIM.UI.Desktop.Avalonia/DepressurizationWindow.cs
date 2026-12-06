@@ -112,6 +112,13 @@ public sealed class DepressurizationWindow : Window
         return System.IO.File.Exists(path) ? path : null;
     }
 
+    /// <summary>Shows a case that was prepared elsewhere (the wizard of the welcome screen), so that the user only clicks Run.</summary>
+    public void LoadCase(DepressurizationInput input)
+    {
+        ApplyLoadedCase(input, "");
+        _status.Text = L10n.T("The study holds the values of the wizard. Click Run to start it.");
+    }
+
     private void ApplyLoadedCase(DepressurizationInput loaded, string fileName)
     {
         _in.CopyFrom(loaded);

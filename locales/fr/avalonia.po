@@ -124,7 +124,7 @@ msgstr "Énergie et utilités"
 msgid "Warning"
 msgstr "Avertissement"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AdjustControlPanel.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/LogicalBlockEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AdjustControlPanel.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/LogicalBlockEditors.cs
 msgid "Error"
 msgstr "Erreur"
 
@@ -882,7 +882,7 @@ msgstr ""
 "\n"
 "Icônes des objets du schéma de procédé conçues par Gustavo León."
 
-#: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
+#: ui/DWSIM.UI.Shared.Avalonia/StringArrays.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Create New"
 msgstr "Créer"
 
@@ -1078,7 +1078,7 @@ msgstr ""
 msgid "machine translation"
 msgstr "traduction automatique"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
+#: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml
 msgid "About DWSIM"
 msgstr "À propos de DWSIM"
 
@@ -1126,7 +1126,7 @@ msgstr "Utilisation de la mémoire:"
 msgid "Acknowledgements"
 msgstr "Remerciements"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 #, csharp-format
 msgid "Version {0}"
 msgstr "Version {0}"
@@ -1742,7 +1742,7 @@ msgstr "Créateur de composés de biomasse"
 msgid "Compute"
 msgstr "Calculer"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
 msgid "Browse..."
 msgstr "Parcourir..."
 
@@ -2187,7 +2187,7 @@ msgstr "Version CAPE-OPEN: {0}"
 msgid "Vendor: {0}"
 msgstr "Fournisseur: {0}"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CapeOpenSelectorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/CompoundPropertyEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ItemOrderWindow.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/PIDTuningWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SpreadsheetToolbar.cs ui/DWSIM.UI.Desktop.Avalonia/WatchPanelControl.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CapeOpenSelectorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/CompoundPropertyEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ItemOrderWindow.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/PIDTuningWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SpreadsheetToolbar.cs ui/DWSIM.UI.Desktop.Avalonia/WatchPanelControl.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -3762,7 +3762,7 @@ msgstr "Itérations max.:"
 msgid "Parameters"
 msgstr "Paramètres"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Add Row"
 msgstr "Ajouter une ligne"
 
@@ -3873,6 +3873,10 @@ msgstr "Enregistrer le cas de régression"
 #: ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs
 msgid "Export Interaction Parameters"
 msgstr "Exporter les paramètres d'interaction"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/DepressurizationWindow.cs
+msgid "The study holds the values of the wizard. Click Run to start it."
+msgstr "L'étude contient les valeurs de l'assistant. Cliquez sur Exécuter pour la lancer."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/DepressurizationWindow.cs
 #, csharp-format
@@ -4660,7 +4664,7 @@ msgstr "< Précédent"
 msgid "Next >"
 msgstr "Suivant >"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
+#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
 msgid "Finish"
 msgstr "Terminer"
 
@@ -5805,6 +5809,10 @@ msgid "Find object..."
 msgstr "Rechercher un objet..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "A simulation isn't loaded."
+msgstr "Aucune simulation n'est chargée."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format
 msgid "Undo error: {0}"
 msgstr "Erreur d'annulation: {0}"
@@ -5877,10 +5885,6 @@ msgstr "Enregistré dans {0}."
 #, csharp-format
 msgid "Save error: {0}"
 msgstr "Erreur d'enregistrement: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
-msgid "A simulation isn't loaded."
-msgstr "Aucune simulation n'est chargée."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Solving (custom order)..."
@@ -6196,7 +6200,7 @@ msgstr "Erreur de restauration de la disposition: {0}"
 msgid "Renamed to '{0}'."
 msgstr "Renommé en '{0}'."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "All"
 msgstr "Tous"
 
@@ -6781,7 +6785,7 @@ msgstr "Description de l'événement"
 msgid "Copy Exception"
 msgstr "Copier l'exception"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SplashWindow.axaml
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs ui/DWSIM.UI.Desktop.Avalonia/SplashWindow.axaml
 msgid "DWSIM"
 msgstr "DWSIM"
 
@@ -6817,195 +6821,7 @@ msgstr "_Préférences..."
 msgid "_User Guide (HTML)"
 msgstr "_Guide de l'utilisateur (HTML)"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Welcome to DWSIM!"
-msgstr "Bienvenue dans DWSIM !"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Process Modeling"
-msgstr "Modélisation de procédés"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create or load chemical steady-state or dynamic process models."
-msgstr "Créez ou chargez des modèles de procédés chimiques en régime permanent ou dynamiques."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New with Wizard"
-msgstr "Créer avec l'assistant"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
-msgid "Create New from PFD or P&ID"
-msgstr "Créer à partir d'un PFD ou d'un P&ID"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "A new, empty flowsheet built from a process flow diagram or a P&ID read by the AI Assistant."
-msgstr "Un nouveau schéma de procédé vide, construit à partir d'un diagramme de procédé ou d'un P&ID lu par l'assistant AI."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
-msgid "Load File"
-msgstr "Charger un fichier"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
-msgid "Import from Other Simulators"
-msgstr "Importer depuis d'autres simulateurs"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "A DWSIM flowsheet built from a simulation file of another process simulator."
-msgstr "Un schéma de procédé DWSIM construit à partir du fichier de simulation d'un autre simulateur de procédés."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "User Compound Creation / Data Regression"
-msgstr "Création de composés utilisateur / régression de données"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New Data Regression Study"
-msgstr "Créer une étude de régression de données"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Load Study from File"
-msgstr "Charger une étude depuis un fichier"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New Compound"
-msgstr "Créer un composé"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Quick Create New Solid"
-msgstr "Création rapide d'un solide"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Quick Create New Black Oil"
-msgstr "Création rapide d'un Black Oil"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Create New Compound with Wizard"
-msgstr "Créer un nouveau constituant avec l'assistant"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Manage User Databases..."
-msgstr "Gérer les bases de données utilisateur..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Documentation"
-msgstr "Documentation"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "User Guide (HTML)"
-msgstr "Guide de l'utilisateur (HTML)"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "User Guide (PDF)"
-msgstr "Guide de l'utilisateur (PDF)"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Online Tutorials"
-msgstr "Tutoriels en ligne"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Learning Resources"
-msgstr "Ressources d'apprentissage"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "View Publications"
-msgstr "Voir les publications"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "API Documentation"
-msgstr "Documentation de l'API"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Support/Sponsor"
-msgstr "Soutenir/parrainer"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Support/Sponsor open-source DWSIM development activities."
-msgstr "Soutenez ou parrainez le développement open source de DWSIM."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "GitHub Sponsors"
-msgstr "GitHub Sponsors"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Patreon"
-msgstr "Patreon"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Buy Me a Coffee"
-msgstr "Buy Me a Coffee"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Application"
-msgstr "Application"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Preferences"
-msgstr "Préférences"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Recent Files"
-msgstr "Fichiers récents"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Recent Simulations"
-msgstr "Simulations récentes"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Samples"
-msgstr "Exemples"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Sample Simulations"
-msgstr "Exemples de simulations"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Case Library"
-msgstr "Bibliothèque de cas"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "DWSIM Case Library"
-msgstr "Bibliothèque de cas DWSIM"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "A community library of real industrial process cases modeled in DWSIM: crude distillation, hydrotreating, gas processing, separations and more. Double-click a case to download and open it."
-msgstr "Une bibliothèque communautaire de cas réels de procédés industriels modélisés dans DWSIM: distillation du brut, hydrotraitement, traitement du gaz, séparations et plus encore. Double-cliquez sur un cas pour le télécharger et l'ouvrir."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Browse Repository"
-msgstr "Parcourir le dépôt"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Contribute a Case"
-msgstr "Proposer un cas"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Available Cases"
-msgstr "Cas disponibles"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "FOSSEE Flowsheets"
-msgstr "Schémas de procédé FOSSEE"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "About the Project"
-msgstr "À propos du projet"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "FOSSEE, IIT Bombay, invites chemical engineering students, faculty and practitioners to the flowsheeting project using DWSIM. We want you to convert existing flowsheets into DWSIM and get honoraria and certificates."
-msgstr "FOSSEE, de l'IIT Bombay, invite les étudiants, enseignants et praticiens du génie chimique à participer au projet de schémas de procédé avec DWSIM. Nous vous proposons de convertir des schémas de procédé existants dans DWSIM et de recevoir des honoraires et des certificats."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Flowsheeting Project"
-msgstr "Projet de schémas de procédé"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "FOSSEE Website"
-msgstr "Site web de FOSSEE"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml
-msgid "Completed Flowsheets"
-msgstr "Schémas de procédé terminés"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -7018,8 +6834,8 @@ msgid "Simulation Details"
 msgstr "Détails de la simulation"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
-msgid "Select a simulation in the list to see its details."
-msgstr "Sélectionnez une simulation dans la liste pour en afficher les détails."
+msgid "Select a simulation to see its details."
+msgstr "Sélectionnez une simulation pour voir ses détails."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 msgid "Download and Install"
@@ -7063,8 +6879,33 @@ msgstr ""
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
-msgid "Could not download the flowsheet: {0}"
-msgstr "Impossible de télécharger le schéma de procédé: {0}"
+msgid ""
+"Title: {0}\n"
+"Category: {1}\n"
+"\n"
+"This case uses components of DWSIM Patreon Edition that this DWSIM doesn't have: {2}. It won't open here.\n"
+"\n"
+"Download it and try to open it anyway?"
+msgstr ""
+"Titre : {0}\n"
+"Catégorie : {1}\n"
+"\n"
+"Ce cas utilise des composants de DWSIM Patreon Edition que ce DWSIM n'a pas : {2}. Il ne s'ouvrira pas ici.\n"
+"\n"
+"Le télécharger et essayer de l'ouvrir quand même ?"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
+#, csharp-format
+msgid ""
+"Title: {0}\n"
+"Category: {1}\n"
+"\n"
+"Download and open this case?"
+msgstr ""
+"Titre : {0}\n"
+"Catégorie : {1}\n"
+"\n"
+"Télécharger et ouvrir ce cas ?"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 #, csharp-format
@@ -7088,16 +6929,20 @@ msgid "There are open simulations. Are you sure you want to close DWSIM? Unsaved
 msgstr "Des simulations sont ouvertes. Voulez-vous vraiment fermer DWSIM? Les modifications non enregistrées seront perdues."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
-msgid "Open FOSSEE Flowsheet"
-msgstr "Ouvrir un schéma de procédé FOSSEE"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 msgid "Open Case Library Flowsheet"
 msgstr "Ouvrir un schéma de procédé de la bibliothèque de cas"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
+msgid "Create New from PFD or P&ID"
+msgstr "Créer à partir d'un PFD ou d'un P&ID"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 msgid "The import from a PFD or P&ID is part of the CAD Tools extension, which was not found."
 msgstr "L'importation depuis un PFD ou un P&ID fait partie de l'extension CAD Tools, qui est introuvable."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
+msgid "Import from Other Simulators"
+msgstr "Importer depuis d'autres simulateurs"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 msgid "The import of files from other process simulators is an extension of the Patreon edition, which was not found."
@@ -7114,6 +6959,186 @@ msgstr "Mise à jour disponible"
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs
 msgid "Downloading Update"
 msgstr "Téléchargement de la mise à jour"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Start Page"
+msgstr "Page d'accueil"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Recent Files"
+msgstr "Fichiers récents"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Examples and Cases"
+msgstr "Exemples et cas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Learn"
+msgstr "Apprendre"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Compare membership levels"
+msgstr "Comparer les niveaux d'adhésion"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+#, csharp-format
+msgid "Level {0} membership"
+msgstr "Adhésion de niveau {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Free edition"
+msgstr "Édition gratuite"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Open..."
+msgstr "Ouvrir..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Welcome to DWSIM"
+msgstr "Bienvenue dans DWSIM"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "What do you want to do?"
+msgstr "Que voulez-vous faire ?"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "See all"
+msgstr "Tout voir"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+#, csharp-format
+msgid "L{0}"
+msgstr "L{0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Patreon Edition"
+msgstr "Patreon Edition"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+#, csharp-format
+msgid "The action of this card failed: {0}"
+msgstr "L'action de cette carte a échoué : {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Simulations you opened recently"
+msgstr "Simulations que vous avez ouvertes récemment"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "You haven't opened any simulation yet."
+msgstr "Vous n'avez encore ouvert aucune simulation."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+#, csharp-format
+msgid "modified {0}"
+msgstr "modifié le {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Samples installed with DWSIM and cases of the online Case Library"
+msgstr "Exemples installés avec DWSIM et cas de la Bibliothèque de cas en ligne"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "All industries"
+msgstr "Toutes les industries"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "All studies"
+msgstr "Toutes les études"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Installed samples"
+msgstr "Exemples installés"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Case Library"
+msgstr "Bibliothèque de cas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Browse the repository"
+msgstr "Parcourir le dépôt"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Contribute a case"
+msgstr "Contribuer un cas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Loading the cases of the DWSIM Case Library..."
+msgstr "Chargement des cas de la Bibliothèque de cas de DWSIM..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "There aren't any examples for this selection."
+msgstr "Il n'y a pas d'exemples pour cette sélection."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Needs DWSIM Patreon Edition"
+msgstr "Nécessite DWSIM Patreon Edition"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Download and Open"
+msgstr "Télécharger et ouvrir"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Depressurization Study"
+msgstr "Étude de dépressurisation"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "The simulation of this depressurization case wasn't found next to it."
+msgstr "La simulation de ce cas de dépressurisation n'a pas été trouvée à côté de lui."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "The DWSIM Case Library didn't return any cases."
+msgstr "La Bibliothèque de cas de DWSIM n'a renvoyé aucun cas."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Guides, tutorials and references"
+msgstr "Guides, tutoriels et références"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "User Guide (PDF)"
+msgstr "Guide de l'utilisateur (PDF)"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "The complete guide, in the language of the interface when it is available."
+msgstr "Le guide complet, dans la langue de l'interface lorsqu'il est disponible."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "User Guide (HTML)"
+msgstr "Guide de l'utilisateur (HTML)"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "The same guide as pages you can search."
+msgstr "Le même guide sous forme de pages que vous pouvez rechercher."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Online Tutorials"
+msgstr "Tutoriels en ligne"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Step-by-step tutorials, from the basics to complete plants."
+msgstr "Tutoriels pas à pas, des bases aux unités complètes."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "API Documentation"
+msgstr "Documentation de l'API"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Classes and methods for automation and scripting."
+msgstr "Classes et méthodes pour l'automatisation et les scripts."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Literature"
+msgstr "Littérature"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Papers and books that use or describe DWSIM."
+msgstr "Articles et livres qui utilisent ou décrivent DWSIM."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Support the Project"
+msgstr "Soutenir le projet"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Become a patron and help keep DWSIM free and open source."
+msgstr "Devenez mécène et aidez à garder DWSIM libre et open source."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MarkdownReportWindow.axaml
 msgid "Markdown Report Viewer"
@@ -10918,6 +10943,114 @@ msgstr "Unité modifiée ; rouvrez les éditeurs pour voir la nouvelle unité."
 msgid "Add Watch"
 msgstr "Ajouter un suivi"
 
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs
+msgid "Information"
+msgstr "Informations"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "From a Drawing or Another Simulator"
+msgstr "À partir d'un plan ou d'un autre simulateur"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Where does the flowsheet come from?"
+msgstr "D'où vient le schéma de procédé ?"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "From a PFD or a P&ID"
+msgstr "D'un PFD ou d'un P&ID"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Read a process flow diagram or a P&ID (a picture, a PDF or a DXF file) and build the flowsheet from it."
+msgstr "Lisez un schéma de procédé ou un P&ID (une image, un PDF ou un fichier DXF) et construisez le schéma de procédé à partir de celui-ci."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "The CAD Tools extension wasn't found."
+msgstr "L'extension CAD Tools n'a pas été trouvée."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "From another simulator"
+msgstr "D'un autre simulateur"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Build a DWSIM flowsheet from a simulation file of another process simulator."
+msgstr "Construisez un schéma de procédé DWSIM à partir d'un fichier de simulation d'un autre simulateur de procédés."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "This import is part of DWSIM Patreon Edition."
+msgstr "Cette importation fait partie de DWSIM Patreon Edition."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Compounds and Data"
+msgstr "Constituants et données"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "What do you want to create or manage?"
+msgstr "Que voulez-vous créer ou gérer ?"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Create New Compound with Wizard"
+msgstr "Créer un nouveau constituant avec l'assistant"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Enter the structure and the data of a compound, and estimate the properties that are missing."
+msgstr "Saisissez la structure et les données d'un constituant, et estimez les propriétés manquantes."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Quick Create New Solid"
+msgstr "Création rapide d'un solide"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Create a solid or a biomass compound from its composition."
+msgstr "Créez un solide ou un constituant de biomasse à partir de sa composition."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Quick Create New Black Oil"
+msgstr "Création rapide d'un Black Oil"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Create a black oil fluid from the gas and oil properties of a well test."
+msgstr "Créez un fluide black oil à partir des propriétés du gaz et de l'huile d'un essai de puits."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Create New Data Regression Study"
+msgstr "Créer une étude de régression de données"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Fit interaction parameters to experimental phase equilibrium data."
+msgstr "Ajustez des paramètres d'interaction à des données expérimentales d'équilibre de phases."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Load Study from File"
+msgstr "Charger une étude depuis un fichier"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Open a data regression study that you saved before."
+msgstr "Ouvrez une étude de régression de données que vous avez enregistrée."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Manage User Databases..."
+msgstr "Gérer les bases de données utilisateur..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs
+msgid "Add, edit or remove the compounds of your own databases."
+msgstr "Ajoutez, modifiez ou supprimez les constituants de vos propres bases de données."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+msgid "Back"
+msgstr "Précédent"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+msgid "Next"
+msgstr "Suivant"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+msgid "All Files"
+msgstr "Tous les fichiers"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
+msgid "Remove Row"
+msgstr "Supprimer la ligne"
+
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/AppearanceEditorView.cs
 #, csharp-format
 msgid "Set to {0:0} degrees"
@@ -11257,10 +11390,6 @@ msgstr "Tables flottantes"
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs
 msgid "Utilities"
 msgstr "Utilitaires"
-
-#: ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs
-msgid "Information"
-msgstr "Informations"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
 msgid "Connections"
@@ -13797,6 +13926,10 @@ msgid "Embedded Image Icon"
 msgstr "Icône d'image intégrée"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+msgid "Load File"
+msgstr "Charger un fichier"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Flowsheet Path"
 msgstr "Chemin du schéma de procédé"
 
@@ -14389,10 +14522,6 @@ msgstr "Il n'y a pas encore de tronçon. Utilisez Ajouter un tronçon pour défi
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeEditor.cs
 msgid "Select..."
 msgstr "Sélectionner..."
-
-#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
-msgid "Remove Row"
-msgstr "Supprimer la ligne"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeProfilesViewer.cs
 msgid "Pressure Profile"
@@ -15459,6 +15588,142 @@ msgstr "Convertir depuis [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Copier en [{0}]"
+
+#~ msgid "New Dynamic Simulation"
+#~ msgstr "Nouvelle simulation dynamique"
+
+#~ msgid "The dynamic model starts from a converged steady-state flowsheet."
+#~ msgstr "Le modèle dynamique part d'un schéma de procédé stationnaire convergé."
+
+#~ msgid "Use one of my flowsheets"
+#~ msgstr "Utiliser un de mes schémas de procédé"
+
+#~ msgid "Open a converged steady-state flowsheet, and the dynamics wizard sets it up."
+#~ msgstr "Ouvrez un schéma de procédé stationnaire convergé, et l'assistant de dynamique le configure."
+
+#~ msgid "Start from a dynamic example"
+#~ msgstr "Partir d'un exemple dynamique"
+
+#~ msgid "See the dynamic samples and cases on the Examples and Cases page."
+#~ msgstr "Voyez les exemples et cas dynamiques sur la page Exemples et cas."
+
+#~ msgid "The study takes the fluid of the vessel from a stream of a flowsheet."
+#~ msgstr "L'étude prend le fluide du réservoir dans un courant d'un schéma de procédé."
+
+#~ msgid "Open a flowsheet with the stream of the vessel, and then the depressurization tool."
+#~ msgstr "Ouvrez un schéma de procédé avec le courant du réservoir, puis l'outil de dépressurisation."
+
+#~ msgid "Start from a depressurization example"
+#~ msgstr "Partir d'un exemple de dépressurisation"
+
+#~ msgid "See the depressurization cases and the other safety examples on the Examples and Cases page."
+#~ msgstr "Voyez les cas de dépressurisation et les autres exemples de sécurité sur la page Exemples et cas."
+
+#~ msgid "Welcome to DWSIM!"
+#~ msgstr "Bienvenue dans DWSIM !"
+
+#~ msgid "Process Modeling"
+#~ msgstr "Modélisation de procédés"
+
+#~ msgid "Create or load chemical steady-state or dynamic process models."
+#~ msgstr "Créez ou chargez des modèles de procédés chimiques en régime permanent ou dynamiques."
+
+#~ msgid "Create New with Wizard"
+#~ msgstr "Créer avec l'assistant"
+
+#~ msgid "A new, empty flowsheet built from a process flow diagram or a P&ID read by the AI Assistant."
+#~ msgstr "Un nouveau schéma de procédé vide, construit à partir d'un diagramme de procédé ou d'un P&ID lu par l'assistant AI."
+
+#~ msgid "A DWSIM flowsheet built from a simulation file of another process simulator."
+#~ msgstr "Un schéma de procédé DWSIM construit à partir du fichier de simulation d'un autre simulateur de procédés."
+
+#~ msgid "User Compound Creation / Data Regression"
+#~ msgstr "Création de composés utilisateur / régression de données"
+
+#~ msgid "Create New Compound"
+#~ msgstr "Créer un composé"
+
+#~ msgid "Documentation"
+#~ msgstr "Documentation"
+
+#~ msgid "Learning Resources"
+#~ msgstr "Ressources d'apprentissage"
+
+#~ msgid "View Publications"
+#~ msgstr "Voir les publications"
+
+#~ msgid "Support/Sponsor"
+#~ msgstr "Soutenir/parrainer"
+
+#~ msgid "Support/Sponsor open-source DWSIM development activities."
+#~ msgstr "Soutenez ou parrainez le développement open source de DWSIM."
+
+#~ msgid "GitHub Sponsors"
+#~ msgstr "GitHub Sponsors"
+
+#~ msgid "Patreon"
+#~ msgstr "Patreon"
+
+#~ msgid "Buy Me a Coffee"
+#~ msgstr "Buy Me a Coffee"
+
+#~ msgid "Application"
+#~ msgstr "Application"
+
+#~ msgid "Preferences"
+#~ msgstr "Préférences"
+
+#~ msgid "Recent Simulations"
+#~ msgstr "Simulations récentes"
+
+#~ msgid "Samples"
+#~ msgstr "Exemples"
+
+#~ msgid "Sample Simulations"
+#~ msgstr "Exemples de simulations"
+
+#~ msgid "DWSIM Case Library"
+#~ msgstr "Bibliothèque de cas DWSIM"
+
+#~ msgid "A community library of real industrial process cases modeled in DWSIM: crude distillation, hydrotreating, gas processing, separations and more. Double-click a case to download and open it."
+#~ msgstr "Une bibliothèque communautaire de cas réels de procédés industriels modélisés dans DWSIM: distillation du brut, hydrotraitement, traitement du gaz, séparations et plus encore. Double-cliquez sur un cas pour le télécharger et l'ouvrir."
+
+#~ msgid "Browse Repository"
+#~ msgstr "Parcourir le dépôt"
+
+#~ msgid "Contribute a Case"
+#~ msgstr "Proposer un cas"
+
+#~ msgid "Available Cases"
+#~ msgstr "Cas disponibles"
+
+#~ msgid "FOSSEE Flowsheets"
+#~ msgstr "Schémas de procédé FOSSEE"
+
+#~ msgid "About the Project"
+#~ msgstr "À propos du projet"
+
+#~ msgid "FOSSEE, IIT Bombay, invites chemical engineering students, faculty and practitioners to the flowsheeting project using DWSIM. We want you to convert existing flowsheets into DWSIM and get honoraria and certificates."
+#~ msgstr "FOSSEE, de l'IIT Bombay, invite les étudiants, enseignants et praticiens du génie chimique à participer au projet de schémas de procédé avec DWSIM. Nous vous proposons de convertir des schémas de procédé existants dans DWSIM et de recevoir des honoraires et des certificats."
+
+#~ msgid "Flowsheeting Project"
+#~ msgstr "Projet de schémas de procédé"
+
+#~ msgid "FOSSEE Website"
+#~ msgstr "Site web de FOSSEE"
+
+#~ msgid "Completed Flowsheets"
+#~ msgstr "Schémas de procédé terminés"
+
+#~ msgid "Select a simulation in the list to see its details."
+#~ msgstr "Sélectionnez une simulation dans la liste pour en afficher les détails."
+
+#, csharp-format
+#~ msgid "Could not download the flowsheet: {0}"
+#~ msgstr "Impossible de télécharger le schéma de procédé: {0}"
+
+#~ msgid "Open FOSSEE Flowsheet"
+#~ msgstr "Ouvrir un schéma de procédé FOSSEE"
 
 #~ msgid "Create New (with Wizard)"
 #~ msgstr "Créer (avec l'assistant)"

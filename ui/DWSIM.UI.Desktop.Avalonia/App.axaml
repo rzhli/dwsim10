@@ -42,6 +42,27 @@
           <SolidColorBrush x:Key="DetailsChipForeground">#1F4E8C</SolidColorBrush>
           <SolidColorBrush x:Key="DetailsWarningBackground">#FFF4E0</SolidColorBrush>
           <SolidColorBrush x:Key="DetailsWarningForeground">#8A5300</SolidColorBrush>
+          <!-- Welcome screen: the pages, the cards and the tiles. -->
+          <SolidColorBrush x:Key="WelcomeContentBackground">#F4F6F9</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeCardBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeCardBorder">#E3E7ED</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeCardHoverBorder">#3B82F6</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeTitleForeground">#111827</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeTextForeground">#4B5563</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeSubtitleForeground">#5B6472</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeMutedForeground">#6B7280</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeTileTitleForeground">#1F2937</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeThumbBackground">#E9EDF2</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeThumbForeground">#8A94A3</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeChipBorder">#D5DBE3</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeChipForeground">#374151</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeIconCircle">#EEF2FF</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeAccent">#2563EB</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeWarningForeground">#B45309</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeLinkForeground">#2563EB</SolidColorBrush>
+          <!-- Welcome screen wizards: the chosen option and the message of a step that isn't complete. -->
+          <SolidColorBrush x:Key="WelcomeSelectedBackground">#EFF5FF</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeErrorForeground">#B91C1C</SolidColorBrush>
           <!-- Gradient action buttons (carried over from the mobile theme). -->
           <LinearGradientBrush x:Key="AppButtonBackground" StartPoint="0%,0%" EndPoint="0%,100%">
             <GradientStop Offset="0" Color="#FFFFFF" />
@@ -71,6 +92,27 @@
           <SolidColorBrush x:Key="DetailsChipForeground">#BBD3F2</SolidColorBrush>
           <SolidColorBrush x:Key="DetailsWarningBackground">#3A2E1A</SolidColorBrush>
           <SolidColorBrush x:Key="DetailsWarningForeground">#F0B45A</SolidColorBrush>
+          <!-- Welcome screen: the pages, the cards and the tiles. -->
+          <SolidColorBrush x:Key="WelcomeContentBackground">#1B1F26</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeCardBackground">#252A33</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeCardBorder">#3A4150</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeCardHoverBorder">#3B82F6</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeTitleForeground">#F3F4F6</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeTextForeground">#C2C8D0</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeSubtitleForeground">#A7B0BC</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeMutedForeground">#9AA3AF</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeTileTitleForeground">#E5E7EB</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeThumbBackground">#2E3440</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeThumbForeground">#8A94A3</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeChipBorder">#4A5261</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeChipForeground">#D1D5DB</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeIconCircle">#2A3445</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeAccent">#3B82F6</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeWarningForeground">#F0B45A</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeLinkForeground">#5AA9E6</SolidColorBrush>
+          <!-- Welcome screen wizards: the chosen option and the message of a step that isn't complete. -->
+          <SolidColorBrush x:Key="WelcomeSelectedBackground">#1E2B40</SolidColorBrush>
+          <SolidColorBrush x:Key="WelcomeErrorForeground">#F87171</SolidColorBrush>
           <!-- Gradient action buttons (carried over from the mobile theme). -->
           <LinearGradientBrush x:Key="AppButtonBackground" StartPoint="0%,0%" EndPoint="0%,100%">
             <GradientStop Offset="0" Color="#3A4150" />

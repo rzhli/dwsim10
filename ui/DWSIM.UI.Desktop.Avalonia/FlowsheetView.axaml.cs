@@ -88,6 +88,44 @@ public partial class FlowsheetView : UserControl
         window.Show(HostWindow);
     }
 
+    /// <summary>Opens the data regression tool over this simulation with a regression case file loaded, for the examples of the welcome screen.</summary>
+    public void ShowDataRegression(string casePath)
+    {
+        if (_flowsheet == null) return;
+
+        var window = new DataRegressionWindow(_flowsheet);
+        window.LoadCaseOnOpen(casePath);
+        window.Show(HostWindow);
+    }
+
+    /// <summary>Opens the dynamics wizard over this simulation, as Dynamics &gt; Wizard does.</summary>
+    public void ShowDynamicsWizard()
+    {
+        if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+        var wizard = new DynamicsWizard(_flowsheet);
+        // The manager builds its lists once; anything the wizard creates needs it to reload.
+        wizard.OnApplied = () => DynManagerPanel?.Populate();
+        wizard.Show(HostWindow);
+    }
+
+    /// <summary>Opens the dynamics wizard over this simulation as a dialog, and completes when the user closes it.</summary>
+    public async System.Threading.Tasks.Task ShowDynamicsWizardDialogAsync()
+    {
+        if (_flowsheet == null || HostWindow == null) return;
+        var wizard = new DynamicsWizard(_flowsheet);
+        wizard.OnApplied = () => DynManagerPanel?.Populate();
+        await wizard.ShowDialog(HostWindow);
+    }
+
+    /// <summary>Opens the vessel depressurization tool over this simulation. It loads the case file with the name of the flowsheet by itself.</summary>
+    public void ShowDepressurization(DWSIM.Automation.DynamicRunner.Depressurization.DepressurizationInput? input = null)
+    {
+        if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+        var window = new DepressurizationWindow(_flowsheet);
+        if (input != null) window.LoadCase(input);
+        window.Show(HostWindow);
+    }
+
     /// <summary>Raised when the simulation name changes, so the host can retitle the tab.</summary>
     public event EventHandler? TitleChanged;
 
@@ -2125,11 +2163,7 @@ public partial class FlowsheetView : UserControl
             if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new SeparatorSizingWindow(_flowsheet).Show(HostWindow);
         };
-        MenuDepressurization.Click += (_, _) =>
-        {
-            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
-            new DepressurizationWindow(_flowsheet).Show(HostWindow);
-        };
+        MenuDepressurization.Click += (_, _) => ShowDepressurization();
         MenuColumnInternals.Click += (_, _) =>
         {
             if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
@@ -2375,14 +2409,7 @@ public partial class FlowsheetView : UserControl
             if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
             new PIDTuningWindow(_flowsheet).Show(HostWindow);
         };
-        MenuDynWizard.Click += (_, _) =>
-        {
-            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
-            var wizard = new DynamicsWizard(_flowsheet);
-            // The manager builds its lists once; anything the wizard creates needs it to reload.
-            wizard.OnApplied = () => DynManagerPanel?.Populate();
-            wizard.Show(HostWindow);
-        };
+        MenuDynWizard.Click += (_, _) => ShowDynamicsWizard();
 
         // --- Results menu ---
         MenuResultsReport.Click += (_, _) =>

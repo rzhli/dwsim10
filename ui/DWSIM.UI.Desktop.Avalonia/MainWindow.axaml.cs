@@ -40,10 +40,6 @@ public partial class MainWindow : Window
         GlobalSettings.Settings.DpiScale = GetTopLevel(this)?.RenderScaling ?? 1.0;
 
         InitializeComponent();
-        // the names of the files, samples and cases are their own titles: a sample called like an
-        // interface text ("Gibbs Reactor (Reaktoro)") must not be translated
-        foreach (var list in new Control[] { RecentFilesList, SamplesList, CaseLibraryList, FosseeList })
-            DWSIM.UI.Shared.Avalonia.UiTranslator.SetNoTranslate(list, true);
         IconHelper.ApplyWindowIcon(this);
 
         InitializeSupport();
@@ -60,10 +56,7 @@ public partial class MainWindow : Window
         WireButtons();
         WireMenus();
         WireMenuIcons();
-        LoadRecentFiles();
-        LoadSamples();
-        LoadFosseeFlowsheets();
-        LoadCaseLibraryFlowsheets();
+        InitializeWelcome();
         // read the marker before laying it down again: if it survived, the last run did not close
         // normally, and the backup copies are worth offering back
         _previousRunCrashed = File.Exists(SessionLockPath);
@@ -254,89 +247,14 @@ public partial class MainWindow : Window
         Close();
     }
 
+    /// <summary>Reads the recent files again and shows them on the welcome screen.</summary>
     private void LoadRecentFiles()
     {
-        RecentFilesList.Items.Clear();
-        foreach (var path in RecentFilesManager.Load())
-            RecentFilesList.Items.Add(path);
-    }
-
-    private void LoadSamples()
-    {
-        SamplesList.Items.Clear();
-        try
-        {
-            var samplesDir = FindSamplesDirectory();
-            if (samplesDir != null)
-            {
-                var files = Directory.EnumerateFiles(samplesDir, "*.dwxm*")
-                    .OrderBy(x => Path.GetFileNameWithoutExtension(x))
-                    .ToList();
-                foreach (var file in files)
-                    SamplesList.Items.Add(new SampleItem(
-                        Path.GetFileNameWithoutExtension(file), file));
-            }
-            else
-            {
-                SamplesList.Items.Add("(The samples directory wasn't found)");
-            }
-        }
-        catch
-        {
-            SamplesList.Items.Add("(Could not load samples)");
-        }
-    }
-
-    /// <summary>
-    /// Searches for the samples directory in multiple locations:
-    /// 1. Next to the running executable (installed layout)
-    /// 2. DWSIM install directory (AppData\Local\DWSIM)
-    /// 3. Repository PlatformFiles\Common\samples (development layout)
-    /// </summary>
-    private static string? FindSamplesDirectory()
-    {
-        var candidates = new System.Collections.Generic.List<string>();
-
-        // 1. Standard: next to the executable
-        var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-        candidates.Add(Path.Combine(baseDir, "samples"));
-
-        // 2. Installed DWSIM location (Windows)
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        if (!string.IsNullOrEmpty(localAppData))
-            candidates.Add(Path.Combine(localAppData, "DWSIM", "samples"));
-
-        // 3. Development layout: repo\PlatformFiles\Common\samples
-        var repoRoot = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", ".."));
-        candidates.Add(Path.Combine(repoRoot, "PlatformFiles", "Common", "samples"));
-
-        foreach (var dir in candidates)
-        {
-            if (Directory.Exists(dir))
-                return dir;
-        }
-
-        return null;
+        RefreshWelcomeRecentFiles();
     }
 
     private void WireButtons()
     {
-        // Process Modeling
-        LnkNew.Click += (_, _) => OpenNewFlowsheet();
-        LnkNewWizard.Click += async (_, _) => await OpenNewWithWizardAsync();
-        LnkNewFromDrawing.Click += (_, _) => OpenNewFromDrawing();
-        LnkImportSimulation.Click += (_, _) => ImportFromOtherSimulators();
-        LnkLoadFile.Click += async (_, _) => await OpenFileDialogAsync();
-
-        // Compound creation / data regression. Both tools work over a flowsheet, so a new
-        // simulation is opened for them, which is what the Windows screen does with its MDI child
-        LnkNewRegression.Click += (_, _) => OpenRegression(loadFromFile: false);
-        LnkLoadRegression.Click += (_, _) => OpenRegression(loadFromFile: true);
-        LnkNewCompound.Click += (_, _) => new CompoundCreatorWindow().Show(this);
-        LnkNewSolid.Click += (_, _) => new BiomassCompoundCreatorWindow().Show(this);
-        LnkNewBlackOil.Click += (_, _) => new BlackOilCompoundCreatorWindow().Show(this);
-        LnkNewCompoundWiz.Click += (_, _) => new CompoundCreatorWindow().Show(this);
-
         // the preview in the details panel is small, so a click opens it in a window of its own
         DetailsPreview.Tapped += async (_, _) =>
         {
@@ -350,96 +268,24 @@ public partial class MainWindow : Window
             }
             await viewer.ShowDialog(this);
         };
-        LnkDatabaseManager.Click += async (_, _) => await new DatabaseManagerWindow().ShowDialog(this);
-
-        // Documentation
-        LnkGuideHtml.Click += (_, _) => OpenUserGuide();
-        LnkGuidePdf.Click += (_, _) => OpenUserGuidePdf();
-        LnkTutorials.Click += (_, _) => OpenUrl("https://dwsim.org/tutorials/");
-        LnkLearning.Click += (_, _) => OpenUrl("https://dwsim.org/wiki/index.php?title=Category:Tutorials");
-        LnkPublications.Click += (_, _) => OpenUrl("https://dwsim.org/wiki/index.php?title=Literature");
-        LnkApiDocs.Click += (_, _) => OpenUrl("https://dwsim.org/help/api/");
-
-        // Support
-        BtnSupportPatreon.Click += (_, _) => OpenUrl("https://www.patreon.com/cw/dwsim/membership");
-        BtnSponsorGitHub.Click += (_, _) => OpenUrl("https://github.com/sponsors/DanWBR");
-        BtnSponsorPatreon.Click += (_, _) => OpenUrl("https://www.patreon.com/join/dwsim?");
-        BtnSponsorCoffee.Click += (_, _) => OpenUrl("https://www.buymeacoffee.com/dwsim");
-
-        // FOSSEE
-        BtnFosseeProject.Click += (_, _) => OpenUrl("https://dwsim.fossee.in/flowsheeting-project");
-        BtnFosseeSite.Click += (_, _) => OpenUrl("https://fossee.in/");
-        FosseeList.DoubleTapped += (_, _) => OpenFosseeFlowsheet();
-
-        // Case Library
-        BtnCaseLibraryRepo.Click += (_, _) => OpenUrl("https://github.com/DanWBR/dwsim-case-library");
         DetailsOpen.Click += (_, _) => _detailsOpen?.Invoke();
-        BtnCaseLibraryContribute.Click += (_, _) => OpenUrl("https://github.com/DanWBR/dwsim-case-library/blob/main/CONTRIBUTING.md");
-        CaseLibraryList.DoubleTapped += (_, _) => OpenCaseLibraryFlowsheet();
 
-        // details panel: follows the selection of the list on top
-        RecentFilesList.SelectionChanged += (_, _) =>
-        {
-            if (RecentFilesList.SelectedItem is string p)
-            {
-                SetOpenButton("Open", () => OpenFlowsheetFile(p));
-                ShowDetails(Path.GetFileNameWithoutExtension(p), () => DWSIM.SharedClasses.FlowsheetFileInfo.Read(p));
-            }
-        };
-        SamplesList.SelectionChanged += (_, _) =>
-        {
-            if (SamplesList.SelectedItem is SampleItem s)
-            {
-                SetOpenButton("Open", () => OpenFlowsheetFile(s.FilePath));
-                ShowDetails(s.DisplayName, () => DWSIM.SharedClasses.FlowsheetFileInfo.Read(s.FilePath));
-            }
-        };
-        CaseLibraryList.SelectionChanged += (_, _) =>
-        {
-            if (CaseLibraryList.SelectedItem is CaseLibraryItem c)
-            {
-                SetOpenButton("Download and Open", OpenCaseLibraryFlowsheet);
-                ShowDetails(c.Flowsheet.Title, () => DWSIM.SharedClasses.FlowsheetFileInfo.ReadCaseLibrary(c.Flowsheet));
-            }
-        };
-        FosseeList.SelectionChanged += (_, _) =>
-        {
-            if (FosseeList.SelectedItem is FosseeItem f)
-            {
-                SetOpenButton("Download and Open", OpenFosseeFlowsheet);
-                ShowDetails(f.Flowsheet.Title, () => DWSIM.SharedClasses.FlowsheetFileInfo.FromFossee(f.Flowsheet));
-            }
-        };
-        WelcomeTabs.SelectionChanged += (_, e) =>
-        {
-            // the lists raise the same routed event; only a change of tab clears the panel
-            if (!ReferenceEquals(e.Source, WelcomeTabs)) return;
-            foreach (var lb in new[] { RecentFilesList, SamplesList, CaseLibraryList, FosseeList })
-                lb.SelectedItem = null;
-            ClearDetails();
-        };
-
-        BtnSettings.Click += async (_, _) => { await new PreferencesWindow().ShowDialog(this); FlowsheetView.NotifyGlobalSettingsChanged(); };
-        BtnAbout.Click += (_, _) => ShowAbout();
+        BtnSupportPatreon.Click += (_, _) => OpenUrl("https://www.patreon.com/cw/dwsim/membership");
     }
 
-    private async System.Threading.Tasks.Task OpenNewWithWizardAsync()
+    internal async System.Threading.Tasks.Task OpenNewWithWizardAsync()
     {
         var view = AddDocument("");
         await view.NewWithoutWizardAsync();
         view.ShowSetupWizard();
     }
 
-    private async void OpenRegression(bool loadFromFile)
+    internal async void OpenRegression(bool loadFromFile)
     {
         var view = AddDocument("");
         await view.NewWithoutWizardAsync();
         view.ShowDataRegression(loadFromFile);
     }
-
-    // -------------------------------------------------------------------------
-    // FOSSEE flowsheets
-    // -------------------------------------------------------------------------
 
     // -------------------------------------------------------------------------
     // Details panel of the welcome screen
@@ -472,7 +318,7 @@ public partial class MainWindow : Window
         DetailsSections.Children.Clear();
         DetailsFooter.Children.Clear();
         DetailsFooter.IsVisible = false;
-        DetailsNote.Text = "Select a simulation in the list to see its details.";
+        DetailsNote.Text = L10n.T("Select a simulation to see its details.");
         DetailsNote.IsVisible = true;
     }
 
@@ -614,178 +460,20 @@ public partial class MainWindow : Window
         catch { }
     }
 
-    private sealed class FosseeItem
-    {
-        public FosseeItem(DWSIM.SharedClasses.FOSSEEFlowsheet flowsheet)
-        {
-            Flowsheet = flowsheet;
-        }
-
-        public DWSIM.SharedClasses.FOSSEEFlowsheet Flowsheet { get; }
-
-        public override string ToString()
-        {
-            return $"{Flowsheet.Title} - {Flowsheet.ProposerName} ({Flowsheet.Institution})";
-        }
-    }
-
-    /// <summary>
-    /// Reads the flowsheet index off the FOSSEE site. It is a web request, so it runs in the
-    /// background and the list fills in when it lands.
-    /// </summary>
-    private async void LoadFosseeFlowsheets()
-    {
-        FosseeList.Items.Clear();
-        FosseeList.Items.Add("Loading flowsheets from dwsim.fossee.in...");
-
-        try
-        {
-            var list = await System.Threading.Tasks.Task.Run(
-                () => DWSIM.SharedClasses.FOSSEEFlowsheets.GetFOSSEEFlowsheets());
-
-            FosseeList.Items.Clear();
-
-            if (list == null || list.Count == 0)
-            {
-                FosseeList.Items.Add("(The server didn't return any flowsheets)");
-                return;
-            }
-
-            foreach (var flowsheet in list.OrderBy(x => x.Title))
-                FosseeList.Items.Add(new FosseeItem(flowsheet));
-        }
-        catch (Exception ex)
-        {
-            FosseeList.Items.Clear();
-            FosseeList.Items.Add("(Could not reach the FOSSEE site: " + ex.Message + ")");
-        }
-    }
-
-    /// <summary>
-    /// Downloads the selected flowsheet and opens it as a document, after asking, which is what
-    /// the Windows welcome screen does.
-    /// </summary>
-    private async void OpenFosseeFlowsheet()
-    {
-        if (FosseeList.SelectedItem is not FosseeItem item) return;
-
-        var info = item.Flowsheet;
-
-        var message = $"Title: {info.Title}\nAuthor: {info.ProposerName}\nInstitution: {info.Institution}\n\n" +
-                      "Download and open this flowsheet?";
-
-        if (!await ConfirmAsync("Open FOSSEE Flowsheet", message)) return;
-
-        try
-        {
-            var path = await System.Threading.Tasks.Task.Run(() =>
-            {
-                // the index only carries the page address; the download link lives on the page
-                var details = string.IsNullOrEmpty(info.DownloadLink)
-                    ? DWSIM.SharedClasses.FOSSEEFlowsheets.GetFOSSEEFlowsheetInfo(info.Address)
-                    : info;
-
-                var temp = DWSIM.SharedClasses.FOSSEEFlowsheets.DownloadFlowsheet(details.DownloadLink, null);
-
-                // the download has no extension, and the loader picks the reader from it
-                var target = Path.Combine(Path.GetTempPath(),
-                    MakeFileName(info.Title) + (IsZip(temp) ? ".dwxmz" : ".dwxml"));
-
-                File.Copy(temp, target, true);
-                try { File.Delete(temp); } catch { }
-
-                return target;
-            });
-
-            OpenFlowsheetFile(path);
-        }
-        catch (Exception ex)
-        {
-            await ConfirmAsync("Error", L10n.T("Could not download the flowsheet: {0}", ex.Message), okOnly: true);
-        }
-    }
-
-    private static bool IsZip(string path)
-    {
-        try
-        {
-            using var stream = File.OpenRead(path);
-            return stream.ReadByte() == 'P' && stream.ReadByte() == 'K';
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     // -------------------------------------------------------------------------
     // Case Library flowsheets (github.com/DanWBR/dwsim-case-library)
     // -------------------------------------------------------------------------
 
-    private sealed class CaseLibraryItem
-    {
-        public CaseLibraryItem(DWSIM.SharedClasses.CaseLibraryFlowsheet flowsheet)
-        {
-            Flowsheet = flowsheet;
-        }
-
-        public DWSIM.SharedClasses.CaseLibraryFlowsheet Flowsheet { get; }
-
-        public override string ToString() => Flowsheet.DisplayName;
-    }
-
     /// <summary>
-    /// Reads the case index off the GitHub repository. It is a web request, so it runs in the
-    /// background and the list fills in when it lands.
+    /// Downloads a case of the Case Library and opens it as a document, after asking.
     /// </summary>
-    private async void LoadCaseLibraryFlowsheets()
+    private async void OpenCaseLibraryFlowsheet(DWSIM.SharedClasses.CaseLibraryFlowsheet info)
     {
-        CaseLibraryList.Items.Clear();
-        CaseLibraryList.Items.Add("Loading cases from the DWSIM Case Library...");
-
-        try
-        {
-            // the list, or the copy from last time when the Case Library cannot be reached (note says so)
-            string note = null;
-            var list = await System.Threading.Tasks.Task.Run(
-                () => DWSIM.SharedClasses.CaseLibraryFlowsheets.GetCaseLibraryFlowsheets(ref note));
-
-            CaseLibraryList.Items.Clear();
-
-            if (list == null || list.Count == 0)
-            {
-                CaseLibraryList.Items.Add("(The server didn't return any cases)");
-                return;
-            }
-
-            if (note != null) CaseLibraryList.Items.Add("(" + note + ")");
-            foreach (var flowsheet in list)
-                CaseLibraryList.Items.Add(new CaseLibraryItem(flowsheet));
-        }
-        catch (Exception ex)
-        {
-            CaseLibraryList.Items.Clear();
-            // the message names what failed and why
-            CaseLibraryList.Items.Add("(" + ex.Message + ")");
-        }
-    }
-
-    /// <summary>
-    /// Downloads the selected case and opens it as a document, after asking.
-    /// </summary>
-    private async void OpenCaseLibraryFlowsheet()
-    {
-        if (CaseLibraryList.SelectedItem is not CaseLibraryItem item) return;
-
-        var info = item.Flowsheet;
-
         // a case this DWSIM cannot open says what it needs
         var missing = info.MissingComponents;
-        var message = $"Title: {info.Title}\nCategory: {info.Category}\n\n" +
-                      (missing.Count > 0
-                          ? "This case uses components of DWSIM Patreon Edition that this DWSIM does not have: " + string.Join(", ", missing) +
-                            ". It will not open here.\n\nDownload and try to open it anyway?"
-                          : "Download and open this case?");
+        var message = missing.Count > 0
+            ? L10n.T("Title: {0}\nCategory: {1}\n\nThis case uses components of DWSIM Patreon Edition that this DWSIM doesn't have: {2}. It won't open here.\n\nDownload it and try to open it anyway?", info.Title, info.Category, string.Join(", ", missing))
+            : L10n.T("Title: {0}\nCategory: {1}\n\nDownload and open this case?", info.Title, info.Category);
 
         if (!await ConfirmAsync("Open Case Library Flowsheet", message)) return;
 
@@ -802,13 +490,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private static string MakeFileName(string title)
-    {
-        var name = new string(title.Where(c => !Path.GetInvalidFileNameChars().Contains(c)).ToArray());
-        return string.IsNullOrWhiteSpace(name) ? "fossee_flowsheet" : name.Trim();
-    }
-
-    private async System.Threading.Tasks.Task<bool> ConfirmAsync(string title, string message,
+    internal async System.Threading.Tasks.Task<bool> ConfirmAsync(string title, string message,
                                                                  bool okOnly = false)
     {
         var result = false;
@@ -886,17 +568,6 @@ public partial class MainWindow : Window
         MenuHelpBug.Click += (_, _) => OpenUrl("https://github.com/DanWBR/dwsim11/issues");
         MenuHelpWebsite.Click += (_, _) => OpenUrl("https://dwsim.org");
 
-        RecentFilesList.DoubleTapped += (_, _) =>
-        {
-            if (RecentFilesList.SelectedItem is string path)
-                OpenFlowsheetFile(path);
-        };
-
-        SamplesList.DoubleTapped += (_, _) =>
-        {
-            if (SamplesList.SelectedItem is SampleItem si)
-                OpenFlowsheetFile(si.FilePath);
-        };
     }
 
     private void WireMenuIcons()
@@ -1095,7 +766,7 @@ public partial class MainWindow : Window
         view.OpenRequested += async (_, _) => await OpenFileDialogAsync();
         view.OpenRecentRequested += (_, path) => OpenFlowsheetFile(path);
 
-        WelcomeHost.IsVisible = false;
+        WelcomeRoot.IsVisible = false;
         DocumentsHost.IsVisible = true;
 
         SetActiveFlowsheet(view);
@@ -1157,7 +828,7 @@ public partial class MainWindow : Window
         if (_openViews.Count > 0) return;
 
         DocumentsHost.IsVisible = false;
-        WelcomeHost.IsVisible = true;
+        WelcomeRoot.IsVisible = true;
 
         SetActiveFlowsheet(null);
     }
@@ -1168,15 +839,43 @@ public partial class MainWindow : Window
 
     private async void OpenNewFlowsheet()
     {
+        await NewDocumentAsync();
+    }
+
+    /// <summary>Creates an empty simulation as a document, without the setup wizard, and returns its view once it is ready.</summary>
+    internal async System.Threading.Tasks.Task<FlowsheetView?> NewDocumentAsync()
+    {
         var view = AddDocument("");
         await view.NewWithoutWizardAsync();
+        return view.FlowsheetObject != null ? view : null;
+    }
+
+    /// <summary>The extension with the given id, or null when it isn't loaded.</summary>
+    internal IExtender? FindExtender(string id) =>
+        Extenders.SelectMany(c => c.Collection).OfType<IExtender>()
+                 .FirstOrDefault(x => string.Equals(x.ID, id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Asks the user for a simulation file. Returns null when the user cancels.</summary>
+    internal async System.Threading.Tasks.Task<string?> PickSimulationFileAsync()
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Open DWSIM Simulation",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("DWSIM Simulation") { Patterns = new[] { "*.dwxmz", "*.dwxml", "*.xml" } },
+                FilePickerFileTypes.All
+            }
+        });
+        return files.Count > 0 ? files[0].Path.LocalPath : null;
     }
 
     /// <summary>
     /// A new, empty flowsheet with the Import Flowsheet from Drawing wizard (CAD Tools) open on it, to build the
     /// flowsheet from a process flow diagram or a P&amp;ID.
     /// </summary>
-    private async void OpenNewFromDrawing()
+    internal async void OpenNewFromDrawing()
     {
         const string drawingImportId = "e7d93c50-2a1f-4b6e-9c84-5f0b3a7d1e62";
         var importer = Extenders.SelectMany(c => c.Collection).OfType<IExtender>().FirstOrDefault(x => x.ID == drawingImportId);
@@ -1209,7 +908,7 @@ public partial class MainWindow : Window
     /// Opens the wizard that imports a simulation of another process simulator (File > Import files from other
     /// process simulators on a simulation window), for the shortcut of the welcome screen.
     /// </summary>
-    private async void ImportFromOtherSimulators()
+    internal async void ImportFromOtherSimulators()
     {
         const string simulationImportId = "7C2B9E14-5A3D-4F8B-9E61-3D0A6B1C4E71";
         var importer = Extenders.SelectMany(c => c.Collection).OfType<IExtender>().FirstOrDefault(x => x.ID == simulationImportId);
@@ -1251,6 +950,12 @@ public partial class MainWindow : Window
 
     public async void OpenFlowsheetFile(string path)
     {
+        await OpenFlowsheetFileAsync(path);
+    }
+
+    /// <summary>Opens a simulation file as a document and returns its view once the file is loaded, or null when it fails.</summary>
+    internal async System.Threading.Tasks.Task<FlowsheetView?> OpenFlowsheetFileAsync(string path)
+    {
         var view = AddDocument(System.IO.Path.GetFileNameWithoutExtension(path));
 
         try
@@ -1260,6 +965,7 @@ public partial class MainWindow : Window
             LoadRecentFiles();
         }
         catch { }
+        return view.FlowsheetObject != null ? view : null;
     }
 
     private async void ShowAbout()
@@ -1273,8 +979,8 @@ public partial class MainWindow : Window
 
     public void AddRecentFile(string path)
     {
-        if (!RecentFilesList.Items.Contains(path))
-            RecentFilesList.Items.Insert(0, path);
+        RecentFilesManager.Add(path);
+        LoadRecentFiles();
     }
 
     // -------------------------------------------------------------------------
@@ -1551,23 +1257,5 @@ public partial class MainWindow : Window
         }
 
 
-    }
-
-
-
-    // -------------------------------------------------------------------------
-    // Helper types
-    // -------------------------------------------------------------------------
-
-    private sealed class SampleItem
-    {
-        public string DisplayName { get; }
-        public string FilePath { get; }
-        public SampleItem(string displayName, string filePath)
-        {
-            DisplayName = displayName;
-            FilePath = filePath;
-        }
-        public override string ToString() => DisplayName;
     }
 }

@@ -1177,7 +1177,7 @@ Tipos de condensador
 
 ##### Especificación y recuperación de los componentes clave
 
-El usuario designa un componente como **clave ligero (LK)**, el componente más volátil que debe ir principalmente al fondo, y otro como **clave pesado (HK)**, el componente menos volátil que debe ir principalmente al destilado. Se supone que todos los componentes más ligeros que el LK van completamente al destilado (no clave ligeros), y que todos los componentes más pesados que el HK van completamente al fondo (no clave pesados).
+El usuario designa un componente como **clave ligero (LK)**, el más volátil de los dos componentes clave, que debe ir principalmente al destilado, y otro como **clave pesado (HK)**, el menos volátil de los dos, que debe ir principalmente al fondo. Se supone que todos los componentes más ligeros que el LK van completamente al destilado (no clave ligeros), y que todos los componentes más pesados que el HK van completamente al fondo (no clave pesados).
 
 La recuperación se controla indirectamente mediante dos especificaciones de pureza:
 

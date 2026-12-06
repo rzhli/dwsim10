@@ -89,7 +89,24 @@ LABELS = {
         "dark": "Cambiar al modo oscuro", "light": "Cambiar al modo claro",
         "FIG": "Figura", "TAB": "Tabla", "EQ": "Ecuación",
     },
+    "zh-CN": {
+        "site_name": "DWSIM 用户指南",
+        "site_description": "DWSIM 用户指南，开源化工过程模拟器",
+        "home": "首页", "overview": "概述",
+        "dark": "切换到深色模式", "light": "切换到浅色模式",
+        "FIG": "图", "TAB": "表", "EQ": "式",
+    },
+    "zh-TW": {
+        "site_name": "DWSIM 使用者指南",
+        "site_description": "DWSIM 使用者指南，開源化工製程模擬器",
+        "home": "首頁", "overview": "概述",
+        "dark": "切換到深色模式", "light": "切換到淺色模式",
+        "FIG": "圖", "TAB": "表", "EQ": "式",
+    },
 }
+
+# The language codes of MkDocs Material, where they differ from the codes of DWSIM.
+THEME_LANGUAGE = {"zh-CN": "zh", "zh-TW": "zh-TW"}
 
 
 def label(key: str) -> str:
@@ -1498,7 +1515,8 @@ def _slug_filename(nav_idx: int, title: str) -> str:
     title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode("ascii")
     slug = re.sub(r"[^a-zA-Z0-9]+", "-", title.lower()).strip("-")
     slug = slug[:50]
-    return f"{nav_idx:02d}-{slug}.md"
+    # a title in Chinese has no Latin letters left, and the page keeps only its number
+    return f"{nav_idx:02d}-{slug}.md" if slug else f"{nav_idx:02d}.md"
 
 
 def _rmtree(path: Path) -> None:
@@ -1904,7 +1922,7 @@ def step_write_mkdocs_yml(sections: list[dict]) -> None:
         if is_part_page:
             # A Part heading that also has its own body — open a new group and
             # add the page itself as the group's index/overview entry.
-            nav_lines.append(f"  - {_yaml_str(s['title'])}:")
+            nav_lines.append(f"  - {_yaml_str(_nav_title(s['title']))}:")
             nav_lines.append(f"    - {_yaml_str(label('overview'))}: {fname}")
             current_part = s["title"]
             continue
@@ -1912,11 +1930,11 @@ def step_write_mkdocs_yml(sections: list[dict]) -> None:
         if part:
             # Section under a Part. Open the group lazily on first child.
             if part != current_part:
-                nav_lines.append(f"  - {_yaml_str(part)}:")
+                nav_lines.append(f"  - {_yaml_str(_nav_title(part))}:")
                 current_part = part
-            nav_lines.append(f"    - {_yaml_str(s['title'])}: {fname}")
+            nav_lines.append(f"    - {_yaml_str(_nav_title(s['title']))}: {fname}")
         else:
-            nav_lines.append(f"  - {_yaml_str(s['title'])}: {fname}")
+            nav_lines.append(f"  - {_yaml_str(_nav_title(s['title']))}: {fname}")
             current_part = None
 
     if LANG == SOURCE_LANGUAGE:
@@ -1924,7 +1942,7 @@ def step_write_mkdocs_yml(sections: list[dict]) -> None:
     else:
         # the pages of a language are read from build/<lang>/docs, which stage_language_docs writes
         docs_dir, site_dir = f"build/{LANG}/docs", f"site/{LANG}"
-        language = f"  language: {LANG}\n"
+        language = f"  language: {THEME_LANGUAGE.get(LANG, LANG)}\n"
     yml = f"""site_name: {_yaml_str(label('site_name'))}
 site_description: {_yaml_str(label('site_description'))}
 docs_dir: {docs_dir}
@@ -1990,6 +2008,12 @@ nav:
 """
     with open(MKDOCS_YML, "w", encoding="utf-8") as f:
         f.write(yml)
+
+
+def _nav_title(s: str) -> str:
+    """A title for the navigation, which shows text and not Markdown: a translated title writes the
+    English name of an interface element in italics ("Interfaz clásica (*Classic UI*)")."""
+    return re.sub(r"(\*{1,3})([^*]+?)\1", r"\2", s)
 
 
 def _yaml_str(s: str) -> str:
