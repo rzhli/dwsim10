@@ -1,0 +1,4 @@
+# Deamonifikasi Aliran Samping
+
+**Reaktor Deamonifikasi** mengolah air reject dari lini lumpur melalui nitritasi parsial satu tahap dan anammox. Amonium yang terkonversi terbagi antara nitritasi oleh AOB dan reaksi anammox menurut stoikiometri Lotti et al. (2014) atau Strous et al. (1998), dengan bagian opsional yang dioksidasi menjadi nitrat dan nitrit efluen yang ditetapkan. Oksigen (sekitar 1.95 kg $\ce{O2}$ per kg N, 57 % lebih sedikit daripada nitrifikasi penuh), alkalinitas, biomassa, $\ce{N2}$, dan $\ce{N2O}$ diperoleh dari neraca, volume dari beban nitrogen, dan energi dari efisiensi aerasi. Jika alkalinitas air reject tidak mencukupi nitritasi, blok menyatakannya. Model kinetik satu tahap pada tangki teraduk sempurna tidak mereproduksi pabrik skala penuh, karena tidak memiliki perlindungan bakteri anammox dalam granul atau biofilm, sehingga blok bekerja dengan stoikiometri.
+

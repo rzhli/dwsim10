@@ -1,0 +1,6 @@
+# Klärbecken, Schlammlinie und Faulbehälter
+
+Das **Nachklärbecken** (*Secondary Clarifier*) ist das Takacs-Klärbecken als eigener Block, für ein Fließbild mit getrennten Becken und Klärbecken und einem Recycle auf dem Rücklaufschlamm. Das **Vorklärbecken** (*Primary Clarifier*) folgt Otterpohl und Freund wie in BSM2: Die Entfernung der Partikel wächst mit der hydraulischen Verweilzeit und hängt vom Anteil des partikulären CSB ab. Der **Schlammeindicker** (*Sludge Thickener*) und die **Schlammentwässerung** (*Sludge Dewatering*) sind die idealen Abscheider von BSM2: Die Feststoffe erreichen einen festgelegten Gehalt bei einer festgelegten Abscheidung.
+
+Die **Schlammfaulung (ADM1)** (*Sludge Digester (ADM1)*) führt das ADM1 von DWSIM (Batstone et al. 2002, BSM2-Parameter) über die ASM/ADM1-Schnittstellen von BSM2 aus, die aus dem Referenzcode von Lund übertragen wurden. Die Schnittstellen benötigen den pH-Wert des Faulbehälters, der aus dem Faulbehälter stammt, daher wiederholt der Block sie einige Male mit dem pH-Wert, der zwischen 6 und 8.5 begrenzt ist. Er gibt das Biogas und seine Zusammensetzung, die flüchtigen Säuren, das Ammoniak, den Abbau von CSB und flüchtigen Feststoffen und die Heizleistung an, und er kann die Feststoffe mit einer Feststoffverweilzeit länger halten als das Wasser.
+

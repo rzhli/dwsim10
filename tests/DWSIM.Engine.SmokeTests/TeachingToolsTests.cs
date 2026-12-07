@@ -264,7 +264,12 @@ namespace DWSIM.Engine.SmokeTests
             Assert.That(FindingExplanations.SiteLanguage("zh-TW"), Is.EqualTo("zh-TW"));
             Assert.That(FindingExplanations.SiteLanguage("zh-HK"), Is.EqualTo("zh-TW"));
             Assert.That(FindingExplanations.SiteLanguage("zh-Hant"), Is.EqualTo("zh-TW"));
-            Assert.That(FindingExplanations.SiteLanguage("de"), Is.EqualTo("en"));
+            Assert.That(FindingExplanations.SiteLanguage("de"), Is.EqualTo("de"));
+            Assert.That(FindingExplanations.SiteLanguage("de-AT"), Is.EqualTo("de"));
+            Assert.That(FindingExplanations.SiteLanguage("fr-CA"), Is.EqualTo("fr"));
+            Assert.That(FindingExplanations.SiteLanguage("id-ID"), Is.EqualTo("id"));
+            Assert.That(FindingExplanations.SiteLanguage("ru"), Is.EqualTo("ru"));
+            Assert.That(FindingExplanations.SiteLanguage("it"), Is.EqualTo("en"));
             Assert.That(FindingExplanations.SiteLanguage(null), Is.EqualTo("en"));
             Assert.That(ContextualHelp.UrlFor(ObjectType.Heater, "es"), Is.EqualTo("https://dwsim.org/tutorials/es/beginner/03-heater-cooler.html"));
         }

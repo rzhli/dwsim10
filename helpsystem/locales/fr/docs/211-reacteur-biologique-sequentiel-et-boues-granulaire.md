@@ -1,0 +1,4 @@
+# Réacteur biologique séquentiel et boues granulaires aérobies
+
+Le **Réacteur biologique séquentiel** (*Sequencing Batch Reactor*) fait fonctionner un ou plusieurs réacteurs selon un cycle de jusqu’à huit phases (remplissage, réaction, décantation, soutirage, repos et l’alimentation en écoulement piston des boues granulaires aérobies) avec ASM1, ASM2d ou ASM3 dans un volume qui varie avec le remplissage et le soutirage. L’aération peut s’arrêter lorsque l’ammonium ou le nitrate tombe en dessous d’une limite, et la purge peut maintenir un âge des boues. Les granules sont des sphères dont le profil suit le biofilm sphérique. En régime permanent, le bloc détermine l’état périodique du cycle par tir de Newton, et en mode dynamique les réacteurs exécutent leurs cycles de façon décalée. Il concorde avec un modèle Python indépendant d’un SBR à quatre réacteurs à 0.03 % près.
+

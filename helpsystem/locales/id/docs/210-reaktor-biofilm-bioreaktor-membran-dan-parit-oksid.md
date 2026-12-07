@@ -1,0 +1,6 @@
+# Reaktor Biofilm, Bioreaktor Membran, dan Parit Oksidasi
+
+Setiap tangki bioreaktor dapat memuat carrier (**Reaktor Biofilm Unggun Bergerak** (*Moving Bed Biofilm Reactor*), atau IFAS dengan klarifier di dalamnya) atau membran pemasok gas (**Reaktor Biofilm Teraerasi Membran** (*Membrane Aerated Biofilm Reactor*)). Film diselesaikan dalam satu dimensi dengan difusi dan reaksi setiap keadaan terlarut, lapisan batas, dan ketebalan yang ditetapkan atau bebas dengan pelepasan. Blok melaporkan luas, ketebalan, padatan, dan fluks setiap film. Blok mereproduksi benchmark biofilm IWA BM1 (Morgenroth et al. 2004) dalam 3 % dan model Python independen pada MBBR tiga tahap hingga galat pembulatan.
+
+Pilihan klarifier memiliki opsi membran, yang tangki terakhirnya adalah tangki membran. Permeat keluar tanpa padatan, recycle mengembalikan mixed liquor pekat ke hulu, dan blok menentukan ukuran luas membran, kaset, dan udara scour (yang lebih besar dari SADm dikali luas dan SADp dikali permeat), dengan tekanan transmembran dari hambatan dan energi blower scour serta pompa permeat. Recycle internal dapat keluar dari tangki mana pun, dan untuk parit oksidasi berasal dari kecepatan sirkulasi saluran.
+

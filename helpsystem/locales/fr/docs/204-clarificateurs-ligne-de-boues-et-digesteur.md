@@ -1,0 +1,6 @@
+# Clarificateurs, ligne de boues et digesteur
+
+Le **Clarificateur secondaire** (*Secondary Clarifier*) est le clarificateur de Takacs comme bloc à part, pour un schéma de procédé avec des réservoirs et un clarificateur séparés et un Recycle sur la boue de retour. Le **Décanteur primaire** (*Primary Clarifier*) suit Otterpohl et Freund comme dans BSM2 : l’élimination des particules augmente avec le temps de séjour hydraulique et dépend de la part de DCO particulaire. L’**Épaississeur de boues** (*Sludge Thickener*) et la **Déshydratation des boues** (*Sludge Dewatering*) sont les séparateurs idéaux de BSM2 : les solides atteignent une teneur fixée avec une capture fixée.
+
+Le **Digesteur de boues (ADM1)** (*Sludge Digester (ADM1)*) exécute l’ADM1 de DWSIM (Batstone et al. 2002, paramètres BSM2) à travers les interfaces ASM/ADM1 de BSM2, portées à partir du code de référence de Lund. Les interfaces ont besoin du pH du digesteur, qui provient du digesteur, si bien que le bloc les répète quelques fois avec le pH borné entre 6 et 8.5. Il donne le biogaz et sa composition, les acides volatils, l’ammoniac, la destruction de la DCO et des solides volatils et la charge de chauffage, et il peut retenir les solides plus longtemps que l’eau avec un temps de rétention des solides.
+

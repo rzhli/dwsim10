@@ -141,7 +141,7 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
         /// The languages of the tutorials site besides English and Portuguese. Their pages keep the English
         /// paths (DWSIM.Tutorials/locales/&lt;language&gt; doesn't have a paths.json).
         /// </summary>
-        private static readonly string[] OtherSiteLanguages = { "es" };
+        private static readonly string[] OtherSiteLanguages = { "es", "de", "fr", "id", "ru" };
 
         // Chinese cultures that are written in Traditional characters; the others read the Simplified site
         private static readonly string[] TraditionalChinese = { "zh-TW", "zh-HK", "zh-MO", "zh-Hant" };
