@@ -77,7 +77,13 @@ internal sealed class WelcomeWizardWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
         CanResize = true;
+        // the icon of the tool that the wizard opens, or the DWSIM icon
         IconHelper.ApplyWindowIcon(this);
+        if (wizard.Icon != null)
+        {
+            try { Icon = new WindowIcon(new System.IO.MemoryStream(wizard.Icon)); }
+            catch (Exception) { }
+        }
         Dyn(this, BackgroundProperty, "WelcomeContentBackground");
 
         // the steps on the left

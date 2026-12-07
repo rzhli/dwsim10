@@ -11,7 +11,7 @@ La nueva utilidad Creador de compuestos (*Compound Creator*) reemplaza en una so
 
 
 
-Para abrir la utilidad, puede usar el botón correspondiente de la pantalla de bienvenida o ir a Archivo \> Nuevo \> Compound Creator Study (*File \> New \> Compound Creator Study*).
+Para abrir la utilidad, puede usar la tarjeta Compuestos y datos (*Compounds and Data*) de la pantalla de bienvenida o ir a Archivo \> Nuevo \> Compound Creator Study (*File \> New \> Compound Creator Study*).
 
 #### Introducción de datos: propiedades constantes
 

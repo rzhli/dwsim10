@@ -336,11 +336,12 @@ public partial class FlowsheetView : UserControl
         RootPanel.Children.Remove(DrawingToolbarBorder);
         DockPanel.SetDock(DrawingToolbarBorder, global::Avalonia.Controls.Dock.Top);
         _canvasHost.Children.Add(DrawingToolbarBorder);
-        _canvasHost.Children.Add(Canvas);
+        _canvasHost.Children.Add(WrapCanvasWith3DButton(Canvas));
 
         SetupDockLayout();
         WireToolbar();
         WireMenus();
+        Wire3DButtonMenu();
         WireMenuIcons();
         WireCanvas();
         WireSubToolbar();

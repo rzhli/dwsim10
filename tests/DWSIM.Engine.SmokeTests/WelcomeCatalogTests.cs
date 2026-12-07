@@ -65,6 +65,21 @@ namespace DWSIM.Engine.SmokeTests
         }
 
         [Test]
+        public void Pictures_EveryCardFindsBothSizesWhenThePicturesAreThere()
+        {
+            // the pictures live in the private repository (PlatformFiles/Common/welcome), above this checkout
+            if (WelcomeCatalog.PicturesFolder() == null) Assert.Ignore("the folder of the card pictures isn't in this checkout");
+            foreach (var c in WelcomeCatalog.Cards())
+            {
+                var normal = WelcomeCatalog.PicturePath(c, 1.0);
+                var big = WelcomeCatalog.PicturePath(c, 2.0);
+                Assert.That(normal, Is.Not.Null, c.Id);
+                Assert.That(Path.GetFileName(normal), Is.EqualTo(c.Picture + ".jpg"), c.Id);
+                Assert.That(Path.GetFileName(big), Is.EqualTo(c.Picture + "@2x.jpg"), c.Id);
+            }
+        }
+
+        [Test]
         public void State_FollowsTheHandlerAndTheLevel()
         {
             var patreon = new WelcomeCard { Id = "test-patreon-card", RequiredLevel = 3, PatreonEdition = true };

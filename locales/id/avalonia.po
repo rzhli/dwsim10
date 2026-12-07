@@ -5570,6 +5570,10 @@ msgid "Show _Sub-Toolbar"
 msgstr "Tampilkan Bilah Alat _Sekunder"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "Show the _3D View Button"
+msgstr "Tampilkan Tombol Tampilan _3D"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Close All Opened _Editors"
 msgstr "Tutup Semua Editor _yang Terbuka"
 
@@ -6459,6 +6463,31 @@ msgstr ""
 msgid "Close Simulation"
 msgstr "Tutup Simulasi"
 
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "View in 3D"
+msgstr "Lihat dalam 3D"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Opens this flowsheet in the DWSIM 3D window, which follows the simulation."
+msgstr "Membuka diagram alir ini di jendela DWSIM 3D, yang mengikuti simulasi."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Hide This Button"
+msgstr "Sembunyikan Tombol Ini"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "New in DWSIM 11: see this flowsheet as a 3D plant that follows the simulation."
+msgstr "Baru di DWSIM 11: lihat diagram alir ini sebagai pabrik 3D yang mengikuti simulasi."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Show 3D Window"
+msgstr "Tampilkan Jendela 3D"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+#, csharp-format
+msgid "The 3D window could not be opened: {0}"
+msgstr "Jendela 3D tidak dapat dibuka: {0}"
+
 #: ui/DWSIM.UI.Desktop.Avalonia/HydratesWindow.cs
 msgid "Hydrates form at the stream conditions."
 msgstr "Hidrat terbentuk pada kondisi aliran."
@@ -6975,8 +7004,8 @@ msgstr "Bandingkan tingkat keanggotaan"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 #, csharp-format
-msgid "Level {0} membership"
-msgstr "Keanggotaan tingkat {0}"
+msgid "Level {0} Supporter"
+msgstr "Pendukung tingkat {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Free edition"
@@ -6985,6 +7014,10 @@ msgstr "Edisi gratis"
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Open..."
 msgstr "Buka..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Welcome to DWSIM Patreon Edition"
+msgstr "Selamat datang di DWSIM Patreon Edition"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Welcome to DWSIM"
@@ -15581,6 +15614,10 @@ msgstr "Konversi dari [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Salin sebagai [{0}]"
+
+#, csharp-format
+#~ msgid "Level {0} membership"
+#~ msgstr "Keanggotaan tingkat {0}"
 
 #~ msgid "New Dynamic Simulation"
 #~ msgstr "Simulasi Dinamis Baru"

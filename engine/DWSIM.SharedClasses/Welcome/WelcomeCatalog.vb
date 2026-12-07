@@ -198,18 +198,33 @@ Namespace Welcome
         End Function
 
         ''' <summary>
-        ''' The file of a card picture: &lt;name&gt;@2x.png when the screen is scaled by more than 125% and
-        ''' that file exists, else &lt;name&gt;.png. Nothing when the picture isn't there.
+        ''' The file of a card picture: &lt;name&gt;@2x when the screen is scaled by more than 125% and that
+        ''' file exists, else &lt;name&gt;, as .jpg or .png. Nothing when the picture isn't there.
         ''' </summary>
         Public Shared Function PicturePath(card As WelcomeCard, Optional scale As Double = 1.0) As String
             Dim folder = PicturesFolder()
             If folder Is Nothing OrElse String.IsNullOrWhiteSpace(card.Picture) Then Return Nothing
             If scale > 1.25 Then
-                Dim big = Path.Combine(folder, card.Picture & "@2x.png")
-                If File.Exists(big) Then Return big
+                Dim big = PictureFile(folder, card.Picture & "@2x")
+                If big IsNot Nothing Then Return big
             End If
-            Dim normal = Path.Combine(folder, card.Picture & ".png")
-            Return If(File.Exists(normal), normal, Nothing)
+            Return PictureFile(folder, card.Picture)
+        End Function
+
+        Private Shared Function PictureFile(folder As String, name As String) As String
+            For Each ext In {".jpg", ".png"}
+                Dim f = Path.Combine(folder, name & ext)
+                If File.Exists(f) Then Return f
+            Next
+            Return Nothing
+        End Function
+
+        ''' <summary>
+        ''' True when the running installation is the DWSIM Patreon Edition: a membership level is set, or the
+        ''' installation carries the Plus content. The welcome screen then shows the full name of the edition.
+        ''' </summary>
+        Public Shared Function IsPatreonEdition() As Boolean
+            Return Utility.UserAccessLevel IsNot Nothing OrElse UpdateCheck.IsPatreonEdition()
         End Function
 
         ''' <summary>

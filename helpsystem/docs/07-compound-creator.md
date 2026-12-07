@@ -11,7 +11,7 @@ The new Compound Creator Utility is an all-in-one replacement for the User Compo
 
 
 
-To open the utility, you can use the corresponding button on the Welcome screen or go to File \> New \> Compound Creator Study.
+To open the utility, you can use the Compounds and Data card of the welcome screen or go to File \> New \> Compound Creator Study.
 
 #### Data Input Constant Properties
 

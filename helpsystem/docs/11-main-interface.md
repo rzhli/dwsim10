@@ -1,37 +1,19 @@
 # Main Interface
 
-#### Welcome Screen
+#### Welcome Screen {#welcome-screen}
 
-DWSIM opens on a welcome screen. It lives in the same window as the simulations themselves: it is replaced by the first simulation you create or open, and it comes back when the last one is closed.
+DWSIM opens on a welcome screen, which lives in the same window as the simulations. When you create or open the first simulation, the simulation takes the place of the welcome screen, and the welcome screen comes back when you close the last one.
 
-The left-hand column groups everything that can be done before a simulation exists:
+It is the same welcome screen as the one of the Classic UI (Section [§](05-welcome-screen.md#sec:welcome-screen)), with the same pages, the same cards and the same wizards (Figure [1](#fig:welcome-crossplatform)). The start page of the Cross-Platform UI doesn’t have the close button of the Classic UI, because the first simulation you open takes the place of the screen.
 
-- **Process Modeling** - Create New, Create New with Wizard, Create New with AI Assistant, and Load File.
-
-- **User Compound Creation / Data Regression** - create a new data regression study or load one from a file, create a compound by hand, quick-create a solid, or start the compound creation wizard.
-
-- **Documentation** - this user guide in HTML and PDF form, the online tutorials, the learning resources, the list of publications and the API documentation.
-
-- **Support/Sponsor** - GitHub Sponsors, Patreon and Buy Me a Coffee.
-
-- **Application** - Preferences and About DWSIM.
-
-The right-hand side has four tabs:
-
-- **Recent Files** - the last fifteen simulations that were opened, most recent first. Double-click one to open it. The list can be emptied from File \> Open Recent \> Clear List.
-
-- **Samples** - the sample simulations shipped with DWSIM.
-
-- **FOSSEE Flowsheets** - the flowsheets contributed to the FOSSEE Flowsheeting Project. Double-clicking one downloads it and opens it.
-
-- **Case Library** - the worked cases of the DWSIM Case Library, an online collection; the list is downloaded when the tab opens. Double-clicking a case downloads it and opens it.
+In the open source edition of DWSIM, the bar on the left shows only the name DWSIM, and the cards that need the Patreon Edition show the label "Patreon Edition". When you click one of those cards, DWSIM opens the page of the Patreon Edition.
 
 
 
+<a id="fig:welcome-crossplatform"></a>
+![The welcome screen of the Cross-Platform UI.](images/screens110/welcome_crossplatform.png)
 
-![The DWSIM welcome screen.](images/screens102/Captura de tela 2026-08-21 101615.png)
-
-*The DWSIM welcome screen.*
+*Figure 1: The welcome screen of the Cross-Platform UI.*
 
 
 

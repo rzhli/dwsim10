@@ -148,6 +148,29 @@ Public Class Settings
     Public Shared Property FieldOperationHandler As Func(Of Object, String, Boolean)
 
     ''' <summary>
+    ''' Set by the 3D window extension when it loads: opens the DWSIM 3D window of a flowsheet, or brings
+    ''' it to the front when it is open already. The arguments are the flowsheet and the object of the
+    ''' interface that shows it (the flowsheet view of the cross-platform interface, Nothing in the classic
+    ''' one). The flowsheet views show their "View in 3D" button only while it is set.
+    ''' </summary>
+    Public Shared Property Open3DView As Action(Of Object, Object)
+
+    ''' <summary>Set by the 3D window extension when it loads: whether the 3D window of a flowsheet is open.</summary>
+    Public Shared Property Is3DViewOpen As Func(Of Object, Boolean)
+
+    ''' <summary>
+    ''' [Misc] Show3DViewButton: whether the flowsheet views show the "View in 3D" button in the bottom
+    ''' right corner of the flowsheet. The user hides it from the button's own menu.
+    ''' </summary>
+    Public Shared Property Show3DViewButton As Boolean = True
+
+    ''' <summary>
+    ''' [Misc] Shown3DViewCallout: whether the note that presents the 3D window above the button was shown
+    ''' already. It shows only once.
+    ''' </summary>
+    Public Shared Property Shown3DViewCallout As Boolean = False
+
+    ''' <summary>
     ''' Set by the 3D window extension: whether a field operator is connected to the field station of a
     ''' flowsheet. An operator training session then runs its clock in real time, since walking and turning
     ''' a valve take the time they take.
@@ -925,6 +948,8 @@ Public Class Settings
         CurrentVersion = source.Configs("Misc").Get("CurrentVersion", "")
 
         InspectorEnabled = source.Configs("Misc").GetBoolean("InspectorEnabled", False)
+        Show3DViewButton = source.Configs("Misc").GetBoolean("Show3DViewButton", True)
+        Shown3DViewCallout = source.Configs("Misc").GetBoolean("Shown3DViewCallout", False)
         ClearInspectorHistoryOnNewCalculationRequest = source.Configs("Misc").GetBoolean("ClearInspectorHistoryOnNewCalculationRequest", True)
 
         EditorFontSize = source.Configs("Misc").GetInt("EditorFontSize", -1)
@@ -1075,6 +1100,8 @@ Public Class Settings
         source.Configs("Misc").Set("CurrentVersion", CurrentVersion)
 
         source.Configs("Misc").Set("InspectorEnabled", InspectorEnabled)
+        source.Configs("Misc").Set("Show3DViewButton", Show3DViewButton)
+        source.Configs("Misc").Set("Shown3DViewCallout", Shown3DViewCallout)
         source.Configs("Misc").Set("ClearInspectorHistoryOnNewCalculationRequest", ClearInspectorHistoryOnNewCalculationRequest)
 
         source.Configs("Misc").Set("EditorFontSize", EditorFontSize)

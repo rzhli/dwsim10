@@ -3431,9 +3431,8 @@ msgstr "Desainer/Penampil 3D"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Rekam Video Terbang Lintas 3D (DWSIM 3D)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
-msgid "The 3D view of this flowsheet is open already."
-msgstr "Tampilan 3D diagram alir ini sudah terbuka."
+#~ msgid "The 3D view of this flowsheet is open already."
+#~ msgstr "Tampilan 3D diagram alir ini sudah terbuka."
 
 #~ msgid "3D model"
 #~ msgstr "Model 3D"

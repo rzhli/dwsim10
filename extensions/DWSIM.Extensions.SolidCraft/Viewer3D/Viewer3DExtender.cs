@@ -28,6 +28,16 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         IFlowsheet Flowsheet;
         object FlowsheetGui;
 
+        public Viewer3DExtender()
+        {
+            // the "View in 3D" button of the flowsheet views opens the window through these
+            DWSIM.GlobalSettings.Settings.Open3DView = (fs, gui) =>
+            {
+                if (fs is IFlowsheet f) Viewer3DSession.Open(f, gui ?? Viewer3DSession.GuiOf(f));
+            };
+            DWSIM.GlobalSettings.Settings.Is3DViewOpen = fs => fs is IFlowsheet f && Viewer3DSession.IsOpen(f);
+        }
+
         public string ID => "3c8f1d27-6a4e-4b9c-a2d5-7e1f0b9c4d83";
 
         public string DisplayText => "3D Designer/Viewer";

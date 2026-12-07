@@ -760,6 +760,12 @@ func _on_message(m: Dictionary) -> void:
 			twin3d.on_reply(m)
 		"camera":
 			_camera_from_link(m)
+		"raise":
+			# the "View in 3D" button of DWSIM, when the window is open already
+			if get_window().mode == Window.MODE_MINIMIZED:
+				get_window().mode = Window.MODE_WINDOWED
+			get_window().move_to_foreground()
+			get_window().grab_focus()
 		"env":
 			_env_from_link(m)
 		"assistant.endpoint":

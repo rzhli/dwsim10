@@ -3457,9 +3457,8 @@ msgstr "Diseñador/Visor 3D"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Grabar video de sobrevuelo 3D (DWSIM 3D)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
-msgid "The 3D view of this flowsheet is open already."
-msgstr "La vista 3D de este diagrama de flujo ya está abierta."
+#~ msgid "The 3D view of this flowsheet is open already."
+#~ msgstr "La vista 3D de este diagrama de flujo ya está abierta."
 
 #~ msgid "3D model"
 #~ msgstr "Modelo 3D"

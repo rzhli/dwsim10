@@ -2,7 +2,7 @@
 
 #### Interface do usuário
 
-O botão "Create a new steady-state simulation" da janela de boas-vindas pode ser usado para criar uma nova simulação. Depois que a simulação é criada, a **janela de configuração** (Figura [2](#fig:figura-config)) é exibida. A interface de configuração da simulação consiste em uma janela com abas:
+O cartão Nova Simulação (*New Simulation*) da tela de boas-vindas inicia o assistente de simulação, e o menu Arquivo \> Nova Simulação em Estado Estacionário (*File \> New Steady-State Simulation*) cria uma simulação vazia. Depois que a simulação é criada, a **janela de configuração** (Figura [2](#fig:figura-config)) é exibida. A interface de configuração da simulação consiste em uma janela com abas:
 
 - ***Componentes* (Compounds) -** Adicionar ou remover componentes da simulação e utilitários de frações de petróleo (pseudocomponentes).
 

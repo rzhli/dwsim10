@@ -49,6 +49,7 @@ public partial class MainWindow
     private readonly List<(WelcomePageKind Page, Border Item, TextBlock Text)> _welcomeNav = new();
     private AvaloniaWelcomeContext? _welcomeContext;
     private TextBlock? _membershipLine;
+    private TextBlock? _editionLine;
 
     // the examples page: what the chips select, and the lists it shows
     private string? _exIndustry;
@@ -177,14 +178,25 @@ public partial class MainWindow
         var top = new StackPanel { Margin = new Thickness(20, 20, 20, 0), Spacing = 6 };
         var nameRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         nameRow.Children.Add(LogoImage());
-        nameRow.Children.Add(new TextBlock
+        // the name of the product, and in the Patreon Edition its full name on two lines, centred on the logo
+        var name = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        name.Children.Add(new TextBlock
         {
             Text = "DWSIM",
             FontSize = Px(15),
             FontWeight = FontWeight.SemiBold,
-            Foreground = Brushes.White,
-            VerticalAlignment = VerticalAlignment.Center
+            Foreground = Brushes.White
         });
+        _editionLine = new TextBlock
+        {
+            Text = "Patreon Edition",
+            FontSize = Px(10.5),
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Brushes.White,
+            IsVisible = false
+        };
+        name.Children.Add(_editionLine);
+        nameRow.Children.Add(name);
         top.Children.Add(nameRow);
         var version = Assembly.GetExecutingAssembly().GetName().Version;
         top.Children.Add(new TextBlock
@@ -220,6 +232,7 @@ public partial class MainWindow
 
     private void UpdateMembershipLine()
     {
+        if (_editionLine != null) _editionLine.IsVisible = WelcomeCatalog.IsPatreonEdition();
         if (_membershipLine == null) return;
         if (Utility.UserAccessLevel == null)
         {
@@ -227,7 +240,7 @@ public partial class MainWindow
             return;
         }
         var level = Utility.GetUserAccessLevel();
-        _membershipLine.Text = level > 0 ? L10n.T("Level {0} membership", level) : L10n.T("Free edition");
+        _membershipLine.Text = level > 0 ? L10n.T("Level {0} Supporter", level) : L10n.T("Free edition");
         _membershipLine.IsVisible = true;
     }
 
@@ -336,7 +349,8 @@ public partial class MainWindow
         var open = new Button { Content = L10n.T("Open..."), Padding = new Thickness(16, 6), Cursor = new Cursor(StandardCursorType.Hand) };
         open.Classes.Add("dialog");
         open.Click += async (_, _) => await OpenFileDialogAsync();
-        page.Children.Add(PageHeader(L10n.T("Welcome to DWSIM"), L10n.T("What do you want to do?"), open));
+        var welcome = WelcomeCatalog.IsPatreonEdition() ? L10n.T("Welcome to DWSIM Patreon Edition") : L10n.T("Welcome to DWSIM");
+        page.Children.Add(PageHeader(welcome, L10n.T("What do you want to do?"), open));
 
         // the recent files, in one row
         var recent = RecentFilesManager.Load();

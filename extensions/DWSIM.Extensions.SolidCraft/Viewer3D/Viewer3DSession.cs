@@ -62,7 +62,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var open = sessions.Find(s => s.fs == fs);
                 if (open != null && open.Window != null && !open.Window.HasExited)
                 {
-                    fs.ShowMessage(L10n.T("The 3D view of this flowsheet is open already."), IFlowsheet.MessageType.Information);
+                    open.Raise();
                     return open;
                 }
                 open?.Close();
@@ -138,6 +138,49 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public static Viewer3DSession Of(IFlowsheet fs)
         {
             lock (sessionsLock) return sessions.Find(s => s.fs == fs);
+        }
+
+        /// <summary>Whether the 3D window of a flowsheet is open.</summary>
+        public static bool IsOpen(IFlowsheet fs)
+        {
+            var open = Of(fs);
+            try { return open != null && open.Window != null && !open.Window.HasExited; }
+            catch (Exception) { return false; }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern bool IsIconic(IntPtr hWnd);
+
+        /// <summary>
+        /// Brings the window to the front. On Windows, DWSIM does it itself, because the click of the user
+        /// made DWSIM the program in the foreground, and Windows lets that program hand the foreground over.
+        /// On the other systems, the window gets a "raise" message and moves itself to the front.
+        /// </summary>
+        public void Raise()
+        {
+            try
+            {
+                if (System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows) && Window != null && !Window.HasExited)
+                {
+                    Window.Refresh();
+                    var h = Window.MainWindowHandle;
+                    if (h != IntPtr.Zero)
+                    {
+                        if (IsIconic(h)) ShowWindow(h, 9);
+                        SetForegroundWindow(h);
+                        return;
+                    }
+                }
+            }
+            catch (Exception) { }
+            try { Link?.Send(new Newtonsoft.Json.Linq.JObject { ["type"] = "raise" }); }
+            catch (Exception) { }
         }
 
         /// <summary>Closes the window and the link.</summary>

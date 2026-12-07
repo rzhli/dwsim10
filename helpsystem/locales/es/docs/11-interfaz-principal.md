@@ -1,37 +1,19 @@
 # Interfaz principal
 
-#### Pantalla de bienvenida
+#### Pantalla de bienvenida {#pantalla-de-bienvenida}
 
-DWSIM se abre con una pantalla de bienvenida. Esta pantalla está en la misma ventana que las propias simulaciones: la primera simulación que cree o abra la reemplaza, y la pantalla vuelve a aparecer cuando se cierra la última simulación.
+DWSIM se abre en una pantalla de bienvenida, que está en la misma ventana que las simulaciones. Cuando usted crea o abre la primera simulación, la simulación ocupa el lugar de la pantalla de bienvenida, y la pantalla de bienvenida vuelve cuando usted cierra la última.
 
-La columna de la izquierda agrupa todo lo que se puede hacer antes de que exista una simulación:
+Es la misma pantalla de bienvenida de la Interfaz clásica (*Classic UI*) (Sección [§](05-pantalla-de-bienvenida.md#sec:welcome-screen)), con las mismas páginas, las mismas tarjetas y los mismos asistentes (Figura [1](#fig:welcome-crossplatform)). La página de inicio de la Interfaz multiplataforma (*Cross-Platform UI*) no tiene el botón de cerrar de la Interfaz clásica, porque la primera simulación que usted abre ocupa el lugar de la pantalla.
 
-- **Modelado de procesos** (*Process Modeling*) - Crear nuevo (*Create New*), Crear nuevo con el asistente (*Create New with Wizard*), Create New with AI Assistant y Cargar archivo (*Load File*).
-
-- **Creación de componentes de usuario / regresión de datos** (*User Compound Creation / Data Regression*) - crear un nuevo estudio de regresión de datos o cargar uno desde un archivo, crear un compuesto a mano, crear rápidamente un sólido o iniciar el asistente de creación de compuestos.
-
-- **Documentación** (*Documentation*) - esta guía del usuario en formato HTML y PDF, los tutoriales en línea, los recursos de aprendizaje, la lista de publicaciones y la documentación de la API.
-
-- **Apoyar/patrocinar** (*Support/Sponsor*) - GitHub Sponsors, Patreon y Buy Me a Coffee.
-
-- **Aplicación** (*Application*) - Preferencias (*Preferences*) y Acerca de DWSIM (*About DWSIM*).
-
-La parte derecha tiene cuatro pestañas:
-
-- **Archivos recientes** (*Recent Files*) - las últimas quince simulaciones que se abrieron, empezando por la más reciente. Haga doble clic en una para abrirla. La lista se puede vaciar desde Archivo \> Abrir recientes \> Borrar lista (*File \> Open Recent \> Clear List*).
-
-- **Ejemplos** (*Samples*) - las simulaciones de ejemplo que se incluyen con DWSIM.
-
-- **Diagramas de flujo de FOSSEE** (*FOSSEE Flowsheets*) - los diagramas de flujo aportados al Proyecto de diagramas de flujo de FOSSEE (*FOSSEE Flowsheeting Project*). Al hacer doble clic en uno, se descarga y se abre.
-
-- **Biblioteca de casos** (*Case Library*) - los casos resueltos de la Biblioteca de casos de DWSIM, una colección en línea; la lista se descarga cuando se abre la pestaña. Al hacer doble clic en un caso, se descarga y se abre.
+En la edición de código abierto de DWSIM, la barra de la izquierda muestra solo el nombre DWSIM, y las tarjetas que necesitan la Patreon Edition muestran la etiqueta "Patreon Edition". Cuando usted hace clic en una de esas tarjetas, DWSIM abre la página de la Patreon Edition.
 
 
 
+<a id="fig:welcome-crossplatform"></a>
+![La pantalla de bienvenida de la Interfaz multiplataforma (<em>Cross-Platform UI</em>).](images/screens110/welcome_crossplatform.png)
 
-![La pantalla de bienvenida de DWSIM.](images/screens102/Captura de tela 2026-08-21 101615.png)
-
-*La pantalla de bienvenida de DWSIM.*
+*Figura 1: La pantalla de bienvenida de la Interfaz multiplataforma (<em>Cross-Platform UI</em>).*
 
 
 

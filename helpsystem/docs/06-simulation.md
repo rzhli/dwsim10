@@ -2,7 +2,7 @@
 
 #### User Interface
 
-The "Create a new steady-state simulation" button in the welcome window can be used to create a new simulation. After the simulation is created, the **configuration window** (Figure [2](#fig:figura-config)) is shown. The simulation configuration interface consists in a tabbed window:
+The New Simulation card of the welcome screen starts the simulation wizard, and File \> New Steady-State Simulation creates an empty simulation. After the simulation is created, the **configuration window** (Figure [2](#fig:figura-config)) is shown. The simulation configuration interface consists in a tabbed window:
 
 - ***Compounds* -** Add or remove compounds to/from the simulation and petroleum fractions (pseudocompounents) utilities.
 

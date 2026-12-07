@@ -5570,6 +5570,10 @@ msgid "Show _Sub-Toolbar"
 msgstr "显示子工具栏(_S)"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "Show the _3D View Button"
+msgstr "显示 3D 视图按钮(_3)"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Close All Opened _Editors"
 msgstr "关闭所有已打开的编辑器(_E)"
 
@@ -6459,6 +6463,31 @@ msgstr ""
 msgid "Close Simulation"
 msgstr "关闭模拟"
 
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "View in 3D"
+msgstr "在 3D 中查看"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Opens this flowsheet in the DWSIM 3D window, which follows the simulation."
+msgstr "在 DWSIM 3D 窗口中打开此流程图，该窗口会跟随模拟变化。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Hide This Button"
+msgstr "隐藏此按钮"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "New in DWSIM 11: see this flowsheet as a 3D plant that follows the simulation."
+msgstr "DWSIM 11 新功能：将此流程图视为跟随模拟变化的 3D 工厂。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Show 3D Window"
+msgstr "显示 3D 窗口"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+#, csharp-format
+msgid "The 3D window could not be opened: {0}"
+msgstr "无法打开 3D 窗口：{0}"
+
 #: ui/DWSIM.UI.Desktop.Avalonia/HydratesWindow.cs
 msgid "Hydrates form at the stream conditions."
 msgstr "在物流条件下会形成水合物。"
@@ -6975,8 +7004,8 @@ msgstr "比较会员等级"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 #, csharp-format
-msgid "Level {0} membership"
-msgstr "{0} 级会员"
+msgid "Level {0} Supporter"
+msgstr "{0} 级支持者"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Free edition"
@@ -6985,6 +7014,10 @@ msgstr "免费版"
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Open..."
 msgstr "打开..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Welcome to DWSIM Patreon Edition"
+msgstr "欢迎使用 DWSIM Patreon Edition"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Welcome to DWSIM"
@@ -15581,6 +15614,10 @@ msgstr "从 [{0}] 转换"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "复制为 [{0}]"
+
+#, csharp-format
+#~ msgid "Level {0} membership"
+#~ msgstr "{0} 级会员"
 
 #~ msgid "New Dynamic Simulation"
 #~ msgstr "新建动态模拟"

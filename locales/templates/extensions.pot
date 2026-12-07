@@ -3452,7 +3452,3 @@ msgstr ""
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr ""
-
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
-msgid "The 3D view of this flowsheet is open already."
-msgstr ""

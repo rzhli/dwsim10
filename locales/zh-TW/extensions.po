@@ -3431,9 +3431,8 @@ msgstr "3D 設計器/檢視器"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "錄製 3D 飛越影片 (DWSIM 3D)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
-msgid "The 3D view of this flowsheet is open already."
-msgstr "此流程圖的 3D 檢視已經開啟。"
+#~ msgid "The 3D view of this flowsheet is open already."
+#~ msgstr "此流程圖的 3D 檢視已經開啟。"
 
 #~ msgid "3D model"
 #~ msgstr "3D 模型"

@@ -2,7 +2,7 @@
 
 #### Interfaz de usuario
 
-Para crear una nueva simulación se puede usar el botón "Create a new steady-state simulation" de la ventana de bienvenida. Después de crear la simulación, se muestra la **ventana de configuración** (Figura [2](#fig:figura-config)). La interfaz de configuración de la simulación consiste en una ventana con pestañas:
+La tarjeta Nueva simulación (*New Simulation*) de la pantalla de bienvenida inicia el asistente de simulación, y el menú Archivo \> Nueva simulación en estado estacionario (*File \> New Steady-State Simulation*) crea una simulación vacía. Después de crear la simulación, se muestra la **ventana de configuración** (Figura [2](#fig:figura-config)). La interfaz de configuración de la simulación consiste en una ventana con pestañas:
 
 - ***Compuestos* (Compounds) -** Agregar compuestos a la simulación o quitarlos de ella, y utilidades de fracciones de petróleo (pseudocomponentes).
 

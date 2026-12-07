@@ -11,7 +11,7 @@ O novo utilitário Criador de Compostos (*Compound Creator*) substitui, em uma �
 
 
 
-Para abrir o utilitário, use o botão correspondente na tela de boas-vindas ou vá em Arquivo \> Novo \> Estudo do Criador de Compostos (*File \> New \> Compound Creator Study*).
+Para abrir o utilitário, use o cartão Componentes e Dados (*Compounds and Data*) da tela de boas-vindas ou vá em Arquivo \> Novo \> Estudo do Criador de Compostos (*File \> New \> Compound Creator Study*).
 
 #### Entrada de dados: propriedades constantes
 

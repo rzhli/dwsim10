@@ -5577,6 +5577,10 @@ msgid "Show _Sub-Toolbar"
 msgstr "_Unter-Symbolleiste anzeigen"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "Show the _3D View Button"
+msgstr "Schaltfläche für die _3D-Ansicht anzeigen"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "Close All Opened _Editors"
 msgstr "Alle geöffneten _Editoren schließen"
 
@@ -6466,6 +6470,31 @@ msgstr ""
 msgid "Close Simulation"
 msgstr "Simulation schließen"
 
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "View in 3D"
+msgstr "In 3D anzeigen"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Opens this flowsheet in the DWSIM 3D window, which follows the simulation."
+msgstr "Öffnet dieses Fließbild im DWSIM-3D-Fenster, das der Simulation folgt."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Hide This Button"
+msgstr "Diese Schaltfläche ausblenden"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "New in DWSIM 11: see this flowsheet as a 3D plant that follows the simulation."
+msgstr "Neu in DWSIM 11: Sehen Sie dieses Fließbild als 3D-Anlage, die der Simulation folgt."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+msgid "Show 3D Window"
+msgstr "3D-Fenster anzeigen"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.View3D.cs
+#, csharp-format
+msgid "The 3D window could not be opened: {0}"
+msgstr "Das 3D-Fenster konnte nicht geöffnet werden: {0}"
+
 #: ui/DWSIM.UI.Desktop.Avalonia/HydratesWindow.cs
 msgid "Hydrates form at the stream conditions."
 msgstr "Unter den Strombedingungen bilden sich Hydrate."
@@ -6982,8 +7011,8 @@ msgstr "Mitgliedschaftsstufen vergleichen"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 #, csharp-format
-msgid "Level {0} membership"
-msgstr "Mitgliedschaft der Stufe {0}"
+msgid "Level {0} Supporter"
+msgstr "Unterstützer der Stufe {0}"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Free edition"
@@ -6992,6 +7021,10 @@ msgstr "Kostenlose Edition"
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Open..."
 msgstr "Öffnen..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
+msgid "Welcome to DWSIM Patreon Edition"
+msgstr "Willkommen bei DWSIM Patreon Edition"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Welcome to DWSIM"
@@ -15588,6 +15621,10 @@ msgstr "Konvertieren von [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Kopieren als [{0}]"
+
+#, csharp-format
+#~ msgid "Level {0} membership"
+#~ msgstr "Mitgliedschaft der Stufe {0}"
 
 #~ msgid "New Dynamic Simulation"
 #~ msgstr "Neue dynamische Simulation"

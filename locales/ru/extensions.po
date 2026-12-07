@@ -3483,9 +3483,8 @@ msgstr "3D-конструктор/просмотр"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Записать видео 3D-облета (DWSIM 3D)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
-msgid "The 3D view of this flowsheet is open already."
-msgstr "3D-вид этой схемы уже открыт."
+#~ msgid "The 3D view of this flowsheet is open already."
+#~ msgstr "3D-вид этой схемы уже открыт."
 
 #~ msgid "3D model"
 #~ msgstr "3D-модель"

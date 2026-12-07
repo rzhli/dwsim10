@@ -30,6 +30,31 @@ Public Class WelcomeWizard
     ''' <summary>The title of the window, usually the title of the card.</summary>
     Public Property Title As String = ""
 
+    ''' <summary>
+    ''' The icon of the window, as the bytes of a PNG or ICO file, usually the icon of the tool that the wizard
+    ''' opens. When it is Nothing, the window shows the DWSIM icon.
+    ''' </summary>
+    Public Property Icon As Byte()
+
+    ''' <summary>
+    ''' Sets <see cref="Icon"/> from a resource embedded in an assembly, usually the assembly of the extension that
+    ''' builds the wizard. If the resource isn't found, the icon stays as it is. Returns the wizard.
+    ''' </summary>
+    Public Function WithIcon(assembly As Reflection.Assembly, resourceName As String) As WelcomeWizard
+        Try
+            Using s = assembly.GetManifestResourceStream(resourceName)
+                If s IsNot Nothing Then
+                    Using ms As New IO.MemoryStream()
+                        s.CopyTo(ms)
+                        Icon = ms.ToArray()
+                    End Using
+                End If
+            End Using
+        Catch
+        End Try
+        Return Me
+    End Function
+
     ''' <summary>The steps, in order. A step whose <see cref="WizardStep.IsVisible"/> returns False is skipped.</summary>
     Public ReadOnly Property Steps As New List(Of WizardStep)
 
