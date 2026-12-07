@@ -81,6 +81,13 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>A SolidCraft library look (starter.metal.*) used instead of the colour.</summary>
         public string Look;
 
+        /// <summary>
+        /// How the 3D window paints a liquid surface: "calm", "mixed", "aerated", "carriers", "float",
+        /// "oil", "pond", "clear", "anaerobic", or "uvlamp" for the glow of a lamp bank; null for a
+        /// solid of plain colour.
+        /// </summary>
+        public string Effect;
+
         /// <summary>The physical material (mass, bill of materials); null leaves the default.</summary>
         public string Material = "Steel";
 

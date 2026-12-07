@@ -425,8 +425,16 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>A unit drawn with its family's shape.</summary>
         static EquipmentItem FromFamily(ISimulationObject obj, ObjectType type, string tag, List<string> warnings)
         {
-            var family = FamilyOf(obj, type);
             var s = SizingOf(obj);
+            var own = WastewaterUnit(obj, s, tag);
+            if (own != null) return own;
+            var family = FamilyOf(obj, type);
+            if (s.Sections > 1 && family != Family.Node)
+            {
+                // the unit publishes the whole volume and takes the whole feed: each unit of the train gets its share
+                var n = Math.Min(s.Sections, 64);
+                s.V /= n; s.A /= n; s.Q /= n; s.M /= n; s.Duty /= n; s.Power /= n;
+            }
             var item = Shape(obj, family, s, tag, warnings);
             if (item.Parts.Count > 0 || family == Family.Node)
                 item.Properties["Drawn as"] = Words(family.ToString());
@@ -658,8 +666,7 @@ namespace DWSIM.Extensions.SolidCraft
                         var v = VolumeOf(s, 20 * 86400, 50, 15000, out est);
                         var d = s.D > 0 ? s.D : Math.Pow(4 * v / Math.PI, 1.0 / 3) * 1000;
                         var h = s.H > 0 ? s.H : d;
-                        item = EquipmentTemplates.VerticalVessel(d, h, 300, EquipmentTemplates.Digester, 0.35);
-                        foreach (var p in item.Parts) p.Metallic = false;
+                        item = EquipmentTemplates.AnaerobicDigester(d, h);
                         Describe(item, "Volume (m3)", v, est);
                         return item;
                     }
@@ -732,8 +739,8 @@ namespace DWSIM.Extensions.SolidCraft
                         }
                         var w = Clamp(1500 * Math.Sqrt(tph / 50), 2000, 7000);
                         return family == Family.GrateCooler
-                            ? EquipmentTemplates.BoxUnit(6 * w, w + 2000, 4000, 0, EquipmentTemplates.Refractory)
-                            : EquipmentTemplates.BoxUnit(4 * w, w, w, 1500, EquipmentTemplates.Steel);
+                            ? EquipmentTemplates.GrateCoolerUnit(w)
+                            : EquipmentTemplates.PercolationExtractor(w);
                     }
 
                 case Family.FiredHeater:

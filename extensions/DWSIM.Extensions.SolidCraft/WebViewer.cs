@@ -93,6 +93,7 @@ namespace DWSIM.Extensions.SolidCraft
         {
             EquipmentTemplates.ApplyFinish(p);
             var o = new JObject { ["k"] = p.Kind.ToString(), ["c"] = p.Color ?? EquipmentTemplates.Generic, ["m"] = p.Metallic || !string.IsNullOrEmpty(p.Look), ["p"] = V(p.Point) };
+            if (!string.IsNullOrEmpty(p.Effect)) o["fx"] = p.Effect;
             switch (p.Kind)
             {
                 case PrimitiveKind.Cylinder:

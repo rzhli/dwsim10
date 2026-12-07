@@ -14093,7 +14093,7 @@ msgstr "「{0}」中出錯：{1}"
 msgid "{0}: Iteration #{1}, NSSE: {2}"
 msgstr "{0}：迭代#{1}，NSSE：{2}"
 
-#: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
+#: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb
 #, csharp-format
 msgid "The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable."
 msgstr "聯立調節求解器已停止，未達到{0}的目標（誤差平方和{1:G4}）。操縱變數已不再改變被控變數：請檢查每個目標能否在其操縱變數的範圍內達到。"
@@ -14102,6 +14102,26 @@ msgstr "聯立調節求解器已停止，未達到{0}的目標（誤差平方和
 #, csharp-format
 msgid "not a flowsheet-level method: {0}"
 msgstr "不是流程圖級別的方法：{0}"
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver got an error that is not a number for {0}."
+msgstr ""
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver found a singular Jacobian for {0}: the manipulated variables don't change the controlled ones. Check that each target can be reached within the range of its manipulated variable."
+msgstr ""
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}): no step along the Newton direction lowers the errors. Check that each target can be reached within the range of its manipulated variable."
+msgstr ""
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver used its {0} iterations without meeting the targets of {1} (sum of squared errors {2:G4})."
+msgstr ""
 
 #: engine/DWSIM.SharedClasses/BaseClass/SimulationObjectBaseClasses.vb
 msgid "Property already exists."

@@ -14035,7 +14035,7 @@ msgstr ""
 msgid "{0}: Iteration #{1}, NSSE: {2}"
 msgstr ""
 
-#: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb engine/DWSIM.FlowsheetSolver/FlowsheetSolver2.vb
+#: engine/DWSIM.FlowsheetSolver/FlowsheetSolver.vb
 #, csharp-format
 msgid "The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}). The manipulated variables don't change the controlled ones anymore: check that each target can be reached within the range of its manipulated variable."
 msgstr ""
@@ -14043,6 +14043,26 @@ msgstr ""
 #: engine/DWSIM.FlowsheetSolver/GlobalTearConvergence.vb
 #, csharp-format
 msgid "not a flowsheet-level method: {0}"
+msgstr ""
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver got an error that is not a number for {0}."
+msgstr ""
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver found a singular Jacobian for {0}: the manipulated variables don't change the controlled ones. Check that each target can be reached within the range of its manipulated variable."
+msgstr ""
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver stopped without meeting the targets of {0} (sum of squared errors {1:G4}): no step along the Newton direction lowers the errors. Check that each target can be reached within the range of its manipulated variable."
+msgstr ""
+
+#: engine/DWSIM.FlowsheetSolver/SimultaneousAdjustSolver.vb
+#, csharp-format
+msgid "The simultaneous adjust solver used its {0} iterations without meeting the targets of {1} (sum of squared errors {2:G4})."
 msgstr ""
 
 #: engine/DWSIM.SharedClasses/BaseClass/SimulationObjectBaseClasses.vb

@@ -3225,7 +3225,7 @@ msgstr "Mischer und Teiler"
 msgid "Columns"
 msgstr "Kolonnen"
 
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
 msgid "Reactors"
 msgstr "Reaktoren"
 
@@ -3641,7 +3641,7 @@ msgstr "Windturbine"
 msgid "Power Line"
 msgstr "Stromleitung"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
 msgid "Drawn as"
 msgstr "Gezeichnet als"
 
@@ -3669,7 +3669,7 @@ msgstr "Stufen"
 msgid "Diameter (mm)"
 msgstr "Durchmesser (mm)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Volume (m3)"
 msgstr "Volumen (m3)"
 
@@ -3681,7 +3681,7 @@ msgstr "Volumen je Einheit (m3)"
 msgid "Bed diameter (mm)"
 msgstr "Bettdurchmesser (mm)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
 msgid "Volume of each reactor (m3)"
 msgstr "Volumen je Reaktor (m3)"
 
@@ -3701,7 +3701,7 @@ msgstr "Ofendurchmesser (mm)"
 msgid "Riser diameter (mm)"
 msgstr "Steigrohrdurchmesser (mm)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
 msgid "Water depth (m)"
 msgstr "Wassertiefe (m)"
 
@@ -3717,7 +3717,7 @@ msgstr "Wärmeleistung (kW)"
 msgid "Power (kW)"
 msgstr "Leistung (kW)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Families.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Area (m2)"
 msgstr "Fläche (m2)"
 
@@ -3760,6 +3760,54 @@ msgstr "Außendurchmesser (mm)"
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.PipeRoute.cs
 msgid "Height change (m)"
 msgstr "Höhenänderung (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Channels"
+msgstr "Kanäle"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Filter cells"
+msgstr "Filterzellen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "dosing station"
+msgstr "Dosierstation"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "inlet works"
+msgstr "Zulaufbauwerk"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Anoxic zones"
+msgstr "Anoxische Zonen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Aerated zones"
+msgstr "Belüftete Zonen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Surface area (m2)"
+msgstr "Oberfläche (m2)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Channel length (m)"
+msgstr "Kanallänge (m)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Filter area (m2)"
+msgstr "Filterfläche (m2)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Height (mm)"
+msgstr "Höhe (mm)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Flow (m3/s)"
+msgstr "Durchfluss (m3/s)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.Wastewater.cs
+msgid "Clarifier diameter (mm)"
+msgstr "Durchmesser des Nachklärbeckens (mm)"
 
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Size in the 3D model (m)"
@@ -3892,10 +3940,6 @@ msgstr "Länge T/T (mm)"
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Plan area (m2)"
 msgstr "Grundfläche (m2)"
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Height (mm)"
-msgstr "Höhe (mm)"
 
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Shell diameter (mm)"

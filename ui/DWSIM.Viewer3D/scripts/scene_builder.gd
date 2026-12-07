@@ -136,9 +136,57 @@ func sphere(at: Vector3, r: float, mat: Material, segments := 24) -> MeshInstanc
 	return mi
 
 
+const WATER := preload("res://shaders/water.gdshader")
+const WATER_CLEAR := preload("res://shaders/water_clear.gdshader")
+
+## How each effect DWSIM gives a liquid surface ("fx" of a part) sets the water shader: the
+## strength of the waves, the air boils, the foam streaks, the carriers, the colour variation,
+## the oil sheen, the roughness and, for clear water, how much of the bottom shows.
+const WATER_LOOKS := {
+	"calm": {"ripple": 0.25, "speed": 0.25, "mottle": 0.06},
+	"mixed": {"ripple": 0.6, "speed": 0.6, "streaks": 0.35, "mottle": 0.1},
+	"aerated": {"ripple": 0.9, "speed": 0.8, "boils": 1.0, "mottle": 0.08, "rough": 0.2},
+	"carriers": {"ripple": 0.8, "speed": 0.7, "boils": 0.7, "dots": 1.0, "mottle": 0.08, "rough": 0.2},
+	"float": {"ripple": 0.08, "speed": 0.1, "mottle": 0.3, "rough": 0.85},
+	"oil": {"ripple": 0.12, "speed": 0.12, "mottle": 0.15, "sheen": 1.0, "rough": 0.03},
+	"pond": {"ripple": 0.35, "speed": 0.2, "mottle": 0.18, "rough": 0.06},
+	"clear": {"ripple": 0.3, "speed": 0.35, "mottle": 0.04, "rough": 0.04, "clarity": 0.55},
+	"anaerobic": {"ripple": 0.12, "speed": 0.15, "boils": 0.2, "mottle": 0.15, "rough": 0.3},
+}
+
+
+## The material of a liquid surface or of a lamp glow, by its colour and effect.
+func effect_material(color, fx: String) -> Material:
+	var key := "fx:" + fx + ":" + str(color)
+	if _materials.has(key):
+		return _materials[key]
+	var c := Color.from_string(str(color), Color(0.3, 0.5, 0.7))
+	var m: Material
+	if fx == "uvlamp":
+		# the light of a bank of UV lamps under the water
+		var s := StandardMaterial3D.new()
+		s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		s.albedo_color = Color(c.r, c.g, c.b, 0.55)
+		s.emission_enabled = true
+		s.emission = c
+		s.emission_energy_multiplier = 2.5
+		m = s
+	else:
+		var look: Dictionary = WATER_LOOKS.get(fx, WATER_LOOKS["calm"])
+		var w := ShaderMaterial.new()
+		w.shader = WATER_CLEAR if look.has("clarity") else WATER
+		w.set_shader_parameter("base", c)
+		for k in look:
+			w.set_shader_parameter(k, look[k])
+		m = w
+	_materials[key] = m
+	return m
+
+
 ## One solid of an item, around the item's origin.
 func part(p: Dictionary) -> MeshInstance3D:
-	var mat := material(p.get("c", "#999999"), bool(p.get("m", false)))
+	var mat: Material = effect_material(p["c"], str(p["fx"])) if p.has("fx") else material(p.get("c", "#999999"), bool(p.get("m", false)))
 	var at := vec(p.get("p"))
 	match str(p.get("k", "")):
 		"Cylinder":

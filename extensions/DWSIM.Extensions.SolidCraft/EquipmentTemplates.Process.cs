@@ -34,6 +34,7 @@ namespace DWSIM.Extensions.SolidCraft
         public const string Membrane = "#5d8aa8";
         public const string Digester = "#7f8c6a";
         public const string Shelter = "#d9d4c7";
+        public const string SettlingWater = "#5b7c80";
         public const string White = "#eef0f2";
 
         /// <summary>A vertical vessel with an agitator drive on the top head.</summary>
@@ -74,10 +75,14 @@ namespace DWSIM.Extensions.SolidCraft
         public static EquipmentItem Clarifier(double d, double wall, bool distributor = false)
         {
             var item = new EquipmentItem();
-            item.Parts.Add(Primitive.Cylinder("wall", new Vec3(0, 0, 0), "Z", d, wall, Concrete));
-            var water = Primitive.Cylinder("water", new Vec3(0, 0, wall), "Z", d - 600, 20, distributor ? "#6d6a5c" : WaterSurface);
+            const double rim = 300;
+            var level = wall - rim;
+            item.Parts.Add(Primitive.Cylinder("wall", new Vec3(0, 0, 0), "Z", d, level, Concrete));
+            item.Parts.Add(Primitive.Torus("rim", new Vec3(0, 0, level + rim / 2), d / 2 - rim / 2, rim / 2, Concrete));
+            var water = Primitive.Cylinder("water", new Vec3(0, 0, level - 20), "Z", d - 2 * rim, 40, distributor ? "#6d6a5c" : SettlingWater);
             water.NoClash = true;
             water.Material = null;
+            water.Effect = distributor ? null : "calm";
             item.Parts.Add(water);
             var drive = Math.Max(800, 0.06 * d);
             item.Parts.Add(Primitive.Cylinder("centre drive", new Vec3(0, 0, wall), "Z", drive, 1200, Motor));
@@ -88,10 +93,17 @@ namespace DWSIM.Extensions.SolidCraft
             }
             else
             {
-                var bridge = Primitive.Box("bridge", new Vec3(d / 4, 0, wall + 600), d / 2, 1200, 300, SafetyYellow);
+                // the effluent launder round the wall, the scum baffle inside it and the feed well at the centre
+                var launder = Primitive.Torus("launder", new Vec3(0, 0, level), d / 2 - rim - 500, 300, Concrete);
+                item.Parts.Add(launder);
+                item.Parts.Add(Primitive.Torus("scum baffle", new Vec3(0, 0, level), d / 2 - rim - 1300, 60, Steel));
+                item.Parts.Add(Primitive.Cylinder("feed well", new Vec3(0, 0, level - 1500), "Z", Math.Max(1500, 0.18 * d), 1800, Stainless, true));
+                // the bridge from the wall to the drive, with its handrails
+                var bridge = Primitive.Box("bridge", new Vec3(d / 4, 0, wall + 150), d / 2, 1200, 300, Grating);
                 bridge.NoClash = true;
                 item.Parts.Add(bridge);
-            }
+                Handrail(item, "bridge rail A", 0, -600, d / 2, -600, wall + 300);
+                Handrail(item, "bridge rail B", 0, 600, d / 2, 600, wall + 300);            }
             item.Envelope = new Envelope { Kind = EnvelopeKind.Box, HalfX = d / 2, HalfY = d / 2, ZBottom = 0, ZTop = wall };
             return item;
         }
