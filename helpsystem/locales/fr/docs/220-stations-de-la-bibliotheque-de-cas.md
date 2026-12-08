@@ -22,5 +22,5 @@
 
 
 
-L’assistant de simulation propose les boues activées municipales, le traitement des eaux usées par UASB, le traitement des eaux usées industrielles et la régulation, l’énergie et les émissions des stations d’épuration, avec ces stations comme simulations prêtes à l’emploi.
+Le catalogue de procédés de l’assistant Nouvelle simulation (*New Simulation*) liste le traitement des eaux usées municipales par boues activées, le traitement des eaux usées par UASB, le traitement des eaux usées industrielles ainsi que la régulation, l’énergie et les émissions des stations d’épuration, et ces stations sont des simulations prêtes à l’emploi sur la page Exemples et cas (*Examples and Cases*) de l’écran d’accueil.
 

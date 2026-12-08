@@ -1,6 +1,6 @@
 # Wisaya Impor
 
-Wisaya ditata seperti Wisaya Simulasi: langkah-langkahnya didaftar di sebelah kiri, dan Kembali serta Berikutnya berpindah di antaranya. Tidak ada yang dibangun sampai langkah terakhir.
+Wisaya ini ditata seperti wisaya Simulasi Baru (*New Simulation*): langkah-langkahnya tercantum di sebelah kiri, dan Kembali serta Berikutnya berpindah di antaranya. Tidak ada yang dibangun sampai langkah terakhir.
 
 #### Berkas simulasi
 

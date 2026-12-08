@@ -122,6 +122,13 @@ Public Class Settings
     Public Shared Property AskAssistant As Action(Of Object, String, String)
 
     ''' <summary>
+    ''' Set by each interface when it starts: opens the New Simulation wizard of the interface over a flowsheet.
+    ''' The arguments are the window that owns the wizard and the flowsheet, and the task completes when the
+    ''' wizard closes. Extensions call it so that the user picks the compounds and the property package there.
+    ''' </summary>
+    Public Shared Property ShowNewSimulationWizard As Func(Of Object, Object, Tasks.Task)
+
+    ''' <summary>
     ''' Set by the DWSIM Assistant extension when it loads: starts the assistant's servers for a
     ''' flowsheet, when they aren't running yet, and returns the address of its chat (a ws:// URL on
     ''' this computer that carries the session's token). It takes seconds the first time, so it must

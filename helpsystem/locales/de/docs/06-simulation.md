@@ -2,7 +2,7 @@
 
 #### Benutzeroberfläche
 
-Die Karte Neue Simulation (*New Simulation*) des Startbildschirms startet den Simulationsassistenten, und mit Datei \> Neue stationäre Simulation (*File \> New Steady-State Simulation*) erstellen Sie eine leere Simulation. Nachdem die Simulation erstellt wurde, wird das **Konfigurationsfenster** (Abbildung [2](#fig:figura-config)) angezeigt. Die Oberfläche zur Konfiguration der Simulation besteht aus einem Fenster mit Registerkarten:
+Wenn Sie eine Simulation erstellen, mit der Karte Neue Simulation (*New Simulation*) des Startbildschirms oder mit dem Menü Datei (*File*), öffnet DWSIM darüber den Assistenten **Neue Simulation** (Abschnitt [Assistent Neue Simulation](#sec:new-simulation-wizard)). Die Einstellungen, die der Assistent schreibt, bleiben im **Konfigurationsfenster** (Abbildung [3](#fig:figura-config)) erhalten, wo Sie sie jederzeit ändern können. Das Konfigurationsfenster hat die folgenden Registerkarten:
 
 - ***Komponenten* -** Hinzufügen oder Entfernen von Komponenten der Simulation sowie Werkzeuge für Erdölfraktionen (Pseudokomponenten).
 
@@ -16,31 +16,58 @@ Die Karte Neue Simulation (*New Simulation*) des Startbildschirms startet den Si
 
 - ***Information* -** Informationen zur Simulation (Titel, Autor und Beschreibung), Zahlenformatierung und Passworteinstellungen.
 
+#### Assistent Neue Simulation {#sec:new-simulation-wizard}
+
+Der Assistent Neue Simulation (*New Simulation*) richtet eine neue Simulation in wenigen Schritten ein, die auf seiner linken Seite aufgelistet sind (Abbildung [1](#fig:newsim-start)). Mit Zurück (*Back*) und Weiter (*Next*) wechseln Sie zwischen den Schritten, und Sie können auf einen Schritt klicken, den Sie bereits besucht haben, um zu ihm zurückzukehren. Wenn Sie auf **Fertig stellen** (*Finish*) klicken, stellt der Assistent die Simulation fertig. Wenn Sie auf **Abbrechen** (*Cancel*) klicken, macht der Assistent rückgängig, was er getan hat, und die Simulation bleibt so, wie sie vor dem Öffnen des Assistenten war. Die Klassische und die Plattformübergreifende Oberfläche zeigen denselben Assistenten mit denselben Schritten.
+
+
+
+<a id="fig:newsim-start"></a>
+![<span id="fig:newsim-start" data-label="fig:newsim-start"></span>Der Schritt Ausgangspunkt (<em>Starting Point</em>) des Assistenten Neue Simulation.](images/screens111/newsim_start.png)
+
+*Abbildung 1: <span id="fig:newsim-start" data-label="fig:newsim-start"></span>Der Schritt Ausgangspunkt (<em>Starting Point</em>) des Assistenten Neue Simulation.*
+
+
+
+Die Schritte sind die folgenden:
+
+- **Ausgangspunkt:** Sie beginnen mit einer leeren Simulation, mit einem Prozess aus dem Katalog oder mit einem fertigen Beispiel. Wenn Sie ein Beispiel wählen, schließt der Assistent die neue Simulation, und der Startbildschirm zeigt seine Seite Beispiele und Fälle (*Examples and Cases*) an. Diese Option erscheint, wenn die neue Simulation die einzige geöffnete Simulation ist. Wenn der KI-Assistent installiert ist, können Sie ihm auch den Prozess beschreiben, und der KI-Assistent erstellt die Simulation aus Ihrer Beschreibung.
+
+- **Prozess (*Process*):** Dieser Schritt erscheint, wenn Sie mit einem Prozess aus dem Katalog beginnen. Sie wählen eine Branche und einen Prozess, oder Sie finden den Prozess mit dem Suchfeld, und der Bereich auf der rechten Seite beschreibt ihn und listet seine Komponenten, sein Stoffdatenpaket, seine Reaktionen, sein Einheitensystem und sein Ausgangsfließbild auf. Unter der Liste legt **Wenn Sie auf Fertig stellen klicken** (*When you click Finish*) fest, ob der Assistent das Fließbild leer lässt, das Ausgangsfließbild des Prozesses erstellt oder den KI-Assistenten bittet, es zu erstellen. Der Unterabschnitt Prozess von „Konfiguration einer Simulation“ im Teil über die Plattformübergreifende Oberfläche beschreibt diesen Schritt im Detail (Abschnitt [Prozess](12-konfiguration-einer-simulation.md#sec:process-catalog)).
+
+- **Komponenten (*Compounds*):** Sie markieren die Komponenten der Simulation. Das Suchfeld findet eine Komponente anhand ihres Namens, ihrer Formel oder ihrer CAS-Nummer, und die Eingabetaste markiert das erste Ergebnis. **Eigenschaften anzeigen** (*Show the Properties*) zeigt die Daten der ausgewählten Komponente an. **Aus anderen Quellen hinzufügen** (*Add From Other Sources*) fügt Komponenten aus den Bibliotheken Thermo und Chemicals, aus Online-Quellen, aus einer JSON-Datei oder aus dem lokalen ThermoData-Index hinzu, erstellt Erdölfraktionen und erstellt eine Komponente aus UNIFAC-Gruppen. Wenn Sie mit einem Prozess beginnen, sind seine Komponenten bereits markiert.
+
+- **Reaktionen (*Reactions*):** Dieser Schritt erscheint nur, wenn DWSIM in seiner Bibliothek von Verbrennungsreaktionen, kinetischen, katalytischen und Säure-Base-Reaktionen sowie Fällungsreaktionen Reaktionen zwischen den gewählten Komponenten findet. Sie markieren die Reaktionen, die die Simulation benötigt, und wenn Sie auf Fertig stellen klicken, fügt der Assistent sie dem Standard-Reaktionssatz hinzu.
+
+- **Stoffdatenpaket (*Property Package*):** Der Assistent empfiehlt bis zu drei Stoffdatenpakete für die gewählten Komponenten, jeweils mit dem Grund für die Wahl (Abbildung [2](#fig:newsim-package)), und die Liste darunter enthält alle anderen Pakete. Wenn Sie auf eine Empfehlung klicken oder ein Paket aus der Liste wählen, fügt der Assistent es der Tabelle der Stoffdatenpakete der Simulation hinzu, wo Sie es umbenennen, konfigurieren oder entfernen können. **Phasen im Flash** (*Phases in the flash*) legt die Phasen fest, die der Flash berechnet.
+
+- **Einheiten und Optionen (*Units and Options*):** Sie wählen das Einheitensystem, und Sie können es bearbeiten oder ein neues erstellen. Der Schritt legt außerdem fest, wie sich DWSIM verhält, während Sie das Fließbild aufbauen (Bearbeiten eines Objekts mit einem Doppelklick, intelligentes Lösen, ausfallsicherer Flash, Rückgängig und Wiederholen), und er legt den Namen der Simulation und die Zahlenformate fest.
+
+
+
+<a id="fig:newsim-package"></a>
+![<span id="fig:newsim-package" data-label="fig:newsim-package"></span>Der Schritt Stoffdatenpaket des Assistenten Neue Simulation.](images/screens111/newsim_package.png)
+
+*Abbildung 2: <span id="fig:newsim-package" data-label="fig:newsim-package"></span>Der Schritt Stoffdatenpaket des Assistenten Neue Simulation.*
+
+
+
+Die Empfehlung folgt einfachen Regeln für die Komponenten. Zum Beispiel erhält Wasser allein die Dampftafeln, Salze oder Ionen in Wasser erhalten ein Elektrolyt-Stoffdatenpaket, Kohlenwasserstoffe mit leichten Gasen erhalten eine kubische Zustandsgleichung, und polare Komponenten erhalten ein Aktivitätskoeffizientenmodell. Wenn ein empfohlenes Paket nicht installiert ist, überspringt der Assistent es.
+
+Wenn Sie auf **Fertig stellen** klicken, fügt der Assistent die Komponenten, die Stoffdatenpakete und die Reaktionen zur Simulation hinzu, legt die Einheiten und die Optionen fest und erstellt das Ausgangsfließbild, falls Sie es angefordert haben. Alles, was der Assistent festlegt, können Sie anschließend im Konfigurationsfenster ändern.
+
 #### Konfiguration
-
-
-
-<a id="fig:figura-config-1"></a>
-![<span id="fig:figura-config-1" data-label="fig:figura-config-1"></span>Assistent für die Simulationskonfiguration.](images/screens64/wizard_1.png)
-
-*Abbildung 1: <span id="fig:figura-config-1" data-label="fig:figura-config-1"></span>Assistent für die Simulationskonfiguration.*
-
-
-
-Seit DWSIM 3.3 öffnet sich der neue Assistent für die Simulationskonfiguration (*Simulation Configuration Wizard*, Abbildung [1](#fig:figura-config-1)) sofort, wenn eine neue Simulation erstellt wird, und zeigt die in den folgenden Abschnitten beschriebenen Oberflächen in einer übersichtlicheren Form an. Das ältere Konfigurationsfenster der Simulation können Sie jederzeit während der Simulation oder über eine Schaltfläche auf der ersten Seite des Konfigurationsassistenten öffnen.
-
-Die zweite Seite des Assistenten, **Prozesstyp** (*Process Type*), kann die Simulation für einen typischen Prozess einrichten (mit seinen Komponenten, seinem Stoffdatenpaket, seinen Reaktionen und Einheiten und optional mit einem Start-Fließbild) oder eine fertige Simulation davon aus den Beispielen oder aus der Fallbibliothek (*Case Library*) öffnen. Sie funktioniert wie im Unterabschnitt Prozesstyp von „Konfiguration einer Simulation“ beschrieben und ist optional: Wenn Leere Simulation (*Blank Simulation*) ausgewählt ist, geht der Assistent wie bisher weiter.
 
 
 
 <a id="fig:figura-config"></a>
 ![<span id="fig:figura-config" data-label="fig:figura-config"></span>Konfigurationsfenster der Simulation.](images/screens84/1.png)
 
-*Abbildung 2: <span id="fig:figura-config" data-label="fig:figura-config"></span>Konfigurationsfenster der Simulation.*
+*Abbildung 3: <span id="fig:figura-config" data-label="fig:figura-config"></span>Konfigurationsfenster der Simulation.*
 
 
 
-Das Konfigurationsfenster der Simulation (Abbildung [2](#fig:figura-config)) ist die Oberfläche, in der alle Funktionen zur Konfiguration und Anpassung einer Simulation in DWSIM zu finden sind. In diesem Fenster kann der Benutzer unter anderem die Komponenten der Simulation, das Stoffdatenpaket (thermodynamisches Modell), die Reaktionsumgebung, das Einheitensystem und das Zahlenformat konfigurieren.
+Das Konfigurationsfenster der Simulation (Abbildung [3](#fig:figura-config)) ist die Oberfläche, in der alle Funktionen zur Konfiguration und Anpassung einer Simulation in DWSIM zu finden sind. In diesem Fenster kann der Benutzer unter anderem die Komponenten der Simulation, das Stoffdatenpaket (thermodynamisches Modell), die Reaktionsumgebung, das Einheitensystem und das Zahlenformat konfigurieren.
 
 > 
 >
@@ -53,7 +80,7 @@ DWSIM benötigt zwei grundlegende Angaben, um eine Simulation korrekt zu starten
 
 Um der Simulation eine Komponente hinzuzufügen, wählen Sie sie in der Liste auf der linken Seite aus und klicken auf **Hinzufügen \>** (*Add \>*). Um eine hinzugefügte Komponente zu entfernen, wählen Sie sie in der Liste auf der rechten Seite aus und klicken auf **\< Entfernen** (*\< Remove*). Um die Daten einer Komponente aus einer Liste anzuzeigen, klicken Sie auf die entsprechende Schaltfläche **Daten anzeigen** (*View Data*).
 
-DWSIM kann außerdem vollständige Komponentendaten aus **Online-Quellen** (*Online Sources*) oder aus **JSON-Dateien** importieren, und zwar über die entsprechenden Schaltflächen im Assistenten für die Simulationskonfiguration (*Simulation Configuration Wizard*) oder im Bereich Simulationseinstellungen (*Simulation Settings*). Wenn Sie in diesen Quellen eine Komponente mit einem Mindestsatz an Daten finden, können Sie sie ohne weitere Schritte direkt zur Simulation hinzufügen.
+DWSIM kann außerdem vollständige Komponentendaten aus **Online-Quellen** (*Online Sources*) oder aus **JSON-Dateien** importieren, und zwar über das Menü Aus anderen Quellen hinzufügen (*Add From Other Sources*) des Assistenten Neue Simulation (*New Simulation*) oder über die Schaltflächen des Bereichs Simulationseinstellungen (*Simulation Settings*). Wenn Sie in diesen Quellen eine Komponente mit einem Mindestsatz an Daten finden, können Sie sie ohne weitere Schritte direkt zur Simulation hinzufügen.
 
 **JSON**-**Dateien** werden aus dem Komponenten-Editor (*Compound Creator*) oder aus dem Werkzeug Pure Compound Property Viewer exportiert.
 
@@ -61,7 +88,7 @@ DWSIM kann außerdem vollständige Komponentendaten aus **Online-Quellen** (*Onl
 
 ###### Stoffdatenpakete
 
-Das Stoffdatenpaket (*Property Package*) besteht aus einer Reihe von Methoden und Modellen zur Berechnung der physikalischen und chemischen Eigenschaften der Stoffströme in der Simulation. Es setzt sich aus einem thermodynamischen Modell, nämlich einer Zustandsgleichung oder einem Hybridmodell, und aus Methoden zur Eigenschaftsberechnung zusammen, zum Beispiel für die Oberflächenspannung der flüssigen Phase. Abbildung [3](#fig:figura-PP) zeigt die Oberfläche zur Konfiguration des Stoffdatenpakets.
+Das Stoffdatenpaket (*Property Package*) besteht aus einer Reihe von Methoden und Modellen zur Berechnung der physikalischen und chemischen Eigenschaften der Stoffströme in der Simulation. Es setzt sich aus einem thermodynamischen Modell, nämlich einer Zustandsgleichung oder einem Hybridmodell, und aus Methoden zur Eigenschaftsberechnung zusammen, zum Beispiel für die Oberflächenspannung der flüssigen Phase. Abbildung [4](#fig:figura-PP) zeigt die Oberfläche zur Konfiguration des Stoffdatenpakets.
 
 DWSIM erlaubt es, einer einzelnen Simulation mehrere Stoffdatenpakete hinzuzufügen. Die Stoffdatenpakete können jeder Grundoperation und jedem Stoffstrom einzeln zugeordnet werden. Jedes Stoffdatenpaket hat eigene Einstellungen, auch wenn zwei oder mehr Pakete vom selben Typ sind.
 
@@ -70,7 +97,7 @@ DWSIM erlaubt es, einer einzelnen Simulation mehrere Stoffdatenpakete hinzuzufü
 <a id="fig:figura-PP"></a>
 ![<span id="fig:figura-PP" data-label="fig:figura-PP"></span>Oberfläche zur Konfiguration des Stoffdatenpakets.](images/screens100/16.png)
 
-*Abbildung 3: <span id="fig:figura-PP" data-label="fig:figura-PP"></span>Oberfläche zur Konfiguration des Stoffdatenpakets.*
+*Abbildung 4: <span id="fig:figura-PP" data-label="fig:figura-PP"></span>Oberfläche zur Konfiguration des Stoffdatenpakets.*
 
 
 
@@ -81,7 +108,7 @@ Wenn das ausgewählte Stoffdatenpaket eine editierbare Eigenschaft hat, wird die
 <a id="fig:figura-PP3"></a>
 ![<span id="fig:figura-PP3" data-label="fig:figura-PP3"></span>Konfigurationsfenster des Stoffdatenpakets (1).](images/screens64/ppconfig_new1.png)
 
-*Abbildung 4: <span id="fig:figura-PP3" data-label="fig:figura-PP3"></span>Konfigurationsfenster des Stoffdatenpakets (1).*
+*Abbildung 5: <span id="fig:figura-PP3" data-label="fig:figura-PP3"></span>Konfigurationsfenster des Stoffdatenpakets (1).*
 
 
 
@@ -108,7 +135,7 @@ Aktivieren Sie dieses Kontrollkästchen, wenn DWSIM die Siede- und Taupunkte bei
 <a id="fig:figura-PP3-1"></a>
 ![<span id="fig:figura-PP3-1" data-label="fig:figura-PP3-1"></span>Einstellungen der Gleichgewichtsberechnung (<em>Equilibrium Calculation Settings</em>) des Stoffdatenpakets.](images/screens84/3.png)
 
-*Abbildung 5: <span id="fig:figura-PP3-1" data-label="fig:figura-PP3-1"></span>Einstellungen der Gleichgewichtsberechnung (<em>Equilibrium Calculation Settings</em>) des Stoffdatenpakets.*
+*Abbildung 6: <span id="fig:figura-PP3-1" data-label="fig:figura-PP3-1"></span>Einstellungen der Gleichgewichtsberechnung (<em>Equilibrium Calculation Settings</em>) des Stoffdatenpakets.*
 
 
 
@@ -198,14 +225,14 @@ Verwenden Sie das Stoffdatenpaket Meerwasser (*Seawater*).
 
 ##### Einheitensysteme
 
-In DWSIM gibt es drei grundlegende Einheitensysteme: das ***SI-System*** (standardmäßig ausgewählt), das ***CGS-System*** und das ***englische (imperiale) System***. Das Einheitensystem der Simulation können Sie im Abschnitt „Einheitensystem“ der Registerkarte „Optionen“ (*Options*) im Konfigurationsfenster der Simulation anzeigen und ändern (Abbildung [6](#fig:figura-SU)).
+In DWSIM gibt es drei grundlegende Einheitensysteme: das ***SI-System*** (standardmäßig ausgewählt), das ***CGS-System*** und das ***englische (imperiale) System***. Das Einheitensystem der Simulation können Sie im Abschnitt „Einheitensystem“ der Registerkarte „Optionen“ (*Options*) im Konfigurationsfenster der Simulation anzeigen und ändern (Abbildung [7](#fig:figura-SU)).
 
 
 
 <a id="fig:figura-SU"></a>
 ![<span id="fig:figura-SU" data-label="fig:figura-SU"></span>Oberfläche zur Konfiguration des Einheitensystems.](images/screens84/7.png)
 
-*Abbildung 6: <span id="fig:figura-SU" data-label="fig:figura-SU"></span>Oberfläche zur Konfiguration des Einheitensystems.*
+*Abbildung 7: <span id="fig:figura-SU" data-label="fig:figura-SU"></span>Oberfläche zur Konfiguration des Einheitensystems.*
 
 
 
@@ -250,7 +277,7 @@ Sie können festlegen, wie und wann die Spezifikationsblöcke im Fließbild bere
 <a id="fig:figura-NF-2"></a>
 ![<span id="fig:figura-NF-2" data-label="fig:figura-NF-2"></span>Oberfläche der Verhaltenseinstellungen.](images/screens86/behavior_86.png)
 
-*Abbildung 7: <span id="fig:figura-NF-2" data-label="fig:figura-NF-2"></span>Oberfläche der Verhaltenseinstellungen.*
+*Abbildung 8: <span id="fig:figura-NF-2" data-label="fig:figura-NF-2"></span>Oberfläche der Verhaltenseinstellungen.*
 
 
 
@@ -263,7 +290,7 @@ In der Gruppe „Beschreibung“ können Sie einige Informationen über die akti
 <a id="fig:figura-NF"></a>
 ![<span id="fig:figura-NF" data-label="fig:figura-NF"></span>Oberfläche der Informationseinstellungen.](images/screens100/04.png)
 
-*Abbildung 8: <span id="fig:figura-NF" data-label="fig:figura-NF"></span>Oberfläche der Informationseinstellungen.*
+*Abbildung 9: <span id="fig:figura-NF" data-label="fig:figura-NF"></span>Oberfläche der Informationseinstellungen.*
 
 
 
@@ -276,7 +303,7 @@ Im Abschnitt „Eigenschaftstabellen“ können Sie festlegen, welche Eigenschaf
 <a id="fig:figura-NF-1"></a>
 ![<span id="fig:figura-NF-1" data-label="fig:figura-NF-1"></span>Oberfläche der Einstellungen der Eigenschaftstabellen.](images/screens84/8.png)
 
-*Abbildung 9: <span id="fig:figura-NF-1" data-label="fig:figura-NF-1"></span>Oberfläche der Einstellungen der Eigenschaftstabellen.*
+*Abbildung 10: <span id="fig:figura-NF-1" data-label="fig:figura-NF-1"></span>Oberfläche der Einstellungen der Eigenschaftstabellen.*
 
 
 
@@ -285,20 +312,20 @@ Im Abschnitt „Eigenschaftstabellen“ können Sie festlegen, welche Eigenschaf
 <a id="fig:figura-NF-1-1"></a>
 ![<span id="fig:figura-NF-1-1" data-label="fig:figura-NF-1-1"></span>Die im vorherigen Bild ausgewählten Eigenschaften werden im Fließbild für die Stoffströme angezeigt.](images/screens84/9.png)
 
-*Abbildung 10: <span id="fig:figura-NF-1-1" data-label="fig:figura-NF-1-1"></span>Die im vorherigen Bild ausgewählten Eigenschaften werden im Fließbild für die Stoffströme angezeigt.*
+*Abbildung 11: <span id="fig:figura-NF-1-1" data-label="fig:figura-NF-1-1"></span>Die im vorherigen Bild ausgewählten Eigenschaften werden im Fließbild für die Stoffströme angezeigt.*
 
 
 
 #### Prozessmodellierung (Fließbilderstellung)
 
-Nach der Konfiguration der Simulation gelangt der Benutzer in das Hauptfenster der Simulation (Abbildung [11](#fig:figura-JanelaSImulacao)). In diesem Fenster lassen sich die folgenden Bereiche hervorheben:
+Nach der Konfiguration der Simulation gelangt der Benutzer in das Hauptfenster der Simulation (Abbildung [12](#fig:figura-JanelaSImulacao)). In diesem Fenster lassen sich die folgenden Bereiche hervorheben:
 
 
 
 <a id="fig:figura-JanelaSImulacao"></a>
 ![<span id="fig:figura-JanelaSImulacao" data-label="fig:figura-JanelaSImulacao"></span>Simulationsfenster von DWSIM.](images/screens88/Captura de tela 2024-07-09 141013.png)
 
-*Abbildung 11: <span id="fig:figura-JanelaSImulacao" data-label="fig:figura-JanelaSImulacao"></span>Simulationsfenster von DWSIM.*
+*Abbildung 12: <span id="fig:figura-JanelaSImulacao" data-label="fig:figura-JanelaSImulacao"></span>Simulationsfenster von DWSIM.*
 
 
 
@@ -320,14 +347,14 @@ Nach der Konfiguration der Simulation gelangt der Benutzer in das Hauptfenster d
 
 - Fenster ***Skript-Verwaltung*** (***Script Manager***): zeigt die Skript-Verwaltung an, mit der Sie Python-Skripte schreiben können, um bestimmte Aufgaben der Simulation zu automatisieren.
 
-Wenn Sie DWSIM unter Windows ausführen, können die Simulationsfenster frei neu positioniert werden, und die Informationen zur Anordnung werden zusammen mit den übrigen Simulationsdaten gespeichert. Um ein Fenster neu zu positionieren, klickt der Benutzer mit der linken Maustaste auf die obere Leiste des Fensters und zieht es an die gewünschte Stelle. Eine Vorschau, wie das Fenster danach aussieht, wird in Blau angezeigt (Abbildung [12](#fig:figura-posicaojanelas)).
+Wenn Sie DWSIM unter Windows ausführen, können die Simulationsfenster frei neu positioniert werden, und die Informationen zur Anordnung werden zusammen mit den übrigen Simulationsdaten gespeichert. Um ein Fenster neu zu positionieren, klickt der Benutzer mit der linken Maustaste auf die obere Leiste des Fensters und zieht es an die gewünschte Stelle. Eine Vorschau, wie das Fenster danach aussieht, wird in Blau angezeigt (Abbildung [13](#fig:figura-posicaojanelas)).
 
 
 
 <a id="fig:figura-posicaojanelas"></a>
 ![<span id="fig:figura-posicaojanelas" data-label="fig:figura-posicaojanelas"></span>Neupositionierung von Fenstern.](images/screens40/000036.png)
 
-*Abbildung 12: <span id="fig:figura-posicaojanelas" data-label="fig:figura-posicaojanelas"></span>Neupositionierung von Fenstern.*
+*Abbildung 13: <span id="fig:figura-posicaojanelas" data-label="fig:figura-posicaojanelas"></span>Neupositionierung von Fenstern.*
 
 
 
@@ -445,14 +472,14 @@ Zusätzlich stehen in DWSIM die folgenden logischen Operationen zur Verfügung:
 
 - ***Schalter* (**Switch**)**:**** dient dazu, den Wert einer Eigenschaft eines Objekts zwischen zwei Werten umzuschalten;
 
-Abbildung [13](#fig:figura-matno-fluxog) zeigt einen Stoffstrom, der mit einer der oben beschriebenen Methoden zum Fließbild hinzugefügt wurde. Sie sehen, dass der Strom ausgewählt ist und dass sein Eigenschaftseditor als Bereich im linken Teil des Hauptfensters angezeigt wird.
+Abbildung [14](#fig:figura-matno-fluxog) zeigt einen Stoffstrom, der mit einer der oben beschriebenen Methoden zum Fließbild hinzugefügt wurde. Sie sehen, dass der Strom ausgewählt ist und dass sein Eigenschaftseditor als Bereich im linken Teil des Hauptfensters angezeigt wird.
 
 
 
 <a id="fig:figura-matno-fluxog"></a>
 ![<span id="fig:figura-matno-fluxog" data-label="fig:figura-matno-fluxog"></span>Ein Stoffstrom im Fließbild.](images/screens58/cui_msonfs.png)
 
-*Abbildung 13: <span id="fig:figura-matno-fluxog" data-label="fig:figura-matno-fluxog"></span>Ein Stoffstrom im Fließbild.*
+*Abbildung 14: <span id="fig:figura-matno-fluxog" data-label="fig:figura-matno-fluxog"></span>Ein Stoffstrom im Fließbild.*
 
 
 
@@ -460,14 +487,14 @@ Abbildung [13](#fig:figura-matno-fluxog) zeigt einen Stoffstrom, der mit einer d
 
 Die Stoffströme stellen Masse dar, die zwischen Grundoperationen fließt. Es gibt zwei Möglichkeiten, einen Stoffstrom mit einer Grundoperation zu verbinden (oder *umgekehrt*):
 
-- Über das Kontextmenü, das Sie mit einem Klick der rechten Maustaste auf das Objekt öffnen (Abbildung [14](#fig:figura-contextmenu));
+- Über das Kontextmenü, das Sie mit einem Klick der rechten Maustaste auf das Objekt öffnen (Abbildung [15](#fig:figura-contextmenu));
 
 
 
 <a id="fig:figura-contextmenu"></a>
 ![<span id="fig:figura-contextmenu" data-label="fig:figura-contextmenu"></span>Kontextmenü des ausgewählten Objekts.](images/screens58/cui_connect.png)
 
-*Abbildung 14: <span id="fig:figura-contextmenu" data-label="fig:figura-contextmenu"></span>Kontextmenü des ausgewählten Objekts.*
+*Abbildung 15: <span id="fig:figura-contextmenu" data-label="fig:figura-contextmenu"></span>Kontextmenü des ausgewählten Objekts.*
 
 
 
@@ -478,7 +505,7 @@ Die Stoffströme stellen Masse dar, die zwischen Grundoperationen fließt. Es gi
 <a id="fig:figura-contextmenu2"></a>
 ![<span id="fig:figura-contextmenu2" data-label="fig:figura-contextmenu2"></span>Menü zur Auswahl der Verbindung.](images/screens40/000039.png)
 
-*Abbildung 15: <span id="fig:figura-contextmenu2" data-label="fig:figura-contextmenu2"></span>Menü zur Auswahl der Verbindung.*
+*Abbildung 16: <span id="fig:figura-contextmenu2" data-label="fig:figura-contextmenu2"></span>Menü zur Auswahl der Verbindung.*
 
 
 
@@ -489,18 +516,18 @@ Die Stoffströme stellen Masse dar, die zwischen Grundoperationen fließt. Es gi
 <a id="fig:figura-contextmenu2-1"></a>
 ![<span id="fig:figura-contextmenu2-1" data-label="fig:figura-contextmenu2-1"></span>Werkzeug Erstellen und verbinden.](images/screens40/000040.png)
 
-*Abbildung 16: <span id="fig:figura-contextmenu2-1" data-label="fig:figura-contextmenu2-1"></span>Werkzeug Erstellen und verbinden.*
+*Abbildung 17: <span id="fig:figura-contextmenu2-1" data-label="fig:figura-contextmenu2-1"></span>Werkzeug Erstellen und verbinden.*
 
 
 
-Ein Expander-System mit seinen Verbindungen zeigt Abbildung [17](#fig:figura-conexaorapida3).
+Ein Expander-System mit seinen Verbindungen zeigt Abbildung [18](#fig:figura-conexaorapida3).
 
 
 
 <a id="fig:figura-conexaorapida3"></a>
 ![<span id="fig:figura-conexaorapida3" data-label="fig:figura-conexaorapida3"></span>Expander mit allen korrekt konfigurierten Verbindungen.](images/screens58/cui_xpcon.png)
 
-*Abbildung 17: <span id="fig:figura-conexaorapida3" data-label="fig:figura-conexaorapida3"></span>Expander mit allen korrekt konfigurierten Verbindungen.*
+*Abbildung 18: <span id="fig:figura-conexaorapida3" data-label="fig:figura-conexaorapida3"></span>Expander mit allen korrekt konfigurierten Verbindungen.*
 
 
 
@@ -510,7 +537,7 @@ Die Werkzeuge zum Trennen von Objekten voneinander finden Sie an denselben Stell
 
 ###### *Entfernen von Objekten aus dem Fließbild* {#entfernen-von-objekten-aus-dem-fließbild-.unnumbered}
 
-Das ausgewählte Objekt können Sie aus dem Fließbild entfernen, indem Sie die Taste ENTF drücken oder den Eintrag „Löschen“ (*Delete*) im Kontextmenü verwenden (Abbildung [14](#fig:figura-contextmenu)).
+Das ausgewählte Objekt können Sie aus dem Fließbild entfernen, indem Sie die Taste ENTF drücken oder den Eintrag „Löschen“ (*Delete*) im Kontextmenü verwenden (Abbildung [15](#fig:figura-contextmenu)).
 
 ###### Hinzugefügte Objekte automatisch verbinden
 
@@ -528,14 +555,14 @@ Für diese Einstellung gibt es drei verschiedene Optionen:
 
 ###### Eingabe von Prozessdaten {#eingabe-von-prozessdaten-.unnumbered}
 
-Die Prozessdaten der Objekte (Temperatur, Druck, Durchfluss, Zusammensetzung und/oder weitere Parameter) können Sie im Fenster des Eigenschaftseditors eingeben (Abbildung [18](#fig:figura-visual1)). Eigenschaften, die nicht bearbeitet werden können (schreibgeschützt), sind ausgegraut.
+Die Prozessdaten der Objekte (Temperatur, Druck, Durchfluss, Zusammensetzung und/oder weitere Parameter) können Sie im Fenster des Eigenschaftseditors eingeben (Abbildung [19](#fig:figura-visual1)). Eigenschaften, die nicht bearbeitet werden können (schreibgeschützt), sind ausgegraut.
 
 
 
 <a id="fig:figura-visual1"></a>
 ![<span id="fig:figura-visual1" data-label="fig:figura-visual1"></span>Anzeige der Objekteigenschaften im Editorfenster.](images/screens58/cui_edit1.png)
 
-*Abbildung 18: <span id="fig:figura-visual1" data-label="fig:figura-visual1"></span>Anzeige der Objekteigenschaften im Editorfenster.*
+*Abbildung 19: <span id="fig:figura-visual1" data-label="fig:figura-visual1"></span>Anzeige der Objekteigenschaften im Editorfenster.*
 
 
 
@@ -546,7 +573,7 @@ Die meisten Eigenschaften können Sie direkt bearbeiten, indem Sie einen Wert in
 <a id="fig:figura-editando1"></a>
 ![<span id="fig:figura-editando1" data-label="fig:figura-editando1"></span>Direkte Bearbeitung einer Eigenschaft.](images/screens40/000042.png)
 
-*Abbildung 19: <span id="fig:figura-editando1" data-label="fig:figura-editando1"></span>Direkte Bearbeitung einer Eigenschaft.*
+*Abbildung 20: <span id="fig:figura-editando1" data-label="fig:figura-editando1"></span>Direkte Bearbeitung einer Eigenschaft.*
 
 
 
@@ -557,7 +584,7 @@ Außerdem können Sie den integrierten Einheitenumrechner verwenden, um den Wert
 <a id="fig:figura-editando2"></a>
 ![<span id="fig:figura-editando2" data-label="fig:figura-editando2"></span>Umrechnung von 50 C in die aktuelle Temperatureinheit (K).](images/screens40/000017.png)
 
-*Abbildung 20: <span id="fig:figura-editando2" data-label="fig:figura-editando2"></span>Umrechnung von 50 C in die aktuelle Temperatureinheit (K).*
+*Abbildung 21: <span id="fig:figura-editando2" data-label="fig:figura-editando2"></span>Umrechnung von 50 C in die aktuelle Temperatureinheit (K).*
 
 
 
@@ -566,18 +593,18 @@ Außerdem können Sie den integrierten Einheitenumrechner verwenden, um den Wert
 <a id="fig:figura-editando3"></a>
 ![<span id="fig:figura-editando3" data-label="fig:figura-editando3"></span>Umgerechneter Temperaturwert (323.15 K).](images/screens40/000018.png)
 
-*Abbildung 21: <span id="fig:figura-editando3" data-label="fig:figura-editando3"></span>Umgerechneter Temperaturwert (323.15 K).*
+*Abbildung 22: <span id="fig:figura-editando3" data-label="fig:figura-editando3"></span>Umgerechneter Temperaturwert (323.15 K).*
 
 
 
-Wenn alle Eigenschaften des Objekts korrekt definiert wurden, berechnet DWSIM es, und seine Darstellung im Fließbild hat einen blauen statt eines roten Rahmens, was anzeigt, dass das Objekt erfolgreich berechnet wurde (Abbildung [22](#fig:figura-objcalc)).
+Wenn alle Eigenschaften des Objekts korrekt definiert wurden, berechnet DWSIM es, und seine Darstellung im Fließbild hat einen blauen statt eines roten Rahmens, was anzeigt, dass das Objekt erfolgreich berechnet wurde (Abbildung [23](#fig:figura-objcalc)).
 
 
 
 <a id="fig:figura-objcalc"></a>
 ![<span id="fig:figura-objcalc" data-label="fig:figura-objcalc"></span>Berechnete Objekte.](images/screens58/cui_calcobj.png)
 
-*Abbildung 22: <span id="fig:figura-objcalc" data-label="fig:figura-objcalc"></span>Berechnete Objekte.*
+*Abbildung 23: <span id="fig:figura-objcalc" data-label="fig:figura-objcalc"></span>Berechnete Objekte.*
 
 
 
@@ -591,31 +618,31 @@ DWSIM ist ein sequenziell-modularer Prozesssimulator, das heißt, alle Berechnun
 
 **Die Berechnung von DWSIM beginnt, wenn der Benutzer eine Eigenschaft bearbeitet, die ein Objekt definiert.** Wenn Sie zum Beispiel den Massenstrom eines Stroms bearbeiten, dessen Temperatur, Druck und Zusammensetzung bereits wohldefiniert sind, startet das den Rechner von DWSIM.
 
-Den Rechner von DWSIM können Sie über seine Schaltflächenleiste steuern (Abbildung [23](#fig:figura-calculador)). Ein Klick auf die Schaltfläche <span class="image placeholder" original-image-src="screens58/cui_enablesolver.png" original-image-title="">image</span> aktiviert oder deaktiviert den Rechner. Die Schaltfläche <span class="image placeholder" original-image-src="screens58/cui_solvebtn.png" original-image-title="">image</span> führt eine vollständige Neuberechnung des Fließbildes durch. Der Rechner von DWSIM ist standardmäßig aktiviert. Wenn er deaktiviert ist, wird die Änderung einer Eigenschaft zwar akzeptiert, aber das Objekt und die nachgeschalteten Objekte im Fließbild werden **nicht** neu berechnet. Die Schaltfläche <span class="image placeholder" original-image-src="screens58/cui_abortsolver.png" original-image-title="">image</span> stoppt jede laufende Berechnung.
+Den Rechner von DWSIM können Sie über seine Schaltflächenleiste steuern (Abbildung [24](#fig:figura-calculador)). Ein Klick auf die Schaltfläche <span class="image placeholder" original-image-src="screens58/cui_enablesolver.png" original-image-title="">image</span> aktiviert oder deaktiviert den Rechner. Die Schaltfläche <span class="image placeholder" original-image-src="screens58/cui_solvebtn.png" original-image-title="">image</span> führt eine vollständige Neuberechnung des Fließbildes durch. Der Rechner von DWSIM ist standardmäßig aktiviert. Wenn er deaktiviert ist, wird die Änderung einer Eigenschaft zwar akzeptiert, aber das Objekt und die nachgeschalteten Objekte im Fließbild werden **nicht** neu berechnet. Die Schaltfläche <span class="image placeholder" original-image-src="screens58/cui_abortsolver.png" original-image-title="">image</span> stoppt jede laufende Berechnung.
 
 
 
 <a id="fig:figura-calculador"></a>
 ![<span id="fig:figura-calculador" data-label="fig:figura-calculador"></span>Steuerleiste des Rechners von DWSIM.](images/screens58/cui_solverpanel.png)
 
-*Abbildung 23: <span id="fig:figura-calculador" data-label="fig:figura-calculador"></span>Steuerleiste des Rechners von DWSIM.*
+*Abbildung 24: <span id="fig:figura-calculador" data-label="fig:figura-calculador"></span>Steuerleiste des Rechners von DWSIM.*
 
 
 
-Während der Rechner von DWSIM seine Arbeit erledigt, werden dem Fenster „Information“ Meldungen hinzugefügt. Diese Meldungen teilen dem Benutzer unter anderem mit, ob das Objekt erfolgreich berechnet wurde oder ob bei der Berechnung ein Fehler aufgetreten ist (Abbildung [24](#fig:figura-mensagem)).
+Während der Rechner von DWSIM seine Arbeit erledigt, werden dem Fenster „Information“ Meldungen hinzugefügt. Diese Meldungen teilen dem Benutzer unter anderem mit, ob das Objekt erfolgreich berechnet wurde oder ob bei der Berechnung ein Fehler aufgetreten ist (Abbildung [25](#fig:figura-mensagem)).
 
 
 
 <a id="fig:figura-mensagem"></a>
 ![<span id="fig:figura-mensagem" data-label="fig:figura-mensagem"></span>Eine Meldung des Rechners von DWSIM.](images/screens84/10.png)
 
-*Abbildung 24: <span id="fig:figura-mensagem" data-label="fig:figura-mensagem"></span>Eine Meldung des Rechners von DWSIM.*
+*Abbildung 25: <span id="fig:figura-mensagem" data-label="fig:figura-mensagem"></span>Eine Meldung des Rechners von DWSIM.*
 
 
 
 ##### Ergebnisse
 
-Die Ergebnisse einer Simulation gelangen in einen Bericht, den Sie im Fenster Bericht (*Report*) zusammenstellen und den das Menü Ergebnisse (*Results*) in beiden Oberflächen öffnet (Abbildung [25](#fig:figura-relat)). Ein Bericht ist eine Liste von Abschnitten, und jeder Abschnitt schreibt einen Teil des Dokuments:
+Die Ergebnisse einer Simulation gelangen in einen Bericht, den Sie im Fenster Bericht (*Report*) zusammenstellen und den das Menü Ergebnisse (*Results*) in beiden Oberflächen öffnet (Abbildung [26](#fig:figura-relat)). Ein Bericht ist eine Liste von Abschnitten, und jeder Abschnitt schreibt einen Teil des Dokuments:
 
 - **Verfahrensfließbild (*Process Flow Diagram*):** das Bild des gesamten Fließbildes, an die Seite angepasst. Wenn ein breites Fließbild gedreht besser auf die Seite passt, dreht der Bericht es um 90 Grad nach links.
 
@@ -645,14 +672,14 @@ Die Registerkarte Dokument legt den Titel, das Seitenformat, das Deckblatt, das 
 
 Die Schaltfläche Neu startet einen Bericht aus einer Vorlage: Vollständiger Bericht, Stromübersicht (*Stream Summary*), Wärme- und Stoffbilanz, Anlagenbericht oder Fehlersuche. Mit Vorlage speichern (*Save Template*) speichern Sie den aktuellen Bericht als Ihre eigene Vorlage, die dann für jede Simulation in derselben Liste erscheint. Wenn eine Vorlage aus einer anderen Simulation stammt, lässt DWSIM die Abschnitte und die Objekte weg, die die aktuelle Simulation nicht hat. Eine Simulation bewahrt so viele Berichte auf, wie Sie erstellen, und sie werden in der Simulationsdatei gespeichert.
 
-Mit Vorschau aktualisieren (*Update Preview*) zeigen Sie die Seiten des Berichts an (Abbildung [26](#fig:figura-relat2)), und Exportieren schreibt ihn als PDF, Word (DOCX), Excel (XLSX), HTML, CSV oder Nur-Text. Die Excel-Datei hat ein Arbeitsblatt pro Tabelle, wobei die Zahlen als Zahlen gespeichert sind. Ein Skript schreibt denselben Bericht mit der Methode GenerateReport der FluentAPI, und ein KI-Assistent schreibt ihn mit den Berichtswerkzeugen des MCP-Servers.
+Mit Vorschau aktualisieren (*Update Preview*) zeigen Sie die Seiten des Berichts an (Abbildung [27](#fig:figura-relat2)), und Exportieren schreibt ihn als PDF, Word (DOCX), Excel (XLSX), HTML, CSV oder Nur-Text. Die Excel-Datei hat ein Arbeitsblatt pro Tabelle, wobei die Zahlen als Zahlen gespeichert sind. Ein Skript schreibt denselben Bericht mit der Methode GenerateReport der FluentAPI, und ein KI-Assistent schreibt ihn mit den Berichtswerkzeugen des MCP-Servers.
 
 
 
 <a id="fig:figura-relat"></a>
 ![<span id="fig:figura-relat" data-label="fig:figura-relat"></span>Das Fenster Bericht mit den Abschnitten des Berichts und der Vorschau einer Seite.](images/screens_report/report-window.png)
 
-*Abbildung 25: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>Das Fenster Bericht mit den Abschnitten des Berichts und der Vorschau einer Seite.*
+*Abbildung 26: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>Das Fenster Bericht mit den Abschnitten des Berichts und der Vorschau einer Seite.*
 
 
 
@@ -661,7 +688,7 @@ Mit Vorschau aktualisieren (*Update Preview*) zeigen Sie die Seiten des Berichts
 <a id="fig:figura-relat2"></a>
 ![<span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Eine Seite des Berichts.](images/screens_report/report-page.png)
 
-*Abbildung 26: <span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Eine Seite des Berichts.*
+*Abbildung 27: <span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Eine Seite des Berichts.*
 
 
 
@@ -674,7 +701,7 @@ Das Werkzeug Sensitivitätsstudie führt parametrische Variationen über bis zu 
 <a id="fig:figura-SA1"></a>
 ![<span id="fig:figura-SA1" data-label="fig:figura-SA1"></span>Werkzeug Sensitivitätsanalyse (1).](images/screens30/image0020.png)
 
-*Abbildung 27: <span id="fig:figura-SA1" data-label="fig:figura-SA1"></span>Werkzeug Sensitivitätsanalyse (1).*
+*Abbildung 28: <span id="fig:figura-SA1" data-label="fig:figura-SA1"></span>Werkzeug Sensitivitätsanalyse (1).*
 
 
 
@@ -691,7 +718,7 @@ Die Oberfläche ähnelt sehr der der Sensitivitätsanalyse (*Sensitivity Analysi
 <a id="fig:figura-MO-1"></a>
 ![<span id="fig:figura-MO-1" data-label="fig:figura-MO-1"></span>Werkzeug Multivariable Optimierung (1).](images/imagens16/0009.png)
 
-*Abbildung 28: <span id="fig:figura-MO-1" data-label="fig:figura-MO-1"></span>Werkzeug Multivariable Optimierung (1).*
+*Abbildung 29: <span id="fig:figura-MO-1" data-label="fig:figura-MO-1"></span>Werkzeug Multivariable Optimierung (1).*
 
 
 
@@ -706,7 +733,7 @@ DWSIM berücksichtigt Grenzen nur für unabhängige Variablen. Wenn außerdem di
 <a id="fig:figura-MO-2"></a>
 ![<span id="fig:figura-MO-2" data-label="fig:figura-MO-2"></span>Werkzeug Multivariable Optimierung (2).](images/imagens16/0010.png)
 
-*Abbildung 29: <span id="fig:figura-MO-2" data-label="fig:figura-MO-2"></span>Werkzeug Multivariable Optimierung (2).*
+*Abbildung 30: <span id="fig:figura-MO-2" data-label="fig:figura-MO-2"></span>Werkzeug Multivariable Optimierung (2).*
 
 
 
@@ -717,7 +744,7 @@ Wenn alle Variablen definiert und der Fall konfiguriert sind, können Sie die Op
 <a id="fig:figura-MO-3"></a>
 ![<span id="fig:figura-MO-3" data-label="fig:figura-MO-3"></span>Werkzeug Multivariable Optimierung (3).](images/imagens16/0011.png)
 
-*Abbildung 30: <span id="fig:figura-MO-3" data-label="fig:figura-MO-3"></span>Werkzeug Multivariable Optimierung (3).*
+*Abbildung 31: <span id="fig:figura-MO-3" data-label="fig:figura-MO-3"></span>Werkzeug Multivariable Optimierung (3).*
 
 
 
@@ -730,7 +757,7 @@ Das **Werkzeug Zusammenfassung der Massen- und Energiebilanzen** (***Mass and En
 <a id="fig:figura-MO-3-1"></a>
 ![<span id="fig:figura-MO-3-1" data-label="fig:figura-MO-3-1"></span>Ort des Werkzeugs Zusammenfassung der Massen- und Energiebilanzen.](images/screens75/mebs1.png)
 
-*Abbildung 31: <span id="fig:figura-MO-3-1" data-label="fig:figura-MO-3-1"></span>Ort des Werkzeugs Zusammenfassung der Massen- und Energiebilanzen.*
+*Abbildung 32: <span id="fig:figura-MO-3-1" data-label="fig:figura-MO-3-1"></span>Ort des Werkzeugs Zusammenfassung der Massen- und Energiebilanzen.*
 
 
 
@@ -743,7 +770,7 @@ Am unteren Rand des Werkzeugfensters finden Sie das Residuum der Massenbilanz de
 <a id="fig:figura-MO-3-2"></a>
 ![<span id="fig:figura-MO-3-2" data-label="fig:figura-MO-3-2"></span>Werkzeug Zusammenfassung der Massen- und Energiebilanzen.](images/screens75/mebs2.png)
 
-*Abbildung 32: <span id="fig:figura-MO-3-2" data-label="fig:figura-MO-3-2"></span>Werkzeug Zusammenfassung der Massen- und Energiebilanzen.*
+*Abbildung 33: <span id="fig:figura-MO-3-2" data-label="fig:figura-MO-3-2"></span>Werkzeug Zusammenfassung der Massen- und Energiebilanzen.*
 
 
 
@@ -778,53 +805,53 @@ Hinzugefügte beziehungsweise angefügte Hilfsprogramme sind im Kontextmenü Ang
 <a id="fig:figura-utPCV-1-2"></a>
 ![<span id="fig:figura-utPCV-1-2" data-label="fig:figura-utPCV-1-2"></span>Zugriff auf angefügte Hilfsprogramme.](images/screens40/000045.png)
 
-*Abbildung 33: <span id="fig:figura-utPCV-1-2" data-label="fig:figura-utPCV-1-2"></span>Zugriff auf angefügte Hilfsprogramme.*
+*Abbildung 34: <span id="fig:figura-utPCV-1-2" data-label="fig:figura-utPCV-1-2"></span>Zugriff auf angefügte Hilfsprogramme.*
 
 
 
-- ***Echter kritischer Punkt*** (***True Critical Point***) - Hilfsprogramm zur Berechnung des echten kritischen Punkts eines Gemischs (Abbildung [34](#fig:figura-utPCV)).
+- ***Echter kritischer Punkt*** (***True Critical Point***) - Hilfsprogramm zur Berechnung des echten kritischen Punkts eines Gemischs (Abbildung [35](#fig:figura-utPCV)).
 
 
 
 <a id="fig:figura-utPCV"></a>
 ![<span id="fig:figura-utPCV" data-label="fig:figura-utPCV"></span>Hilfsprogramme - Echter kritischer Punkt.](images/screens/snap0020.png)
 
-*Abbildung 34: <span id="fig:figura-utPCV" data-label="fig:figura-utPCV"></span>Hilfsprogramme - Echter kritischer Punkt.*
+*Abbildung 35: <span id="fig:figura-utPCV" data-label="fig:figura-utPCV"></span>Hilfsprogramme - Echter kritischer Punkt.*
 
 
 
-- ***Phasenhüllkurve*** (***Phase Envelope***) - Berechnung der Phasengleichgewichtshüllkurve eines Stoffstroms (Abbildung [35](#fig:figura-utDF));
+- ***Phasenhüllkurve*** (***Phase Envelope***) - Berechnung der Phasengleichgewichtshüllkurve eines Stoffstroms (Abbildung [36](#fig:figura-utDF));
 
 
 
 <a id="fig:figura-utDF"></a>
 ![<span id="fig:figura-utDF" data-label="fig:figura-utDF"></span>Hilfsprogramme - Phasenhüllkurve.](images/screens34/0004.png)
 
-*Abbildung 35: <span id="fig:figura-utDF" data-label="fig:figura-utDF"></span>Hilfsprogramme - Phasenhüllkurve.*
+*Abbildung 36: <span id="fig:figura-utDF" data-label="fig:figura-utDF"></span>Hilfsprogramme - Phasenhüllkurve.*
 
 
 
-- ***Binäre Hüllkurve*** (***Binary Envelope***) - besondere Hüllkurven für binäre Gemische (Abbildung [36](#fig:figura-utDB)).
+- ***Binäre Hüllkurve*** (***Binary Envelope***) - besondere Hüllkurven für binäre Gemische (Abbildung [37](#fig:figura-utDB)).
 
 
 
 <a id="fig:figura-utDB"></a>
 ![<span id="fig:figura-utDB" data-label="fig:figura-utDB"></span>Hilfsprogramme - Binäre Hüllkurve.](images/screens36/snap019_.png)
 
-*Abbildung 36: <span id="fig:figura-utDB" data-label="fig:figura-utDB"></span>Hilfsprogramme - Binäre Hüllkurve.*
+*Abbildung 37: <span id="fig:figura-utDB" data-label="fig:figura-utDB"></span>Hilfsprogramme - Binäre Hüllkurve.*
 
 
 
 - ***Destillationskurven*** (***Distillation Curves***) - die TBP-, ASTM-D86-, D1160-, D2887- und EFV-Kurven eines Stroms mit den Eigenschaften eines Erdölprodukts (Flammpunkt, Dichten, Viskositäten, Kälteflusspunkte und Cetanindex). Siehe Abschnitt [Destillationskurven und Eigenschaften von Erdölprodukten](266-weitere-eigenschaften.md#sec:distillation-curves).
 
-- ***Kälteflusseigenschaften von Erdöl*** (***Petroleum Cold Flow Properties***) - besondere Eigenschaften von Erdölfraktionen, zum Beispiel Cetanindex, Flammpunkt, Brechungsindex usw. (Abbildung [37](#fig:figura-utDB-1)).
+- ***Kälteflusseigenschaften von Erdöl*** (***Petroleum Cold Flow Properties***) - besondere Eigenschaften von Erdölfraktionen, zum Beispiel Cetanindex, Flammpunkt, Brechungsindex usw. (Abbildung [38](#fig:figura-utDB-1)).
 
 
 
 <a id="fig:figura-utDB-1"></a>
 ![<span id="fig:figura-utDB-1" data-label="fig:figura-utDB-1"></span>Hilfsprogramme - Kälteflusseigenschaften von Erdöl.](images/snaps/pic0011.png)
 
-*Abbildung 37: <span id="fig:figura-utDB-1" data-label="fig:figura-utDB-1"></span>Hilfsprogramme - Kälteflusseigenschaften von Erdöl.*
+*Abbildung 38: <span id="fig:figura-utDB-1" data-label="fig:figura-utDB-1"></span>Hilfsprogramme - Kälteflusseigenschaften von Erdöl.*
 
 
 
@@ -844,25 +871,25 @@ DWSIM unterscheidet drei Arten von chemischen Reaktionen: Umsatz (Conversion), b
 > | *<span class="image placeholder" original-image-src="dialog-information.png" original-image-title="">image</span>* | <span class="sans-serif">*Weitere Einzelheiten zu chemischen Reaktionen und zu Reaktoren finden Sie im Technischen Handbuch beziehungsweise im Handbuch zu Apparaten und Hilfsprogrammen (Equipment and Utilities Guide) von DWSIM.*</span> |
 > |:---|:--:|
 
-Chemische Reaktionen werden in DWSIM über die **Verwaltung chemischer Reaktionen** (***Chemical Reactions Manager***) verwaltet (**Simulationseinstellungen \> Reaktionen** (*Simulation Settings \> Reactions*)) (Abbildung [38](#fig:Chemical-Reactions-Manager.)):
+Chemische Reaktionen werden in DWSIM über die **Verwaltung chemischer Reaktionen** (***Chemical Reactions Manager***) verwaltet (**Simulationseinstellungen \> Reaktionen** (*Simulation Settings \> Reactions*)) (Abbildung [39](#fig:Chemical-Reactions-Manager.)):
 
 
 
 <a id="fig:Chemical-Reactions-Manager."></a>
 ![<span id="fig:Chemical-Reactions-Manager." data-label="fig:Chemical-Reactions-Manager."></span>Verwaltung chemischer Reaktionen.](images/screens58/cui_rm.png)
 
-*Abbildung 38: <span id="fig:Chemical-Reactions-Manager." data-label="fig:Chemical-Reactions-Manager."></span>Verwaltung chemischer Reaktionen.*
+*Abbildung 39: <span id="fig:Chemical-Reactions-Manager." data-label="fig:Chemical-Reactions-Manager."></span>Verwaltung chemischer Reaktionen.*
 
 
 
-Der Benutzer kann verschiedene Reaktionen definieren, die in *Reaktionssätzen* (*Reaction Sets*) gruppiert werden. Diese Reaktionssätze listen alle chemischen Reaktionen auf, und der Benutzer muss nur diejenigen aktivieren, die er für einen oder mehrere Reaktoren verfügbar machen möchte, da der Parameter des Reaktors der **Reaktionssatz** ist und nicht die chemischen Reaktionen selbst. Im Konfigurationsfenster des Reaktionssatzes kann außerdem die Reihenfolge der Reaktionen festgelegt werden. Gleiche Indizes bezeichnen parallele Reaktionen (Abbildung [39](#fig:Reaction-Set-editor.)):
+Der Benutzer kann verschiedene Reaktionen definieren, die in *Reaktionssätzen* (*Reaction Sets*) gruppiert werden. Diese Reaktionssätze listen alle chemischen Reaktionen auf, und der Benutzer muss nur diejenigen aktivieren, die er für einen oder mehrere Reaktoren verfügbar machen möchte, da der Parameter des Reaktors der **Reaktionssatz** ist und nicht die chemischen Reaktionen selbst. Im Konfigurationsfenster des Reaktionssatzes kann außerdem die Reihenfolge der Reaktionen festgelegt werden. Gleiche Indizes bezeichnen parallele Reaktionen (Abbildung [40](#fig:Reaction-Set-editor.)):
 
 
 
 <a id="fig:Reaction-Set-editor."></a>
 ![<span id="fig:Reaction-Set-editor." data-label="fig:Reaction-Set-editor."></span>Editor für Reaktionssätze.](images/snaps/pic0015.png)
 
-*Abbildung 39: <span id="fig:Reaction-Set-editor." data-label="fig:Reaction-Set-editor."></span>Editor für Reaktionssätze.*
+*Abbildung 40: <span id="fig:Reaction-Set-editor." data-label="fig:Reaction-Set-editor."></span>Editor für Reaktionssätze.*
 
 
 
@@ -870,11 +897,11 @@ Wenn die Reaktionen und ihre jeweiligen Reaktionssätze korrekt definiert sind, 
 
 #### <span id="subsec:Componentes-hipotéticos-e" label="subsec:Componentes-hipotéticos-e"></span>Charakterisierung von Erdölfraktionen
 
-DWSIM stellt drei Werkzeuge zur Charakterisierung von Erdölfraktionen bereit. Eines davon charakterisiert C7+-Fraktionen anhand von Bulk-Eigenschaften (Abbildung [40](#fig:figura-ps1)). Ein anderes charakterisiert das Öl anhand einer ASTM- oder TBP-Destillationskurve (Abbildung [41](#fig:Characterizing-petroleum-from)). Außerdem gibt es ein Werkzeug, mit dem Sie Pseudokomponenten aus tabellarischen Daten erstellen können.
+DWSIM stellt drei Werkzeuge zur Charakterisierung von Erdölfraktionen bereit. Eines davon charakterisiert C7+-Fraktionen anhand von Bulk-Eigenschaften (Abbildung [41](#fig:figura-ps1)). Ein anderes charakterisiert das Öl anhand einer ASTM- oder TBP-Destillationskurve (Abbildung [42](#fig:Characterizing-petroleum-from)). Außerdem gibt es ein Werkzeug, mit dem Sie Pseudokomponenten aus tabellarischen Daten erstellen können.
 
 ###### ***- Charakterisierung anhand von Bulk-Eigenschaften*** {#charakterisierung-anhand-von-bulk-eigenschaften-.unnumbered}
 
-Die Methode selbst benötigt nur ein Minimum an Informationen, um die Pseudokomponenten zu erzeugen, aber je mehr Daten der Benutzer bereitstellt, desto besser werden die Ergebnisse (Abbildung [40](#fig:figura-ps1)). Es wird empfohlen, mindestens die relative Dichte der C7+-Fraktion anzugeben. Auch Viskositätsdaten sind sehr wichtig.
+Die Methode selbst benötigt nur ein Minimum an Informationen, um die Pseudokomponenten zu erzeugen, aber je mehr Daten der Benutzer bereitstellt, desto besser werden die Ergebnisse (Abbildung [41](#fig:figura-ps1)). Es wird empfohlen, mindestens die relative Dichte der C7+-Fraktion anzugeben. Auch Viskositätsdaten sind sehr wichtig.
 
 Das Werkzeug zerlegt nur die Plusfraktion, und die Fraktionen, die es erzeugt, sind Anteile dieser Plusfraktion. Der Rest des Fluids, den eine Lagerstätten- oder Gasanalyse Komponente für Komponente angibt, also die Inertstoffe und die leichten Kohlenwasserstoffe, kommt in die Liste Definierte Zusammensetzung (*Defined Composition*) daneben: eine Zeile pro Komponente mit ihrem Prozentanteil am gesamten Fluid, auf molarer, auf Massen- oder auf Flüssigvolumenbasis. Die Pseudokomponenten werden dann auf den Anteil herunterskaliert, den diese Zusammensetzung ihnen übrig lässt, und zwar in den Verhältnissen, die die Verteilung ihnen gegeben hat. Die definierten Komponenten werden in die Simulation übernommen und in den Strom geschrieben. Wenn Sie die Liste leer lassen, wird die Plusfraktion für sich allein charakterisiert.
 
@@ -885,7 +912,7 @@ Was dort angegeben werden darf, bemisst sich an der Plusfraktion und nicht an ei
 <a id="fig:figura-ps1"></a>
 ![<span id="fig:figura-ps1" data-label="fig:figura-ps1"></span>Werkzeug zur Charakterisierung der C7+-Erdölfraktion.](images/snaps/pic0009.png)
 
-*Abbildung 40: <span id="fig:figura-ps1" data-label="fig:figura-ps1"></span>Werkzeug zur Charakterisierung der C7+-Erdölfraktion.*
+*Abbildung 41: <span id="fig:figura-ps1" data-label="fig:figura-ps1"></span>Werkzeug zur Charakterisierung der C7+-Erdölfraktion.*
 
 
 
@@ -893,14 +920,14 @@ Was dort angegeben werden darf, bemisst sich an der Plusfraktion und nicht an ei
 
 Dieses Werkzeug übernimmt Daten aus einer ASTM- oder TBP-Destillationskurve, um Pseudokomponenten zu erzeugen. Zur Verbesserung der Charakterisierung können Sie außerdem Kurven für Viskosität, Molmasse und relative Dichte einbeziehen.
 
-Die Oberfläche ist wie ein Assistent aufgebaut und bietet verschiedene Anpassungsoptionen (Abbildung [41](#fig:Characterizing-petroleum-from)):
+Die Oberfläche ist wie ein Assistent aufgebaut und bietet verschiedene Anpassungsoptionen (Abbildung [42](#fig:Characterizing-petroleum-from)):
 
 
 
 <a id="fig:Characterizing-petroleum-from"></a>
 ![<span id="fig:Characterizing-petroleum-from" data-label="fig:Characterizing-petroleum-from"></span>Charakterisierung von Erdöl anhand von Destillationskurven.](images/snaps/pf5.jpg)
 
-*Abbildung 41: <span id="fig:Characterizing-petroleum-from" data-label="fig:Characterizing-petroleum-from"></span>Charakterisierung von Erdöl anhand von Destillationskurven.*
+*Abbildung 42: <span id="fig:Characterizing-petroleum-from" data-label="fig:Characterizing-petroleum-from"></span>Charakterisierung von Erdöl anhand von Destillationskurven.*
 
 
 
@@ -913,14 +940,14 @@ Nachdem die Pseudokomponenten erzeugt wurden, wird auch ein Stoffstrom mit einer
 
 ###### ***- Gesammelte Erstellung von Pseudokomponenten*** {#gesammelte-erstellung-von-pseudokomponenten-.unnumbered}
 
-Mit dem Werkzeug Pseudokomponenten gesammelt erstellen (*Bulk Create Pseudocompounds*) können Sie Pseudokomponenten als Stapel erzeugen, wenn Sie die erforderlichen Daten in tabellarischer Form oder nur einen Teil der Daten haben. Wenn einige Daten fehlen, kann DWSIM sie schätzen, bevor die Komponenten nach XML oder JSON exportiert oder dem Fließbild hinzugefügt werden (Abbildung [42](#fig:figura-ps1-1)).
+Mit dem Werkzeug Pseudokomponenten gesammelt erstellen (*Bulk Create Pseudocompounds*) können Sie Pseudokomponenten als Stapel erzeugen, wenn Sie die erforderlichen Daten in tabellarischer Form oder nur einen Teil der Daten haben. Wenn einige Daten fehlen, kann DWSIM sie schätzen, bevor die Komponenten nach XML oder JSON exportiert oder dem Fließbild hinzugefügt werden (Abbildung [43](#fig:figura-ps1-1)).
 
 
 
 <a id="fig:figura-ps1-1"></a>
 ![<span id="fig:figura-ps1-1" data-label="fig:figura-ps1-1"></span>Gesammelte Erstellung von Pseudokomponenten.](images/screens82/bulkcreatepseudos.png)
 
-*Abbildung 42: <span id="fig:figura-ps1-1" data-label="fig:figura-ps1-1"></span>Gesammelte Erstellung von Pseudokomponenten.*
+*Abbildung 43: <span id="fig:figura-ps1-1" data-label="fig:figura-ps1-1"></span>Gesammelte Erstellung von Pseudokomponenten.*
 
 
 

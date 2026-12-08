@@ -26,7 +26,7 @@ O Aquecedor (*Heater*) e o Resfriador (*Cooler*) compartilham o mesmo conjunto d
 
 - **Temperatura ambiente** (*Ambient Temperature*) e **Ambient UA Product**: troca de calor com o ambiente, idêntica à do modelo do Tanque.
 
-#### Válvula
+#### Válvula {#sec:valve-dynamics}
 
 A Válvula (*Valve*) agora modela a dinâmica do atuador e a detecção de cavitação:
 
@@ -37,6 +37,10 @@ A Válvula (*Valve*) agora modela a dinâmica do atuador e a detecção de cavit
 - **Liquid Pressure Recovery Factor** ( $F_{L}$ ): usado na detecção de cavitação de acordo com a IEC 60534.
 
 - **Cavitation Alarm**: recebe o valor True quando a queda de pressão excede $F_{L}^{2}(P_{1}-P_{v})$ .
+
+Quando a corrente que entra em uma válvula ou sai dela mantém a sua vazão no modo dinâmico, a válvula calcula a pressão do seu outro lado. Se a opção **Modo dinâmico: resolver vazões especificadas com a equação completa da válvula** (*Dynamic mode: solve flow specs with the full valve equation*) estiver ligada, a válvula encontra essa pressão invertendo a mesma equação que usa quando as duas pressões são conhecidas, incluindo os limites de escoamento crítico da IEC 60534. Se a corrente de saída pedir mais vazão do que a válvula deixa passar quando o escoamento é crítico, a execução para com uma mensagem que informa a maior vazão que a válvula consegue passar. Se a opção estiver desligada, a válvula usa as formas simplificadas das versões anteriores, que não consideram o escoamento crítico. As válvulas novas e as válvulas que o Assistente de Dinâmica (*Dynamics Wizard*) dimensiona têm a opção ligada. Quando um arquivo salvo por uma versão anterior é aberto, as suas válvulas mantêm a opção desligada, para que o arquivo dê os mesmos resultados de antes. A opção fica no editor da válvula e é habilitada nos modos de cálculo Kv e Cv.
+
+Em estado estacionário, quando uma válvula no modo Kv ou Cv atinge o limite de escoamento crítico, a pressão de saída que ela calcula é a pressão em que o escoamento se torna crítico, e o DWSIM mostra um aviso, porque uma pressão menor a jusante passa a mesma vazão.
 
 #### Trocador de calor
 

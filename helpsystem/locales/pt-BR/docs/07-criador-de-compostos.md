@@ -81,7 +81,7 @@ Depois que você terminar de importar os dados das fontes online, os dados infor
 
 O DWSIM inclui um cache offline de dados experimentais de componentes puros extraídos do NIST ThermoML Archive. Com ele, você obtém um componente totalmente preenchido (propriedades críticas, pontos normais de ebulição e de fusão, entalpia de fusão e correlações de capacidade calorífica de gás ideal e de pressão de vapor) sem precisar de conexão com a internet nem de uma conta no Cheméo.
 
-O importador pode ser aberto de dois lugares: no Assistente de Configuração da Simulação (*Simulation Setup Wizard*), pelo botão **Import from ThermoData**, ao lado do botão **Import Online** já existente, e em **Configurações \> Configurações Gerais \> Componentes** (*Settings \> General Settings \> Compounds*), em uma simulação já carregada.
+O importador é aberto de dois lugares: pelo item **Índice local do ThermoData...** (*Local ThermoData Index...*) do menu **Adicionar de outras fontes** (*Add From Other Sources*), na etapa Componentes (*Compounds*) do assistente Nova Simulação (*New Simulation*), e por **Configurações \> Configurações Gerais \> Componentes** (*Settings \> General Settings \> Compounds*) em uma simulação já carregada.
 
 Digite um nome, número CAS ou InChIKey na caixa de busca e escolha um componente na lista de resultados. O importador então:
 
@@ -143,7 +143,7 @@ Para carregar o composto em uma simulação, vá em Configurações \> Configura
 
 ##### Carregamento de compostos de arquivos JSON
 
-Você pode carregar um composto de um arquivo JSON diretamente pela seção Componentes (*Compounds*) do Assistente de Configuração da Simulação (*Simulation Configuration Wizard*) e do painel Configurações da Simulação (*Simulation Settings*).
+Você pode carregar um componente de um arquivo JSON diretamente pelo menu Adicionar de outras fontes (*Add From Other Sources*) da etapa Componentes (*Compounds*) do assistente Nova Simulação (*New Simulation*) e pelo painel Configurações da Simulação (*Simulation Settings*).
 
 
 

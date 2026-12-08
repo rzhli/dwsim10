@@ -1,6 +1,6 @@
 # Der Importassistent
 
-Der Assistent ist wie der Simulationsassistent (*Simulation Wizard*) aufgebaut: Die Schritte sind links aufgelistet, und Zurück und Weiter wechseln zwischen ihnen. Bis zum letzten Schritt wird nichts aufgebaut.
+Der Assistent ist wie der Assistent Neue Simulation (*New Simulation*) aufgebaut: Die Schritte sind links aufgelistet, und mit Zurück (*Back*) und Weiter (*Next*) wechseln Sie zwischen ihnen. Erst im letzten Schritt wird etwas erstellt.
 
 #### Simulationsdatei
 

@@ -1,15 +1,6 @@
 # KI-gestützte Fließbildanalyse
 
-DWSIM integriert den KI-Assistenten an mehreren wichtigen Stellen direkt in den Simulationsablauf. Im Simulationsassistenten (*New Simulation Wizard*) empfiehlt der Assistent automatisch das am besten geeignete thermodynamische Stoffdatenpaket, abhängig von den Komponenten, die modelliert werden.
-
-
-
-
-![KI-Empfehlungen für das Stoffdatenpaket.](images/screens100/a2.png)
-
-*KI-Empfehlungen für das Stoffdatenpaket.*
-
-
+DWSIM integriert den KI-Assistenten an mehreren wichtigen Stellen direkt in den Simulationsablauf. Wenn der KI-Assistent installiert ist, kann der Assistent Neue Simulation (*New Simulation*) ihn um ein Ausgangsfließbild des gewählten Prozesses bitten oder um eine ganze Simulation, die aus einer Beschreibung des Prozesses erstellt wird (Abschnitt [Assistent Neue Simulation](06-simulation.md#sec:new-simulation-wizard)).
 
 In jedem geöffneten Fließbild übermitteln die Schaltflächen **Erkenntnisse abrufen** (*Get Insights*) und **Fehlerbehebung** (*Troubleshoot*) in der Symbolleiste den gesamten Zustand des Fließbildes an den Assistenten und zeigen eine strukturierte Analyse in einem Markdown-Viewer an. Die erste Schaltfläche konzentriert sich auf Optimierungsmöglichkeiten, die zweite auf die Diagnose von Konvergenz- oder Konfigurationsproblemen.
 

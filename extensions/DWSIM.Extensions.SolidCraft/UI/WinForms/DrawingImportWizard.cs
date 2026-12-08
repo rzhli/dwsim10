@@ -525,22 +525,15 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>The application's Simulation Wizard, on the flowsheet with the proposed compounds and package in it.</summary>
-        private void btnSimWizard_Click(object sender, EventArgs e)
+        private async void btnSimWizard_Click(object sender, EventArgs e)
         {
             TakeProcessPage();
-            var type = AppDomain.CurrentDomain.GetAssemblies()
-                .Select(a => { try { return a.GetTypes().FirstOrDefault(t => t.Name == "FormSimulWizard" && typeof(Form).IsAssignableFrom(t)); } catch (Exception) { return null; } })
-                .FirstOrDefault(t => t != null);
-            if (type == null) { MessageBox.Show(this, L10n.T("The Simulation Wizard is not available here."), Text); return; }
+            var show = DWSIM.GlobalSettings.Settings.ShowNewSimulationWizard;
+            if (show == null) { MessageBox.Show(this, L10n.T("The Simulation Wizard is not available here."), Text); return; }
             try
             {
                 session.ApplyCompoundsAndPackage();
-                using (var wizard = (Form)Activator.CreateInstance(type))
-                {
-                    type.GetField("CurrentFlowsheet")?.SetValue(wizard, session.Flowsheet);
-                    wizard.StartPosition = FormStartPosition.CenterParent;
-                    wizard.ShowDialog(this);
-                }
+                await show(this, session.Flowsheet);
                 session.TakeCompoundsAndPackage();
                 FillProcess();
             }

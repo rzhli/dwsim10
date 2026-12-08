@@ -22,5 +22,5 @@
 
 
 
-Wizard simulasi mencantumkan lumpur aktif perkotaan, pengolahan limbah domestik dengan UASB, pengolahan air limbah industri, serta kendali, energi, dan emisi instalasi air limbah, dengan instalasi tersebut sebagai simulasi siap pakai.
+Katalog proses pada wisaya Simulasi Baru (*New Simulation*) mencantumkan lumpur aktif perkotaan, pengolahan limbah domestik dengan UASB, pengolahan air limbah industri, serta kendali, energi, dan emisi instalasi pengolahan air limbah, dan instalasi-instalasi ini tersedia sebagai simulasi siap pakai di halaman Contoh dan Kasus (*Examples and Cases*) pada layar selamat datang.
 

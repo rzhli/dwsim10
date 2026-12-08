@@ -81,7 +81,7 @@ Cuando termine de importar los datos de las fuentes en línea, se sobrescribirá
 
 DWSIM incluye una caché sin conexión de datos experimentales de compuestos puros extraídos del NIST ThermoML Archive. Esto le proporciona un compuesto completo (propiedades críticas, puntos normales de ebullición y de fusión, entalpía de fusión, y correlaciones de capacidad calorífica de gas ideal y de presión de vapor) sin necesitar una conexión a internet ni una cuenta de Cheméo.
 
-El importador se inicia desde dos lugares: desde el Asistente de configuración de la simulación (*Simulation Setup Wizard*) (botón **Import from ThermoData**, junto al botón **Import Online** existente) y desde **Configuración \> Configuración general \> Compuestos** (*Settings \> General Settings \> Compounds*) en una simulación ya cargada.
+El importador se abre desde dos lugares: el elemento **Índice local de ThermoData...** (*Local ThermoData Index...*) del menú **Agregar desde otras fuentes** (*Add From Other Sources*), en el paso Compuestos (*Compounds*) del asistente Nueva simulación (*New Simulation*), y **Configuración \> Configuración general \> Compuestos** (*Settings \> General Settings \> Compounds*) en una simulación ya cargada.
 
 Escriba un nombre, un número CAS o un InChIKey en el cuadro de búsqueda y elija un compuesto de la lista de resultados. Después, el importador:
 
@@ -143,7 +143,7 @@ Para cargar el compuesto en una simulación, vaya a Configuración \> Configurac
 
 ##### Carga de compuestos desde archivos JSON
 
-Puede cargar un compuesto desde un archivo JSON directamente mediante la sección Compuestos del Asistente de configuración de la simulación (*Simulation Configuration Wizard*) y del panel Configuración de la simulación (*Simulation Settings*).
+Puede cargar un compuesto desde un archivo JSON directamente con el menú Agregar desde otras fuentes (*Add From Other Sources*) del paso Compuestos (*Compounds*) del asistente Nueva simulación (*New Simulation*) y con el panel Configuración de la simulación (*Simulation Settings*).
 
 
 

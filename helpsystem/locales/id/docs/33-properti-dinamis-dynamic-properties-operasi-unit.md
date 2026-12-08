@@ -26,7 +26,7 @@ Pemanas dan Pendingin sama-sama memiliki himpunan peningkatan dinamis yang sama:
 
 - **Ambient Temperature** dan **Ambient UA Product**: pertukaran kalor dengan lingkungan, identik dengan model Tangki.
 
-#### Katup
+#### Katup {#sec:valve-dynamics}
 
 Katup kini memodelkan dinamika aktuator dan deteksi kavitasi:
 
@@ -37,6 +37,10 @@ Katup kini memodelkan dinamika aktuator dan deteksi kavitasi:
 - **Liquid Pressure Recovery Factor** ( $F_{L}$ ): digunakan untuk deteksi kavitasi menurut IEC 60534.
 
 - **Cavitation Alarm**: diatur ke True ketika penurunan tekanan melebihi $F_{L}^{2}(P_{1}-P_{v})$ .
+
+Ketika aliran yang masuk ke katup atau keluar dari katup mempertahankan laju alirnya dalam mode dinamis, katup menghitung tekanan di sisi lainnya. Jika opsi **Mode dinamis: selesaikan laju alir yang ditetapkan dengan persamaan katup lengkap** (*Dynamic mode: solve flow specs with the full valve equation*) diaktifkan, katup menemukan tekanan tersebut dengan menginversi persamaan yang sama dengan yang digunakannya ketika kedua tekanan diketahui, termasuk batas aliran tercekik dari IEC 60534. Jika aliran keluaran meminta laju alir yang lebih besar daripada yang dapat dilewatkan katup ketika aliran tercekik, simulasi berhenti dengan pesan yang memberikan laju alir terbesar yang dapat dilewatkan katup. Jika opsi tersebut dinonaktifkan, katup menggunakan bentuk sederhana dari versi-versi sebelumnya, yang tidak memperhitungkan aliran tercekik. Katup baru dan katup yang ukurannya ditentukan oleh Wisaya Dinamika (*Dynamics Wizard*) memiliki opsi ini dalam keadaan aktif. Ketika file yang disimpan oleh versi sebelumnya dibuka, katup-katupnya tetap memiliki opsi ini dalam keadaan nonaktif, sehingga file tersebut memberikan hasil yang sama seperti sebelumnya. Opsi ini terdapat di editor katup, dan opsi ini dapat digunakan dalam mode perhitungan Kv dan Cv.
+
+Pada keadaan tunak, ketika katup dalam mode Kv atau Cv mencapai batas aliran tercekik, tekanan keluaran yang dihitungnya adalah tekanan saat aliran mulai tercekik, dan DWSIM menampilkan peringatan, karena tekanan hilir yang lebih rendah melewatkan laju alir yang sama.
 
 #### Penukar Panas
 

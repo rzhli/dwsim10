@@ -21,14 +21,14 @@ In der Open-Source-Edition von DWSIM zeigt die Leiste auf der linken Seite nur d
 
 Simulationen werden als Registerkarten eines einzigen Fensters geöffnet und nicht als getrennte Fenster. Die Registerkarte im Vordergrund liefert die Menüleiste, die Symbolleisten und die Bereiche, und der Fenstertitel zeigt ihren Namen an. Eine Registerkarte lässt sich aus dem Fenster herausziehen, wenn Sie zwei Simulationen nebeneinander haben möchten, und danach wieder zurücklegen. Beim Schließen einer Registerkarte wird um eine Bestätigung gebeten, weil nicht gespeicherte Änderungen verloren gehen.
 
-Eine neue Simulation beginnt mit einem leeren Fließbild und darüber mit dem **Assistenten für die Simulationseinrichtung** (***Simulation Setup Wizard***).
+Wenn Sie eine Simulation erstellen, öffnet sich darüber der Assistent **Neue Simulation** (*New Simulation*) (Abbildung [2](#fig:newsim-start-cp)). Es ist derselbe Assistent wie der der Klassischen Oberfläche, mit denselben Schritten (Abschnitt [Assistent Neue Simulation](06-simulation.md#sec:new-simulation-wizard)).
 
 
 
+<a id="fig:newsim-start-cp"></a>
+![<span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>Der Assistent Neue Simulation in der Plattformübergreifenden Oberfläche.](images/screens111/newsim_start_cp.png)
 
-![Eine neue Simulation mit dem Assistenten für die Simulationseinrichtung.](images/screens102/Captura de tela 2026-08-21 101702.png)
-
-*Eine neue Simulation mit dem Assistenten für die Simulationseinrichtung.*
+*Abbildung 2: <span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>Der Assistent Neue Simulation in der Plattformübergreifenden Oberfläche.*
 
 
 

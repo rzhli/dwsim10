@@ -26,7 +26,7 @@ Both the Heater and Cooler share the same set of dynamic enhancements:
 
 - **Ambient Temperature** and **Ambient UA Product**: ambient heat exchange, identical to the Tank model.
 
-#### Valve
+#### Valve {#sec:valve-dynamics}
 
 The Valve now models actuator dynamics and cavitation detection:
 
@@ -37,6 +37,10 @@ The Valve now models actuator dynamics and cavitation detection:
 - **Liquid Pressure Recovery Factor** ( $F_{L}$ ): used for cavitation detection according to IEC 60534.
 
 - **Cavitation Alarm**: set to True when the pressure drop exceeds $F_{L}^{2}(P_{1}-P_{v})$ .
+
+When the stream that enters or leaves a valve holds its flow in dynamic mode, the valve calculates the pressure on its other side. If the option **Dynamic mode: solve flow specs with the full valve equation** is turned on, the valve finds that pressure by inverting the same equation that it uses when both pressures are known, including the choked-flow limits of IEC 60534. If the outlet stream asks for more flow than the valve passes when the flow is choked, the run stops with a message that gives the largest flow that the valve can pass. If the option is turned off, the valve uses the simplified forms of earlier versions, which don’t consider choked flow. New valves and the valves that the Dynamics Wizard sizes have the option turned on. When a file saved by an earlier version is opened, its valves keep the option turned off, so that the file gives the same results as before. The option is on the valve editor, and it is enabled in the Kv and Cv calculation modes.
+
+At steady state, when a valve in the Kv or Cv mode reaches the choked-flow limit, the outlet pressure that it calculates is the pressure at which the flow chokes, and DWSIM shows a warning, because a lower pressure downstream passes the same flow.
 
 #### Heat Exchanger
 

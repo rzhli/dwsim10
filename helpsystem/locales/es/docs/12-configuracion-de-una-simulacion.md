@@ -2,36 +2,36 @@
 
 Para ejecutar una simulación/diagrama de flujo, debe agregar algunos compuestos, configurar un paquete de propiedades, agregar objetos al diagrama de flujo y conectarlos entre sí siguiendo el flujo del proceso.
 
-Las dos primeras tareas se realizan en uno de dos lugares. El **Asistente de configuración de la simulación** (*Simulation Setup Wizard*) las recorre en orden y aparece por sí solo cuando se crea una simulación; la ventana **Configuración de la simulación** (*Simulation Settings*), que se abre desde Editar \> Configuración de la simulación o con Alt+M, contiene los mismos ajustes de forma permanente y es donde se cambian después. Ninguna de las dos tiene un botón Aceptar: cada cambio se escribe en la simulación en cuanto se realiza, de modo que si se cierra el asistente a mitad de camino, se conserva todo lo que ya se introdujo.
+Las dos primeras tareas se realizan en uno de dos lugares. El asistente **Nueva simulación** (*New Simulation*) las recorre en orden cuando se crea una simulación, y la ventana **Configuración de la simulación** (*Simulation Settings*), que se abre desde Editar \> Configuración de la simulación (*Edit \> Simulation Settings*) o con Alt+M, contiene los mismos ajustes de forma permanente y es donde se cambian después. El asistente completa la simulación cuando usted hace clic en Finalizar (*Finish*), y Cancelar (*Cancel*) deshace lo que hizo. La ventana Configuración de la simulación no tiene un botón Aceptar: cada cambio que se hace en ella se escribe en la simulación en cuanto se realiza.
 
-El asistente tiene nueve pasos, que se enumeran en su lado izquierdo: Introducción (*Introduction*), Tipo de proceso (*Process Type*), Compuestos (*Compounds*), Reacciones (*Reactions*), Paquetes de propiedades (*Property Packages*), Sistema de unidades (*System of Units*), Comportamiento (*Behavior*), Deshacer/Rehacer (*Undo/Redo*) y Detalles (*Details*). La ventana Configuración de la simulación presenta el mismo contenido como pestañas: Compuestos, Termodinámica (*Thermodynamics*), Reacciones, Balances de masa y energía (*Mass and Energy Balances*), Sistema de unidades, Comportamiento, Propiedades de los objetos (*Object Properties*) y Detalles.
+Los pasos del asistente se enumeran en su lado izquierdo: Punto de partida (*Starting Point*), Proceso (*Process*) (cuando usted parte de un proceso del catálogo), Compuestos (*Compounds*), Reacciones (*Reactions*) (cuando DWSIM encuentra reacciones entre los compuestos), Paquete de propiedades (*Property Package*) y Unidades y opciones (*Units and Options*). La ventana Configuración de la simulación presenta el mismo contenido como pestañas: Compuestos, Termodinámica (*Thermodynamics*), Reacciones, Balances de masa y energía (*Mass and Energy Balances*), Sistema de unidades (*System of Units*), Comportamiento (*Behavior*), Propiedades de los objetos (*Object Properties*) y Detalles (*Details*).
 
-#### Tipo de proceso
+#### Proceso {#sec:process-catalog}
 
-El paso **Tipo de proceso** (*Process Type*) permite que DWSIM configure la simulación para un proceso típico. Todo en este paso es opcional: cuando el paso se abre, está seleccionada la opción **Simulación en blanco** (*Blank Simulation*), y con ella el asistente continúa como siempre, y los compuestos, el paquete de propiedades y las reacciones se eligen a mano en los pasos siguientes.
+El paso **Proceso** (*Process*) permite que DWSIM configure la simulación para un proceso típico. Aparece cuando usted elige **Un proceso del catálogo** (*A Process of the Catalog*) en el paso Punto de partida (*Starting Point*). Con **Simulación en blanco** (*Blank Simulation*), usted mismo elige los compuestos, el paquete de propiedades y las reacciones en los pasos siguientes.
 
-Para usarlo, elija una industria a la izquierda (o mantenga **All industries**) y un proceso en la lista central. El cuadro de búsqueda que está encima de la lista encuentra un proceso por su nombre, su descripción, sus compuestos o su industria, y Enter selecciona el primero que se encuentre. El panel de la derecha describe el proceso y enumera sus compuestos, su paquete de propiedades, sus reacciones y su sistema de unidades. Si un proceso necesita una operación unitaria o un paquete de propiedades de Patreon, muestra la misma insignia de nivel (L1, L2 o L3) que la paleta de objetos, con un candado cuando la membresía actual no incluye ese nivel.
+Para usarlo, elija una industria en la lista que está encima de los procesos (o mantenga **Todas las industrias** (*All industries*)) y un proceso en la lista. El cuadro de búsqueda encuentra un proceso por su nombre, su descripción, sus compuestos o su industria. El panel de la derecha describe el proceso y enumera sus compuestos, su paquete de propiedades, sus reacciones, su sistema de unidades y su diagrama de flujo inicial. Si un proceso necesita una operación unitaria o un paquete de propiedades de Patreon, muestra la misma insignia de nivel (L1, L2 o L3) que la paleta de objetos.
 
-Cuando sale del paso, DWSIM agrega a la simulación los compuestos, el paquete de propiedades y las reacciones del proceso, define su sistema de unidades y registra el tipo de proceso y los compuestos clave en los metadatos de la simulación. Los pasos siguientes muestran lo que se agregó, y puede cambiar cualquier parte de ello. Si vuelve atrás y elige otro proceso, se quita de nuevo lo que había agregado el primero.
+Cuando sale del paso, DWSIM agrega a la simulación los compuestos, el paquete de propiedades y las reacciones del proceso, define su sistema de unidades y registra el tipo de proceso y los compuestos clave en los metadatos de la simulación. Los pasos siguientes muestran lo que se agregó, y puede cambiar cualquier parte de ello. Si vuelve atrás y elige otro proceso, se quita de nuevo lo que había agregado el primero, y si hace clic en Cancelar, se quita todo.
 
-En la parte inferior del panel, **Al hacer clic en Finalizar** (*When you click Finish*) elige lo que ocurre al final del asistente:
+Debajo de la lista, **Al hacer clic en Finalizar** (*When you click Finish*) elige lo que ocurre al final del asistente:
 
-- **Comenzar con un diagrama de flujo vacío** (*Start with an empty flowsheet*) (la opción predeterminada) deja el diagrama de flujo vacío.
+- **Dejar el diagrama de flujo vacío (*Leave the flowsheet empty*):** El asistente no agrega ningún objeto al diagrama de flujo. Es la opción predeterminada para un proceso que no tiene un diagrama de flujo inicial.
 
-- **Construir el diagrama de flujo inicial de este proceso** (*Build the starting flowsheet of this process*) agrega las corrientes de alimentación, las operaciones unitarias principales y sus conexiones, con especificaciones que permiten que el diagrama de flujo se resuelva tal como está, y los organiza en el diagrama. Las composiciones de las alimentaciones y las especificaciones son solo un punto de partida: compárelas con su propio proceso antes de usar los resultados.
+- **Construir el diagrama de flujo inicial (*Build the starting flowsheet*):** El asistente agrega las corrientes de alimentación, las operaciones unitarias principales y sus conexiones, con especificaciones que permiten que el diagrama de flujo se resuelva tal como está, y los organiza en el diagrama. Es la opción predeterminada para un proceso que tiene un diagrama de flujo inicial. Las composiciones de las alimentaciones y las especificaciones son solo un punto de partida: compárelas con su propio proceso antes de usar los resultados.
 
-- **Pedir al asistente de IA un diagrama de flujo inicial** (*Ask the AI Assistant for a starting flowsheet*) envía el proceso al Asistente de DWSIM (*DWSIM Assistant*), que construye uno. Esta opción se muestra cuando el Asistente está instalado.
+- **Pedírselo al asistente de IA (*Ask the AI Assistant for it*):** El asistente envía el proceso al Asistente de DWSIM (*DWSIM Assistant*), que construye un diagrama de flujo inicial. Esta opción aparece cuando el Asistente está instalado.
 
-**O abra una simulación lista** (*Or open a ready-made simulation*) enumera las simulaciones del proceso que hay en la carpeta de ejemplos y en la Biblioteca de casos (*Case Library*). **Abrir** (*Open*) abre la seleccionada en lugar de la nueva simulación (un caso de la Biblioteca de casos se descarga primero), y la nueva simulación vacía se cierra sin pedir que se guarde. Algunos procesos, como la planta de celulosa kraft o la refinería de alúmina Bayer, solo se ofrecen de esta forma.
+Algunos procesos, como la planta de celulosa kraft o la refinería de alúmina Bayer, solo se ofrecen como simulaciones listas. El panel de un proceso así lo indica, y sus simulaciones están en la página Ejemplos y casos (*Examples and Cases*) de la pantalla de bienvenida.
 
 Los procesos provienen de archivos de catálogo integrados en DWSIM. Puede agregar procesos propios, o reemplazar uno integrado con el mismo id, si coloca archivos de catálogo (JSON) en la carpeta Process Catalog de DWSIM Application Data, dentro de su carpeta Documentos.
 
 
 
+<a id="fig:newsim-process-cp"></a>
+![<span id="fig:newsim-process-cp" data-label="fig:newsim-process-cp"></span>El paso Proceso (<em>Process</em>) del asistente Nueva simulación (<em>New Simulation</em>).](images/screens111/newsim_process_cp.png)
 
-![El paso Tipo de proceso (<em>Process Type</em>) del Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).](images/screens103/process_type.png)
-
-*El paso Tipo de proceso (<em>Process Type</em>) del Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).*
+*Figura 1: <span id="fig:newsim-process-cp" data-label="fig:newsim-process-cp"></span>El paso Proceso (<em>Process</em>) del asistente Nueva simulación (<em>New Simulation</em>).*
 
 
 
@@ -39,16 +39,16 @@ Los procesos provienen de archivos de catálogo integrados en DWSIM. Puede agreg
 
 DWSIM necesita dos informaciones esenciales para iniciar correctamente una simulación. La primera se refiere a los componentes (o compuestos) disponibles.
 
-La lista de compuestos es el paso **Compuestos** (*Compounds*) del asistente y la pestaña **Compuestos** de la ventana Configuración de la simulación (*Simulation Settings*). Para agregar un compuesto a la simulación, búsquelo con el cuadro de búsqueda y selecciónelo en la lista. Para quitar un compuesto agregado, simplemente deselecciónelo.
+La lista de compuestos es el paso **Compuestos** (*Compounds*) del asistente y la pestaña **Compuestos** de la ventana Configuración de la simulación (*Simulation Settings*). Para agregar un compuesto a la simulación, búsquelo con el cuadro de búsqueda y márquelo en la lista. Para quitar un compuesto agregado, desmárquelo.
 
 Los compuestos que no están en las bases de datos incluidas con DWSIM se pueden crear o importar con las herramientas del menú **Herramientas** (*Tools*), que se describen más adelante en esta parte.
 
 
 
+<a id="fig:newsim-compounds-cp"></a>
+![<span id="fig:newsim-compounds-cp" data-label="fig:newsim-compounds-cp"></span>El paso Compuestos (<em>Compounds</em>) del asistente Nueva simulación (<em>New Simulation</em>).](images/screens111/newsim_compounds_cp.png)
 
-![Selección de un compuesto con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).](images/screens102/Captura de tela 2026-08-21 101638.png)
-
-*Selección de un compuesto con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).*
+*Figura 2: <span id="fig:newsim-compounds-cp" data-label="fig:newsim-compounds-cp"></span>El paso Compuestos (<em>Compounds</em>) del asistente Nueva simulación (<em>New Simulation</em>).*
 
 
 
@@ -58,14 +58,14 @@ El paquete de propiedades consiste en un conjunto de métodos y modelos para el 
 
 
 
+<a id="fig:newsim-package-cp"></a>
+![<span id="fig:newsim-package-cp" data-label="fig:newsim-package-cp"></span>El paso Paquete de propiedades (<em>Property Package</em>) del asistente Nueva simulación (<em>New Simulation</em>).](images/screens111/newsim_package_cp.png)
 
-![Selección de un paquete de propiedades con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).](images/screens102/Captura de tela 2026-08-21 101720.png)
-
-*Selección de un paquete de propiedades con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).*
+*Figura 3: <span id="fig:newsim-package-cp" data-label="fig:newsim-package-cp"></span>El paso Paquete de propiedades (<em>Property Package</em>) del asistente Nueva simulación (<em>New Simulation</em>).*
 
 
 
-Los paquetes de propiedades se agregan en el paso **Paquetes de propiedades** (*Property Packages*) del asistente y en la pestaña **Termodinámica** (*Thermodynamics*) de la ventana Configuración de la simulación (*Simulation Settings*). Cuando se elige uno en el cuadro combinado, se agrega una copia a la simulación; el mismo paquete se puede agregar más de una vez, con una configuración diferente cada vez.
+Los paquetes de propiedades se agregan en el paso **Paquete de propiedades** (*Property Package*) del asistente y en la pestaña **Termodinámica** (*Thermodynamics*) de la ventana Configuración de la simulación (*Simulation Settings*). En el asistente, un clic en un paquete recomendado o una elección en la lista agrega una copia de él a la simulación, y en la pestaña Termodinámica, una elección en el cuadro combinado hace lo mismo. El mismo paquete se puede agregar más de una vez, con ajustes diferentes cada vez.
 
 Los paquetes agregados se enumeran debajo en una tabla, donde se puede editar el nombre y cada uno se puede inspeccionar, copiar o quitar.**Configurar** (*Configure*) abre el editor del paquete de propiedades, cuyas pestañas son:
 
@@ -84,7 +84,7 @@ Los paquetes agregados se enumeran debajo en una tabla, donde se puede editar el
 <a id="fig:Viewing-Property-Packages"></a>
 ![<span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paquetes de propiedades agregados en la pestaña Termodinámica (<em>Thermodynamics</em>) de la ventana Configuración de la simulación (<em>Simulation Settings</em>).](images/screens102/Captura de tela 2026-08-21 101745.png)
 
-*Figura 1: <span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paquetes de propiedades agregados en la pestaña Termodinámica (<em>Thermodynamics</em>) de la ventana Configuración de la simulación (<em>Simulation Settings</em>).*
+*Figura 4: <span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paquetes de propiedades agregados en la pestaña Termodinámica (<em>Thermodynamics</em>) de la ventana Configuración de la simulación (<em>Simulation Settings</em>).*
 
 
 
@@ -99,7 +99,7 @@ Los paquetes agregados se enumeran debajo en una tabla, donde se puede editar el
 
 ###### Varios paquetes de propiedades
 
-DWSIM permite agregar varios paquetes de propiedades a una misma simulación (Figura [1](#fig:Viewing-Property-Packages)), y estos se pueden asociar a cada operación unitaria y a cada corriente de materia de forma individual.
+DWSIM permite agregar varios paquetes de propiedades a una misma simulación (Figura [4](#fig:Viewing-Property-Packages)), y estos se pueden asociar a cada operación unitaria y a cada corriente de materia de forma individual.
 
 ###### Omitir el cálculo de equilibrio en corrientes bien definidas
 

@@ -81,7 +81,7 @@ Setelah Anda selesai mengimpor data dari sumber daring, data apa pun yang sebelu
 
 DWSIM dikirim bersama cache luring data eksperimen senyawa murni yang diekstrak dari Arsip NIST ThermoML. Cache ini memberi Anda senyawa yang terisi lengkap (properti kritis, titik didih dan titik leleh normal, entalpi peleburan, kapasitas panas gas ideal, dan korelasi tekanan uap) tanpa memerlukan koneksi internet atau akun Cheméo.
 
-Pengimpor dijalankan dari dua tempat: Panduan Pengaturan Simulasi (*Simulation Setup Wizard*) (tombol **Impor dari ThermoData** di samping tombol **Impor Daring** yang sudah ada) dan dari **Pengaturan \> Pengaturan Umum \> Komponen** (*Settings \> General Settings \> Compounds*) pada simulasi yang sudah dimuat.
+Pengimpor dijalankan dari dua tempat: item **Indeks ThermoData lokal...** (*Local ThermoData Index...*) pada menu **Tambah dari sumber lain** (*Add From Other Sources*), di langkah Komponen (*Compounds*) pada wisaya Simulasi Baru (*New Simulation*), dan **Pengaturan \> Pengaturan Umum \> Komponen** (*Settings \> General Settings \> Compounds*) pada simulasi yang sudah dimuat.
 
 Ketikkan nama, nomor CAS, atau InChIKey pada kotak pencarian lalu pilih senyawa dari daftar hasil. Pengimpor kemudian:
 
@@ -143,7 +143,7 @@ Untuk memuat senyawa Anda ke dalam simulasi, buka Pengaturan \> Pengaturan Umum 
 
 ##### Memuat Senyawa dari berkas JSON
 
-Anda dapat memuat senyawa dari berkas JSON secara langsung melalui bagian Komponen pada Wizard Konfigurasi Simulasi dan pada Panel Pengaturan Simulasi.
+Anda dapat memuat senyawa dari file JSON secara langsung melalui menu Tambah dari sumber lain (*Add From Other Sources*) pada langkah Komponen (*Compounds*) wisaya Simulasi Baru (*New Simulation*) dan melalui Panel Pengaturan Simulasi (*Simulation Settings*).
 
 
 

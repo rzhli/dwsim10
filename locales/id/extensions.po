@@ -1278,6 +1278,10 @@ msgid "Confidence: {0}"
 msgstr "Keyakinan: {0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The Simulation Wizard is not available here."
+msgstr "Wisaya Simulasi tidak tersedia di sini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 #, csharp-format
 msgid "The Simulation Wizard could not be opened: {0}"
 msgstr "Wisaya Simulasi tidak dapat dibuka: {0}"
@@ -1357,10 +1361,6 @@ msgstr "Wisaya Simulasi..."
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Units of the drawing's values"
 msgstr "Satuan nilai pada gambar"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
-msgid "The Simulation Wizard is not available here."
-msgstr "Wisaya Simulasi tidak tersedia di sini."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Set the items up from the stream table"
@@ -1651,10 +1651,6 @@ msgid "Number"
 msgstr "Angka"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
-msgid "Unit"
-msgstr "Satuan"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
 msgid "Stands for"
 msgstr "Mewakili"
 
@@ -1757,10 +1753,6 @@ msgstr "Jenis proses"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Energy"
 msgstr "Energi"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
-msgid "Check"
-msgstr "Pemeriksaan"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Item or line"
@@ -3430,6 +3422,12 @@ msgstr "Desainer/Penampil 3D"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Rekam Video Terbang Lintas 3D (DWSIM 3D)"
+
+#~ msgid "Unit"
+#~ msgstr "Satuan"
+
+#~ msgid "Check"
+#~ msgstr "Pemeriksaan"
 
 #~ msgid "The 3D view of this flowsheet is open already."
 #~ msgstr "Tampilan 3D diagram alir ini sudah terbuka."

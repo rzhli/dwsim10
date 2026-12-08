@@ -1,6 +1,6 @@
 # The Import Wizard
 
-The wizard is laid out as the Simulation Wizard: the steps are listed on the left, and Back and Next move between them. Nothing is built until the last step.
+The wizard is laid out as the New Simulation wizard: the steps are listed on the left, and Back and Next move between them. Nothing is built until the last step.
 
 #### Simulation file
 

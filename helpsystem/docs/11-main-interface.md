@@ -21,14 +21,14 @@ In the open source edition of DWSIM, the bar on the left shows only the name DWS
 
 Simulations are opened as tabs of a single window, not as separate windows. The tab that is in front supplies the menu bar, the toolbars and the panels, and the window title shows its name. A tab can be dragged out of the window when you want two simulations side by side, and dropped back in afterwards. Closing a tab asks for confirmation, because unsaved changes are lost.
 
-A new simulation starts with an empty flowsheet and the **Simulation Setup Wizard** on top of it.
+When you create a simulation, the **New Simulation** wizard opens over it (Figure [2](#fig:newsim-start-cp)). It is the same wizard as the one of the Classic UI, with the same steps (Section [New Simulation Wizard](06-simulation.md#sec:new-simulation-wizard)).
 
 
 
+<a id="fig:newsim-start-cp"></a>
+![<span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>The New Simulation wizard in the Cross-Platform UI.](images/screens111/newsim_start_cp.png)
 
-![A new simulation with the Simulation Setup Wizard.](images/screens102/Captura de tela 2026-08-21 101702.png)
-
-*A new simulation with the Simulation Setup Wizard.*
+*Figure 2: <span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>The New Simulation wizard in the Cross-Platform UI.*
 
 
 

@@ -26,7 +26,7 @@ Le réchauffeur et le refroidisseur partagent le même ensemble d’amélioratio
 
 - **Ambient Temperature** et **Ambient UA Product** : échange thermique avec l’ambiance, identique au modèle de réservoir.
 
-#### Vanne
+#### Vanne {#sec:valve-dynamics}
 
 La vanne modélise désormais la dynamique de l’actionneur et la détection de la cavitation :
 
@@ -37,6 +37,10 @@ La vanne modélise désormais la dynamique de l’actionneur et la détection de
 - **Liquid Pressure Recovery Factor** ( $F_{L}$ ) : utilisé pour la détection de la cavitation selon la norme IEC 60534.
 
 - **Cavitation Alarm** : passe à True lorsque la perte de charge dépasse $F_{L}^{2}(P_{1}-P_{v})$ .
+
+Lorsque le courant qui entre dans une vanne ou qui en sort maintient son débit en mode dynamique, la vanne calcule la pression de son autre côté. Si l’option **Mode dynamique : résoudre les débits spécifiés avec l’équation complète de la vanne** (*Dynamic mode: solve flow specs with the full valve equation*) est activée, la vanne trouve cette pression en inversant la même équation que celle qu’elle utilise lorsque les deux pressions sont connues, y compris les limites d’écoulement critique de la norme IEC 60534. Si le courant de sortie demande plus de débit que la vanne n’en laisse passer en écoulement critique, la simulation s’arrête avec un message qui donne le plus grand débit que la vanne peut laisser passer. Si l’option est désactivée, la vanne utilise les formes simplifiées des versions précédentes, qui ne tiennent pas compte de l’écoulement critique. Les nouvelles vannes et les vannes que l’Assistant de dynamique (*Dynamics Wizard*) dimensionne ont l’option activée. Lorsqu’un fichier enregistré par une version précédente est ouvert, ses vannes gardent l’option désactivée, afin que le fichier donne les mêmes résultats qu’auparavant. L’option se trouve dans l’éditeur de la vanne, et elle est disponible dans les modes de calcul Kv et Cv.
+
+En régime permanent, lorsqu’une vanne en mode Kv ou Cv atteint la limite d’écoulement critique, la pression de sortie qu’elle calcule est la pression à laquelle l’écoulement devient critique, et DWSIM affiche un avertissement, parce qu’une pression plus basse en aval laisse passer le même débit.
 
 #### Échangeur de chaleur (*Heat Exchanger*)
 

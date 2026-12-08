@@ -26,7 +26,7 @@ Tanto el Calentador (*Heater*) como el Enfriador (*Cooler*) comparten el mismo c
 
 - **Temperatura ambiente** (*Ambient Temperature*) y **Ambient UA Product**: intercambio de calor con el ambiente, idéntico al del modelo Tanque.
 
-#### Válvula
+#### Válvula {#sec:valve-dynamics}
 
 La Válvula (*Valve*) ahora modela la dinámica del actuador y la detección de cavitación:
 
@@ -37,6 +37,10 @@ La Válvula (*Valve*) ahora modela la dinámica del actuador y la detección de 
 - **Liquid Pressure Recovery Factor** ( $F_{L}$ ): se usa para la detección de cavitación según la norma IEC 60534.
 
 - **Cavitation Alarm**: se fija en True cuando la caída de presión supera $F_{L}^{2}(P_{1}-P_{v})$ .
+
+Cuando la corriente que entra en una válvula o sale de ella mantiene su flujo en modo dinámico, la válvula calcula la presión en su otro lado. Si la opción **Modo dinámico: resolver caudales especificados con la ecuación completa de la válvula** (*Dynamic mode: solve flow specs with the full valve equation*) está activada, la válvula encuentra esa presión invirtiendo la misma ecuación que usa cuando se conocen ambas presiones, incluidos los límites de flujo crítico de la norma IEC 60534. Si la corriente de salida pide más flujo del que la válvula deja pasar cuando el flujo es crítico, la ejecución se detiene con un mensaje que indica el mayor flujo que puede pasar por la válvula. Si la opción está desactivada, la válvula usa las formas simplificadas de las versiones anteriores, que no consideran el flujo crítico. Las válvulas nuevas y las válvulas que dimensiona el Asistente de dinámica (*Dynamics Wizard*) tienen la opción activada. Cuando se abre un archivo guardado con una versión anterior, sus válvulas mantienen la opción desactivada, para que el archivo dé los mismos resultados que antes. La opción está en el editor de la válvula, y se habilita en los modos de cálculo Kv y Cv.
+
+En estado estacionario, cuando una válvula en el modo Kv o Cv alcanza el límite de flujo crítico, la presión de salida que calcula es la presión a la que el flujo se vuelve crítico, y DWSIM muestra una advertencia, porque una presión menor aguas abajo deja pasar el mismo flujo.
 
 #### Intercambiador de calor
 

@@ -81,7 +81,7 @@ After you finish importing data from the online sources, any data previously inp
 
 DWSIM ships with an offline cache of pure-compound experimental data extracted from the NIST ThermoML Archive. This gives you a fully-populated compound (critical properties, normal boiling and melting points, enthalpy of fusion, ideal-gas heat capacity and vapor-pressure correlations) without needing an internet connection or a Cheméo account.
 
-The importer is launched from two places: the Simulation Setup Wizard (**Import from ThermoData** button next to the existing **Import Online** button) and from **Settings \> General Settings \> Compounds** on an already-loaded simulation.
+The importer is launched from two places: the **Local ThermoData Index...** item of the **Add From Other Sources** menu, on the Compounds step of the New Simulation wizard, and **Settings \> General Settings \> Compounds** on an already-loaded simulation.
 
 Type a name, CAS number or InChIKey in the search box and pick a compound from the results list. The importer then:
 
@@ -143,7 +143,7 @@ To load your compound into a simulation, go to Settings \> General Settings \> U
 
 ##### Loading Compounds from JSON files
 
-You can load a compound from a JSON file directly through the Compounds section in the Simulation Configuration Wizard and in the Simulation Settings Panel.
+You can load a compound from a JSON file directly through the Add From Other Sources menu of the Compounds step of the New Simulation wizard and through the Simulation Settings Panel.
 
 
 

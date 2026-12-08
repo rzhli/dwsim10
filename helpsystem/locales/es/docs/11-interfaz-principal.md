@@ -21,14 +21,14 @@ En la edición de código abierto de DWSIM, la barra de la izquierda muestra sol
 
 Las simulaciones se abren como pestañas de una única ventana, no como ventanas separadas. La pestaña que está al frente proporciona la barra de menús, las barras de herramientas y los paneles, y el título de la ventana muestra su nombre. Cuando desee ver dos simulaciones una al lado de la otra, puede arrastrar una pestaña fuera de la ventana y volver a soltarla dentro después. Al cerrar una pestaña se pide confirmación, porque los cambios sin guardar se pierden.
 
-Una nueva simulación comienza con un diagrama de flujo vacío y con el **Asistente de configuración de la simulación** (*Simulation Setup Wizard*) encima de él.
+Cuando usted crea una simulación, el asistente **Nueva simulación** (*New Simulation*) se abre sobre ella (Figura [2](#fig:newsim-start-cp)). Es el mismo asistente que el de la Interfaz clásica (*Classic UI*), con los mismos pasos (Sección [Asistente Nueva simulación](06-simulacion.md#sec:new-simulation-wizard)).
 
 
 
+<a id="fig:newsim-start-cp"></a>
+![<span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>El asistente Nueva simulación (<em>New Simulation</em>) en la Interfaz multiplataforma (<em>Cross-Platform UI</em>).](images/screens111/newsim_start_cp.png)
 
-![Una nueva simulación con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).](images/screens102/Captura de tela 2026-08-21 101702.png)
-
-*Una nueva simulación con el Asistente de configuración de la simulación (<em>Simulation Setup Wizard</em>).*
+*Figura 2: <span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>El asistente Nueva simulación (<em>New Simulation</em>) en la Interfaz multiplataforma (<em>Cross-Platform UI</em>).*
 
 
 

@@ -50,7 +50,7 @@ La conversión global de metano que se encuentra en la referencia original es ig
 
 #### Modelo de DWSIM (interfaz clásica)
 
-1.  Cree una Nueva simulación en estado estacionario (*New Steady-State Simulation*). Cierre el Asistente de simulación (*Simulation Wizard*).
+1.  Cree una Nueva simulación en estado estacionario (*New Steady-State Simulation*). Haga clic en Cancelar (*Cancel*) en el asistente Nueva simulación (*New Simulation*).
 
     > 
     >

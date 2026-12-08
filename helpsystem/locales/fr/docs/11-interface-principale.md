@@ -21,14 +21,14 @@ Dans l’édition open source de DWSIM, la barre de gauche n’affiche que le no
 
 Les simulations s’ouvrent comme des onglets d’une seule fenêtre, et non comme des fenêtres séparées. L’onglet au premier plan fournit la barre de menus, les barres d’outils et les panneaux, et le titre de la fenêtre affiche son nom. Vous pouvez faire glisser un onglet hors de la fenêtre lorsque vous voulez deux simulations côte à côte, puis le replacer ensuite. La fermeture d’un onglet demande une confirmation, parce que les modifications non enregistrées sont perdues.
 
-Une nouvelle simulation démarre avec un schéma de procédé vide et l’**assistant de configuration de la simulation** (*Simulation Setup Wizard*) par-dessus.
+Lorsque vous créez une simulation, l’assistant **Nouvelle simulation** (*New Simulation*) s’ouvre par-dessus (Figure [2](#fig:newsim-start-cp)). C’est le même assistant que celui de l’interface classique (*Classic UI*), avec les mêmes étapes (Section [Assistant Nouvelle simulation](06-simulation.md#sec:new-simulation-wizard)).
 
 
 
+<a id="fig:newsim-start-cp"></a>
+![<span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>L’assistant Nouvelle simulation (<em>New Simulation</em>) dans l’interface multiplateforme (<em>Cross-Platform UI</em>).](images/screens111/newsim_start_cp.png)
 
-![Une nouvelle simulation avec l’assistant de configuration de la simulation.](images/screens102/Captura de tela 2026-08-21 101702.png)
-
-*Une nouvelle simulation avec l’assistant de configuration de la simulation.*
+*Figure 2: <span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>L’assistant Nouvelle simulation (<em>New Simulation</em>) dans l’interface multiplateforme (<em>Cross-Platform UI</em>).*
 
 
 

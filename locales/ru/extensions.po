@@ -1284,6 +1284,10 @@ msgid "Confidence: {0}"
 msgstr "Достоверность: {0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The Simulation Wizard is not available here."
+msgstr "Мастер моделирования здесь недоступен."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
 #, csharp-format
 msgid "The Simulation Wizard could not be opened: {0}"
 msgstr "Не удалось открыть мастер моделирования: {0}"
@@ -1363,10 +1367,6 @@ msgstr "Мастер моделирования..."
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Units of the drawing's values"
 msgstr "Единицы значений чертежа"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
-msgid "The Simulation Wizard is not available here."
-msgstr "Мастер моделирования здесь недоступен."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Set the items up from the stream table"
@@ -1657,10 +1657,6 @@ msgid "Number"
 msgstr "Число"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
-msgid "Unit"
-msgstr "Единица измерения"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
 msgid "Stands for"
 msgstr "Соответствует"
 
@@ -1763,10 +1759,6 @@ msgstr "Тип процесса"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Energy"
 msgstr "Энергия"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
-msgid "Check"
-msgstr "Проверка"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Item or line"
@@ -3482,6 +3474,12 @@ msgstr "3D-конструктор/просмотр"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Записать видео 3D-облета (DWSIM 3D)"
+
+#~ msgid "Unit"
+#~ msgstr "Единица измерения"
+
+#~ msgid "Check"
+#~ msgstr "Проверка"
 
 #~ msgid "The 3D view of this flowsheet is open already."
 #~ msgstr "3D-вид этой схемы уже открыт."

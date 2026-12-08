@@ -2,36 +2,36 @@
 
 Untuk menjalankan simulasi/diagram alir, Anda perlu menambahkan beberapa Senyawa, menyiapkan Paket Properti (*Property Package*), menambahkan Objek ke Diagram Alir, dan menghubungkannya satu sama lain mengikuti alur proses.
 
-Dua hal pertama dilakukan di salah satu dari dua tempat. **Panduan Pengaturan Simulasi** (*Simulation Setup Wizard*) memandu Anda melaluinya secara berurutan dan muncul dengan sendirinya ketika simulasi dibuat; jendela **Pengaturan Simulasi** (*Simulation Settings*), yang dibuka dari Sunting \> Pengaturan Simulasi atau dengan Alt+M, menyimpan pengaturan yang sama secara permanen dan merupakan tempat untuk mengubahnya setelahnya. Keduanya tidak memiliki tombol OK: setiap perubahan ditulis ke simulasi segera setelah dibuat, sehingga wizard yang ditutup di tengah jalan tetap menyimpan apa pun yang sudah dimasukkan.
+Dua hal pertama dilakukan di salah satu dari dua tempat. Wisaya **Simulasi Baru** (*New Simulation*) memandu Anda melalui keduanya secara berurutan ketika simulasi dibuat, dan jendela **Pengaturan Simulasi** (*Simulation Settings*), yang dibuka dari Sunting \> Pengaturan Simulasi (*Edit \> Simulation Settings*) atau dengan Alt+M, menyimpan pengaturan yang sama secara permanen dan merupakan tempat pengaturan tersebut diubah setelahnya. Wisaya menyelesaikan simulasi ketika Anda mengklik Selesai (*Finish*), dan Batal (*Cancel*) membatalkan apa yang telah dilakukannya. Jendela Pengaturan Simulasi tidak memiliki tombol OK: setiap perubahan di dalamnya ditulis ke simulasi segera setelah perubahan itu dibuat.
 
-Wizard memiliki sembilan langkah, yang tercantum di sisi kirinya: Pendahuluan, Jenis Proses (*Process Type*), Senyawa, Reaksi, Paket Properti (*Property Packages*), Sistem Satuan (*System of Units*), Perilaku, Urungkan/Ulangi, dan Detail. Jendela Pengaturan Simulasi (*Simulation Settings*) menyajikan materi yang sama sebagai tab: Senyawa, Termodinamika, Reaksi, Neraca Massa dan Energi (*Mass and Energy Balances*), Sistem Satuan, Perilaku, Properti Objek (*Object Properties*), dan Detail.
+Langkah-langkah wisaya tercantum di sisi kirinya: Titik Awal (*Starting Point*), Proses (*Process*, ketika Anda memulai dari proses dalam katalog), Komponen (*Compounds*), Reaksi (*Reactions*, ketika DWSIM menemukan reaksi antara senyawa-senyawa tersebut), Paket Properti (*Property Package*), serta Satuan dan opsi (*Units and Options*). Jendela Pengaturan Simulasi menyajikan isi yang sama sebagai tab: Komponen, Termodinamika (*Thermodynamics*), Reaksi, Neraca Massa dan Energi (*Mass and Energy Balances*), Sistem Satuan (*System of Units*), Perilaku (*Behavior*), Properti Objek (*Object Properties*), dan Detail (*Details*).
 
-#### Jenis Proses
+#### Proses {#sec:process-catalog}
 
-Langkah **Jenis Proses** (*Process Type*) memungkinkan DWSIM menyiapkan simulasi untuk proses yang umum. Semua yang ada di dalamnya bersifat opsional: **Simulasi Kosong** (*Blank Simulation*) terpilih ketika langkah ini terbuka, dan dengannya wizard berlanjut seperti biasa, dengan senyawa, paket properti, dan reaksi yang dipilih secara manual pada langkah berikutnya.
+Langkah **Proses** (*Process*) memungkinkan DWSIM menyiapkan simulasi untuk proses yang umum. Langkah ini muncul ketika Anda memilih **Proses dari katalog** (*A Process of the Catalog*) pada langkah Titik Awal (*Starting Point*). Jika Anda memilih **Simulasi Kosong** (*Blank Simulation*), Anda sendiri yang memilih senyawa, paket properti, dan reaksi pada langkah-langkah berikutnya.
 
-Untuk menggunakannya, pilih industri di sebelah kiri (atau biarkan **Semua industri** (*All industries*)) dan proses pada daftar tengah. Kotak pencarian di atas daftar menemukan proses berdasarkan nama, deskripsi, senyawa, atau industrinya, dan Enter memilih yang pertama ditemukan. Panel di sebelah kanan menjelaskan proses tersebut dan mencantumkan senyawa, paket properti, reaksi, dan sistem satuannya. Proses yang memerlukan operasi unit atau paket properti Patreon menampilkan lencana tingkat yang sama (L1, L2, atau L3) seperti pada palet objek, dengan gembok jika keanggotaan saat ini tidak mencakup tingkat tersebut.
+Untuk menggunakannya, pilih industri dalam daftar di atas daftar proses (atau biarkan **Semua industri** (*All industries*)) dan pilih proses dalam daftar. Kotak pencarian menemukan proses berdasarkan nama, deskripsi, senyawa, atau industrinya. Panel di sebelah kanan mendeskripsikan proses dan mencantumkan senyawa, paket properti, reaksi, sistem satuan, dan diagram alir awalnya. Jika suatu proses membutuhkan operasi unit atau paket properti Patreon, proses tersebut menampilkan lencana tingkat yang sama (L1, L2, atau L3) seperti pada palet objek.
 
-Ketika Anda meninggalkan langkah ini, DWSIM menambahkan senyawa, paket properti, dan reaksi proses ke simulasi, mengatur sistem satuannya, dan mencatat jenis proses serta senyawa kunci pada metadata simulasi. Langkah-langkah berikutnya menampilkan apa yang ditambahkan, dan Anda dapat mengubah apa pun darinya. Jika Anda kembali dan memilih proses lain, apa yang ditambahkan oleh proses pertama dikeluarkan lagi.
+Ketika Anda meninggalkan langkah ini, DWSIM menambahkan senyawa, paket properti, dan reaksi proses ke simulasi, menetapkan sistem satuannya, dan mencatat jenis proses serta senyawa kunci dalam metadata simulasi. Langkah-langkah berikutnya menampilkan apa yang telah ditambahkan, dan Anda dapat mengubah bagian mana pun darinya. Jika Anda kembali dan memilih proses lain, apa yang ditambahkan oleh proses pertama akan dihapus lagi, dan jika Anda mengklik Batal (*Cancel*), semuanya akan dihapus.
 
-Di bagian bawah panel, **Saat Anda mengklik Selesai** (*When you click Finish*) menentukan apa yang terjadi di akhir wizard:
+Di bawah daftar, **Saat Anda mengklik Selesai** (*When you click Finish*) menentukan apa yang terjadi di akhir wisaya:
 
-- **Mulai dengan diagram alir kosong** (*Start with an empty flowsheet*) (default) membiarkan diagram alir kosong.
+- **Biarkan diagram alir kosong (*Leave the flowsheet empty*):** Wisaya tidak menambahkan objek apa pun ke diagram alir. Ini adalah pilihan bawaan untuk proses yang tidak memiliki diagram alir awal.
 
-- **Bangun diagram alir awal proses ini** (*Build the starting flowsheet of this process*) menambahkan aliran umpan, operasi unit utama, dan koneksinya, dengan spesifikasi yang membuat diagram alir dapat diselesaikan apa adanya, lalu menatanya. Komposisi umpan dan spesifikasi hanyalah titik awal: periksa terhadap proses Anda sendiri sebelum Anda menggunakan hasilnya.
+- **Bangun diagram alir awal (*Build the starting flowsheet*):** Wisaya menambahkan aliran umpan, operasi unit utama, dan sambungannya, dengan spesifikasi yang memungkinkan diagram alir diselesaikan apa adanya, lalu menata letaknya. Ini adalah pilihan bawaan untuk proses yang memiliki diagram alir awal. Komposisi umpan dan spesifikasinya hanyalah titik awal: periksa keduanya terhadap proses Anda sendiri sebelum Anda menggunakan hasilnya.
 
-- **Minta diagram alir awal kepada Asisten AI** (*Ask the AI Assistant for a starting flowsheet*) mengirim proses ke Asisten DWSIM, yang membangunnya. Opsi ini ditampilkan jika Asisten terpasang.
+- **Minta kepada Asisten AI (*Ask the AI Assistant for it*):** Wisaya mengirimkan proses ke Asisten DWSIM (*DWSIM Assistant*), yang kemudian membangun diagram alir awal. Opsi ini muncul ketika Asisten terpasang.
 
-**Atau buka simulasi siap pakai** (*Or open a ready-made simulation*) mencantumkan simulasi proses tersebut di folder contoh dan di Pustaka Kasus (*Case Library*). **Buka** membuka yang dipilih menggantikan simulasi baru (kasus Pustaka Kasus diunduh lebih dahulu), dan simulasi baru yang kosong ditutup tanpa menanyakan apakah akan disimpan. Beberapa proses, seperti pabrik pulp kraft atau kilang alumina Bayer, hanya ditawarkan dengan cara ini.
+Beberapa proses, seperti pabrik pulp kraft atau kilang alumina Bayer, hanya tersedia sebagai simulasi siap pakai. Panel proses semacam itu menyatakan hal ini, dan simulasinya ada di halaman Contoh dan Kasus (*Examples and Cases*) pada layar selamat datang.
 
 Proses berasal dari berkas katalog yang tertanam di DWSIM. Anda dapat menambahkan proses Anda sendiri, atau mengganti proses bawaan dengan id yang sama, dengan menempatkan berkas katalog (JSON) di folder Process Catalog pada DWSIM Application Data di folder Dokumen Anda.
 
 
 
+<a id="fig:newsim-process-cp"></a>
+![<span id="fig:newsim-process-cp" data-label="fig:newsim-process-cp"></span>Langkah Proses (<em>Process</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).](images/screens111/newsim_process_cp.png)
 
-![Langkah Jenis Proses pada Panduan Pengaturan Simulasi.](images/screens103/process_type.png)
-
-*Langkah Jenis Proses pada Panduan Pengaturan Simulasi.*
+*Gambar 1: <span id="fig:newsim-process-cp" data-label="fig:newsim-process-cp"></span>Langkah Proses (<em>Process</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).*
 
 
 
@@ -39,16 +39,16 @@ Proses berasal dari berkas katalog yang tertanam di DWSIM. Anda dapat menambahka
 
 Ada dua informasi penting yang diperlukan DWSIM agar dapat memulai simulasi dengan benar. Yang pertama berkaitan dengan komponen (atau senyawa) yang tersedia.
 
-Daftar senyawa adalah langkah **Senyawa** pada wizard dan tab **Senyawa** pada jendela Pengaturan Simulasi. Untuk menambahkan senyawa ke simulasi, temukan dengan kotak pencarian lalu pilih pada daftar. Untuk menghapus senyawa yang sudah ditambahkan, cukup batalkan pilihannya.
+Daftar senyawa adalah langkah **Komponen** (*Compounds*) pada wisaya dan tab **Komponen** pada jendela Pengaturan Simulasi (*Simulation Settings*). Untuk menambahkan senyawa ke simulasi, cari senyawa tersebut dengan kotak pencarian dan centang senyawa itu di daftar. Untuk menghapus senyawa yang telah ditambahkan, hapus centangnya.
 
 Senyawa yang tidak ada di basis data bawaan DWSIM dapat dibuat atau diimpor dengan alat pada menu **Alat**, yang dijelaskan di bagian selanjutnya.
 
 
 
+<a id="fig:newsim-compounds-cp"></a>
+![<span id="fig:newsim-compounds-cp" data-label="fig:newsim-compounds-cp"></span>Langkah Komponen (<em>Compounds</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).](images/screens111/newsim_compounds_cp.png)
 
-![Memilih Senyawa dengan Panduan Pengaturan Simulasi.](images/screens102/Captura de tela 2026-08-21 101638.png)
-
-*Memilih Senyawa dengan Panduan Pengaturan Simulasi.*
+*Gambar 2: <span id="fig:newsim-compounds-cp" data-label="fig:newsim-compounds-cp"></span>Langkah Komponen (<em>Compounds</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).*
 
 
 
@@ -58,14 +58,14 @@ Paket Properti terdiri dari sekumpulan metode dan model untuk menghitung propert
 
 
 
+<a id="fig:newsim-package-cp"></a>
+![<span id="fig:newsim-package-cp" data-label="fig:newsim-package-cp"></span>Langkah Paket Properti (<em>Property Package</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).](images/screens111/newsim_package_cp.png)
 
-![Memilih Paket Properti dengan Panduan Pengaturan Simulasi.](images/screens102/Captura de tela 2026-08-21 101720.png)
-
-*Memilih Paket Properti dengan Panduan Pengaturan Simulasi.*
+*Gambar 3: <span id="fig:newsim-package-cp" data-label="fig:newsim-package-cp"></span>Langkah Paket Properti (<em>Property Package</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).*
 
 
 
-Paket properti ditambahkan pada langkah **Paket Properti** pada wizard dan pada tab **Termodinamika** pada jendela Pengaturan Simulasi. Memilih salah satu pada combobox menambahkan salinannya ke simulasi; paket yang sama dapat ditambahkan lebih dari sekali, dengan pengaturan berbeda setiap kali.
+Paket properti ditambahkan pada langkah **Paket Properti** (*Property Package*) di wisaya dan pada tab **Termodinamika** (*Thermodynamics*) di jendela Pengaturan Simulasi (*Simulation Settings*). Pada wisaya, jika Anda mengklik paket yang direkomendasikan atau memilih paket dalam daftar, wisaya menambahkan salinannya ke simulasi, dan pada tab Termodinamika, memilih paket di kotak kombo melakukan hal yang sama. Paket yang sama dapat ditambahkan lebih dari sekali, dengan pengaturan yang berbeda setiap kali.
 
 Paket yang ditambahkan dicantumkan di bawahnya pada sebuah kisi, tempat nama dapat diedit dan setiap paket dapat diperiksa, disalin, atau dihapus. **Konfigurasi** (*Configure*) membuka editor paket properti, yang tab-nya adalah:
 
@@ -84,7 +84,7 @@ Paket yang ditambahkan dicantumkan di bawahnya pada sebuah kisi, tempat nama dap
 <a id="fig:Viewing-Property-Packages"></a>
 ![<span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paket properti yang ditambahkan pada tab Termodinamika di jendela Pengaturan Simulasi.](images/screens102/Captura de tela 2026-08-21 101745.png)
 
-*Gambar 1: <span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paket properti yang ditambahkan pada tab Termodinamika di jendela Pengaturan Simulasi.*
+*Gambar 4: <span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Paket properti yang ditambahkan pada tab Termodinamika di jendela Pengaturan Simulasi.*
 
 
 
@@ -99,7 +99,7 @@ Paket yang ditambahkan dicantumkan di bawahnya pada sebuah kisi, tempat nama dap
 
 ###### Beberapa Paket Properti
 
-DWSIM memungkinkan beberapa Paket Properti ditambahkan ke satu simulasi (Gambar [1](#fig:Viewing-Property-Packages)), yang dapat dikaitkan dengan setiap operasi unit dan aliran material secara individual.
+DWSIM memungkinkan beberapa Paket Properti ditambahkan ke satu simulasi (Gambar [4](#fig:Viewing-Property-Packages)), yang dapat dikaitkan dengan setiap operasi unit dan aliran material secara individual.
 
 ###### Lewati Perhitungan Kesetimbangan pada Aliran yang Terdefinisi Lengkap
 

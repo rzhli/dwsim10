@@ -6,6 +6,7 @@ using DWSIM.DynamicsManager;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
+using DWSIM.Localization;
 using DWSIM.UnitOperations.SpecialOps;
 using DWSIM.UnitOperations.SpecialOps.Helpers;
 using DWSIM.UnitOperations.UnitOperations;
@@ -64,8 +65,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             InitialLevelFraction = 0.5;
             IntegrationStep = TimeSpan.FromSeconds(5);
             Duration = TimeSpan.FromMinutes(10);
-            IntegratorName = "Dynamics Wizard";
-            ScheduleDisplayName = "Dynamics Wizard";
+            IntegratorName = L10n.T("Dynamics Wizard");
+            ScheduleDisplayName = L10n.T("Dynamics Wizard");
         }
     }
 
@@ -167,8 +168,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 issue.CanAutoFix = true;
                 issue.ValueLabel = "Kv";
                 issue.SuggestedValue = sized;
-                issue.Fix = "Size it at " + DynamicsReadiness.Fmt(sized) + ", which passes the current flow with the " +
-                            "valve " + DynamicsReadiness.Fmt(opening) + " % open, leaving room to open further or close down.";
+                issue.Fix = L10n.T("Size it at {0}, which passes the current flow with the valve {1} % open, leaving room to open further or close down.",
+                                   DynamicsReadiness.Fmt(sized), DynamicsReadiness.Fmt(opening));
                 issue.Apply = v =>
                 {
                     if (target.CalcMode == Valve.CalculationMode.DeltaP ||
@@ -257,12 +258,12 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 var target = obj;
 
                 issue.CanAutoFix = true;
-                issue.ValueLabel = "Volume";
+                issue.ValueLabel = L10n.T("Volume");
                 issue.SuggestedValue = volume;
                 issue.UnitType = UnitOfMeasure.volume;
-                issue.Fix = "Give it " + DynamicsReadiness.Fmt(volume) + " m³, which is " +
-                            DynamicsReadiness.Fmt(options.TargetResidenceTimeSeconds / 60.0) +
-                            " minutes of the flow it carries now.";
+                issue.Fix = L10n.T("Give it {0} m³, which is {1} minutes of the flow it carries now.",
+                                   DynamicsReadiness.Fmt(volume),
+                                   DynamicsReadiness.Fmt(options.TargetResidenceTimeSeconds / 60.0));
                 issue.Apply = v =>
                 {
                     var chosen = Convert.ToDouble(v, CultureInfo.InvariantCulture);
@@ -322,11 +323,18 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     var target = obj;
                     var property = spec.Property;
                     var setsHeight = spec.SetsHeight;
-                    var what = current > 0.0
-                        ? "The " + spec.Label + " of " + DynamicsReadiness.Fmt(current) + " m³ holds the flow for " + DescribeTime(tau) +
-                          ", which is " + (tau < spec.TargetSeconds ? "much shorter" : "much longer") + " than the " + DescribeTime(spec.TargetSeconds) +
-                          " this kind of equipment usually has."
-                        : "The " + spec.Label + " is zero, so material doesn't accumulate and the unit doesn't show any lag.";
+                    string what;
+                    if (current <= 0.0)
+                        // L10n: {0} is the name of a holdup volume, such as "holdup volume" or "casing volume".
+                        what = L10n.T("The {0} is zero, so material doesn't accumulate and the unit doesn't show any lag.", spec.Label);
+                    else if (tau < spec.TargetSeconds)
+                        // L10n: {0} is the name of a holdup volume, such as "holdup volume"; {2} and {3} are times with their units.
+                        what = L10n.T("The {0} of {1} m³ holds the flow for {2}, which is much shorter than the {3} this kind of equipment usually has.",
+                                      spec.Label, DynamicsReadiness.Fmt(current), DescribeTime(tau), DescribeTime(spec.TargetSeconds));
+                    else
+                        // L10n: {0} is the name of a holdup volume, such as "holdup volume"; {2} and {3} are times with their units.
+                        what = L10n.T("The {0} of {1} m³ holds the flow for {2}, which is much longer than the {3} this kind of equipment usually has.",
+                                      spec.Label, DynamicsReadiness.Fmt(current), DescribeTime(tau), DescribeTime(spec.TargetSeconds));
 
                     issues.Add(new DynamicsIssue
                     {
@@ -336,8 +344,9 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                         ObjectId = obj.Name,
                         ObjectTag = tag,
                         Message = what,
-                        Fix = "Give it " + DynamicsReadiness.Fmt(suggested) + " m³, which is " + DescribeTime(spec.TargetSeconds) +
-                              " of the flow it carries now. Keep your own value if the real volume is known.",
+                        // L10n: {1} is a time with its unit, such as "30 s" or "5 min".
+                        Fix = L10n.T("Give it {0} m³, which is {1} of the flow it carries now. Keep your own value if the real volume is known.",
+                                     DynamicsReadiness.Fmt(suggested), DescribeTime(spec.TargetSeconds)),
                         CanAutoFix = true,
                         ValueLabel = spec.Label,
                         SuggestedValue = suggested,
@@ -371,8 +380,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                             Category = DynamicsIssueCategory.Holdup,
                             ObjectId = obj.Name,
                             ObjectTag = tag,
-                            Message = "The wall doesn't have thermal mass, so the outlet temperature answers a change in duty or flow without any lag from the metal.",
-                            Fix = "Enter the metal's mass times its specific heat (Wall Thermal Mass, kJ/K) if that lag matters to the study.",
+                            Message = L10n.T("The wall doesn't have thermal mass, so the outlet temperature answers a change in duty or flow without any lag from the metal."),
+                            Fix = L10n.T("Enter the metal's mass times its specific heat (Wall Thermal Mass, kJ/K) if that lag matters to the study."),
                             CanAutoFix = false
                         });
                     }
@@ -400,23 +409,23 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 case ObjectType.Heater:
                 case ObjectType.Cooler:
                 case ObjectType.ComponentSeparator:
-                    return new List<HoldupSpec> { new HoldupSpec { Property = "Volume", Label = "holdup volume", Throughput = total, TargetSeconds = EquipmentTarget(ConnectedStream(flowsheet, obj, 0, true), options) } };
+                    return new List<HoldupSpec> { new HoldupSpec { Property = "Volume", Label = L10n.T("holdup volume"), Throughput = total, TargetSeconds = EquipmentTarget(ConnectedStream(flowsheet, obj, 0, true), options) } };
 
                 case ObjectType.Pump:
                 case ObjectType.Compressor:
                 case ObjectType.Expander:
-                    return new List<HoldupSpec> { new HoldupSpec { Property = "Volume", Label = "casing volume", Throughput = total, TargetSeconds = options.MachineResidenceTimeSeconds } };
+                    return new List<HoldupSpec> { new HoldupSpec { Property = "Volume", Label = L10n.T("casing volume"), Throughput = total, TargetSeconds = options.MachineResidenceTimeSeconds } };
 
                 case ObjectType.RCT_Conversion:
                 case ObjectType.RCT_Equilibrium:
                 case ObjectType.RCT_Gibbs:
-                    return new List<HoldupSpec> { new HoldupSpec { Property = "Volume", Label = "reactor volume", Throughput = total, TargetSeconds = options.TargetResidenceTimeSeconds, SetsHeight = true } };
+                    return new List<HoldupSpec> { new HoldupSpec { Property = "Volume", Label = L10n.T("reactor volume"), Throughput = total, TargetSeconds = options.TargetResidenceTimeSeconds, SetsHeight = true } };
 
                 case ObjectType.ShortcutColumn:
                     return new List<HoldupSpec>
                     {
-                        new HoldupSpec { Property = "Condenser Volume", Label = "condenser drum volume", Throughput = total, TargetSeconds = options.TargetResidenceTimeSeconds },
-                        new HoldupSpec { Property = "Reboiler Volume", Label = "reboiler volume", Throughput = total, TargetSeconds = options.TargetResidenceTimeSeconds }
+                        new HoldupSpec { Property = "Condenser Volume", Label = L10n.T("condenser drum volume"), Throughput = total, TargetSeconds = options.TargetResidenceTimeSeconds },
+                        new HoldupSpec { Property = "Reboiler Volume", Label = L10n.T("reboiler volume"), Throughput = total, TargetSeconds = options.TargetResidenceTimeSeconds }
                     };
 
                 case ObjectType.HeatExchanger:
@@ -427,8 +436,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     if (hotIn == null || coldIn == null) return null;
                     return new List<HoldupSpec>
                     {
-                        new HoldupSpec { Property = "Volume for Hot Fluid", Label = "hot-side volume", Throughput = SafeVolumetricFlow(hotIn), TargetSeconds = EquipmentTarget(hotIn, options) },
-                        new HoldupSpec { Property = "Volume for Cold Fluid", Label = "cold-side volume", Throughput = SafeVolumetricFlow(coldIn), TargetSeconds = EquipmentTarget(coldIn, options) }
+                        new HoldupSpec { Property = "Volume for Hot Fluid", Label = L10n.T("hot-side volume"), Throughput = SafeVolumetricFlow(hotIn), TargetSeconds = EquipmentTarget(hotIn, options) },
+                        new HoldupSpec { Property = "Volume for Cold Fluid", Label = L10n.T("cold-side volume"), Throughput = SafeVolumetricFlow(coldIn), TargetSeconds = EquipmentTarget(coldIn, options) }
                     };
                 }
             }
@@ -556,6 +565,34 @@ namespace DWSIM.Automation.DynamicRunner.Setup
 
                     var target = obj;
                     var property = side.Item1;
+
+                    string message;
+                    if (isMachine)
+                        // L10n: {1} is the name of a flow conductance, such as "flow conductance" or "hot fluid flow conductance".
+                        message = L10n.T("At its converged flow of {0} kg/s the {1} of {2} gives an internal pressure drop of {3} kPa in dynamic mode; a machine's suction and volute losses run to {4} % of its differential, {5} kPa here.",
+                                         DynamicsReadiness.Fmt(w), ConductanceName(property), DynamicsReadiness.Fmt(kNow),
+                                         DynamicsReadiness.Fmt(dropNow / 1000.0), DynamicsReadiness.Fmt(options.MachineInternalLossFraction * 100.0),
+                                         DynamicsReadiness.Fmt(dropSteady / 1000.0));
+                    else
+                        // L10n: {1} is the name of a flow conductance, such as "flow conductance" or "hot fluid flow conductance".
+                        message = L10n.T("At its converged flow of {0} kg/s the {1} of {2} gives an internal pressure drop of {3} kPa in dynamic mode; the steady state has {4} kPa.",
+                                         DynamicsReadiness.Fmt(w), ConductanceName(property), DynamicsReadiness.Fmt(kNow),
+                                         DynamicsReadiness.Fmt(dropNow / 1000.0), DynamicsReadiness.Fmt(dropSteady / 1000.0));
+
+                    string fix;
+                    if (isMachine && dropSteady < tokenDrop)
+                        fix = L10n.T("Set it to {0} (flow over the square root of the pressure drop, with a token 1 kPa drop since the steady state doesn't have one), so the machine carries a realistic internal loss.",
+                                     DynamicsReadiness.Fmt(kNeeded));
+                    else if (isMachine)
+                        fix = L10n.T("Set it to {0} (flow over the square root of the pressure drop), so the machine carries a realistic internal loss.",
+                                     DynamicsReadiness.Fmt(kNeeded));
+                    else if (dropSteady < tokenDrop)
+                        fix = L10n.T("Set it to {0} (flow over the square root of the pressure drop, with a token 1 kPa drop since the steady state doesn't have one), so the unit reproduces its steady-state pressure drop.",
+                                     DynamicsReadiness.Fmt(kNeeded));
+                    else
+                        fix = L10n.T("Set it to {0} (flow over the square root of the pressure drop), so the unit reproduces its steady-state pressure drop.",
+                                     DynamicsReadiness.Fmt(kNeeded));
+
                     issues.Add(new DynamicsIssue
                     {
                         Code = "FLOW_CONDUCTANCE_CHECK",
@@ -563,22 +600,37 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                         Category = DynamicsIssueCategory.Hydraulics,
                         ObjectId = obj.Name,
                         ObjectTag = graphic.Tag,
-                        Message = "At its converged flow of " + DynamicsReadiness.Fmt(w) + " kg/s the " + property.ToLowerInvariant() + " of " +
-                                  DynamicsReadiness.Fmt(kNow) + " gives an internal pressure drop of " + DynamicsReadiness.Fmt(dropNow / 1000.0) +
-                                  " kPa in dynamic mode; " + (isMachine
-                                      ? "a machine's suction and volute losses run to " + DynamicsReadiness.Fmt(options.MachineInternalLossFraction * 100.0) +
-                                        " % of its differential, " + DynamicsReadiness.Fmt(dropSteady / 1000.0) + " kPa here."
-                                      : "the steady state has " + DynamicsReadiness.Fmt(dropSteady / 1000.0) + " kPa."),
-                        Fix = "Set it to " + DynamicsReadiness.Fmt(kNeeded) + " (flow over the square root of the pressure drop" +
-                              (dropSteady < tokenDrop ? ", with a token 1 kPa drop since the steady state doesn't have one" : "") +
-                              (isMachine ? "), so the machine carries a realistic internal loss." : "), so the unit reproduces its steady-state pressure drop."),
+                        Message = message,
+                        Fix = fix,
                         CanAutoFix = true,
-                        ValueLabel = property,
+                        ValueLabel = ConductanceLabel(property),
                         SuggestedValue = kNeeded,
                         UnitType = UnitOfMeasure.none,
                         Apply = v => { target.AddDynamicProperty(property, Convert.ToDouble(v, CultureInfo.InvariantCulture)); }
                     });
                 }
+            }
+        }
+
+        /// <summary>The label of a flow conductance property, for the value the user confirms.</summary>
+        private static string ConductanceLabel(string property)
+        {
+            switch (property)
+            {
+                case "Hot Fluid Flow Conductance": return L10n.T("Hot Fluid Flow Conductance");
+                case "Cold Fluid Flow Conductance": return L10n.T("Cold Fluid Flow Conductance");
+                default: return L10n.T("Flow Conductance");
+            }
+        }
+
+        /// <summary>The name of a flow conductance property inside a sentence.</summary>
+        private static string ConductanceName(string property)
+        {
+            switch (property)
+            {
+                case "Hot Fluid Flow Conductance": return L10n.T("hot fluid flow conductance");
+                case "Cold Fluid Flow Conductance": return L10n.T("cold fluid flow conductance");
+                default: return L10n.T("flow conductance");
             }
         }
 
@@ -611,9 +663,15 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 if (obj.DynamicsSpec == wanted) continue;
 
                 var target = obj;
-                var role = hasSource ? "product" : "feed";
-                var holds = hasSource ? "pressure" : "mass flow";
-                var resolves = hasSource ? "flow" : "pressure";
+
+                // DynamicsSpecType has only Pressure and Flow, so a product stream that isn't held by
+                // pressure is held by flow, and a feed that isn't held by flow is held by pressure.
+                var message = hasSource
+                    ? L10n.T("This is a product stream, but it is specified by flow.")
+                    : L10n.T("This is a feed stream, but it is specified by pressure.");
+                var fix = hasSource
+                    ? L10n.T("Specify it by pressure; its flow is then whatever the network resolves to.")
+                    : L10n.T("Specify it by mass flow; its pressure is then whatever the network resolves to.");
 
                 issues.Add(new DynamicsIssue
                 {
@@ -622,11 +680,10 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = graphic.Tag,
                     Category = DynamicsIssueCategory.BoundarySpecs,
-                    Message = "This is a " + role + " stream, but it is specified by " +
-                              obj.DynamicsSpec.ToString().ToLowerInvariant() + ".",
-                    Fix = "Specify it by " + holds + "; its " + resolves + " is then whatever the network resolves to.",
+                    Message = message,
+                    Fix = fix,
                     CanAutoFix = true,
-                    ValueLabel = "Specification",
+                    ValueLabel = L10n.T("Specification"),
                     SuggestedValue = wanted,
                     Apply = v => { target.DynamicsSpec = (DynEnums.DynamicsSpecType)v; }
                 });
@@ -656,7 +713,7 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 var valve = DownstreamValve(flowsheet, obj, liquidOutlet);
                 if (valve == null) continue;
 
-                if (AlreadyControlled(flowsheet, obj.Name, "Liquid Level")) continue;
+                if (ControlLoops.AlreadyControlled(flowsheet, obj.Name, "Liquid Level")) continue;
 
                 var level = DynamicsReadiness.DynamicValue(obj, "Liquid Level");
                 var height = DynamicsReadiness.DynamicValue(obj, "Height");
@@ -677,206 +734,19 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Control,
-                    Message = "The level in " + tag + " isn't controlled, and it drains through " +
-                              finalElement.GraphicObject.Tag + ". It will fill or empty without limit.",
-                    Fix = "Add a level controller holding " + DynamicsReadiness.Fmt(setpoint) +
-                          " m by moving the opening of " + finalElement.GraphicObject.Tag + ".",
+                    Message = L10n.T("The level in {0} isn't controlled, and it drains through {1}. It will fill or empty without limit.",
+                                     tag, finalElement.GraphicObject.Tag),
+                    Fix = L10n.T("Add a level controller holding {0} m by moving the opening of {1}.",
+                                 DynamicsReadiness.Fmt(setpoint), finalElement.GraphicObject.Tag),
                     CanAutoFix = true,
-                    ValueLabel = "Level setpoint",
+                    ValueLabel = L10n.T("Level setpoint"),
                     SuggestedValue = setpoint,
                     UnitType = UnitOfMeasure.distance,
-                    Apply = v => CreateLevelController(flowsheet, vessel, finalElement,
+                    Apply = v => ControlLoops.CreateLevelController(flowsheet, vessel, finalElement,
                                                        Convert.ToDouble(v, CultureInfo.InvariantCulture),
                                                        options.IntegrationStep.TotalSeconds)
                 });
             }
-        }
-
-        /// <summary>
-        /// Builds the level loop: the controller reads the vessel level and moves the valve opening,
-        /// reverse acting (a level above the setpoint opens the drain), on a 0-100 % span around the
-        /// opening the valve has now. A valve with an actuator time constant is driven through its
-        /// opening setpoint, which the actuator model follows; without one the setpoint does nothing,
-        /// so the opening itself is written.
-        /// </summary>
-        private static void CreateLevelController(IFlowsheet flowsheet, ISimulationObject vessel,
-                                                  ISimulationObject valve, double setpoint, double stepSeconds)
-        {
-            var vesselTag = vessel.GraphicObject != null ? vessel.GraphicObject.Tag : vessel.Name;
-            var tag = UniqueTag(flowsheet, "LIC-" + vesselTag);
-
-            var x = vessel.GraphicObject != null ? (int)vessel.GraphicObject.X + 40 : 100;
-            var y = vessel.GraphicObject != null ? (int)vessel.GraphicObject.Y - 60 : 100;
-
-            var created = flowsheet.AddObject(DWSIM.Interfaces.Enums.GraphicObjects.ObjectType.Controller_PID, x, y, tag);
-
-            var pid = created as PIDController;
-            if (pid == null) return;
-
-            var opening = 50.0;
-            try { opening = Convert.ToDouble(valve.GetPropertyValue("PROP_VA_5"), CultureInfo.InvariantCulture); }
-            catch { }
-            if (double.IsNaN(opening) || opening < 0.0 || opening > 100.0) opening = 50.0;
-
-            var tau = 0.0;
-            try { tau = DynamicsReadiness.DynamicValue(valve, "Actuator Time Constant"); }
-            catch { }
-
-            pid.ControlledObjectData = Describe(flowsheet, vessel, "Liquid Level");
-            if (tau > 0.0)
-            {
-                // the actuator starts where the valve is; its setpoint defaults to 100 %
-                try { (valve as Valve)?.SetDynamicProperty("Opening Setpoint", opening); } catch { }
-                pid.ManipulatedObjectData = Describe(flowsheet, valve, "Opening Setpoint");
-            }
-            else
-            {
-                pid.ManipulatedObjectData = Describe(flowsheet, valve, "PROP_VA_5");
-            }
-
-            pid.ReverseActing = true;
-            pid.ManipulatedVariableSpan = 100.0;
-            pid.Offset = opening;
-
-            pid.SetPoint = setpoint;
-            pid.OutputMin = 0.0;
-            pid.OutputMax = 100.0;
-            pid.Active = true;
-            pid.ManualOverride = false;
-
-            // A level loop is an integrating process: proportional and reset, no derivative. The
-            // gains come from the vessel and the valve (lambda tuning); without the data for that,
-            // a generic starting point for the tuner.
-            pid.Kp = 1.0;
-            pid.Ki = 0.1;
-            pid.Kd = 0.0;
-            double kp, ki;
-            if (LevelLoopTuning(flowsheet, vessel, valve, setpoint, opening, stepSeconds, out kp, out ki))
-            {
-                pid.Kp = kp;
-                pid.Ki = ki;
-                // the integral term must be able to carry the valve across its whole range
-                pid.WindupGuard = Math.Max(pid.WindupGuard, 1.5 / ki);
-            }
-
-            flowsheet.UpdateInterface();
-        }
-
-        /// <summary>
-        /// Lambda tuning of a PI level loop. The level integrates the imbalance between feed and
-        /// drain, so the process gain is the drain flow one point of opening moves, over the liquid
-        /// mass one metre of level holds: kProc = (W0 / op0) / (rho A), in m/s per % (a linear valve
-        /// around its present opening). With the closed-loop time constant lambda set to a quarter
-        /// of the time the vessel takes to turn its liquid over at the setpoint (at least ten
-        /// integration steps), Kc = 2 / (kProc lambda) in % per m and Ti = 2 lambda. The controller
-        /// works on the error divided by the setpoint and on a 0-100 % span, so Kp = Kc SP / 100 and
-        /// Ki = Kp / Ti. Returns false when the flow, the density or the geometry is missing.
-        /// </summary>
-        private static bool LevelLoopTuning(IFlowsheet flowsheet, ISimulationObject vessel, ISimulationObject valve,
-                                            double setpoint, double opening, double stepSeconds,
-                                            out double kp, out double ki)
-        {
-            kp = 0.0; ki = 0.0;
-            try
-            {
-                var inlet = ConnectedStream(flowsheet, valve, 0, true);
-                if (inlet == null || setpoint <= 0.0 || opening <= 0.0) return false;
-
-                var w0 = inlet.GetMassFlow();
-                double rho = 0.0;
-                IPhase liquid;
-                if (inlet.Phases.TryGetValue(1, out liquid) && liquid != null)
-                    rho = liquid.Properties.density.GetValueOrDefault();
-                if (rho <= 0.0) rho = inlet.Phases[0].Properties.density.GetValueOrDefault();
-
-                var height = DynamicsReadiness.DynamicValue(vessel, "Height");
-                var volume = DynamicsReadiness.DynamicValue(vessel, "Volume");
-                var tank = vessel as Tank;
-                if (volume <= 0.0 && tank != null) volume = tank.Volume;
-
-                if (!(w0 > 0.0) || !(rho > 0.0) || !(height > 0.0) || !(volume > 0.0)) return false;
-
-                var area = volume / height;
-                var kProc = (w0 / opening) / (rho * area);
-                var turnover = rho * area * setpoint / w0;
-                var lambda = Math.Max(0.25 * turnover, 10.0 * Math.Max(stepSeconds, 0.1));
-
-                var kc = 2.0 / (kProc * lambda);
-                var ti = 2.0 * lambda;
-
-                kp = kc * setpoint / 100.0;
-                ki = kp / ti;
-                return !double.IsNaN(kp) && !double.IsInfinity(kp) && kp > 0.0 && ki > 0.0;
-            }
-            catch { return false; }
-        }
-
-        /// <summary>
-        /// Describes an object-property pair the way the controller expects it, resolving the display
-        /// units from whichever catalogue the property belongs to.
-        /// </summary>
-        private static SpecialOpObjectInfo Describe(IFlowsheet flowsheet, ISimulationObject obj, string propertyId)
-        {
-            var su = flowsheet.FlowsheetOptions.SelectedUnitSystem;
-
-            var isDynamic = false;
-            try { isDynamic = obj.IsDynamicProperty(propertyId); }
-            catch { }
-
-            var units = "";
-            var unitsType = UnitOfMeasure.none;
-
-            try
-            {
-                if (isDynamic)
-                {
-                    unitsType = obj.GetDynamicPropertyUnitType(propertyId);
-                    units = su.GetCurrentUnits(unitsType);
-                }
-                else
-                {
-                    units = obj.GetPropertyUnit(propertyId, su);
-                }
-            }
-            catch { }
-
-            return new SpecialOpObjectInfo
-            {
-                ID = obj.Name,
-                Name = obj.GraphicObject != null ? obj.GraphicObject.Tag : obj.Name,
-                PropertyName = propertyId,
-                ObjectType = DynamicsReadiness.SafeType(obj),
-                Units = units ?? "",
-                UnitsType = unitsType
-            };
-        }
-
-        private static bool AlreadyControlled(IFlowsheet flowsheet, string objectId, string propertyId)
-        {
-            return flowsheet.SimulationObjects.Values.OfType<PIDController>().Any(pid =>
-            {
-                var pv = pid.ControlledObjectData;
-                return pv != null &&
-                       string.Equals(pv.ID, objectId, StringComparison.Ordinal) &&
-                       string.Equals(pv.PropertyName, propertyId, StringComparison.Ordinal);
-            });
-        }
-
-        private static string UniqueTag(IFlowsheet flowsheet, string wanted)
-        {
-            var taken = new HashSet<string>(flowsheet.SimulationObjects.Values
-                .Where(o => o.GraphicObject != null)
-                .Select(o => o.GraphicObject.Tag));
-
-            if (!taken.Contains(wanted)) return wanted;
-
-            for (var i = 2; i < 1000; i++)
-            {
-                var candidate = wanted + "-" + i.ToString(CultureInfo.InvariantCulture);
-                if (!taken.Contains(candidate)) return candidate;
-            }
-
-            return wanted + "-" + Guid.NewGuid().ToString("N").Substring(0, 4);
         }
 
         // ------------------------------------------------------------- Integrator and schedule
@@ -894,11 +764,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (missing != null)
             {
                 missing.CanAutoFix = true;
-                missing.ValueLabel = "Integration step (s)";
+                missing.ValueLabel = L10n.T("Integration step (s)");
                 missing.SuggestedValue = options.IntegrationStep.TotalSeconds;
-                missing.Fix = "Create an integrator stepping every " +
-                              DynamicsReadiness.Fmt(options.IntegrationStep.TotalSeconds) + " s over " +
-                              DynamicsReadiness.Fmt(options.Duration.TotalMinutes) + " minutes, and a schedule to run it.";
+                missing.Fix = L10n.T("Create an integrator stepping every {0} s over {1} minutes, and a schedule to run it.",
+                                     DynamicsReadiness.Fmt(options.IntegrationStep.TotalSeconds),
+                                     DynamicsReadiness.Fmt(options.Duration.TotalMinutes));
                 missing.Apply = v =>
                 {
                     var step = Convert.ToDouble(v, CultureInfo.InvariantCulture);
@@ -921,10 +791,12 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (candidates.Count == 0) return;
 
             monitors.CanAutoFix = true;
-            monitors.ValueLabel = "Record";
+            // L10n: the verb, not the noun
+            monitors.ValueLabel = L10n.T("Record");
             monitors.SuggestedValue = candidates.Count;
-            monitors.Fix = "Record the " + candidates.Count.ToString(CultureInfo.InvariantCulture) +
-                           " variables that show how the run behaved: vessel levels, valve openings and controller outputs.";
+            monitors.Fix = L10n.N("Record the {0} variable that shows how the run behaved: vessel levels, valve openings and controller outputs.",
+                                  "Record the {0} variables that show how the run behaved: vessel levels, valve openings and controller outputs.",
+                                  candidates.Count, candidates.Count.ToString(CultureInfo.InvariantCulture));
             monitors.Apply = v => AddMonitoredVariables(flowsheet, integrator, candidates);
         }
 

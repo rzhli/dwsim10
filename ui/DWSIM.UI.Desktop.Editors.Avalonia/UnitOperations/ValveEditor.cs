@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
 using DWSIM.Interfaces.Enums;
+using DWSIM.Localization;
 using DWSIM.UI.Shared.Avalonia;
 using Thickness = Avalonia.Thickness;
 using Valve = DWSIM.UnitOperations.UnitOperations.Valve;
@@ -60,6 +61,7 @@ namespace DWSIM.UI.Desktop.Editors
                 UnitOpEditorRows.ValueRow pressureDrop = null, outletPressure = null;
                 TextBox kv = null, opening = null, expression = null, characteristic = null;
                 ComboBox coefficient = null, relationship = null;
+                CheckBox flowSpec = null;
                 Control table = null;
 
                 bool IsKvMode()
@@ -78,6 +80,8 @@ namespace DWSIM.UI.Desktop.Editors
                     var kvmode = IsKvMode();
                     if (kv != null) kv.IsEnabled = kvmode;
                     if (coefficient != null) coefficient.IsEnabled = kvmode;
+                    // the option only acts in the Kv modes
+                    if (flowSpec != null) flowSpec.IsEnabled = kvmode;
 
                     // the relationship block only lives while the relationship is enabled
                     var related = valve.EnableOpeningKvRelationship;
@@ -126,6 +130,14 @@ namespace DWSIM.UI.Desktop.Editors
                     valve.CalculateKv();
                     valve.GetFlowsheet().UpdateOpenEditForms();
                 });
+
+                flowSpec = panel.CreateAndAddCheckBoxRow(
+                    "Dynamic mode: solve flow specs with the full valve equation",
+                    valve.SolveFlowSpecWithValveEquation, (cb, e) =>
+                    {
+                        valve.SolveFlowSpecWithValveEquation = cb.IsChecked.GetValueOrDefault();
+                    });
+                ToolTip.SetTip(flowSpec, L10n.T("When the inlet or the outlet stream holds its flow in dynamic mode, the valve finds the other pressure with the same equation that it uses between two pressures, including the choked-flow limits. Turn it off to keep the simplified forms of earlier versions."));
 
                 panel.CreateAndAddCheckBoxRow(
                     "Use Opening (%) versus Kv[Cv]/Kv[Cv]max (%) relationship",

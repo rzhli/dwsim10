@@ -22,5 +22,5 @@
 
 
 
-El asistente de simulación incluye lodos activados municipales, tratamiento de aguas residuales domésticas con UASB, tratamiento de aguas residuales industriales y el control, la energía y las emisiones de plantas de aguas residuales, con estas plantas como simulaciones listas para usar.
+El catálogo de procesos del asistente Nueva simulación (*New Simulation*) incluye los lodos activados municipales, el tratamiento de aguas residuales por UASB, el tratamiento de aguas residuales industriales y el control, la energía y las emisiones de las plantas de aguas residuales, y estas plantas son simulaciones listas en la página Ejemplos y casos (*Examples and Cases*) de la pantalla de bienvenida.
 

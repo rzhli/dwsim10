@@ -1,6 +1,6 @@
 # El asistente de importación
 
-El asistente tiene la misma disposición que el **Asistente de simulación** (*Simulation Wizard*): los pasos se listan a la izquierda, y Atrás (*Back*) y Siguiente (*Next*) permiten moverse entre ellos. No se construye nada hasta el último paso.
+El asistente está organizado como el asistente Nueva simulación (*New Simulation*): los pasos se enumeran a la izquierda, y Atrás (*Back*) y Siguiente (*Next*) permiten pasar de uno a otro. No se construye nada hasta el último paso.
 
 #### Archivo de la simulación
 

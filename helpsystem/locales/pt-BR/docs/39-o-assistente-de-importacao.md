@@ -1,6 +1,6 @@
 # O assistente de importação
 
-O assistente tem o mesmo layout do Assistente de Simulação (*Simulation Wizard*): as etapas são listadas à esquerda, e Voltar (*Back*) e Avançar (*Next*) passam de uma a outra. O assistente só constrói a simulação na última etapa.
+O assistente tem o mesmo layout do assistente Nova Simulação (*New Simulation*): as etapas são listadas à esquerda, e Voltar (*Back*) e Avançar (*Next*) passam de uma etapa a outra. Nada é montado antes da última etapa.
 
 #### Arquivo da simulação
 

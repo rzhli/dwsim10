@@ -120,11 +120,11 @@ msgstr "Bioprocesos"
 msgid "Power and Utilities"
 msgstr "Energía y servicios auxiliares"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
 msgid "Warning"
 msgstr "Advertencia"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AdjustControlPanel.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/LogicalBlockEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AdjustControlPanel.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/LogicalBlockEditors.cs
 msgid "Error"
 msgstr "Error"
 
@@ -1188,7 +1188,7 @@ msgstr "Los cambios se muestran en el diagrama de flujo a medida que los realiza
 msgid "Reset to defaults"
 msgstr "Restablecer valores predeterminados"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AppearanceEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BackupRecoveryWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundDiffWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DatabaseManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/FlowsheetAppearanceWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LLEEnvelopeWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReactionManagerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/UnitSystemEditorWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AppearanceEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BackupRecoveryWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundDiffWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DatabaseManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetAppearanceWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LLEEnvelopeWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReactionManagerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/UnitSystemEditorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1277,7 +1277,7 @@ msgstr "Contaminantes"
 msgid "The assay doesn't declare any. An assay reports its light ends apart from the curve, and they are added in the distillation curve characterization tool."
 msgstr "El ensayo no declara ninguna. Un ensayo informa sus fracciones ligeras por separado de la curva, y se agregan en la herramienta de caracterización por curva de destilación."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ColumnInternalsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/StoichiometryGrid.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnSecondarySpecsEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnStagesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ColumnInternalsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/StoichiometryGrid.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnSecondarySpecsEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnStagesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Name"
 msgstr "Nombre"
 
@@ -1301,7 +1301,7 @@ msgstr "Tiene curva de densidad relativa"
 msgid "Has Viscosity Curves"
 msgstr "Tiene curvas de viscosidad"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Type"
 msgstr "Tipo"
 
@@ -2961,11 +2961,11 @@ msgstr "Guardar en la base de datos del usuario..."
 msgid "Add to Flowsheet"
 msgstr "Agregar al diagrama de flujo"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "CAS Number"
 msgstr "Número CAS"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Formula"
 msgstr "Fórmula"
 
@@ -3140,7 +3140,7 @@ msgstr "Nombre, fórmula o número CAS del compuesto"
 msgid "Import Compound from ChEDL Thermo/Chemicals"
 msgstr "Importar compuesto de ChEDL Thermo/Chemicals"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Search"
 msgstr "Buscar"
 
@@ -4190,7 +4190,7 @@ msgstr "Seleccione una corriente de origen."
 msgid "The initial pressure must be above the back pressure."
 msgstr "La presión inicial debe ser mayor que la contrapresión."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/DepressurizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ScriptEditorWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/DepressurizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ScriptEditorWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml.cs
 msgid "Running..."
 msgstr "Ejecutando..."
 
@@ -4651,167 +4651,6 @@ msgstr "Programas"
 #: ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs
 msgid "Monitored Variables"
 msgstr "Variables monitoreadas"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml
-msgid "Dynamics Wizard"
-msgstr "Asistente de dinámica"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "< Back"
-msgstr "< Atrás"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "Next >"
-msgstr "Siguiente >"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
-msgid "Finish"
-msgstr "Finalizar"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Shared.Avalonia/WizardFrame.cs
-#, csharp-format
-msgid "Step {0} of {1} - {2}"
-msgstr "Paso {0} de {1} - {2}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "The wizard doesn't write anything until you click Apply on a step."
-msgstr "El asistente no escribe nada hasta que usted presiona Aplicar en un paso."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Dynamics Wizard could not scan the flowsheet: {0}"
-msgstr "El asistente de dinámica no pudo analizar el diagrama de flujo: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "There isn't anything to change: this flowsheet is ready to run dynamically."
-msgstr "No hay nada que cambiar: este diagrama de flujo está listo para ejecutarse de forma dinámica."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0}, {1}. The steps on the left cover them in the order they matter."
-msgstr "{0}, {1}. Los pasos de la izquierda los tratan en el orden en que importan."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Every object in this flowsheet has a dynamic model."
-msgstr "Todos los objetos de este diagrama de flujo tienen un modelo dinámico."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Solved at steady state on every step, because they don't have a dynamic model: {0}."
-msgstr "Se resuelven en estado estacionario en cada paso, porque no tienen un modelo dinámico: {0}."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "A steady-state solution tells you where the process settles, but not how it gets there. Integrating over time needs values the steady state never had to supply: how much each vessel holds, how the valves resolve flow from pressure, where the network is pinned down, and what keeps the levels in range."
-msgstr "Una solución en estado estacionario indica dónde se estabiliza el proceso, pero no cómo llega allí. La integración en el tiempo necesita valores que el estado estacionario nunca tuvo que aportar: cuánto contiene cada recipiente, cómo las válvulas determinan el flujo a partir de la presión, dónde queda fija la red y qué mantiene los niveles dentro del rango."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "You haven't selected anything to apply on this step."
-msgstr "No ha seleccionado nada para aplicar en este paso."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Dynamics Wizard could not apply {0}"
-msgstr "El asistente de dinámica no pudo aplicar {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "This turns dynamic mode on, integrates for a few steps, and reports whatever the solver says."
-msgstr "Esto activa el modo dinámico, integra durante unos pasos e informa lo que diga el solver."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Settle the blockers first: {0}"
-msgstr "Resuelva primero los bloqueos: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "The run could not start: {0}"
-msgstr "No se pudo iniciar la ejecución: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0} blocker left; the run will fail until it is settled."
-msgid_plural "{0} blockers left; the run will fail until they are settled."
-msgstr[0] "Queda {0} bloqueo; la ejecución fallará hasta que se resuelva."
-msgstr[1] "Quedan {0} bloqueos; la ejecución fallará hasta que se resuelvan."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0} blocker"
-msgid_plural "{0} blockers"
-msgstr[0] "{0} bloqueo"
-msgstr[1] "{0} bloqueos"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0} warning"
-msgid_plural "{0} warnings"
-msgstr[0] "{0} advertencia"
-msgstr[1] "{0} advertencias"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Dynamics Wizard applied {0} change."
-msgid_plural "Dynamics Wizard applied {0} changes."
-msgstr[0] "El Asistente de dinámica aplicó {0} cambio."
-msgstr[1] "El Asistente de dinámica aplicó {0} cambios."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "The run stopped after {0} step: {1}"
-msgid_plural "The run stopped after {0} steps: {1}"
-msgstr[0] "La ejecución se detuvo después de {0} paso: {1}"
-msgstr[1] "La ejecución se detuvo después de {0} pasos: {1}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Ran {0} step to t = {1} s without error. The flowsheet integrates."
-msgid_plural "Ran {0} steps to t = {1} s without error. The flowsheet integrates."
-msgstr[0] "Se ejecutó {0} paso hasta t = {1} s sin errores. El diagrama de flujo se integra."
-msgstr[1] "Se ejecutaron {0} pasos hasta t = {1} s sin errores. El diagrama de flujo se integra."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "What the flowsheet looks like now"
-msgstr "Cómo está el diagrama de flujo ahora"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Defaults the suggestions are built from"
-msgstr "Valores predeterminados con los que se construyen las sugerencias"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "What changed"
-msgstr "Qué cambió"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Test run"
-msgstr "Ejecución de prueba"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Scan again"
-msgstr "Analizar de nuevo"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "There isn't anything to change on this step."
-msgstr "No hay nada que cambiar en este paso."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Apply selected"
-msgstr "Aplicar seleccionados"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Select all"
-msgstr "Seleccionar todo"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Select none"
-msgstr "No seleccionar ninguno"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Run a short test"
-msgstr "Ejecutar una prueba corta"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Another integration is already running. Stop it from the integrator controls and try again."
-msgstr "Ya hay otra integración en ejecución. Deténgala desde los controles del integrador e inténtelo de nuevo."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/EosExplorerWindow.cs
 #, csharp-format
@@ -6850,7 +6689,7 @@ msgstr "_Preferencias..."
 msgid "_User Guide (HTML)"
 msgstr "_Guía del usuario (HTML)"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Open"
 msgstr "Abrir"
 
@@ -7387,6 +7226,15 @@ msgstr "Defina el sistema y las composiciones y luego haga clic en Dibujar."
 #: ui/DWSIM.UI.Desktop.Avalonia/McCabeThieleWindow.cs
 msgid "Computing the equilibrium curve..."
 msgstr "Calculando la curva de equilibrio..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs
+msgid "JSON File"
+msgstr "Archivo JSON"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs
+#, csharp-format
+msgid "Edit '{0}' ({1})"
+msgstr "Editar '{0}' ({1})"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml
 msgid "Flowsheet Optimizer"
@@ -8658,11 +8506,6 @@ msgstr "{0} valor(es) graficado(s)."
 msgid "There isn't anything to plot."
 msgstr "No hay nada que graficar."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Edit '{0}' ({1})"
-msgstr "Editar '{0}' ({1})"
-
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 msgid ""
 "Select the compounds which will be forcedly put into the solid phase.\n"
@@ -9932,7 +9775,7 @@ msgstr "Abrir el administrador de ensayos"
 msgid "Start Distillation Curves Petroleum Characterization Utility"
 msgstr "Iniciar la utilidad de caracterización de petróleo por curvas de destilación"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Filter by name, CAS number, formula or database"
 msgstr "Filtrar por nombre, número CAS, fórmula o base de datos"
 
@@ -9968,7 +9811,7 @@ msgstr "JSON"
 msgid "Thermo/Chemicals"
 msgstr "Thermo/Chemicals"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Added"
 msgstr "Agregado"
 
@@ -9976,7 +9819,7 @@ msgstr "Agregado"
 msgid "Tag"
 msgstr "Etiqueta"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs
 msgid "Database"
 msgstr "Base de datos"
 
@@ -9992,7 +9835,7 @@ msgstr "Termodinámica"
 msgid "Select a Property Package from the list to add it to the simulation:"
 msgstr "Seleccione un paquete de propiedades de la lista para agregarlo a la simulación:"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Added Property Packages"
 msgstr "Paquetes de propiedades agregados"
 
@@ -10056,7 +9899,7 @@ msgstr "Verificación del balance de energía de los objetos del diagrama de flu
 msgid "Energy balance relative tolerance"
 msgstr "Tolerancia relativa del balance de energía"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "System of Units"
 msgstr "Sistema de unidades"
 
@@ -10064,11 +9907,11 @@ msgstr "Sistema de unidades"
 msgid "Tasks"
 msgstr "Tareas"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Create New..."
 msgstr "Crear nuevo..."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Clone Selected"
 msgstr "Clonar el seleccionado"
 
@@ -10460,7 +10303,7 @@ msgstr "No se pudo importar el compuesto: {0}"
 msgid "'{0}' added."
 msgstr "'{0}' se agregó."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs
 #, csharp-format
 msgid "Could not add '{0}': {1}"
 msgstr "No se pudo agregar '{0}': {1}"
@@ -10536,178 +10379,6 @@ msgstr "Guardar sistema de unidades"
 #: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs
 msgid "Load System of Units"
 msgstr "Cargar sistema de unidades"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "Simulation Setup Wizard"
-msgstr "Asistente de configuración de la simulación"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "Welcome"
-msgstr "Bienvenida"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Everything is already applied to the simulation. Click 'Finish' to start building your process."
-msgstr "Todo ya se aplicó a la simulación. Haga clic en 'Finalizar' para comenzar a construir su proceso."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Everything you change here is applied right away. You can close the wizard at any time."
-msgstr "Todo lo que cambie aquí se aplica de inmediato. Puede cerrar el asistente en cualquier momento."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "The next steps walk through what a new simulation needs: the compounds, the reactions between them, the thermodynamic models, the system of units, and how the flowsheet behaves while you work."
-msgstr "Los pasos siguientes recorren lo que necesita una simulación nueva: los compuestos, las reacciones entre ellos, los modelos termodinámicos, el sistema de unidades y cómo se comporta el diagrama de flujo mientras usted trabaja."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "These settings aren't exclusive to the wizard. Everything can be changed later in Simulation Settings, and every change you make is applied to the simulation as you make it, so you can close the wizard whenever you want."
-msgstr "Estas opciones no son exclusivas del asistente. Todo se puede cambiar más adelante en la configuración de la simulación, y cada cambio que haga se aplica a la simulación en el momento en que lo hace, así que puede cerrar el asistente cuando quiera."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Process catalog: {0}"
-msgstr "Catálogo de procesos: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Pick the industry and the process you will simulate. DWSIM then fills in the compounds, the property package, the reactions and the units, and you can change any of them on the next steps. Pick Blank Simulation to choose everything yourself."
-msgstr "Elija la industria y el proceso que va a simular. DWSIM completará entonces los compuestos, el paquete de propiedades, las reacciones y las unidades, y usted podrá cambiar cualquiera de ellos en los pasos siguientes. Elija Simulación en blanco para elegir todo usted mismo."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "{0}Industry: {1}{2}{2}The wizard doesn't set this process up: open one of the ready-made simulations below, or go on with the next steps to choose everything yourself."
-msgstr "{0}Industria: {1}{2}{2}El asistente no configura este proceso: abra una de las simulaciones listas que aparecen abajo o continúe con los pasos siguientes para elegir todo usted mismo."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Downloading the case..."
-msgstr "Descargando el caso..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Opening the sample..."
-msgstr "Abriendo el ejemplo..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Downloading the case ({0} %)..."
-msgstr "Descargando el caso ({0} %)..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Couldn't open it: {0}"
-msgstr "No se pudo abrir: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Starting flowsheet of {0} created. Check the feed streams and the specifications before you solve it."
-msgstr "Se creó el diagrama de flujo inicial de {0}. Revise las corrientes de alimentación y las especificaciones antes de resolverlo."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "{0} compounds listed, {1} added to the simulation."
-msgstr "{0} compuestos en la lista, {1} agregados a la simulación."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Could not change the compound list: {0}"
-msgstr "No se pudo cambiar la lista de compuestos: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "The reaction finder could not be loaded: {0}"
-msgstr "No se pudo cargar el buscador de reacciones: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "When you click Finish"
-msgstr "Al hacer clic en Finalizar"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Or open a ready-made simulation"
-msgstr "O abra una simulación lista"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Object Editing Behavior"
-msgstr "Comportamiento de la edición de objetos"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Smart Object Solving"
-msgstr "Resolución inteligente de objetos"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Fail-Safe Flash Calculations"
-msgstr "Cálculos de flash a prueba de fallos"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Undo/Redo Operations"
-msgstr "Operaciones de deshacer/rehacer"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Simulation Name"
-msgstr "Nombre de la simulación"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Number Formats"
-msgstr "Formatos numéricos"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Welcome to the simulation setup wizard."
-msgstr "Bienvenido al asistente de configuración de la simulación."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Click 'Next' to continue."
-msgstr "Haga clic en 'Siguiente' para continuar."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Search processes (name, compound or industry)"
-msgstr "Buscar procesos (nombre, compuesto o industria)"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Start with an empty flowsheet"
-msgstr "Comenzar con un diagrama de flujo vacío"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Build the starting flowsheet of this process"
-msgstr "Construir el diagrama de flujo inicial de este proceso"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Ask the AI Assistant for a starting flowsheet"
-msgstr "Pedir al asistente de IA un diagrama de flujo inicial"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Replaces the new simulation."
-msgstr "Reemplaza la simulación nueva."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Blank Simulation"
-msgstr "Simulación en blanco"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Choose the compounds, the property package, the reactions and the units yourself on the next steps."
-msgstr "Elija usted mismo los compuestos, el paquete de propiedades, las reacciones y las unidades en los pasos siguientes."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Select a property package to add it:"
-msgstr "Seleccione un paquete de propiedades para agregarlo:"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Open the object editor on a double click"
-msgstr "Abrir el editor del objeto con doble clic"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Calculate an object only when one of its inputs changed"
-msgstr "Calcular un objeto solo cuando cambió una de sus entradas"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Try a simple VLE calculation when the selected method fails"
-msgstr "Intentar un cálculo ELV simple cuando falle el método seleccionado"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Record every change so it can be undone"
-msgstr "Registrar cada cambio para poder deshacerlo"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "General numbers"
-msgstr "Números generales"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Compound amounts"
-msgstr "Cantidades de los compuestos"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/SplashWindow.axaml
 msgid "This software is released under the terms of the GNU General Public License (GPL) version 3. See specific licenses for external components on the 'About' box."
@@ -10976,7 +10647,7 @@ msgstr "Unidad modificada; vuelva a abrir los editores para ver la unidad nueva.
 msgid "Add Watch"
 msgstr "Agregar monitoreo"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs
 msgid "Information"
 msgstr "Información"
 
@@ -11077,12 +10748,30 @@ msgid "Next"
 msgstr "Siguiente"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+msgid "Finish"
+msgstr "Finalizar"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
 msgid "All Files"
 msgstr "Todos los archivos"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Remove Row"
 msgstr "Quitar fila"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+#, csharp-format
+msgid "{0} selected"
+msgid_plural "{0} selected"
+msgstr[0] "{0} seleccionado"
+msgstr[1] "{0} seleccionados"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+#, csharp-format
+msgid "{0} item"
+msgid_plural "{0} items"
+msgstr[0] "{0} elemento"
+msgstr[1] "{0} elementos"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/AppearanceEditorView.cs
 #, csharp-format
@@ -15573,6 +15262,10 @@ msgid "Notes"
 msgstr "Notas"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
+msgid "When the inlet or the outlet stream holds its flow in dynamic mode, the valve finds the other pressure with the same equation that it uses between two pressures, including the choked-flow limits. Turn it off to keep the simplified forms of earlier versions."
+msgstr "Cuando la corriente de entrada o la de salida mantiene su caudal en modo dinámico, la válvula calcula la otra presión con la misma ecuación que usa entre dos presiones, incluidos los límites de flujo crítico. Desactívela para mantener las formas simplificadas de las versiones anteriores."
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Kv[Cv](max) (IEC 60534)"
 msgstr "Kv[Cv](máx) (IEC 60534)"
 
@@ -15595,6 +15288,10 @@ msgstr "Kv"
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Cv"
 msgstr "Cv"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
+msgid "Dynamic mode: solve flow specs with the full valve equation"
+msgstr "Modo dinámico: resolver caudales especificados con la ecuación completa de la válvula"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Use Opening (%) versus Kv[Cv]/Kv[Cv]max (%) relationship"
@@ -15621,6 +15318,262 @@ msgstr "Convertir desde [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Copiar como [{0}]"
+
+#: ui/DWSIM.UI.Shared.Avalonia/WizardFrame.cs
+#, csharp-format
+msgid "Step {0} of {1} - {2}"
+msgstr "Paso {0} de {1} - {2}"
+
+#~ msgid "Dynamics Wizard"
+#~ msgstr "Asistente de dinámica"
+
+#~ msgid "< Back"
+#~ msgstr "< Atrás"
+
+#~ msgid "Next >"
+#~ msgstr "Siguiente >"
+
+#~ msgid "The wizard doesn't write anything until you click Apply on a step."
+#~ msgstr "El asistente no escribe nada hasta que usted presiona Aplicar en un paso."
+
+#, csharp-format
+#~ msgid "Dynamics Wizard could not scan the flowsheet: {0}"
+#~ msgstr "El asistente de dinámica no pudo analizar el diagrama de flujo: {0}"
+
+#~ msgid "There isn't anything to change: this flowsheet is ready to run dynamically."
+#~ msgstr "No hay nada que cambiar: este diagrama de flujo está listo para ejecutarse de forma dinámica."
+
+#, csharp-format
+#~ msgid "{0}, {1}. The steps on the left cover them in the order they matter."
+#~ msgstr "{0}, {1}. Los pasos de la izquierda los tratan en el orden en que importan."
+
+#~ msgid "Every object in this flowsheet has a dynamic model."
+#~ msgstr "Todos los objetos de este diagrama de flujo tienen un modelo dinámico."
+
+#, csharp-format
+#~ msgid "Solved at steady state on every step, because they don't have a dynamic model: {0}."
+#~ msgstr "Se resuelven en estado estacionario en cada paso, porque no tienen un modelo dinámico: {0}."
+
+#~ msgid "A steady-state solution tells you where the process settles, but not how it gets there. Integrating over time needs values the steady state never had to supply: how much each vessel holds, how the valves resolve flow from pressure, where the network is pinned down, and what keeps the levels in range."
+#~ msgstr "Una solución en estado estacionario indica dónde se estabiliza el proceso, pero no cómo llega allí. La integración en el tiempo necesita valores que el estado estacionario nunca tuvo que aportar: cuánto contiene cada recipiente, cómo las válvulas determinan el flujo a partir de la presión, dónde queda fija la red y qué mantiene los niveles dentro del rango."
+
+#~ msgid "You haven't selected anything to apply on this step."
+#~ msgstr "No ha seleccionado nada para aplicar en este paso."
+
+#, csharp-format
+#~ msgid "Dynamics Wizard could not apply {0}"
+#~ msgstr "El asistente de dinámica no pudo aplicar {0}"
+
+#~ msgid "This turns dynamic mode on, integrates for a few steps, and reports whatever the solver says."
+#~ msgstr "Esto activa el modo dinámico, integra durante unos pasos e informa lo que diga el solver."
+
+#, csharp-format
+#~ msgid "Settle the blockers first: {0}"
+#~ msgstr "Resuelva primero los bloqueos: {0}"
+
+#, csharp-format
+#~ msgid "The run could not start: {0}"
+#~ msgstr "No se pudo iniciar la ejecución: {0}"
+
+#, csharp-format
+#~ msgid "{0} blocker left; the run will fail until it is settled."
+#~ msgid_plural "{0} blockers left; the run will fail until they are settled."
+#~ msgstr[0] "Queda {0} bloqueo; la ejecución fallará hasta que se resuelva."
+#~ msgstr[1] "Quedan {0} bloqueos; la ejecución fallará hasta que se resuelvan."
+
+#, csharp-format
+#~ msgid "{0} blocker"
+#~ msgid_plural "{0} blockers"
+#~ msgstr[0] "{0} bloqueo"
+#~ msgstr[1] "{0} bloqueos"
+
+#, csharp-format
+#~ msgid "{0} warning"
+#~ msgid_plural "{0} warnings"
+#~ msgstr[0] "{0} advertencia"
+#~ msgstr[1] "{0} advertencias"
+
+#, csharp-format
+#~ msgid "Dynamics Wizard applied {0} change."
+#~ msgid_plural "Dynamics Wizard applied {0} changes."
+#~ msgstr[0] "El Asistente de dinámica aplicó {0} cambio."
+#~ msgstr[1] "El Asistente de dinámica aplicó {0} cambios."
+
+#, csharp-format
+#~ msgid "The run stopped after {0} step: {1}"
+#~ msgid_plural "The run stopped after {0} steps: {1}"
+#~ msgstr[0] "La ejecución se detuvo después de {0} paso: {1}"
+#~ msgstr[1] "La ejecución se detuvo después de {0} pasos: {1}"
+
+#, csharp-format
+#~ msgid "Ran {0} step to t = {1} s without error. The flowsheet integrates."
+#~ msgid_plural "Ran {0} steps to t = {1} s without error. The flowsheet integrates."
+#~ msgstr[0] "Se ejecutó {0} paso hasta t = {1} s sin errores. El diagrama de flujo se integra."
+#~ msgstr[1] "Se ejecutaron {0} pasos hasta t = {1} s sin errores. El diagrama de flujo se integra."
+
+#~ msgid "What the flowsheet looks like now"
+#~ msgstr "Cómo está el diagrama de flujo ahora"
+
+#~ msgid "Defaults the suggestions are built from"
+#~ msgstr "Valores predeterminados con los que se construyen las sugerencias"
+
+#~ msgid "What changed"
+#~ msgstr "Qué cambió"
+
+#~ msgid "Test run"
+#~ msgstr "Ejecución de prueba"
+
+#~ msgid "Scan again"
+#~ msgstr "Analizar de nuevo"
+
+#~ msgid "There isn't anything to change on this step."
+#~ msgstr "No hay nada que cambiar en este paso."
+
+#~ msgid "Apply selected"
+#~ msgstr "Aplicar seleccionados"
+
+#~ msgid "Select all"
+#~ msgstr "Seleccionar todo"
+
+#~ msgid "Select none"
+#~ msgstr "No seleccionar ninguno"
+
+#~ msgid "Run a short test"
+#~ msgstr "Ejecutar una prueba corta"
+
+#~ msgid "Another integration is already running. Stop it from the integrator controls and try again."
+#~ msgstr "Ya hay otra integración en ejecución. Deténgala desde los controles del integrador e inténtelo de nuevo."
+
+#~ msgid "Simulation Setup Wizard"
+#~ msgstr "Asistente de configuración de la simulación"
+
+#~ msgid "Welcome"
+#~ msgstr "Bienvenida"
+
+#~ msgid "Everything is already applied to the simulation. Click 'Finish' to start building your process."
+#~ msgstr "Todo ya se aplicó a la simulación. Haga clic en 'Finalizar' para comenzar a construir su proceso."
+
+#~ msgid "Everything you change here is applied right away. You can close the wizard at any time."
+#~ msgstr "Todo lo que cambie aquí se aplica de inmediato. Puede cerrar el asistente en cualquier momento."
+
+#~ msgid "The next steps walk through what a new simulation needs: the compounds, the reactions between them, the thermodynamic models, the system of units, and how the flowsheet behaves while you work."
+#~ msgstr "Los pasos siguientes recorren lo que necesita una simulación nueva: los compuestos, las reacciones entre ellos, los modelos termodinámicos, el sistema de unidades y cómo se comporta el diagrama de flujo mientras usted trabaja."
+
+#~ msgid "These settings aren't exclusive to the wizard. Everything can be changed later in Simulation Settings, and every change you make is applied to the simulation as you make it, so you can close the wizard whenever you want."
+#~ msgstr "Estas opciones no son exclusivas del asistente. Todo se puede cambiar más adelante en la configuración de la simulación, y cada cambio que haga se aplica a la simulación en el momento en que lo hace, así que puede cerrar el asistente cuando quiera."
+
+#, csharp-format
+#~ msgid "Process catalog: {0}"
+#~ msgstr "Catálogo de procesos: {0}"
+
+#~ msgid "Pick the industry and the process you will simulate. DWSIM then fills in the compounds, the property package, the reactions and the units, and you can change any of them on the next steps. Pick Blank Simulation to choose everything yourself."
+#~ msgstr "Elija la industria y el proceso que va a simular. DWSIM completará entonces los compuestos, el paquete de propiedades, las reacciones y las unidades, y usted podrá cambiar cualquiera de ellos en los pasos siguientes. Elija Simulación en blanco para elegir todo usted mismo."
+
+#, csharp-format
+#~ msgid "{0}Industry: {1}{2}{2}The wizard doesn't set this process up: open one of the ready-made simulations below, or go on with the next steps to choose everything yourself."
+#~ msgstr "{0}Industria: {1}{2}{2}El asistente no configura este proceso: abra una de las simulaciones listas que aparecen abajo o continúe con los pasos siguientes para elegir todo usted mismo."
+
+#~ msgid "Downloading the case..."
+#~ msgstr "Descargando el caso..."
+
+#~ msgid "Opening the sample..."
+#~ msgstr "Abriendo el ejemplo..."
+
+#, csharp-format
+#~ msgid "Downloading the case ({0} %)..."
+#~ msgstr "Descargando el caso ({0} %)..."
+
+#, csharp-format
+#~ msgid "Couldn't open it: {0}"
+#~ msgstr "No se pudo abrir: {0}"
+
+#, csharp-format
+#~ msgid "Starting flowsheet of {0} created. Check the feed streams and the specifications before you solve it."
+#~ msgstr "Se creó el diagrama de flujo inicial de {0}. Revise las corrientes de alimentación y las especificaciones antes de resolverlo."
+
+#, csharp-format
+#~ msgid "{0} compounds listed, {1} added to the simulation."
+#~ msgstr "{0} compuestos en la lista, {1} agregados a la simulación."
+
+#, csharp-format
+#~ msgid "Could not change the compound list: {0}"
+#~ msgstr "No se pudo cambiar la lista de compuestos: {0}"
+
+#, csharp-format
+#~ msgid "The reaction finder could not be loaded: {0}"
+#~ msgstr "No se pudo cargar el buscador de reacciones: {0}"
+
+#~ msgid "When you click Finish"
+#~ msgstr "Al hacer clic en Finalizar"
+
+#~ msgid "Or open a ready-made simulation"
+#~ msgstr "O abra una simulación lista"
+
+#~ msgid "Object Editing Behavior"
+#~ msgstr "Comportamiento de la edición de objetos"
+
+#~ msgid "Smart Object Solving"
+#~ msgstr "Resolución inteligente de objetos"
+
+#~ msgid "Fail-Safe Flash Calculations"
+#~ msgstr "Cálculos de flash a prueba de fallos"
+
+#~ msgid "Undo/Redo Operations"
+#~ msgstr "Operaciones de deshacer/rehacer"
+
+#~ msgid "Simulation Name"
+#~ msgstr "Nombre de la simulación"
+
+#~ msgid "Number Formats"
+#~ msgstr "Formatos numéricos"
+
+#~ msgid "Welcome to the simulation setup wizard."
+#~ msgstr "Bienvenido al asistente de configuración de la simulación."
+
+#~ msgid "Click 'Next' to continue."
+#~ msgstr "Haga clic en 'Siguiente' para continuar."
+
+#~ msgid "Search processes (name, compound or industry)"
+#~ msgstr "Buscar procesos (nombre, compuesto o industria)"
+
+#~ msgid "Start with an empty flowsheet"
+#~ msgstr "Comenzar con un diagrama de flujo vacío"
+
+#~ msgid "Build the starting flowsheet of this process"
+#~ msgstr "Construir el diagrama de flujo inicial de este proceso"
+
+#~ msgid "Ask the AI Assistant for a starting flowsheet"
+#~ msgstr "Pedir al asistente de IA un diagrama de flujo inicial"
+
+#~ msgid "Replaces the new simulation."
+#~ msgstr "Reemplaza la simulación nueva."
+
+#~ msgid "Blank Simulation"
+#~ msgstr "Simulación en blanco"
+
+#~ msgid "Choose the compounds, the property package, the reactions and the units yourself on the next steps."
+#~ msgstr "Elija usted mismo los compuestos, el paquete de propiedades, las reacciones y las unidades en los pasos siguientes."
+
+#~ msgid "Select a property package to add it:"
+#~ msgstr "Seleccione un paquete de propiedades para agregarlo:"
+
+#~ msgid "Open the object editor on a double click"
+#~ msgstr "Abrir el editor del objeto con doble clic"
+
+#~ msgid "Calculate an object only when one of its inputs changed"
+#~ msgstr "Calcular un objeto solo cuando cambió una de sus entradas"
+
+#~ msgid "Try a simple VLE calculation when the selected method fails"
+#~ msgstr "Intentar un cálculo ELV simple cuando falle el método seleccionado"
+
+#~ msgid "Record every change so it can be undone"
+#~ msgstr "Registrar cada cambio para poder deshacerlo"
+
+#~ msgid "General numbers"
+#~ msgstr "Números generales"
+
+#~ msgid "Compound amounts"
+#~ msgstr "Cantidades de los compuestos"
 
 #, csharp-format
 #~ msgid "Level {0} membership"

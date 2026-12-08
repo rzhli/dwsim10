@@ -50,7 +50,7 @@ The overall methane conversion as found on the original reference is equal to **
 
 #### DWSIM Model (Classic UI)
 
-1.  Create a New Steady-State Simulation. Close the Simulation Wizard.
+1.  Create a New Steady-State Simulation. Click Cancel on the New Simulation wizard.
 
     > 
     >

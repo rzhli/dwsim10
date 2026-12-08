@@ -81,7 +81,7 @@ Nachdem Sie den Import der Daten aus den Online-Quellen abgeschlossen haben, wer
 
 DWSIM wird mit einem Offline-Cache von experimentellen Reinstoffdaten ausgeliefert, die aus dem NIST ThermoML Archive extrahiert wurden. Damit erhalten Sie eine vollständig ausgefüllte Komponente (kritische Eigenschaften, Normalsiede- und Schmelzpunkt, Schmelzenthalpie, Wärmekapazität im idealen Gaszustand und Korrelationen des Dampfdrucks), ohne dass Sie eine Internetverbindung oder ein Cheméo-Konto benötigen.
 
-Der Import wird an zwei Stellen gestartet: im Assistenten für die Simulationseinrichtung (*Simulation Setup Wizard*) (Schaltfläche **Aus ThermoData importieren** neben der vorhandenen Schaltfläche **Online importieren**) und über **Einstellungen \> Allgemeine Einstellungen \> Komponenten** (*Settings \> General Settings \> Compounds*) in einer bereits geladenen Simulation.
+Der Import wird an zwei Stellen gestartet: über den Eintrag **Lokaler ThermoData-Index...** (*Local ThermoData Index...*) des Menüs **Aus anderen Quellen hinzufügen** (*Add From Other Sources*) im Schritt Komponenten (*Compounds*) des Assistenten Neue Simulation (*New Simulation*) und über **Einstellungen \> Allgemeine Einstellungen \> Komponenten** (*Settings \> General Settings \> Compounds*) in einer bereits geladenen Simulation.
 
 Geben Sie einen Namen, eine CAS-Nummer oder einen InChIKey in das Suchfeld ein und wählen Sie eine Komponente aus der Ergebnisliste. Der Import führt dann die folgenden Schritte aus:
 
@@ -143,7 +143,7 @@ Um Ihre Komponente in eine Simulation zu laden, gehen Sie zu Einstellungen \> Al
 
 ##### Laden von Komponenten aus JSON-Dateien
 
-Sie können eine Komponente direkt über den Abschnitt Komponenten im Assistenten für die Simulationskonfiguration (*Simulation Configuration Wizard*) und im Bereich Simulationseinstellungen (*Simulation Settings*) aus einer JSON-Datei laden.
+Sie können eine Komponente direkt über das Menü Aus anderen Quellen hinzufügen (*Add From Other Sources*) im Schritt Komponenten (*Compounds*) des Assistenten Neue Simulation (*New Simulation*) und über den Bereich Simulationseinstellungen (*Simulation Settings*) aus einer JSON-Datei laden.
 
 
 

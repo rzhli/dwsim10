@@ -19,7 +19,7 @@ Methanol und Aceton bilden ein Azeotrop mit Temperaturminimum, aber die Zusammen
 
 #### DWSIM-Modell (klassische Oberfläche)
 
-1.  Erstellen Sie eine neue stationäre Simulation (*New Steady-State Simulation*). Schließen Sie den Simulationsassistenten (*Simulation Wizard*).
+1.  Erstellen Sie eine neue stationäre Simulation (*New Steady-State Simulation*). Klicken Sie im Assistenten Neue Simulation (*New Simulation*) auf Abbrechen (*Cancel*).
 
     > 
     >

@@ -81,7 +81,7 @@ Une fois l’importation des données depuis les sources en ligne terminée, tou
 
 DWSIM est livré avec un cache hors ligne de données expérimentales de corps purs extraites de l’archive NIST ThermoML. Il vous donne un constituant entièrement renseigné (propriétés critiques, points d’ébullition et de fusion normaux, enthalpie de fusion, capacité calorifique de gaz parfait et corrélations de pression de vapeur) sans avoir besoin d’une connexion Internet ni d’un compte Cheméo.
 
-L’importateur se lance à partir de deux endroits: l’assistant de configuration de la simulation (*Simulation Setup Wizard*) (bouton **Importer depuis ThermoData** à côté du bouton **Importer en ligne** existant) et **Paramètres \> Paramètres généraux \> Constituants** (*Settings \> General Settings \> Compounds*) sur une simulation déjà chargée.
+L’importateur se lance à partir de deux endroits: l’élément **Index local ThermoData...** (*Local ThermoData Index...*) du menu **Ajouter depuis d’autres sources** (*Add From Other Sources*), à l’étape Constituants (*Compounds*) de l’assistant Nouvelle simulation (*New Simulation*), et **Paramètres \> Paramètres généraux \> Constituants** (*Settings \> General Settings \> Compounds*) sur une simulation déjà chargée.
 
 Saisissez un nom, un numéro CAS ou une InChIKey dans la zone de recherche et choisissez un constituant dans la liste de résultats. L’importateur effectue alors les opérations suivantes:
 
@@ -143,7 +143,7 @@ Pour charger votre constituant dans une simulation, allez à Paramètres \> Para
 
 ##### Chargement de constituants depuis des fichiers JSON
 
-Vous pouvez charger un constituant depuis un fichier JSON directement avec la section Constituants de l’assistant de configuration de la simulation (*Simulation Configuration Wizard*) et du panneau Paramètres de la simulation (*Simulation Settings*).
+Vous pouvez charger un constituant depuis un fichier JSON directement avec le menu Ajouter depuis d’autres sources (*Add From Other Sources*) de l’étape Constituants (*Compounds*) de l’assistant Nouvelle simulation (*New Simulation*) et avec le panneau Paramètres de la simulation (*Simulation Settings*).
 
 
 

@@ -22,5 +22,5 @@
 
 
 
-The simulation wizard lists municipal activated sludge, sewage treatment by UASB, industrial wastewater treatment and the control, energy and emissions of wastewater plants, with these plants as ready-made simulations.
+The process catalog of the New Simulation wizard lists municipal activated sludge, sewage treatment by UASB, industrial wastewater treatment and the control, energy and emissions of wastewater plants, and these plants are ready-made simulations on the Examples and Cases page of the welcome screen.
 

@@ -120,11 +120,11 @@ msgstr "Bioproses"
 msgid "Power and Utilities"
 msgstr "Energi dan Utilitas"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
 msgid "Warning"
 msgstr "Peringatan"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AdjustControlPanel.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/LogicalBlockEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/EngineTexts.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AdjustControlPanel.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/LogicalBlockEditors.cs
 msgid "Error"
 msgstr "Kesalahan"
 
@@ -1188,7 +1188,7 @@ msgstr "Perubahan langsung tampil di diagram alir saat Anda membuatnya. Jika And
 msgid "Reset to defaults"
 msgstr "Kembalikan ke Default"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AppearanceEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BackupRecoveryWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundDiffWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DatabaseManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/FlowsheetAppearanceWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LLEEnvelopeWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReactionManagerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/UnitSystemEditorWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AppearanceEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BackupRecoveryWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundDiffWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DatabaseManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetAppearanceWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LLEEnvelopeWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReactionManagerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/UnitSystemEditorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
 msgid "Close"
 msgstr "Tutup"
 
@@ -1277,7 +1277,7 @@ msgstr "Kontaminan"
 msgid "The assay doesn't declare any. An assay reports its light ends apart from the curve, and they are added in the distillation curve characterization tool."
 msgstr "Assay ini tidak mendeklarasikan fraksi ringan apa pun. Assay melaporkan fraksi ringannya terpisah dari kurva, dan fraksi tersebut ditambahkan di alat karakterisasi kurva distilasi."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ColumnInternalsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/StoichiometryGrid.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnSecondarySpecsEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnStagesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ColumnInternalsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/StoichiometryGrid.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnSecondarySpecsEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnStagesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Name"
 msgstr "Nama"
 
@@ -1301,7 +1301,7 @@ msgstr "Memiliki Kurva Specific Gravity"
 msgid "Has Viscosity Curves"
 msgstr "Memiliki Kurva Viskositas"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Type"
 msgstr "Tipe"
 
@@ -2961,11 +2961,11 @@ msgstr "Simpan ke Basis Data Pengguna..."
 msgid "Add to Flowsheet"
 msgstr "Tambahkan ke Diagram Alir"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "CAS Number"
 msgstr "Nomor CAS"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Formula"
 msgstr "Rumus"
 
@@ -3139,7 +3139,7 @@ msgstr "Nama, rumus, atau nomor CAS senyawa"
 msgid "Import Compound from ChEDL Thermo/Chemicals"
 msgstr "Impor Senyawa dari ChEDL Thermo/Chemicals"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Search"
 msgstr "Cari"
 
@@ -4189,7 +4189,7 @@ msgstr "Pilih aliran sumber."
 msgid "The initial pressure must be above the back pressure."
 msgstr "Tekanan awal harus lebih tinggi daripada tekanan balik."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/DepressurizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ScriptEditorWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/DepressurizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ScriptEditorWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml.cs
 msgid "Running..."
 msgstr "Menjalankan..."
 
@@ -4650,161 +4650,6 @@ msgstr "Jadwal"
 #: ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs
 msgid "Monitored Variables"
 msgstr "Variabel yang Dipantau"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml
-msgid "Dynamics Wizard"
-msgstr "Asisten Dinamika"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "< Back"
-msgstr "< Kembali"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "Next >"
-msgstr "Berikutnya >"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
-msgid "Finish"
-msgstr "Selesai"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Shared.Avalonia/WizardFrame.cs
-#, csharp-format
-msgid "Step {0} of {1} - {2}"
-msgstr "Langkah {0} dari {1} - {2}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "The wizard doesn't write anything until you click Apply on a step."
-msgstr "Asisten tidak menulis apa pun sampai Anda mengeklik Terapkan pada suatu langkah."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Dynamics Wizard could not scan the flowsheet: {0}"
-msgstr "Asisten Dinamika tidak dapat memindai diagram alir: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "There isn't anything to change: this flowsheet is ready to run dynamically."
-msgstr "Tidak ada yang perlu diubah: diagram alir ini siap dijalankan secara dinamis."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0}, {1}. The steps on the left cover them in the order they matter."
-msgstr "{0}, {1}. Langkah-langkah di sebelah kiri membahasnya sesuai urutan kepentingannya."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Every object in this flowsheet has a dynamic model."
-msgstr "Setiap objek dalam diagram alir ini memiliki model dinamis."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Solved at steady state on every step, because they don't have a dynamic model: {0}."
-msgstr "Diselesaikan pada keadaan tunak di setiap langkah, karena tidak memiliki model dinamis: {0}."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "A steady-state solution tells you where the process settles, but not how it gets there. Integrating over time needs values the steady state never had to supply: how much each vessel holds, how the valves resolve flow from pressure, where the network is pinned down, and what keeps the levels in range."
-msgstr "Solusi keadaan tunak memberi tahu di mana proses akan stabil, tetapi tidak memberi tahu bagaimana proses mencapainya. Integrasi terhadap waktu memerlukan nilai yang tidak pernah perlu disediakan oleh keadaan tunak: berapa banyak isi setiap bejana, bagaimana katup menentukan laju alir dari tekanan, di mana jaringan dipatok, dan apa yang menjaga level tetap dalam rentang."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "You haven't selected anything to apply on this step."
-msgstr "Anda belum memilih apa pun untuk diterapkan pada langkah ini."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Dynamics Wizard could not apply {0}"
-msgstr "Asisten Dinamika tidak dapat menerapkan {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "This turns dynamic mode on, integrates for a few steps, and reports whatever the solver says."
-msgstr "Langkah ini mengaktifkan mode dinamis, melakukan integrasi beberapa langkah, dan melaporkan apa pun yang dikatakan solver."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Settle the blockers first: {0}"
-msgstr "Selesaikan dahulu hambatannya: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "The run could not start: {0}"
-msgstr "Eksekusi tidak dapat dimulai: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0} blocker left; the run will fail until it is settled."
-msgid_plural "{0} blockers left; the run will fail until they are settled."
-msgstr[0] "{0} hambatan tersisa; eksekusi akan gagal sampai hambatan diselesaikan."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0} blocker"
-msgid_plural "{0} blockers"
-msgstr[0] "{0} hambatan"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "{0} warning"
-msgid_plural "{0} warnings"
-msgstr[0] "{0} peringatan"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Dynamics Wizard applied {0} change."
-msgid_plural "Dynamics Wizard applied {0} changes."
-msgstr[0] "Asisten Dinamika menerapkan {0} perubahan."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "The run stopped after {0} step: {1}"
-msgid_plural "The run stopped after {0} steps: {1}"
-msgstr[0] "Eksekusi berhenti setelah {0} langkah: {1}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-#, csharp-format
-msgid "Ran {0} step to t = {1} s without error. The flowsheet integrates."
-msgid_plural "Ran {0} steps to t = {1} s without error. The flowsheet integrates."
-msgstr[0] "Menjalankan {0} langkah hingga t = {1} s tanpa kesalahan. Diagram alir dapat diintegrasikan."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "What the flowsheet looks like now"
-msgstr "Kondisi diagram alir saat ini"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Defaults the suggestions are built from"
-msgstr "Nilai bawaan yang menjadi dasar saran"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "What changed"
-msgstr "Yang berubah"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Test run"
-msgstr "Uji coba"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Scan again"
-msgstr "Pindai lagi"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "There isn't anything to change on this step."
-msgstr "Tidak ada yang perlu diubah pada langkah ini."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Apply selected"
-msgstr "Terapkan yang dipilih"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Select all"
-msgstr "Pilih semua"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Select none"
-msgstr "Batalkan semua pilihan"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Run a short test"
-msgstr "Jalankan uji singkat"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsWizard.axaml.cs
-msgid "Another integration is already running. Stop it from the integrator controls and try again."
-msgstr "Integrasi lain sedang berjalan. Hentikan melalui kontrol integrator dan coba lagi."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/EosExplorerWindow.cs
 #, csharp-format
@@ -6843,7 +6688,7 @@ msgstr "_Preferensi..."
 msgid "_User Guide (HTML)"
 msgstr "_Panduan Pengguna (HTML)"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MainWindow.Welcome.cs
 msgid "Open"
 msgstr "Buka"
 
@@ -7380,6 +7225,15 @@ msgstr "Atur sistem dan komposisi, lalu klik Gambar."
 #: ui/DWSIM.UI.Desktop.Avalonia/McCabeThieleWindow.cs
 msgid "Computing the equilibrium curve..."
 msgstr "Menghitung kurva kesetimbangan..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs
+msgid "JSON File"
+msgstr "Berkas JSON"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs
+#, csharp-format
+msgid "Edit '{0}' ({1})"
+msgstr "Edit '{0}' ({1})"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml
 msgid "Flowsheet Optimizer"
@@ -8651,11 +8505,6 @@ msgstr "{0} nilai diplot."
 msgid "There isn't anything to plot."
 msgstr "Tidak ada yang dapat diplot."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Edit '{0}' ({1})"
-msgstr "Edit '{0}' ({1})"
-
 #: ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs
 msgid ""
 "Select the compounds which will be forcedly put into the solid phase.\n"
@@ -9925,7 +9774,7 @@ msgstr "Buka Pengelola Assay"
 msgid "Start Distillation Curves Petroleum Characterization Utility"
 msgstr "Mulai Utilitas Karakterisasi Minyak Bumi dari Kurva Distilasi"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Filter by name, CAS number, formula or database"
 msgstr "Filter menurut nama, nomor CAS, rumus atau basis data"
 
@@ -9961,7 +9810,7 @@ msgstr "JSON"
 msgid "Thermo/Chemicals"
 msgstr "Thermo/Chemicals"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Added"
 msgstr "Ditambahkan"
 
@@ -9969,7 +9818,7 @@ msgstr "Ditambahkan"
 msgid "Tag"
 msgstr "Tag"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/BioEditors.cs
 msgid "Database"
 msgstr "Basis Data"
 
@@ -9985,7 +9834,7 @@ msgstr "Termodinamika"
 msgid "Select a Property Package from the list to add it to the simulation:"
 msgstr "Pilih Paket Properti dari daftar untuk menambahkannya ke simulasi:"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Added Property Packages"
 msgstr "Paket Properti yang Ditambahkan"
 
@@ -10049,7 +9898,7 @@ msgstr "Pemeriksaan neraca energi objek diagram alir"
 msgid "Energy balance relative tolerance"
 msgstr "Toleransi relatif neraca energi"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "System of Units"
 msgstr "Sistem Satuan"
 
@@ -10057,11 +9906,11 @@ msgstr "Sistem Satuan"
 msgid "Tasks"
 msgstr "Tugas"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Create New..."
 msgstr "Buat Baru..."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Clone Selected"
 msgstr "Klon yang Dipilih"
 
@@ -10453,7 +10302,7 @@ msgstr "Tidak dapat mengimpor senyawa: {0}"
 msgid "'{0}' added."
 msgstr "'{0}' ditambahkan."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs
 #, csharp-format
 msgid "Could not add '{0}': {1}"
 msgstr "Tidak dapat menambahkan '{0}': {1}"
@@ -10529,178 +10378,6 @@ msgstr "Simpan Sistem Satuan"
 #: ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs
 msgid "Load System of Units"
 msgstr "Muat Sistem Satuan"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "Simulation Setup Wizard"
-msgstr "Panduan Pengaturan Simulasi"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml
-msgid "Welcome"
-msgstr "Selamat Datang"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Everything is already applied to the simulation. Click 'Finish' to start building your process."
-msgstr "Semuanya sudah diterapkan ke simulasi. Klik 'Selesai' untuk mulai membangun proses Anda."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Everything you change here is applied right away. You can close the wizard at any time."
-msgstr "Semua yang Anda ubah di sini langsung diterapkan. Anda dapat menutup panduan kapan saja."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "The next steps walk through what a new simulation needs: the compounds, the reactions between them, the thermodynamic models, the system of units, and how the flowsheet behaves while you work."
-msgstr "Langkah-langkah berikutnya membahas apa yang dibutuhkan simulasi baru: senyawa, reaksi di antaranya, model termodinamika, sistem satuan, dan perilaku diagram alir selama Anda bekerja."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "These settings aren't exclusive to the wizard. Everything can be changed later in Simulation Settings, and every change you make is applied to the simulation as you make it, so you can close the wizard whenever you want."
-msgstr "Pengaturan ini tidak khusus untuk panduan. Semuanya dapat diubah nanti di Pengaturan Simulasi, dan setiap perubahan yang Anda buat langsung diterapkan ke simulasi, sehingga Anda dapat menutup panduan kapan pun Anda mau."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Process catalog: {0}"
-msgstr "Katalog proses: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Pick the industry and the process you will simulate. DWSIM then fills in the compounds, the property package, the reactions and the units, and you can change any of them on the next steps. Pick Blank Simulation to choose everything yourself."
-msgstr "Pilih industri dan proses yang akan Anda simulasikan. DWSIM lalu mengisi senyawa, paket properti, reaksi dan satuan, dan Anda dapat mengubah semuanya pada langkah berikutnya. Pilih Simulasi Kosong untuk memilih semuanya sendiri."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "{0}Industry: {1}{2}{2}The wizard doesn't set this process up: open one of the ready-made simulations below, or go on with the next steps to choose everything yourself."
-msgstr "{0}Industri: {1}{2}{2}Panduan tidak menyiapkan proses ini: buka salah satu simulasi siap pakai di bawah, atau lanjutkan ke langkah berikutnya untuk memilih semuanya sendiri."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Downloading the case..."
-msgstr "Mengunduh kasus..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Opening the sample..."
-msgstr "Membuka contoh..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Downloading the case ({0} %)..."
-msgstr "Mengunduh kasus ({0} %)..."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Couldn't open it: {0}"
-msgstr "Tidak dapat membukanya: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Starting flowsheet of {0} created. Check the feed streams and the specifications before you solve it."
-msgstr "Diagram alir awal {0} dibuat. Periksa aliran umpan dan spesifikasi sebelum menyelesaikannya."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "{0} compounds listed, {1} added to the simulation."
-msgstr "{0} senyawa tercantum, {1} ditambahkan ke simulasi."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "Could not change the compound list: {0}"
-msgstr "Tidak dapat mengubah daftar senyawa: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-#, csharp-format
-msgid "The reaction finder could not be loaded: {0}"
-msgstr "Pencari reaksi tidak dapat dimuat: {0}"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "When you click Finish"
-msgstr "Saat Anda mengklik Selesai"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Or open a ready-made simulation"
-msgstr "Atau buka simulasi siap pakai"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Object Editing Behavior"
-msgstr "Perilaku Penyuntingan Objek"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Smart Object Solving"
-msgstr "Penyelesaian Objek Cerdas"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Fail-Safe Flash Calculations"
-msgstr "Perhitungan Flash Anti-Gagal"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Undo/Redo Operations"
-msgstr "Operasi Urungkan/Ulangi"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Simulation Name"
-msgstr "Nama Simulasi"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Number Formats"
-msgstr "Format Angka"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Welcome to the simulation setup wizard."
-msgstr "Selamat datang di panduan pengaturan simulasi."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Click 'Next' to continue."
-msgstr "Klik 'Berikutnya' untuk melanjutkan."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Search processes (name, compound or industry)"
-msgstr "Cari proses (nama, senyawa atau industri)"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Start with an empty flowsheet"
-msgstr "Mulai dengan diagram alir kosong"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Build the starting flowsheet of this process"
-msgstr "Bangun diagram alir awal proses ini"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Ask the AI Assistant for a starting flowsheet"
-msgstr "Minta diagram alir awal kepada Asisten AI"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Replaces the new simulation."
-msgstr "Menggantikan simulasi baru."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Blank Simulation"
-msgstr "Simulasi Kosong"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Choose the compounds, the property package, the reactions and the units yourself on the next steps."
-msgstr "Pilih sendiri senyawa, paket properti, reaksi dan satuan pada langkah berikutnya."
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Select a property package to add it:"
-msgstr "Pilih paket properti untuk menambahkannya:"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Open the object editor on a double click"
-msgstr "Buka editor objek dengan klik ganda"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Calculate an object only when one of its inputs changed"
-msgstr "Hitung objek hanya jika salah satu masukannya berubah"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Try a simple VLE calculation when the selected method fails"
-msgstr "Coba perhitungan VLE sederhana jika metode yang dipilih gagal"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Record every change so it can be undone"
-msgstr "Catat setiap perubahan agar dapat diurungkan"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "General numbers"
-msgstr "Angka umum"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/SimulationSetupWizard.axaml.cs
-msgid "Compound amounts"
-msgstr "Jumlah senyawa"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/SplashWindow.axaml
 msgid "This software is released under the terms of the GNU General Public License (GPL) version 3. See specific licenses for external components on the 'About' box."
@@ -10969,7 +10646,7 @@ msgstr "Satuan diubah; buka kembali penyunting untuk melihat satuan yang baru."
 msgid "Add Watch"
 msgstr "Tambah Pantauan"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamTabbedEditor.cs
 msgid "Information"
 msgstr "Informasi"
 
@@ -11070,12 +10747,28 @@ msgid "Next"
 msgstr "Berikutnya"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+msgid "Finish"
+msgstr "Selesai"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
 msgid "All Files"
 msgstr "Semua Berkas"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/PipeEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Remove Row"
 msgstr "Hapus Baris"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+#, csharp-format
+msgid "{0} selected"
+msgid_plural "{0} selected"
+msgstr[0] "{0} dipilih"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+#, csharp-format
+msgid "{0} item"
+msgid_plural "{0} items"
+msgstr[0] "{0} item"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/AppearanceEditorView.cs
 #, csharp-format
@@ -15566,6 +15259,10 @@ msgid "Notes"
 msgstr "Catatan"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
+msgid "When the inlet or the outlet stream holds its flow in dynamic mode, the valve finds the other pressure with the same equation that it uses between two pressures, including the choked-flow limits. Turn it off to keep the simplified forms of earlier versions."
+msgstr "Ketika aliran masuk atau aliran keluar mempertahankan laju alirnya dalam mode dinamis, katup menghitung tekanan yang lain dengan persamaan yang sama yang digunakannya di antara dua tekanan, termasuk batas aliran kritis. Matikan opsi ini untuk mempertahankan bentuk sederhana dari versi sebelumnya."
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Kv[Cv](max) (IEC 60534)"
 msgstr "Kv[Cv](maks) (IEC 60534)"
 
@@ -15588,6 +15285,10 @@ msgstr "Kv"
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Cv"
 msgstr "Cv"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
+msgid "Dynamic mode: solve flow specs with the full valve equation"
+msgstr "Mode dinamis: selesaikan laju alir yang ditetapkan dengan persamaan katup lengkap"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ValveEditor.cs
 msgid "Use Opening (%) versus Kv[Cv]/Kv[Cv]max (%) relationship"
@@ -15614,6 +15315,256 @@ msgstr "Konversi dari [{0}]"
 #, csharp-format
 msgid "Copy as [{0}]"
 msgstr "Salin sebagai [{0}]"
+
+#: ui/DWSIM.UI.Shared.Avalonia/WizardFrame.cs
+#, csharp-format
+msgid "Step {0} of {1} - {2}"
+msgstr "Langkah {0} dari {1} - {2}"
+
+#~ msgid "Dynamics Wizard"
+#~ msgstr "Asisten Dinamika"
+
+#~ msgid "< Back"
+#~ msgstr "< Kembali"
+
+#~ msgid "Next >"
+#~ msgstr "Berikutnya >"
+
+#~ msgid "The wizard doesn't write anything until you click Apply on a step."
+#~ msgstr "Asisten tidak menulis apa pun sampai Anda mengeklik Terapkan pada suatu langkah."
+
+#, csharp-format
+#~ msgid "Dynamics Wizard could not scan the flowsheet: {0}"
+#~ msgstr "Asisten Dinamika tidak dapat memindai diagram alir: {0}"
+
+#~ msgid "There isn't anything to change: this flowsheet is ready to run dynamically."
+#~ msgstr "Tidak ada yang perlu diubah: diagram alir ini siap dijalankan secara dinamis."
+
+#, csharp-format
+#~ msgid "{0}, {1}. The steps on the left cover them in the order they matter."
+#~ msgstr "{0}, {1}. Langkah-langkah di sebelah kiri membahasnya sesuai urutan kepentingannya."
+
+#~ msgid "Every object in this flowsheet has a dynamic model."
+#~ msgstr "Setiap objek dalam diagram alir ini memiliki model dinamis."
+
+#, csharp-format
+#~ msgid "Solved at steady state on every step, because they don't have a dynamic model: {0}."
+#~ msgstr "Diselesaikan pada keadaan tunak di setiap langkah, karena tidak memiliki model dinamis: {0}."
+
+#~ msgid "A steady-state solution tells you where the process settles, but not how it gets there. Integrating over time needs values the steady state never had to supply: how much each vessel holds, how the valves resolve flow from pressure, where the network is pinned down, and what keeps the levels in range."
+#~ msgstr "Solusi keadaan tunak memberi tahu di mana proses akan stabil, tetapi tidak memberi tahu bagaimana proses mencapainya. Integrasi terhadap waktu memerlukan nilai yang tidak pernah perlu disediakan oleh keadaan tunak: berapa banyak isi setiap bejana, bagaimana katup menentukan laju alir dari tekanan, di mana jaringan dipatok, dan apa yang menjaga level tetap dalam rentang."
+
+#~ msgid "You haven't selected anything to apply on this step."
+#~ msgstr "Anda belum memilih apa pun untuk diterapkan pada langkah ini."
+
+#, csharp-format
+#~ msgid "Dynamics Wizard could not apply {0}"
+#~ msgstr "Asisten Dinamika tidak dapat menerapkan {0}"
+
+#~ msgid "This turns dynamic mode on, integrates for a few steps, and reports whatever the solver says."
+#~ msgstr "Langkah ini mengaktifkan mode dinamis, melakukan integrasi beberapa langkah, dan melaporkan apa pun yang dikatakan solver."
+
+#, csharp-format
+#~ msgid "Settle the blockers first: {0}"
+#~ msgstr "Selesaikan dahulu hambatannya: {0}"
+
+#, csharp-format
+#~ msgid "The run could not start: {0}"
+#~ msgstr "Eksekusi tidak dapat dimulai: {0}"
+
+#, csharp-format
+#~ msgid "{0} blocker left; the run will fail until it is settled."
+#~ msgid_plural "{0} blockers left; the run will fail until they are settled."
+#~ msgstr[0] "{0} hambatan tersisa; eksekusi akan gagal sampai hambatan diselesaikan."
+
+#, csharp-format
+#~ msgid "{0} blocker"
+#~ msgid_plural "{0} blockers"
+#~ msgstr[0] "{0} hambatan"
+
+#, csharp-format
+#~ msgid "{0} warning"
+#~ msgid_plural "{0} warnings"
+#~ msgstr[0] "{0} peringatan"
+
+#, csharp-format
+#~ msgid "Dynamics Wizard applied {0} change."
+#~ msgid_plural "Dynamics Wizard applied {0} changes."
+#~ msgstr[0] "Asisten Dinamika menerapkan {0} perubahan."
+
+#, csharp-format
+#~ msgid "The run stopped after {0} step: {1}"
+#~ msgid_plural "The run stopped after {0} steps: {1}"
+#~ msgstr[0] "Eksekusi berhenti setelah {0} langkah: {1}"
+
+#, csharp-format
+#~ msgid "Ran {0} step to t = {1} s without error. The flowsheet integrates."
+#~ msgid_plural "Ran {0} steps to t = {1} s without error. The flowsheet integrates."
+#~ msgstr[0] "Menjalankan {0} langkah hingga t = {1} s tanpa kesalahan. Diagram alir dapat diintegrasikan."
+
+#~ msgid "What the flowsheet looks like now"
+#~ msgstr "Kondisi diagram alir saat ini"
+
+#~ msgid "Defaults the suggestions are built from"
+#~ msgstr "Nilai bawaan yang menjadi dasar saran"
+
+#~ msgid "What changed"
+#~ msgstr "Yang berubah"
+
+#~ msgid "Test run"
+#~ msgstr "Uji coba"
+
+#~ msgid "Scan again"
+#~ msgstr "Pindai lagi"
+
+#~ msgid "There isn't anything to change on this step."
+#~ msgstr "Tidak ada yang perlu diubah pada langkah ini."
+
+#~ msgid "Apply selected"
+#~ msgstr "Terapkan yang dipilih"
+
+#~ msgid "Select all"
+#~ msgstr "Pilih semua"
+
+#~ msgid "Select none"
+#~ msgstr "Batalkan semua pilihan"
+
+#~ msgid "Run a short test"
+#~ msgstr "Jalankan uji singkat"
+
+#~ msgid "Another integration is already running. Stop it from the integrator controls and try again."
+#~ msgstr "Integrasi lain sedang berjalan. Hentikan melalui kontrol integrator dan coba lagi."
+
+#~ msgid "Simulation Setup Wizard"
+#~ msgstr "Panduan Pengaturan Simulasi"
+
+#~ msgid "Welcome"
+#~ msgstr "Selamat Datang"
+
+#~ msgid "Everything is already applied to the simulation. Click 'Finish' to start building your process."
+#~ msgstr "Semuanya sudah diterapkan ke simulasi. Klik 'Selesai' untuk mulai membangun proses Anda."
+
+#~ msgid "Everything you change here is applied right away. You can close the wizard at any time."
+#~ msgstr "Semua yang Anda ubah di sini langsung diterapkan. Anda dapat menutup panduan kapan saja."
+
+#~ msgid "The next steps walk through what a new simulation needs: the compounds, the reactions between them, the thermodynamic models, the system of units, and how the flowsheet behaves while you work."
+#~ msgstr "Langkah-langkah berikutnya membahas apa yang dibutuhkan simulasi baru: senyawa, reaksi di antaranya, model termodinamika, sistem satuan, dan perilaku diagram alir selama Anda bekerja."
+
+#~ msgid "These settings aren't exclusive to the wizard. Everything can be changed later in Simulation Settings, and every change you make is applied to the simulation as you make it, so you can close the wizard whenever you want."
+#~ msgstr "Pengaturan ini tidak khusus untuk panduan. Semuanya dapat diubah nanti di Pengaturan Simulasi, dan setiap perubahan yang Anda buat langsung diterapkan ke simulasi, sehingga Anda dapat menutup panduan kapan pun Anda mau."
+
+#, csharp-format
+#~ msgid "Process catalog: {0}"
+#~ msgstr "Katalog proses: {0}"
+
+#~ msgid "Pick the industry and the process you will simulate. DWSIM then fills in the compounds, the property package, the reactions and the units, and you can change any of them on the next steps. Pick Blank Simulation to choose everything yourself."
+#~ msgstr "Pilih industri dan proses yang akan Anda simulasikan. DWSIM lalu mengisi senyawa, paket properti, reaksi dan satuan, dan Anda dapat mengubah semuanya pada langkah berikutnya. Pilih Simulasi Kosong untuk memilih semuanya sendiri."
+
+#, csharp-format
+#~ msgid "{0}Industry: {1}{2}{2}The wizard doesn't set this process up: open one of the ready-made simulations below, or go on with the next steps to choose everything yourself."
+#~ msgstr "{0}Industri: {1}{2}{2}Panduan tidak menyiapkan proses ini: buka salah satu simulasi siap pakai di bawah, atau lanjutkan ke langkah berikutnya untuk memilih semuanya sendiri."
+
+#~ msgid "Downloading the case..."
+#~ msgstr "Mengunduh kasus..."
+
+#~ msgid "Opening the sample..."
+#~ msgstr "Membuka contoh..."
+
+#, csharp-format
+#~ msgid "Downloading the case ({0} %)..."
+#~ msgstr "Mengunduh kasus ({0} %)..."
+
+#, csharp-format
+#~ msgid "Couldn't open it: {0}"
+#~ msgstr "Tidak dapat membukanya: {0}"
+
+#, csharp-format
+#~ msgid "Starting flowsheet of {0} created. Check the feed streams and the specifications before you solve it."
+#~ msgstr "Diagram alir awal {0} dibuat. Periksa aliran umpan dan spesifikasi sebelum menyelesaikannya."
+
+#, csharp-format
+#~ msgid "{0} compounds listed, {1} added to the simulation."
+#~ msgstr "{0} senyawa tercantum, {1} ditambahkan ke simulasi."
+
+#, csharp-format
+#~ msgid "Could not change the compound list: {0}"
+#~ msgstr "Tidak dapat mengubah daftar senyawa: {0}"
+
+#, csharp-format
+#~ msgid "The reaction finder could not be loaded: {0}"
+#~ msgstr "Pencari reaksi tidak dapat dimuat: {0}"
+
+#~ msgid "When you click Finish"
+#~ msgstr "Saat Anda mengklik Selesai"
+
+#~ msgid "Or open a ready-made simulation"
+#~ msgstr "Atau buka simulasi siap pakai"
+
+#~ msgid "Object Editing Behavior"
+#~ msgstr "Perilaku Penyuntingan Objek"
+
+#~ msgid "Smart Object Solving"
+#~ msgstr "Penyelesaian Objek Cerdas"
+
+#~ msgid "Fail-Safe Flash Calculations"
+#~ msgstr "Perhitungan Flash Anti-Gagal"
+
+#~ msgid "Undo/Redo Operations"
+#~ msgstr "Operasi Urungkan/Ulangi"
+
+#~ msgid "Simulation Name"
+#~ msgstr "Nama Simulasi"
+
+#~ msgid "Number Formats"
+#~ msgstr "Format Angka"
+
+#~ msgid "Welcome to the simulation setup wizard."
+#~ msgstr "Selamat datang di panduan pengaturan simulasi."
+
+#~ msgid "Click 'Next' to continue."
+#~ msgstr "Klik 'Berikutnya' untuk melanjutkan."
+
+#~ msgid "Search processes (name, compound or industry)"
+#~ msgstr "Cari proses (nama, senyawa atau industri)"
+
+#~ msgid "Start with an empty flowsheet"
+#~ msgstr "Mulai dengan diagram alir kosong"
+
+#~ msgid "Build the starting flowsheet of this process"
+#~ msgstr "Bangun diagram alir awal proses ini"
+
+#~ msgid "Ask the AI Assistant for a starting flowsheet"
+#~ msgstr "Minta diagram alir awal kepada Asisten AI"
+
+#~ msgid "Replaces the new simulation."
+#~ msgstr "Menggantikan simulasi baru."
+
+#~ msgid "Blank Simulation"
+#~ msgstr "Simulasi Kosong"
+
+#~ msgid "Choose the compounds, the property package, the reactions and the units yourself on the next steps."
+#~ msgstr "Pilih sendiri senyawa, paket properti, reaksi dan satuan pada langkah berikutnya."
+
+#~ msgid "Select a property package to add it:"
+#~ msgstr "Pilih paket properti untuk menambahkannya:"
+
+#~ msgid "Open the object editor on a double click"
+#~ msgstr "Buka editor objek dengan klik ganda"
+
+#~ msgid "Calculate an object only when one of its inputs changed"
+#~ msgstr "Hitung objek hanya jika salah satu masukannya berubah"
+
+#~ msgid "Try a simple VLE calculation when the selected method fails"
+#~ msgstr "Coba perhitungan VLE sederhana jika metode yang dipilih gagal"
+
+#~ msgid "Record every change so it can be undone"
+#~ msgstr "Catat setiap perubahan agar dapat diurungkan"
+
+#~ msgid "General numbers"
+#~ msgstr "Angka umum"
+
+#~ msgid "Compound amounts"
+#~ msgstr "Jumlah senyawa"
 
 #, csharp-format
 #~ msgid "Level {0} membership"

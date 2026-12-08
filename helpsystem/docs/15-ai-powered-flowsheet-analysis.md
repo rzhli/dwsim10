@@ -1,15 +1,6 @@
 # AI-Powered Flowsheet Analysis
 
-DWSIM integrates the AI Assistant directly into the simulation workflow at several key points. During the New Simulation Wizard, the Assistant automatically recommends the most suitable thermodynamic property package based on the compounds being modelled.
-
-
-
-
-![Property Package AI recommendations.](images/screens100/a2.png)
-
-*Property Package AI recommendations.*
-
-
+DWSIM integrates the AI Assistant directly into the simulation workflow at several key points. When the Assistant is installed, the New Simulation wizard can ask it for a starting flowsheet of the chosen process, or for a whole simulation built from a description of the process (Section [New Simulation Wizard](06-simulation.md#sec:new-simulation-wizard)).
 
 On any open flowsheet, the **Get Insights** and **Troubleshoot** buttons in the toolbar submit the entire flowsheet state to the Assistant and display a structured analysis in a Markdown viewer, the former focusing on optimization opportunities, the latter on diagnosing convergence or configuration issues.
 

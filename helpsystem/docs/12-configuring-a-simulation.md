@@ -2,36 +2,36 @@
 
 In order to run a simulation/flowsheet, you need to add some Compounds, set up a Property Package, add Objects to the Flowsheet and connect them to each other following the process flow.
 
-The first two are done in either of two places. The **Simulation Setup Wizard** walks through them in order and appears on its own when a simulation is created; the **Simulation Settings** window, opened from Edit \> Simulation Settings or with Alt+M, holds the same settings permanently and is where they are changed afterwards. Neither of them has an OK button: every change is written to the simulation as soon as it is made, so a wizard closed halfway keeps whatever has already been entered.
+The first two are done in either of two places. The **New Simulation** wizard walks through them in order when a simulation is created, and the **Simulation Settings** window, opened from Edit \> Simulation Settings or with Alt+M, holds the same settings permanently and is where they are changed afterwards. The wizard completes the simulation when you click Finish, and Cancel undoes what it did. The Simulation Settings window doesn’t have an OK button: every change in it is written to the simulation as soon as it is made.
 
-The wizard has nine steps, listed down its left-hand side: Introduction, Process Type, Compounds, Reactions, Property Packages, System of Units, Behavior, Undo/Redo and Details. The Simulation Settings window presents the same material as tabs: Compounds, Thermodynamics, Reactions, Mass and Energy Balances, System of Units, Behavior, Object Properties and Details.
+The steps of the wizard are listed down its left-hand side: Starting Point, Process (when you start from a process of the catalog), Compounds, Reactions (when DWSIM finds reactions between the compounds), Property Package, and Units and Options. The Simulation Settings window presents the same material as tabs: Compounds, Thermodynamics, Reactions, Mass and Energy Balances, System of Units, Behavior, Object Properties and Details.
 
-#### Process Type
+#### Process {#sec:process-catalog}
 
-The **Process Type** step lets DWSIM set the simulation up for a typical process. Everything on it is optional: **Blank Simulation** is selected when the step opens, and with it the wizard goes on as it always has, with the compounds, the property package and the reactions chosen by hand on the next steps.
+The **Process** step lets DWSIM set the simulation up for a typical process. It appears when you choose **A Process of the Catalog** on the Starting Point step. With **Blank Simulation**, you choose the compounds, the property package and the reactions yourself on the next steps.
 
-To use it, pick an industry on the left (or keep **All industries**) and a process in the middle list. The search box above the list finds a process by its name, its description, its compounds or its industry, and Enter selects the first one found. The panel on the right describes the process and lists its compounds, property package, reactions and system of units. A process that needs a Patreon unit operation or property package shows the same level badge (L1, L2 or L3) as the object palette, with a lock when the current membership doesn’t include that level.
+To use it, pick an industry in the list above the processes (or keep **All industries**) and a process in the list. The search box finds a process by its name, its description, its compounds or its industry. The panel on the right describes the process and lists its compounds, property package, reactions, system of units and starting flowsheet. A process that needs a Patreon unit operation or property package shows the same level badge (L1, L2 or L3) as the object palette.
 
-When you leave the step, DWSIM adds the compounds, the property package and the reactions of the process to the simulation, sets its system of units, and records the process type and the key compounds in the simulation metadata. The next steps show what was added, and you can change any of it. If you go back and pick another process, what the first one added is taken out again.
+When you leave the step, DWSIM adds the compounds, the property package and the reactions of the process to the simulation, sets its system of units, and records the process type and the key compounds in the simulation metadata. The next steps show what was added, and you can change any of it. If you go back and pick another process, what the first one added is taken out again, and if you click Cancel, all of it is taken out.
 
-At the bottom of the panel, **When you click Finish** chooses what happens at the end of the wizard:
+Under the list, **When you click Finish** chooses what happens at the end of the wizard:
 
-- **Start with an empty flowsheet** (the default) leaves the flowsheet empty.
+- **Leave the flowsheet empty:** The wizard doesn’t add any object to the flowsheet. It is the default for a process that doesn’t have a starting flowsheet.
 
-- **Build the starting flowsheet of this process** adds the feed streams, the main unit operations and their connections, with specifications that let the flowsheet solve as it is, and lays them out. The feed compositions and the specifications are only a starting point: check them against your own process before you use the results.
+- **Build the starting flowsheet:** The wizard adds the feed streams, the main unit operations and their connections, with specifications that let the flowsheet solve as it is, and lays them out. It is the default for a process that has a starting flowsheet. The feed compositions and the specifications are only a starting point: check them against your own process before you use the results.
 
-- **Ask the AI Assistant for a starting flowsheet** sends the process to the DWSIM Assistant, which builds one. It is shown when the Assistant is installed.
+- **Ask the AI Assistant for it:** The wizard sends the process to the DWSIM Assistant, which builds a starting flowsheet. This option appears when the Assistant is installed.
 
-**Or open a ready-made simulation** lists the simulations of the process in the samples folder and in the Case Library. **Open** opens the selected one in place of the new simulation (a Case Library case is downloaded first), and the new, empty simulation is closed without asking to save it. Some processes, such as the kraft pulp mill or the Bayer alumina refinery, are offered only this way.
+Some processes, such as the kraft pulp mill or the Bayer alumina refinery, are offered only as ready-made simulations. The panel of such a process says so, and its simulations are on the Examples and Cases page of the welcome screen.
 
 The processes come from catalog files built into DWSIM. You can add processes of your own, or replace a built-in one with the same id, by placing catalog files (JSON) in the Process Catalog folder of DWSIM Application Data in your Documents folder.
 
 
 
+<a id="fig:newsim-process-cp"></a>
+![<span id="fig:newsim-process-cp" data-label="fig:newsim-process-cp"></span>The Process step of the New Simulation wizard.](images/screens111/newsim_process_cp.png)
 
-![The Process Type step of the Simulation Setup Wizard.](images/screens103/process_type.png)
-
-*The Process Type step of the Simulation Setup Wizard.*
+*Figure 1: <span id="fig:newsim-process-cp" data-label="fig:newsim-process-cp"></span>The Process step of the New Simulation wizard.*
 
 
 
@@ -39,16 +39,16 @@ The processes come from catalog files built into DWSIM. You can add processes of
 
 There are two essential information required by DWSIM in order to correctly start a simulation. The first refers to the available components (or compounds).
 
-The compound list is the **Compounds** step of the wizard and the **Compounds** tab of the Simulation Settings window. To add a compound to the simulation, find it with the search box and select it on the list. To remove an added compound, just deselect it.
+The compound list is the **Compounds** step of the wizard and the **Compounds** tab of the Simulation Settings window. To add a compound to the simulation, find it with the search box and tick it on the list. To remove an added compound, untick it.
 
 Compounds that are not in the databases shipped with DWSIM can be created or imported with the tools in the **Tools** menu, described later in this part.
 
 
 
+<a id="fig:newsim-compounds-cp"></a>
+![<span id="fig:newsim-compounds-cp" data-label="fig:newsim-compounds-cp"></span>The Compounds step of the New Simulation wizard.](images/screens111/newsim_compounds_cp.png)
 
-![Selecting a Compound with the Simulation Setup Wizard.](images/screens102/Captura de tela 2026-08-21 101638.png)
-
-*Selecting a Compound with the Simulation Setup Wizard.*
+*Figure 2: <span id="fig:newsim-compounds-cp" data-label="fig:newsim-compounds-cp"></span>The Compounds step of the New Simulation wizard.*
 
 
 
@@ -58,14 +58,14 @@ The Property Package consists in a set of methods and models for the calculation
 
 
 
+<a id="fig:newsim-package-cp"></a>
+![<span id="fig:newsim-package-cp" data-label="fig:newsim-package-cp"></span>The Property Package step of the New Simulation wizard.](images/screens111/newsim_package_cp.png)
 
-![Selecting a Property Package with the Simulation Setup Wizard.](images/screens102/Captura de tela 2026-08-21 101720.png)
-
-*Selecting a Property Package with the Simulation Setup Wizard.*
+*Figure 3: <span id="fig:newsim-package-cp" data-label="fig:newsim-package-cp"></span>The Property Package step of the New Simulation wizard.*
 
 
 
-Property packages are added on the **Property Packages** step of the wizard and on the **Thermodynamics** tab of the Simulation Settings window. Choosing one on the combobox adds a copy of it to the simulation; the same package can be added more than once, with different settings each time.
+Property packages are added on the **Property Package** step of the wizard and on the **Thermodynamics** tab of the Simulation Settings window. On the wizard, a click on a recommended package or a choice in the list adds a copy of it to the simulation, and on the Thermodynamics tab, a choice on the combobox does the same. The same package can be added more than once, with different settings each time.
 
 The added packages are listed underneath in a grid, where the name can be edited and each one can be inspected, copied or removed.**Configure** brings up the property package editor, whose tabs are:
 
@@ -84,7 +84,7 @@ The added packages are listed underneath in a grid, where the name can be edited
 <a id="fig:Viewing-Property-Packages"></a>
 ![<span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Added property packages on the Thermodynamics tab of the Simulation Settings window.](images/screens102/Captura de tela 2026-08-21 101745.png)
 
-*Figure 1: <span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Added property packages on the Thermodynamics tab of the Simulation Settings window.*
+*Figure 4: <span id="fig:Viewing-Property-Packages" data-label="fig:Viewing-Property-Packages"></span>Added property packages on the Thermodynamics tab of the Simulation Settings window.*
 
 
 
@@ -99,7 +99,7 @@ The added packages are listed underneath in a grid, where the name can be edited
 
 ###### Multiple Property Packages
 
-DWSIM allows multiple Property Packages to be added to a single simulation (Figure [1](#fig:Viewing-Property-Packages)), which can be associated with each unit operation and material stream on an individual basis.
+DWSIM allows multiple Property Packages to be added to a single simulation (Figure [4](#fig:Viewing-Property-Packages)), which can be associated with each unit operation and material stream on an individual basis.
 
 ###### Skip Equilibrium Calculation in Well-Defined Streams
 

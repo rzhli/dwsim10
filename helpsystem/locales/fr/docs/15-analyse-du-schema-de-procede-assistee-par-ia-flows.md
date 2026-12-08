@@ -1,15 +1,6 @@
 # Analyse du schéma de procédé assistée par IA (*Flowsheet Analysis*)
 
-DWSIM intègre l’assistant AI directement dans le flux de travail de simulation à plusieurs moments clés. Pendant l’assistant Nouvelle simulation (*New Simulation Wizard*), l’assistant recommande automatiquement le paquet de propriétés thermodynamiques le plus adapté en fonction des constituants modélisés.
-
-
-
-
-![Recommandations d’IA pour le paquet de propriétés.](images/screens100/a2.png)
-
-*Recommandations d’IA pour le paquet de propriétés.*
-
-
+DWSIM intègre l’assistant IA directement dans le flux de travail de simulation à plusieurs moments clés. Lorsque l’assistant IA est installé, l’assistant Nouvelle simulation (*New Simulation*) peut lui demander un schéma de procédé initial du procédé choisi, ou une simulation complète construite à partir d’une description du procédé (Section [Assistant Nouvelle simulation](06-simulation.md#sec:new-simulation-wizard)).
 
 Sur n’importe quel schéma de procédé ouvert, les boutons **Obtenir des analyses** (*Get Insights*) et **Dépanner** (*Troubleshoot*) de la barre d’outils soumettent l’état complet du schéma de procédé à l’assistant et affichent une analyse structurée dans une visionneuse Markdown, le premier se concentrant sur les possibilités d’optimisation, le second sur le diagnostic des problèmes de convergence ou de configuration.
 

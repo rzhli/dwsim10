@@ -22,5 +22,5 @@
 
 
 
-O assistente de simulação lista lodo ativado municipal, tratamento de esgoto por UASB, tratamento de efluentes industriais e o controle, a energia e as emissões de estações de efluentes, com estas estações como simulações prontas.
+O catálogo de processos do assistente Nova Simulação (*New Simulation*) lista lodo ativado municipal, tratamento de esgoto por UASB, tratamento de efluentes industriais e o controle, a energia e as emissões de estações de tratamento de efluentes, e essas estações são simulações prontas na página Exemplos e Casos (*Examples and Cases*) da tela de boas-vindas.
 

@@ -21,14 +21,14 @@ Pada edisi sumber terbuka DWSIM, bilah di sebelah kiri hanya menampilkan nama DW
 
 Simulasi dibuka sebagai tab pada satu jendela, bukan sebagai jendela terpisah. Tab yang berada di depan menyediakan bilah menu, bilah alat, dan panel, dan judul jendela menampilkan namanya. Sebuah tab dapat diseret keluar dari jendela jika Anda menginginkan dua simulasi berdampingan, lalu diletakkan kembali setelahnya. Menutup tab meminta konfirmasi, karena perubahan yang belum disimpan akan hilang.
 
-Simulasi baru dimulai dengan diagram alir kosong dan **Panduan Pengaturan Simulasi** (*Simulation Setup Wizard*) di atasnya.
+Ketika Anda membuat simulasi, wisaya **Simulasi Baru** (*New Simulation*) terbuka di atasnya (Gambar [2](#fig:newsim-start-cp)). Wisaya ini sama dengan wisaya pada Antarmuka Klasik, dengan langkah-langkah yang sama (Bagian [Wisaya Simulasi Baru](06-simulasi.md#sec:new-simulation-wizard)).
 
 
 
+<a id="fig:newsim-start-cp"></a>
+![<span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>Wisaya Simulasi Baru (<em>New Simulation</em>) pada Antarmuka Lintas Platform.](images/screens111/newsim_start_cp.png)
 
-![Simulasi baru dengan Panduan Pengaturan Simulasi.](images/screens102/Captura de tela 2026-08-21 101702.png)
-
-*Simulasi baru dengan Panduan Pengaturan Simulasi.*
+*Gambar 2: <span id="fig:newsim-start-cp" data-label="fig:newsim-start-cp"></span>Wisaya Simulasi Baru (<em>New Simulation</em>) pada Antarmuka Lintas Platform.*
 
 
 

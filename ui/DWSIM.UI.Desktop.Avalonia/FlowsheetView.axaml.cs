@@ -67,15 +67,33 @@ public partial class FlowsheetView : UserControl
     /// </summary>
     public Menu FlowsheetMenu => MainMenuBar;
 
-    /// <summary>Opens the setup wizard over this simulation, for the welcome screen.</summary>
-    public void ShowSetupWizard()
+    /// <summary>Opens the New Simulation wizard over this simulation, for the welcome screen.</summary>
+    public void ShowSetupWizard() => _ = ShowNewSimulationWizardAsync();
+
+    /// <summary>
+    /// Opens the New Simulation wizard over this simulation, and acts on what the user chose. If the user asks for
+    /// a ready-made example, this simulation closes and the welcome screen shows its Examples and Cases page. If the
+    /// user asks the AI Assistant for a starting flowsheet, the assistant opens with the request.
+    /// </summary>
+    public async Task ShowNewSimulationWizardAsync()
     {
-        if (_flowsheet == null) return;
-        new SimulationSetupWizard(_flowsheet)
+        if (_flowsheet == null || HostWindow == null) return;
+        var mw = HostWindow as MainWindow;
+        var s = await NewSimulationActions.RunAsync(HostWindow, _flowsheet, mw != null && mw.IsOnlyDocument(this));
+        switch (s.Outcome)
         {
-            ZoomToFit = () => { Canvas.Refresh(); ZoomFit(); },
-            OpenExample = HostWindow is MainWindow mw ? path => mw.ReplaceDocument(this, path) : null
-        }.Show(HostWindow);
+            case DWSIM.Automation.DynamicRunner.Wizards.NewSimulationOutcome.Finished:
+                Canvas.Refresh();
+                if (s.BuiltSkeleton) ZoomFit();
+                UpdateResultsPanel();
+                break;
+            case DWSIM.Automation.DynamicRunner.Wizards.NewSimulationOutcome.ShowExamples:
+                mw?.CloseAndShowExamples(this);
+                break;
+            case DWSIM.Automation.DynamicRunner.Wizards.NewSimulationOutcome.AskAssistant:
+                DWSIM.GlobalSettings.Settings.AskAssistant?.Invoke(_flowsheet, "", s.AssistantPrompt);
+                break;
+        }
     }
 
     /// <summary>Opens the data regression tool over this simulation, for the welcome screen.</summary>
@@ -102,19 +120,19 @@ public partial class FlowsheetView : UserControl
     public void ShowDynamicsWizard()
     {
         if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
-        var wizard = new DynamicsWizard(_flowsheet);
-        // The manager builds its lists once; anything the wizard creates needs it to reload.
-        wizard.OnApplied = () => DynManagerPanel?.Populate();
-        wizard.Show(HostWindow);
+        _ = ShowDynamicsWizardDialogAsync();
     }
 
     /// <summary>Opens the dynamics wizard over this simulation as a dialog, and completes when the user closes it.</summary>
     public async System.Threading.Tasks.Task ShowDynamicsWizardDialogAsync()
     {
         if (_flowsheet == null || HostWindow == null) return;
-        var wizard = new DynamicsWizard(_flowsheet);
-        wizard.OnApplied = () => DynManagerPanel?.Populate();
-        await wizard.ShowDialog(HostWindow);
+        var s = DWSIM.Automation.DynamicRunner.Wizards.DynamicsSetupWizard.Create(_flowsheet);
+        // the manager builds its lists once, so anything that the wizard creates needs it to reload
+        s.Applied = _ => DynManagerPanel?.Populate();
+        await WelcomeWizardWindow.RunAsync(HostWindow, s.Wizard);
+        DynManagerPanel?.Populate();
+        Canvas.Refresh();
     }
 
     /// <summary>Opens the vessel depressurization tool over this simulation. It loads the case file with the name of the flowsheet by itself.</summary>
@@ -1088,15 +1106,7 @@ public partial class FlowsheetView : UserControl
         LoadFlowsheetPlugins();
         AppendLog(L10n.T("New simulation created."));
 
-        if (showWizard)
-        {
-            var wizard = new SimulationSetupWizard(fs)
-            {
-                ZoomToFit = () => { Canvas.Refresh(); ZoomFit(); },
-                OpenExample = HostWindow is MainWindow mw ? path => mw.ReplaceDocument(this, path) : null
-            };
-            wizard.Show();
-        }
+        if (showWizard) _ = ShowNewSimulationWizardAsync();
     }
 
     /// <summary>

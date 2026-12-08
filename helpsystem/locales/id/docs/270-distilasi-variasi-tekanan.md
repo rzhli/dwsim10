@@ -19,7 +19,7 @@ Metanol dan aseton membentuk azeotrop suhu minimum, tetapi komposisi azeotrop in
 
 #### Model DWSIM (Antarmuka Klasik)
 
-1.  Buat Simulasi Keadaan Tunak Baru. Tutup Wisaya Simulasi.
+1.  Buat Simulasi Keadaan Tunak Baru. Klik Batal pada wisaya Simulasi Baru.
 
     > 
     >

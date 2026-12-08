@@ -19,7 +19,7 @@ O metanol e a acetona formam um azeótropo de temperatura mínima, mas a composi
 
 #### Modelo no DWSIM (Interface Clássica)
 
-1.  Crie uma Nova Simulação em Estado Estacionário (*New Steady-State Simulation*). Feche o Assistente de Simulação (*Simulation Wizard*).
+1.  Crie uma Nova Simulação em Estado Estacionário (*New Steady-State Simulation*). Clique em Cancelar (*Cancel*) no assistente Nova Simulação (*New Simulation*).
 
     > 
     >

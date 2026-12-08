@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.UnitOperations.Reactors;
 using DWSIM.UnitOperations.SpecialOps;
 using DWSIM.UnitOperations.UnitOperations;
@@ -40,8 +41,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (manager.ScheduleList.Count == 0)
             {
                 issues.Add(new DynamicsIssue("NO_SCHEDULE", DynamicsIssueSeverity.Blocker,
-                    "This flowsheet doesn't have a dynamics schedule.",
-                    "Create one, together with an integrator, on the integrator step.")
+                    L10n.T("This flowsheet doesn't have a dynamics schedule."),
+                    L10n.T("Create one, together with an integrator, on the integrator step."))
                 { Category = DynamicsIssueCategory.Integrator });
 
                 // Everything downstream of a schedule is unknowable, but the flowsheet itself can
@@ -58,7 +59,7 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             catch (Exception ex)
             {
                 issues.Add(new DynamicsIssue("NO_SCHEDULE", DynamicsIssueSeverity.Blocker,
-                    ex.Message, "Pass one of the schedule names the message lists.")
+                    ex.Message, L10n.T("Pass one of the schedule names the message lists."))
                 { Category = DynamicsIssueCategory.Integrator });
                 return Rank(issues);
             }
@@ -66,8 +67,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (!manager.IntegratorList.ContainsKey(schedule.CurrentIntegrator))
             {
                 issues.Add(new DynamicsIssue("NO_INTEGRATOR", DynamicsIssueSeverity.Blocker,
-                    "Schedule '" + schedule.Description + "' doesn't have an integrator assigned.",
-                    "Assign one on the integrator step.")
+                    L10n.T("Schedule '{0}' doesn't have an integrator assigned.", schedule.Description),
+                    L10n.T("Assign one on the integrator step."))
                 { Category = DynamicsIssueCategory.Integrator });
                 return Rank(issues);
             }
@@ -84,8 +85,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (!flowsheet.DynamicMode)
             {
                 issues.Add(new DynamicsIssue("NO_DYNAMIC_MODE", DynamicsIssueSeverity.Info,
-                    "Dynamic mode is off.",
-                    "The run turns it on for its duration; you don't need to do anything unless you are solving by hand.")
+                    L10n.T("Dynamic mode is off."),
+                    L10n.T("The run turns it on for its duration; you don't need to do anything unless you are solving by hand."))
                 { Category = DynamicsIssueCategory.Overview });
             }
 
@@ -102,8 +103,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (flowsheet.PropertyPackages.Count == 0)
             {
                 issues.Add(new DynamicsIssue("NO_PROPERTY_PACKAGE", DynamicsIssueSeverity.Blocker,
-                    "The flowsheet doesn't have a property package, so streams can't be flashed.",
-                    "Add one before anything else.")
+                    L10n.T("The flowsheet doesn't have a property package, so streams can't be flashed."),
+                    L10n.T("Add one before anything else."))
                 { Category = DynamicsIssueCategory.Overview });
                 return;
             }
@@ -111,8 +112,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (flowsheet.SelectedCompounds.Count == 0)
             {
                 issues.Add(new DynamicsIssue("NO_COMPOUNDS", DynamicsIssueSeverity.Blocker,
-                    "The flowsheet doesn't have any compounds.",
-                    "Add them before anything else.")
+                    L10n.T("The flowsheet doesn't have any compounds."),
+                    L10n.T("Add them before anything else."))
                 { Category = DynamicsIssueCategory.Overview });
                 return;
             }
@@ -126,8 +127,9 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (unsolved.Count > 0)
             {
                 issues.Add(new DynamicsIssue("NOT_SOLVED_STEADY_STATE", DynamicsIssueSeverity.Warning,
-                    "These objects have not been solved: " + string.Join(", ", unsolved) + ".",
-                    "Solve the flowsheet at steady state first; dynamics integrates forward from that state.")
+                    L10n.N("This object has not been solved: {0}.", "These objects have not been solved: {0}.",
+                           unsolved.Count, string.Join(", ", unsolved)),
+                    L10n.T("Solve the flowsheet at steady state first; dynamics integrates forward from that state."))
                 { Category = DynamicsIssueCategory.Overview });
             }
         }
@@ -137,8 +139,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (integrator.MonitoredVariables.Count == 0)
             {
                 issues.Add(new DynamicsIssue("NO_MONITORED_VARS", DynamicsIssueSeverity.Warning,
-                    "Integrator '" + integrator.Description + "' doesn't record any variables, so the run won't produce any series.",
-                    "Add some on the integrator step.")
+                    L10n.T("Integrator '{0}' doesn't record any variables, so the run won't produce any series.", integrator.Description),
+                    L10n.T("Add some on the integrator step."))
                 { Category = DynamicsIssueCategory.Integrator });
             }
 
@@ -149,8 +151,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 if (steps > 100000)
                 {
                     issues.Add(new DynamicsIssue("TOO_MANY_STEPS", DynamicsIssueSeverity.Blocker,
-                        "The duration and step give " + Fmt(steps) + " integration steps.",
-                        "Raise the integration step, or shorten the duration.")
+                        L10n.T("The duration and step give {0} integration steps.", Fmt(steps)),
+                        L10n.T("Raise the integration step, or shorten the duration."))
                     { Category = DynamicsIssueCategory.Integrator });
                 }
             }
@@ -169,11 +171,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     Code = "MISSING_INITIAL_STATE",
                     Severity = DynamicsIssueSeverity.Blocker,
                     Category = DynamicsIssueCategory.Integrator,
-                    Message = "Schedule '" + schedule.Description + "' starts from stored state '" +
-                              schedule.InitialFlowsheetStateID + "', which does not exist.",
-                    Fix = "Start from the current state instead, or store the state it names.",
+                    Message = L10n.T("Schedule '{0}' starts from stored state '{1}', which does not exist.",
+                                     schedule.Description, schedule.InitialFlowsheetStateID),
+                    Fix = L10n.T("Start from the current state instead, or store the state it names."),
                     CanAutoFix = true,
-                    ValueLabel = "Use current state",
+                    ValueLabel = L10n.T("Use current state"),
                     SuggestedValue = true,
                     Apply = v => { target.UseCurrentStateAsInitial = Convert.ToBoolean(v); }
                 });
@@ -193,15 +195,15 @@ namespace DWSIM.Automation.DynamicRunner.Setup
             if (pressureSpecs == 0)
             {
                 issues.Add(new DynamicsIssue("NO_PRESSURE_SPEC", DynamicsIssueSeverity.Warning,
-                    "The material streams aren't specified by pressure, so the pressure-flow network doesn't have anything to resolve against.",
-                    "Mark the boundary streams: pressure on the product side, flow on the feed.")
+                    L10n.T("The material streams aren't specified by pressure, so the pressure-flow network doesn't have anything to resolve against."),
+                    L10n.T("Mark the boundary streams: pressure on the product side, flow on the feed."))
                 { Category = DynamicsIssueCategory.BoundarySpecs });
             }
             else if (pressureSpecs == streams.Count && streams.Count > 1)
             {
                 issues.Add(new DynamicsIssue("ALL_FLOW_SPECS", DynamicsIssueSeverity.Info,
-                    "Every material stream is specified by pressure; the flow isn't held anywhere.",
-                    "Mark the feed by flow if you meant to fix its flow rate.")
+                    L10n.T("Every material stream is specified by pressure; the flow isn't held anywhere."),
+                    L10n.T("Mark the feed by flow if you meant to fix its flow rate."))
                 { Category = DynamicsIssueCategory.BoundarySpecs });
             }
         }
@@ -215,8 +217,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 if (!obj.SupportsDynamicMode && !(obj is IMaterialStream))
                 {
                     issues.Add(new DynamicsIssue("UNSUPPORTED_OBJECT", DynamicsIssueSeverity.Info,
-                        SafeType(obj) + " doesn't have a dynamic model; it is solved at steady state on every step.",
-                        "You don't need to do anything, unless you expected it to hold up material.")
+                        L10n.T("{0} doesn't have a dynamic model; it is solved at steady state on every step.", SafeType(obj)),
+                        L10n.T("You don't need to do anything, unless you expected it to hold up material."))
                     { ObjectId = obj.Name, ObjectTag = tag, Category = DynamicsIssueCategory.Overview });
                 }
 
@@ -239,8 +241,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = valve.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Hydraulics,
-                    Message = "The valve doesn't have a flow coefficient (Kv = " + Fmt(valve.Kv) + ").",
-                    Fix = "Size it from the converged operating point. Without a Kv the valve cannot pass a computed flow."
+                    Message = L10n.T("The valve doesn't have a flow coefficient (Kv = {0}).", Fmt(valve.Kv)),
+                    Fix = L10n.T("Size it from the converged operating point. Without a Kv the valve cannot pass a computed flow.")
                 });
             }
 
@@ -255,11 +257,12 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = valve.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Hydraulics,
-                    Message = "The valve is in " + valve.CalcMode +
-                              " mode, so it cannot compute its own flow and demands a flow specification on one side.",
-                    Fix = "Switch to a Kv mode so the valve resolves flow from the pressures on either side.",
+                    // L10n: {0} is the name of the valve's calculation mode, such as DeltaP or OutletPressure.
+                    Message = L10n.T("The valve is in {0} mode, so it cannot compute its own flow and demands a flow specification on one side.",
+                                     valve.CalcMode),
+                    Fix = L10n.T("Switch to a Kv mode so the valve resolves flow from the pressures on either side."),
                     CanAutoFix = true,
-                    ValueLabel = "Calculation mode",
+                    ValueLabel = L10n.T("Calculation mode"),
                     SuggestedValue = Valve.CalculationMode.Kv_General,
                     Apply = v => { target.CalcMode = (Valve.CalculationMode)v; }
                 });
@@ -275,10 +278,10 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = valve.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Hydraulics,
-                    Message = "The valve passes its full Kv at any opening, so closing it does not stop the flow.",
-                    Fix = "Enable the opening-Kv characteristic. A controller manipulating the opening doesn't have any effect without it.",
+                    Message = L10n.T("The valve passes its full Kv at any opening, so closing it does not stop the flow."),
+                    Fix = L10n.T("Enable the opening-Kv characteristic. A controller manipulating the opening doesn't have any effect without it."),
                     CanAutoFix = true,
-                    ValueLabel = "Opening affects Kv",
+                    ValueLabel = L10n.T("Opening affects Kv"),
                     SuggestedValue = true,
                     Apply = v => { target.EnableOpeningKvRelationship = Convert.ToBoolean(v); }
                 });
@@ -297,8 +300,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Holdup,
-                    Message = "The vessel doesn't have a volume, so material doesn't accumulate in it.",
-                    Fix = "Set a volume, or take it from the vessel dimensions."
+                    Message = L10n.T("The vessel doesn't have a volume, so material doesn't accumulate in it."),
+                    Fix = L10n.T("Set a volume, or take it from the vessel dimensions.")
                 });
             }
 
@@ -312,8 +315,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Holdup,
-                    Message = "The tank doesn't have a volume, so material doesn't accumulate in it.",
-                    Fix = "Set a volume and a height."
+                    Message = L10n.T("The tank doesn't have a volume, so material doesn't accumulate in it."),
+                    Fix = L10n.T("Set a volume and a height.")
                 });
             }
         }
@@ -336,11 +339,12 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Holdup,
-                    Message = "The separator is in " + vessel.CalculationMode +
-                              " mode; only Adiabatic and Legacy run in dynamic mode.",
-                    Fix = "Switch it to Adiabatic.",
+                    // L10n: {0} is the name of the separator's calculation mode. Adiabatic and Legacy are names of modes too.
+                    Message = L10n.T("The separator is in {0} mode; only Adiabatic and Legacy run in dynamic mode.",
+                                     vessel.CalculationMode),
+                    Fix = L10n.T("Switch it to Adiabatic."),
                     CanAutoFix = true,
-                    ValueLabel = "Calculation mode",
+                    ValueLabel = L10n.T("Calculation mode"),
                     SuggestedValue = Vessel.CalculationModes.Adiabatic,
                     Apply = v => { target.CalculationMode = (Vessel.CalculationModes)v; }
                 });
@@ -357,10 +361,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Hydraulics,
-                    Message = "The heater is in " + heater.CalcMode + " mode, which the dynamic model refuses.",
-                    Fix = "Switch to a duty-based mode, which the dynamic model integrates.",
+                    // L10n: {0} is the name of the heater's calculation mode, such as OutletTemperature.
+                    Message = L10n.T("The heater is in {0} mode, which the dynamic model refuses.", heater.CalcMode),
+                    Fix = L10n.T("Switch to a duty-based mode, which the dynamic model integrates."),
                     CanAutoFix = true,
-                    ValueLabel = "Calculation mode",
+                    ValueLabel = L10n.T("Calculation mode"),
                     SuggestedValue = Heater.CalculationMode.HeatAdded,
                     Apply = v => { target.CalcMode = (Heater.CalculationMode)v; }
                 });
@@ -377,10 +382,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Hydraulics,
-                    Message = "The cooler is in " + cooler.CalcMode + " mode, which the dynamic model refuses.",
-                    Fix = "Switch to a duty-based mode, which the dynamic model integrates.",
+                    // L10n: {0} is the name of the cooler's calculation mode, such as OutletTemperature.
+                    Message = L10n.T("The cooler is in {0} mode, which the dynamic model refuses.", cooler.CalcMode),
+                    Fix = L10n.T("Switch to a duty-based mode, which the dynamic model integrates."),
                     CanAutoFix = true,
-                    ValueLabel = "Calculation mode",
+                    ValueLabel = L10n.T("Calculation mode"),
                     SuggestedValue = Cooler.CalculationMode.HeatRemoved,
                     Apply = v => { target.CalcMode = (Cooler.CalculationMode)v; }
                 });
@@ -398,10 +404,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Hydraulics,
-                    Message = "The pipe is in " + pipe.Specification + " mode, which the dynamic model refuses.",
-                    Fix = "Switch it to Length, so the hydraulic profile sets the pressure drop.",
+                    // L10n: {0} is the name of the pipe's specification mode, such as OutletPressure. Length is a mode too.
+                    Message = L10n.T("The pipe is in {0} mode, which the dynamic model refuses.", pipe.Specification),
+                    Fix = L10n.T("Switch it to Length, so the hydraulic profile sets the pressure drop."),
                     CanAutoFix = true,
-                    ValueLabel = "Specification",
+                    ValueLabel = L10n.T("Specification"),
                     SuggestedValue = Pipe.Specmode.Length,
                     Apply = v => { target.Specification = (Pipe.Specmode)v; }
                 });
@@ -418,10 +425,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Holdup,
-                    Message = "The reactor is in " + cstr.ReactorOperationMode + " mode, which the dynamic model refuses.",
-                    Fix = "Switch it to Adiabatic.",
+                    // L10n: {0} is the name of the reactor's operation mode, such as Isothermic.
+                    Message = L10n.T("The reactor is in {0} mode, which the dynamic model refuses.", cstr.ReactorOperationMode),
+                    Fix = L10n.T("Switch it to Adiabatic."),
                     CanAutoFix = true,
-                    ValueLabel = "Operation mode",
+                    ValueLabel = L10n.T("Operation mode"),
                     SuggestedValue = OperationMode.Adiabatic,
                     Apply = v => { target.ReactorOperationMode = (OperationMode)v; }
                 });
@@ -438,10 +446,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                     ObjectId = obj.Name,
                     ObjectTag = tag,
                     Category = DynamicsIssueCategory.Holdup,
-                    Message = "The reactor is in " + pfr.ReactorOperationMode + " mode, which the dynamic model refuses.",
-                    Fix = "Switch it to Adiabatic.",
+                    // L10n: {0} is the name of the reactor's operation mode, such as Isothermic.
+                    Message = L10n.T("The reactor is in {0} mode, which the dynamic model refuses.", pfr.ReactorOperationMode),
+                    Fix = L10n.T("Switch it to Adiabatic."),
                     CanAutoFix = true,
-                    ValueLabel = "Operation mode",
+                    ValueLabel = L10n.T("Operation mode"),
                     SuggestedValue = OperationMode.Adiabatic,
                     Apply = v => { target.ReactorOperationMode = (OperationMode)v; }
                 });
@@ -477,8 +486,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 if (!IsWired(pid))
                 {
                     issues.Add(new DynamicsIssue("PID_UNBOUND", DynamicsIssueSeverity.Blocker,
-                        "The controller is missing its process or manipulated variable.",
-                        "Wire both on the control step.")
+                        L10n.T("The controller is missing its process or manipulated variable."),
+                        L10n.T("Wire both on the control step."))
                     { ObjectId = pid.Name, ObjectTag = tag, Category = DynamicsIssueCategory.Control });
                 }
 
@@ -492,11 +501,11 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                         ObjectId = pid.Name,
                         ObjectTag = tag,
                         Category = DynamicsIssueCategory.Control,
-                        Message = "The output minimum (" + Fmt(pid.OutputMin) + ") is not below the maximum (" +
-                                  Fmt(pid.OutputMax) + ").",
-                        Fix = "Set them to the manipulated variable's physical range, e.g. 0 to 100 for a valve opening.",
+                        Message = L10n.T("The output minimum ({0}) is not below the maximum ({1}).",
+                                         Fmt(pid.OutputMin), Fmt(pid.OutputMax)),
+                        Fix = L10n.T("Set them to the manipulated variable's physical range, e.g. 0 to 100 for a valve opening."),
                         CanAutoFix = true,
-                        ValueLabel = "Output maximum",
+                        ValueLabel = L10n.T("Output maximum"),
                         SuggestedValue = 100.0,
                         Apply = v =>
                         {
@@ -511,9 +520,8 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                 if (Math.Abs(pid.SetPoint) < 1e-12)
                 {
                     issues.Add(new DynamicsIssue("PID_ZERO_SETPOINT", DynamicsIssueSeverity.Warning,
-                        "The setpoint is zero. The controller scales its output by the magnitude of the " +
-                        "setpoint, so the output cannot move.",
-                        "Set a non-zero setpoint, in the controlled variable's units.")
+                        L10n.T("The setpoint is zero. The controller scales its output by the magnitude of the setpoint, so the output cannot move."),
+                        L10n.T("Set a non-zero setpoint, in the controlled variable's units."))
                     { ObjectId = pid.Name, ObjectTag = tag, Category = DynamicsIssueCategory.Control });
                 }
 
@@ -527,10 +535,10 @@ namespace DWSIM.Automation.DynamicRunner.Setup
                         ObjectId = pid.Name,
                         ObjectTag = tag,
                         Category = DynamicsIssueCategory.Control,
-                        Message = pid.Active ? "The controller is in manual." : "The controller is switched off.",
-                        Fix = "Put it in automatic.",
+                        Message = pid.Active ? L10n.T("The controller is in manual.") : L10n.T("The controller is switched off."),
+                        Fix = L10n.T("Put it in automatic."),
                         CanAutoFix = true,
-                        ValueLabel = "Automatic",
+                        ValueLabel = L10n.T("Automatic"),
                         SuggestedValue = true,
                         Apply = v =>
                         {

@@ -50,7 +50,7 @@ La conversion globale du méthane trouvée dans la référence d’origine est �
 
 #### Modèle DWSIM (interface classique)
 
-1.  Créez une nouvelle simulation en régime permanent (*New Steady-State Simulation*). Fermez l’Assistant de simulation (*Simulation Wizard*).
+1.  Créez une nouvelle simulation en régime permanent (*New Steady-State Simulation*). Cliquez sur Annuler (*Cancel*) dans l’assistant Nouvelle simulation (*New Simulation*).
 
     > 
     >

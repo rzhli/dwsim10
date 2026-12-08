@@ -110,6 +110,8 @@ Version 11.0.0
 - [NEW] Recycle: Anderson, Global Anderson and Automatic acceleration methods, listed in the Recycle editors of both interfaces
 - [NEW] Recycle: a convergence log that reports the rate, the passes still needed and the noise floor of a loop, with an option to stop at the noise floor
 - [NEW] Rigorous columns: initial estimates predicted from earlier converged solutions (secant, nearest neighbour or both), solved again from the default estimates when a prediction fails
+- [NEW] New Simulation wizard (both interfaces): starting point (blank, process of the catalog, ready-made example or AI assistant), process, compounds, suggested reactions, recommended property packages, and units and options; Cancel leaves the simulation as it was
+- [NEW] Dynamics Wizard (both interfaces): sizes separators, tanks and valves from the steady state, adds the pressure, level and interface loops, sets the pressure or flow specification of feeds and products, and runs a short test after applying the changes
 - [CHG] Recycle, Global Broyden: the tear vector now carries each compound's flow and is scaled, so the flowsheet's flow and composition converge too; flowsheets saved on Global Broyden converge in a different number of passes than before; Broyden starts its matrix over when a step is more than 100 times longer than the residual
 - [CHG] Equilibrium Reactor: a new reactor starts with an internal loop tolerance of 1e-7 (it was 1e-3, which left the outlet up to a few 1e-3 mole fraction away from equilibrium at the same cost); files saved before keep their tolerances and their results
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
@@ -169,6 +171,8 @@ Version 11.0.0
 - [FIX] UNIQUAC: a compound that a stream didn't carry got an invalid (NaN) activity coefficient; it now takes its value at infinite dilution
 - [FIX] Compounds loaded from JSON files (addcomps folder and FluentAPI) were marked as User compounds whatever database the file named
 - [FIX] Compound Creator: a ChemSep or KDB compound imported from JSON kept its liquid density coefficients in kmol/m3, although DWSIM reads those of a User compound in kg/m3
+- [FIX] Valve in dynamic mode with a flow specification: the other pressure comes from the full valve equation, choked flow included, so it matches the steady state (new valve option, off for valves of older files)
+- [FIX] Valve in a Kv or Cv mode at the choked-flow limit: the outlet pressure is the pressure at which the flow chokes, with a warning, where the calculation could stop with a capacity error
 
 Version 10.3.0
 

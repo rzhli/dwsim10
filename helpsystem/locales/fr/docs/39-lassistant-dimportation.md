@@ -1,6 +1,6 @@
 # L’assistant d’importation
 
-L’assistant est organisé comme l’Assistant de simulation: les étapes sont listées à gauche, et Précédent et Suivant permettent de passer de l’une à l’autre. Rien n’est construit avant la dernière étape.
+L’assistant est organisé comme l’assistant Nouvelle simulation (*New Simulation*): les étapes sont listées à gauche, et Précédent et Suivant permettent de passer de l’une à l’autre. Rien n’est construit avant la dernière étape.
 
 #### Fichier de simulation
 

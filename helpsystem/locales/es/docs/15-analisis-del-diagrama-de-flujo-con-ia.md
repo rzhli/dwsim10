@@ -1,15 +1,6 @@
 # Análisis del diagrama de flujo con IA
 
-DWSIM integra el Asistente de IA directamente en el flujo de trabajo de la simulación en varios puntos clave. Durante el Asistente de nueva simulación (*New Simulation Wizard*), el Asistente de IA recomienda automáticamente el paquete de propiedades termodinámico más adecuado según los compuestos que se modelan.
-
-
-
-
-![Recomendaciones de IA para el paquete de propiedades.](images/screens100/a2.png)
-
-*Recomendaciones de IA para el paquete de propiedades.*
-
-
+DWSIM integra el Asistente de IA (*AI Assistant*) directamente en el flujo de trabajo de la simulación en varios puntos clave. Cuando el Asistente está instalado, el asistente Nueva simulación (*New Simulation*) puede pedirle un diagrama de flujo inicial del proceso elegido, o una simulación completa construida a partir de una descripción del proceso (Sección [Asistente Nueva simulación](06-simulacion.md#sec:new-simulation-wizard)).
 
 En cualquier diagrama de flujo abierto, los botones **Obtener análisis** (*Get Insights*) y **Solucionar problemas** (*Troubleshoot*) de la barra de herramientas envían el estado completo del diagrama de flujo al Asistente y muestran un análisis estructurado en un visor Markdown; el primero se centra en las oportunidades de optimización, y el segundo en el diagnóstico de problemas de convergencia o de configuración.
 

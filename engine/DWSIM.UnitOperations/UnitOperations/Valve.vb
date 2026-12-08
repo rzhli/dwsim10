@@ -196,6 +196,18 @@ Namespace UnitOperations
         ''' </summary>
         Public Property UseOrificeFlow As Boolean = False
 
+        ''' <summary>
+        ''' Dynamic mode, Kv modes: when the inlet or the outlet stream holds its flow, find the free pressure by
+        ''' solving the same flow equation that the valve uses when both streams hold their pressures (the ISA forms
+        ''' with their choked-flow limits, or the orifice model). When it is off, the valve uses the simplified
+        ''' liquid, gas and two-phase forms of earlier versions, which don't choke. New valves turn it on; files
+        ''' saved before this option existed load with it off, so that their results don't change.
+        ''' </summary>
+        Public Property SolveFlowSpecWithValveEquation As Boolean = False
+
+        'set by P2Liquid, P2_Gas and P2TwoPhase when the flow is at the choked capacity of the valve
+        Private _atChokedCapacity As Boolean = False
+
         ''' <summary>Orifice bore, m (dynamic orifice model).</summary>
         Public Property OrificeDiameter As Double = 0.01
 
@@ -386,6 +398,7 @@ Namespace UnitOperations
             MyBase.CreateNew()
             Me.ComponentName = name
             Me.ComponentDescription = description
+            SolveFlowSpecWithValveEquation = True
 
         End Sub
 
@@ -647,7 +660,9 @@ Namespace UnitOperations
                                                               "Give {0} a Pressure dynamic specification, or take its flow to zero together with the valve.", ims.GraphicObject.Tag, Wi))
                         End If
 
-                        If CalcMode = CalculationMode.Kv_General Or CalcMode = CalculationMode.Kv_Gas Or CalcMode = CalculationMode.Kv_Liquid Then
+                        If SolveFlowSpecWithValveEquation Then
+                            P1 = SolveDynamicInletPressure(ims, Kvc, Wi, P2, P1) / 100000.0
+                        ElseIf CalcMode = CalculationMode.Kv_General Or CalcMode = CalculationMode.Kv_Gas Or CalcMode = CalculationMode.Kv_Liquid Then
                             If Wi <= 0.0 Then
                                 P1 = P2 / 100000.0
                             ElseIf ims.Phases(1).Properties.molarfraction = 1 Or CalcMode = CalculationMode.Kv_Liquid Then
@@ -682,7 +697,9 @@ Namespace UnitOperations
 
                         'valid! Calculate P2
 
-                        If CalcMode = CalculationMode.Kv_General Or CalcMode = CalculationMode.Kv_Gas Or CalcMode = CalculationMode.Kv_Liquid Then
+                        If SolveFlowSpecWithValveEquation Then
+                            P2 = SolveDynamicOutletPressure(ims, Kvc, Wi, P1)
+                        ElseIf CalcMode = CalculationMode.Kv_General Or CalcMode = CalculationMode.Kv_Gas Or CalcMode = CalculationMode.Kv_Liquid Then
                             If ims.Phases(1).Properties.molarfraction = 1 Or CalcMode = CalculationMode.Kv_Liquid Then
                                 P2 = P1 / 100000.0 - 1 / (1000.0 * rho) * (Wi * 3600 / Kvc) ^ 2
                                 P2 = P2 * 100000.0
@@ -969,11 +986,113 @@ Namespace UnitOperations
         ''' streams changes, so a pressure-flow network solver can call it repeatedly.
         ''' </summary>
         Public Function CalculateDynamicMassFlow(P1 As Double, P2 As Double) As Double
-            Dim ims As MaterialStream = Me.GetInletMaterialStream(0)
+            Return DynamicMassFlow(Me.GetInletMaterialStream(0), GetEffectiveKv(), P1, P2)
+        End Function
+
+        ''' <summary>
+        ''' Inlet pressure (Pa) at which the dynamic flow equation (<see cref="DynamicMassFlow"/>) passes the mass flow Wi
+        ''' (kg/s) into the outlet pressure P2 (Pa). The stream's densities hold at P1now, its current pressure. A
+        ''' liquid near its vapour pressure can pass the same flow at two inlet pressures (choked and not choked), so
+        ''' the search starts at P1now and widens step by step, and it takes the solution nearest to it.
+        ''' </summary>
+        Public Function SolveDynamicInletPressure(ims As MaterialStream, Kvc As Double, Wi As Double, P2 As Double, P1now As Double) As Double
+
+            If Not (Wi > 0.0) Or Not (Kvc > 0.0) Then Return P2
+
+            Dim pref As Double = If(P1now > 0.0, P1now, P2)
+            Dim f = Function(p As Double) DynamicMassFlow(ims, Kvc, p, P2, pref) - Wi
+
+            Dim guess As Double = If(P1now > P2, P1now, P2 + Math.Max(1000.0, 0.01 * P2))
+            Dim fg As Double = f(guess)
+            Dim d0 As Double = Math.Max(0.001 * guess, 100.0)
+
+            'a bracket [lo, hi] with f(lo) < 0 <= f(hi): the flow rises through Wi between them
+            Dim lo As Double = Double.NaN, hi As Double = Double.NaN
+            Dim pDown As Double = guess, fDown As Double = fg, downDone As Boolean = False
+            Dim pUp As Double = guess, fUp As Double = fg
+
+            For n As Integer = 0 To 80
+                Dim d As Double = d0 * 2.0 ^ n
+                If Not downDone Then
+                    Dim t As Double = guess - d
+                    Dim ft As Double
+                    If t <= P2 Then
+                        t = P2
+                        ft = -Wi
+                        downDone = True
+                    Else
+                        ft = f(t)
+                    End If
+                    If ft < 0.0 And fDown >= 0.0 Then
+                        lo = t : hi = pDown : Exit For
+                    End If
+                    pDown = t : fDown = ft
+                End If
+                Dim u As Double = guess + d
+                Dim fu As Double = f(u)
+                If fUp < 0.0 And fu >= 0.0 Then
+                    lo = pUp : hi = u : Exit For
+                End If
+                pUp = u : fUp = fu
+            Next
+
+            If Double.IsNaN(lo) Then
+                Throw New Exception(L10n.T("The valve {0} can't pass the flow that its inlet stream {1} specifies ({2:G4} kg/s) at any inlet pressure.", GraphicObject?.Tag, ims.GraphicObject?.Tag, Wi))
+            End If
+
+            For i As Integer = 1 To 200
+                Dim mid As Double = (lo + hi) / 2.0
+                If f(mid) >= 0.0 Then hi = mid Else lo = mid
+                If hi - lo < Math.Max(0.000000001 * hi, 0.001) Then Exit For
+            Next
+
+            Return (lo + hi) / 2.0
+
+        End Function
+
+        ''' <summary>
+        ''' Outlet pressure (Pa) at which the dynamic flow equation (<see cref="DynamicMassFlow"/>) passes the mass flow
+        ''' Wi (kg/s) from the inlet pressure P1 (Pa). The flow doesn't rise as P2 falls once it is choked, so a flow at
+        ''' the choked capacity gives the pressure where the flow chokes, and a larger flow can't pass the valve.
+        ''' </summary>
+        Public Function SolveDynamicOutletPressure(ims As MaterialStream, Kvc As Double, Wi As Double, P1 As Double) As Double
+
+            If Not (Wi > 0.000000000000001) Then Return P1
+
+            Dim pmin As Double = Math.Min(1.0, 0.000001 * P1)
+            Dim wmax As Double = DynamicMassFlow(ims, Kvc, P1, pmin)
+
+            If wmax < Wi * (1.0 - 0.000001) Then
+                Throw New Exception(L10n.T("The valve {0} can't pass the flow that its outlet stream {1} specifies ({2:G4} kg/s): at this opening and inlet pressure, it passes at most {3:G4} kg/s.", GraphicObject?.Tag, GetOutletMaterialStream(0)?.GraphicObject?.Tag, Wi, wmax))
+            End If
+
+            Dim target As Double = Math.Min(Wi, wmax * (1.0 - 0.000000001))
+            Dim lo As Double = pmin, hi As Double = P1
+
+            'the flow falls as P2 rises: the root has W(lo) >= target > W(hi)
+            For i As Integer = 1 To 200
+                Dim mid As Double = (lo + hi) / 2.0
+                If DynamicMassFlow(ims, Kvc, P1, mid) >= target Then lo = mid Else hi = mid
+                If hi - lo < Math.Max(0.000000001 * P1, 0.001) Then Exit For
+            Next
+
+            Return (lo + hi) / 2.0
+
+        End Function
+
+        ''' <summary>
+        ''' Mass flow (kg/s) that the dynamic model passes through an effective flow coefficient Kvc (Kv basis, after
+        ''' the opening characteristic) for the given inlet stream and pressures (Pa), with this valve's calculation
+        ''' mode. The flow is proportional to Kvc, so the Kv that passes a given flow is that flow divided by the flow
+        ''' at Kvc = 1. Nothing on the stream changes. When densityPressure is given (Pa), the stream's densities hold at
+        ''' that pressure, and the gas densities are scaled to P1 as for an ideal gas; this is how the inlet pressure
+        ''' is found for a stream that holds its flow.
+        ''' </summary>
+        Public Function DynamicMassFlow(ims As MaterialStream, Kvc As Double, P1 As Double, P2 As Double, Optional densityPressure As Double = 0.0) As Double
             Dim Ti As Double = ims.Phases(0).Properties.temperature.GetValueOrDefault
             Dim FC As Double = GetBaseKv()
-            Dim Kvc As Double = GetEffectiveKv()
             Dim Wi, v2, Pv, Pc, rhol, rhog, k, Cp_ig, massfrac_gas, massfrac_liq As Double
+            Dim gasScale As Double = If(densityPressure > 0.0 AndAlso P1 > 0.0, P1 / densityPressure, 1.0)
 
             If UseOrificeFlow AndAlso (CalcMode = CalculationMode.Kv_General Or CalcMode = CalculationMode.Kv_Gas Or CalcMode = CalculationMode.Kv_Liquid) Then
                 'restriction orifice / blowdown valve by bore and Cd: compressible orifice equations,
@@ -997,7 +1116,7 @@ Namespace UnitOperations
                     Wi = WLiquid(Kvc, P1 / 100000.0, P2 / 100000.0, rhol, Pv / 100000.0, Pc / 100000.0) / 3600
                 ElseIf ims.Phases(2).Properties.molarfraction > 0.99 Or CalcMode = CalculationMode.Kv_Gas Then
                     ims.PropertyPackage.CurrentMaterialStream = ims
-                    rhog = ims.Phases(0).Properties.density.GetValueOrDefault
+                    rhog = ims.Phases(0).Properties.density.GetValueOrDefault * gasScale
                     If zeroflow Or Double.IsNaN(rhog) Or rhog <= 0.0 Then rhog = FallbackDensity(ims, P1, Ti, True)
                     Cp_ig = ims.PropertyPackage.AUX_CPm(PropertyPackages.Phase.Vapor, Ti) * ims.Phases(0).Properties.molecularWeight.GetValueOrDefault
                     k = Cp_ig / (Cp_ig - 8.314)
@@ -1005,7 +1124,7 @@ Namespace UnitOperations
                     Wi = WGas(Kvc, P1 / 100000.0, P2 / 100000.0, k, rhog) / 3600
                 Else
                     ims.PropertyPackage.CurrentMaterialStream = ims
-                    rhog = ims.Phases(2).Properties.density.GetValueOrDefault
+                    rhog = ims.Phases(2).Properties.density.GetValueOrDefault * gasScale
                     Cp_ig = ims.PropertyPackage.AUX_CPm(PropertyPackages.Phase.Vapor, Ti) * ims.Phases(2).Properties.molecularWeight.GetValueOrDefault
                     k = Cp_ig / (Cp_ig - 8.314)
                     rhol = ims.Phases(1).Properties.density.GetValueOrDefault
@@ -1292,8 +1411,12 @@ Namespace UnitOperations
                 P2_low = P1 - FL ^ 2 * (P1 - F_F(Pv, Pc) * Pv)
             End If
 
-            If WTwoPhase(Kv, P1, P2_low, rhog, rhol, k, Pv, Pc, massfrac_gas, massfrac_liq) < Wi Then
+            Dim Wcap As Double = WTwoPhase(Kv, P1, P2_low, rhog, rhol, k, Pv, Pc, massfrac_gas, massfrac_liq)
+            _atChokedCapacity = Wi >= Wcap * (1.0 - 0.001)
+            If Wcap < Wi * (1.0 - 0.000001) Then
                 Throw New Exception(L10n.T("Valve capacity too small, increase Kv"))
+            ElseIf Wcap <= Wi Then
+                Return P2_low
             Else
                 Do While Math.Abs(P2_high - P2_low) > 0.001
                     P2_mid = (P2_high + P2_low) / 2
@@ -1329,8 +1452,11 @@ Namespace UnitOperations
 
             Dim Wic = Kv * FP * (rho * 999.1 * (P1 - P2_low)) ^ 0.5
 
-            If Wic < Wi Then
+            _atChokedCapacity = Wi >= Wic * (1.0 - 0.001)
+            If Wic < Wi * (1.0 - 0.000001) Then
                 Throw New Exception(L10n.T("Valve capacity too small, increase Kv"))
+            ElseIf Wic <= Wi Then
+                P2Liquid = P2_low
             Else
                 P2Liquid = P1 - 1 / (999.1 * rho) * (Wi / (Kv * FP)) ^ 2
             End If
@@ -1407,8 +1533,12 @@ Namespace UnitOperations
             P2_low = P2_high - P2_high * x_c
 
             icount = 0
-            If (Kv * N6 * FP * Y_factor(x_c, k, xT) * (x_c * P1 * rho) ^ 0.5) < Wi Then
+            Dim Wcap As Double = Kv * N6 * FP * Y_factor(x_c, k, xT) * (x_c * P1 * rho) ^ 0.5
+            _atChokedCapacity = Wi >= Wcap * (1.0 - 0.001)
+            If Wcap < Wi * (1.0 - 0.000001) Then
                 Throw New Exception(L10n.T("Valve capacity too small, increase Kv"))
+            ElseIf Wcap <= Wi Then
+                Return P2_low
             Else
                 Do While Math.Abs(P2_high - P2_low) > 0.001
                     P2_mid = (P2_high + P2_low) / 2
@@ -1664,6 +1794,8 @@ Namespace UnitOperations
                 IObj?.Paragraphs.Add(String.Format("Kv = {0}", Kvc))
             End If
 
+            _atChokedCapacity = False
+
             If CalcMode = CalculationMode.Kv_Gas Then
                 ims.PropertyPackage.CurrentMaterialStream = ims
                 rhog = ims.PropertyPackage.AUX_VAPDENS(Ti, Pi)
@@ -1714,6 +1846,10 @@ Namespace UnitOperations
                 Loop Until Math.Abs(P2 - P2ant) < 0.0001
                 P2 = P2 * 100000.0
                 IObj?.Paragraphs.Add(String.Format("Calculated Outlet Pressure P2 = {0} Pa", P2))
+            End If
+
+            If _atChokedCapacity AndAlso FlowSheet IsNot Nothing Then
+                FlowSheet.ShowMessage(L10n.T("{0}: the flow is choked, so the outlet pressure is the pressure at which the flow chokes; a lower pressure downstream passes the same flow.", GraphicObject?.Tag), Interfaces.IFlowsheet.MessageType.Warning)
             End If
 
             If Me.CalcMode = CalculationMode.DeltaP Then

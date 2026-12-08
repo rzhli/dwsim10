@@ -103,6 +103,9 @@ public partial class MainWindow
         DetailsComments.LineHeight = UiScale.Font(18);
         _welcomeContext = new AvaloniaWelcomeContext(this);
         AvaloniaWelcomeHandlers.Register(this);
+        // the extensions open the New Simulation wizard of this interface through the global settings
+        DWSIM.GlobalSettings.Settings.ShowNewSimulationWizard = (owner, flowsheet) =>
+            flowsheet is DWSIM.Interfaces.IFlowsheet fs ? NewSimulationActions.RunAsync(owner as Window ?? this, fs, false) : Task.CompletedTask;
         PreloadUnitOperations();
 
         WelcomeSidebar.Child = BuildWelcomeSidebar();

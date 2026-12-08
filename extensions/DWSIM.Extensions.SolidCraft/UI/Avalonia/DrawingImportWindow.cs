@@ -569,15 +569,12 @@ namespace DWSIM.Extensions.SolidCraft
         async Task OpenSimulationWizard()
         {
             TakeProcessPage();
-            var type = AppDomain.CurrentDomain.GetAssemblies()
-                .Select(a => { try { return a.GetTypes().FirstOrDefault(t => t.Name == "SimulationSetupWizard" && typeof(Window).IsAssignableFrom(t)); } catch (Exception) { return null; } })
-                .FirstOrDefault(t => t != null);
-            if (type == null) { description.Text = "The Simulation Wizard is not available here."; return; }
+            var show = DWSIM.GlobalSettings.Settings.ShowNewSimulationWizard;
+            if (show == null || NativeWindow == null) { description.Text = L10n.T("The Simulation Wizard is not available here."); return; }
             try
             {
                 session.ApplyCompoundsAndPackage();
-                var wizard = (Window)Activator.CreateInstance(type, session.Flowsheet);
-                if (NativeWindow != null) await wizard.ShowDialog(NativeWindow);
+                await show(NativeWindow, session.Flowsheet);
                 session.TakeCompoundsAndPackage();
                 FillProcess();
             }

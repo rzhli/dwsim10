@@ -22,5 +22,5 @@
 
 
 
-Der Simulationsassistent listet kommunalen Belebtschlamm, Abwasserbehandlung durch UASB, industrielle Abwasserbehandlung und die Regelung, Energie und Emissionen von Kläranlagen auf, mit diesen Anlagen als vorgefertigte Simulationen.
+Der Prozesskatalog des Assistenten Neue Simulation (*New Simulation*) enthält kommunale Belebtschlammanlagen, die Abwasserbehandlung mit UASB, die industrielle Abwasserbehandlung sowie die Regelung, die Energie und die Emissionen von Kläranlagen, und diese Anlagen sind fertige Simulationen auf der Seite Beispiele und Fälle (*Examples and Cases*) des Startbildschirms.
 

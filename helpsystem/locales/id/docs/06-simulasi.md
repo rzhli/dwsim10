@@ -2,7 +2,7 @@
 
 #### Antarmuka Pengguna
 
-Kartu Simulasi Baru (*New Simulation*) pada layar selamat datang memulai wizard simulasi, dan Berkas \> Simulasi Keadaan Tunak Baru (*File \> New Steady-State Simulation*) membuat simulasi kosong. Setelah simulasi dibuat, **jendela konfigurasi** (Gambar [2](#fig:figura-config)) ditampilkan. Antarmuka konfigurasi simulasi terdiri dari jendela bertab:
+Ketika Anda membuat simulasi, dengan kartu Simulasi Baru (*New Simulation*) pada layar selamat datang atau dengan menu Berkas (*File*), DWSIM membuka wisaya **Simulasi Baru** di atasnya (Bagian [Wisaya Simulasi Baru](#sec:new-simulation-wizard)). Pengaturan yang ditulis oleh wisaya tetap tersimpan di **jendela konfigurasi** (Gambar [3](#fig:figura-config)), tempat Anda dapat mengubahnya kapan saja. Jendela konfigurasi memiliki tab-tab berikut:
 
 - ***Komponen* -** Menambah atau menghapus senyawa ke/dari simulasi serta utilitas fraksi minyak bumi (pseudokomponen).
 
@@ -16,31 +16,58 @@ Kartu Simulasi Baru (*New Simulation*) pada layar selamat datang memulai wizard 
 
 - ***Informasi* -** Info simulasi (judul, penulis, dan deskripsi), format angka, dan pengaturan kata sandi.
 
+#### Wisaya Simulasi Baru {#sec:new-simulation-wizard}
+
+Wisaya Simulasi Baru (*New Simulation*) menyiapkan simulasi baru dalam beberapa langkah, yang tercantum di sisi kirinya (Gambar [1](#fig:newsim-start)). Tombol Kembali (*Back*) dan Berikutnya (*Next*) berpindah di antara langkah-langkah, dan Anda dapat mengklik langkah yang sudah pernah Anda kunjungi untuk kembali ke langkah tersebut. Ketika Anda mengklik **Selesai** (*Finish*), wisaya menyelesaikan simulasi. Jika Anda mengklik **Batal** (*Cancel*), wisaya membatalkan apa yang telah dilakukannya, dan simulasi tetap seperti sebelum wisaya dibuka. Antarmuka Klasik dan Antarmuka Lintas Platform menampilkan wisaya yang sama, dengan langkah-langkah yang sama.
+
+
+
+<a id="fig:newsim-start"></a>
+![<span id="fig:newsim-start" data-label="fig:newsim-start"></span>Langkah Titik Awal (<em>Starting Point</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).](images/screens111/newsim_start.png)
+
+*Gambar 1: <span id="fig:newsim-start" data-label="fig:newsim-start"></span>Langkah Titik Awal (<em>Starting Point</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).*
+
+
+
+Langkah-langkahnya adalah sebagai berikut:
+
+- **Titik Awal (*Starting Point*):** Anda memulai dari simulasi kosong, dari proses dalam katalog, atau dari contoh siap pakai. Jika Anda memilih contoh, wisaya menutup simulasi baru dan layar selamat datang menampilkan halaman Contoh dan Kasus (*Examples and Cases*). Opsi ini muncul ketika simulasi baru adalah satu-satunya simulasi yang terbuka. Ketika Asisten AI terpasang, Anda juga dapat mendeskripsikan proses kepadanya, dan asisten akan membangun simulasi dari deskripsi Anda.
+
+- **Proses (*Process*):** Langkah ini muncul ketika Anda memulai dari proses dalam katalog. Anda memilih industri dan proses, atau Anda mencari proses dengan kotak pencarian, lalu panel di sebelah kanan mendeskripsikannya dan mencantumkan senyawa, paket properti, reaksi, sistem satuan, dan diagram alir awalnya. Di bawah daftar, **Saat Anda mengklik Selesai** (*When you click Finish*) menentukan apakah wisaya membiarkan diagram alir kosong, membangun diagram alir awal proses, atau meminta Asisten AI untuk membangunnya. Subbagian Proses pada Mengonfigurasi Simulasi, di bagian Lintas Platform, menjelaskan langkah ini secara rinci (Bagian [Proses](12-mengonfigurasi-simulasi.md#sec:process-catalog)).
+
+- **Komponen (*Compounds*):** Anda mencentang senyawa-senyawa simulasi. Kotak pencarian menemukan senyawa berdasarkan nama, rumus, atau nomor CAS-nya, dan tombol Enter mencentang hasil pertama. **Tampilkan properti** (*Show the Properties*) menampilkan data senyawa yang dipilih. **Tambah dari sumber lain** (*Add From Other Sources*) menambahkan senyawa dari pustaka Thermo dan Chemicals, dari sumber daring, dari file JSON, atau dari indeks ThermoData lokal, membuat fraksi minyak bumi, dan membuat senyawa dari gugus UNIFAC. Ketika Anda memulai dari suatu proses, senyawanya sudah tercentang.
+
+- **Reaksi (*Reactions*):** Langkah ini hanya muncul ketika DWSIM menemukan reaksi antara senyawa-senyawa yang dipilih di pustaka reaksinya, yang berisi reaksi pembakaran, kinetik, katalitik, asam dan basa, serta pengendapan. Anda mencentang reaksi yang dibutuhkan simulasi, dan ketika Anda mengklik Selesai, wisaya menambahkannya ke set reaksi bawaan.
+
+- **Paket Properti (*Property Package*):** Wisaya merekomendasikan hingga tiga paket properti untuk senyawa yang dipilih, masing-masing dengan alasan pemilihannya (Gambar [2](#fig:newsim-package)), dan daftar di bawahnya memuat semua paket lainnya. Jika Anda mengklik sebuah rekomendasi atau memilih paket dari daftar, wisaya menambahkannya ke tabel paket properti simulasi, tempat Anda dapat mengganti namanya, mengonfigurasinya, atau menghapusnya. **Fasa dalam flash** (*Phases in the flash*) menetapkan fasa-fasa yang dihitung oleh flash.
+
+- **Satuan dan opsi (*Units and Options*):** Anda memilih sistem satuan, dan Anda dapat menyuntingnya atau membuat yang baru. Langkah ini juga menetapkan perilaku DWSIM selama Anda membangun diagram alir (menyunting objek dengan klik ganda, penyelesaian cerdas, flash fail-safe, urungkan dan ulangi), nama simulasi, dan format angka.
+
+
+
+<a id="fig:newsim-package"></a>
+![<span id="fig:newsim-package" data-label="fig:newsim-package"></span>Langkah Paket Properti (<em>Property Package</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).](images/screens111/newsim_package.png)
+
+*Gambar 2: <span id="fig:newsim-package" data-label="fig:newsim-package"></span>Langkah Paket Properti (<em>Property Package</em>) pada wisaya Simulasi Baru (<em>New Simulation</em>).*
+
+
+
+Rekomendasi tersebut mengikuti aturan sederhana berdasarkan senyawa. Misalnya, air saja mendapatkan tabel uap, garam atau ion dalam air mendapatkan paket elektrolit, hidrokarbon dengan gas ringan mendapatkan persamaan keadaan kubik, dan senyawa polar mendapatkan model koefisien aktivitas. Jika paket yang direkomendasikan tidak terpasang, wisaya melewatinya.
+
+Ketika Anda mengklik **Selesai**, wisaya menambahkan senyawa, paket properti, dan reaksi ke simulasi, menetapkan satuan dan opsi, dan membangun diagram alir awal jika Anda memintanya. Setelah itu, Anda dapat mengubah semua yang ditetapkan wisaya di jendela konfigurasi.
+
 #### Konfigurasi
-
-
-
-<a id="fig:figura-config-1"></a>
-![<span id="fig:figura-config-1" data-label="fig:figura-config-1"></span>Wizard Konfigurasi Simulasi.](images/screens64/wizard_1.png)
-
-*Gambar 1: <span id="fig:figura-config-1" data-label="fig:figura-config-1"></span>Wizard Konfigurasi Simulasi.*
-
-
-
-Sejak DWSIM 3.3, Wizard Konfigurasi Simulasi (*Simulation Configuration Wizard*) yang baru (Gambar [1](#fig:figura-config-1)) terbuka segera setelah simulasi baru dibuat, dan menampilkan antarmuka yang dijelaskan pada bagian-bagian berikut dengan cara yang lebih ringkas. Jendela konfigurasi simulasi yang lama dapat diakses kapan saja selama simulasi atau melalui tombol yang terletak di halaman pertama wizard konfigurasi.
-
-Halaman kedua wizard, **Jenis Proses** (*Process Type*), dapat menyiapkan simulasi untuk proses yang umum (senyawa, paket properti, reaksi, dan unitnya, serta secara opsional diagram alir awal) atau membuka simulasi siap pakai untuk proses tersebut dari contoh atau Pustaka Kasus (*Case Library*). Halaman ini bekerja seperti yang dijelaskan pada subbagian Jenis Proses di Mengonfigurasi Simulasi, dan halaman ini bersifat opsional: jika Simulasi Kosong (*Blank Simulation*) dipilih, wizard berlanjut seperti sebelumnya.
 
 
 
 <a id="fig:figura-config"></a>
 ![<span id="fig:figura-config" data-label="fig:figura-config"></span>Jendela Konfigurasi Simulasi.](images/screens84/1.png)
 
-*Gambar 2: <span id="fig:figura-config" data-label="fig:figura-config"></span>Jendela Konfigurasi Simulasi.*
+*Gambar 3: <span id="fig:figura-config" data-label="fig:figura-config"></span>Jendela Konfigurasi Simulasi.*
 
 
 
-Jendela konfigurasi simulasi (Gambar [2](#fig:figura-config)) adalah antarmuka tempat semua fungsi untuk mengonfigurasi dan mempersonalisasi simulasi di DWSIM dapat ditemukan. Di jendela ini, pengguna dapat mengelola komponen simulasi, paket properti (model termodinamika), mengonfigurasi lingkungan reaksi, sistem satuan, dan format angka, serta opsi lainnya.
+Jendela konfigurasi simulasi (Gambar [3](#fig:figura-config)) adalah antarmuka tempat semua fungsi untuk mengonfigurasi dan mempersonalisasi simulasi di DWSIM dapat ditemukan. Di jendela ini, pengguna dapat mengelola komponen simulasi, paket properti (model termodinamika), mengonfigurasi lingkungan reaksi, sistem satuan, dan format angka, serta opsi lainnya.
 
 > 
 >
@@ -53,7 +80,7 @@ Ada dua informasi penting yang diperlukan DWSIM agar dapat memulai simulasi deng
 
 Untuk menambahkan senyawa ke simulasi, pilih senyawa tersebut dari daftar di sebelah kiri lalu klik **Tambah \>**. Untuk menghapus senyawa yang sudah ditambahkan, pilih senyawa tersebut pada daftar di sebelah kanan lalu klik **\< Hapus**. Untuk melihat data sebuah senyawa dari suatu daftar, klik tombol **Lihat Data** yang sesuai.
 
-DWSIM juga menyediakan impor data senyawa lengkap dari **Sumber Daring** atau dari **berkas JSON**, dengan menggunakan tombol yang sesuai pada Wizard Konfigurasi Simulasi (*Simulation Configuration Wizard*) atau pada panel Pengaturan Simulasi (*Simulation Settings*). Jika Anda berhasil menemukan senyawa dari sumber-sumber ini dengan set data minimum, senyawa tersebut dapat langsung ditambahkan ke simulasi tanpa tindakan lebih lanjut.
+DWSIM juga menyediakan impor data senyawa lengkap dari **Sumber daring** (*Online Sources*) atau dari **file JSON**, melalui menu Tambah dari sumber lain (*Add From Other Sources*) pada wisaya Simulasi Baru (*New Simulation*) atau tombol-tombol pada panel Pengaturan Simulasi (*Simulation Settings*). Jika Anda berhasil menemukan senyawa dari sumber-sumber ini dengan set data minimum, senyawa tersebut dapat langsung ditambahkan ke simulasi tanpa tindakan lebih lanjut.
 
 **Berkas** **JSON** diekspor dari utilitas Pembuat Senyawa (*Compound Creator*) atau dari alat Penampil Properti Senyawa Murni.
 
@@ -61,7 +88,7 @@ DWSIM juga menyediakan impor data senyawa lengkap dari **Sumber Daring** atau da
 
 ###### Paket Properti
 
-Paket Properti terdiri dari sekumpulan metode dan model untuk menghitung properti fisika dan kimia aliran material dalam simulasi. Paket ini tersusun dari model termodinamika, yaitu persamaan keadaan atau model hibrida, serta metode untuk menghitung properti, seperti tegangan permukaan fasa cair. Gambar [3](#fig:figura-PP) menunjukkan antarmuka untuk mengonfigurasi paket properti.
+Paket Properti terdiri dari sekumpulan metode dan model untuk menghitung properti fisika dan kimia aliran material dalam simulasi. Paket ini tersusun dari model termodinamika, yaitu persamaan keadaan atau model hibrida, serta metode untuk menghitung properti, seperti tegangan permukaan fasa cair. Gambar [4](#fig:figura-PP) menunjukkan antarmuka untuk mengonfigurasi paket properti.
 
 DWSIM memungkinkan beberapa Paket Properti ditambahkan ke satu simulasi. Paket Properti dapat dikaitkan dengan setiap operasi unit dan aliran material secara individual. Setiap paket properti memiliki pengaturannya sendiri, bahkan jika dua paket atau lebih bertipe sama.
 
@@ -70,7 +97,7 @@ DWSIM memungkinkan beberapa Paket Properti ditambahkan ke satu simulasi. Paket P
 <a id="fig:figura-PP"></a>
 ![<span id="fig:figura-PP" data-label="fig:figura-PP"></span>Antarmuka konfigurasi Paket Properti.](images/screens100/16.png)
 
-*Gambar 3: <span id="fig:figura-PP" data-label="fig:figura-PP"></span>Antarmuka konfigurasi Paket Properti.*
+*Gambar 4: <span id="fig:figura-PP" data-label="fig:figura-PP"></span>Antarmuka konfigurasi Paket Properti.*
 
 
 
@@ -81,7 +108,7 @@ Jika paket properti yang dipilih memiliki properti yang dapat diedit, tombol “
 <a id="fig:figura-PP3"></a>
 ![<span id="fig:figura-PP3" data-label="fig:figura-PP3"></span>Jendela konfigurasi paket properti (1).](images/screens64/ppconfig_new1.png)
 
-*Gambar 4: <span id="fig:figura-PP3" data-label="fig:figura-PP3"></span>Jendela konfigurasi paket properti (1).*
+*Gambar 5: <span id="fig:figura-PP3" data-label="fig:figura-PP3"></span>Jendela konfigurasi paket properti (1).*
 
 
 
@@ -108,7 +135,7 @@ Centang kotak ini jika Anda ingin DWSIM menghitung titik gelembung dan titik emb
 <a id="fig:figura-PP3-1"></a>
 ![<span id="fig:figura-PP3-1" data-label="fig:figura-PP3-1"></span>Pengaturan Perhitungan Kesetimbangan Paket Properti.](images/screens84/3.png)
 
-*Gambar 5: <span id="fig:figura-PP3-1" data-label="fig:figura-PP3-1"></span>Pengaturan Perhitungan Kesetimbangan Paket Properti.*
+*Gambar 6: <span id="fig:figura-PP3-1" data-label="fig:figura-PP3-1"></span>Pengaturan Perhitungan Kesetimbangan Paket Properti.*
 
 
 
@@ -198,14 +225,14 @@ Gunakan Paket Properti Air Laut.
 
 ##### Sistem Satuan
 
-Tiga sistem satuan dasar tersedia di DWSIM: ***Sistem SI*** (dipilih secara default), ***Sistem CGS***, dan ***Sistem Inggris (Imperial)***. Sistem satuan simulasi dapat dilihat/diubah pada bagian “Sistem Satuan” di tab “Opsi” pada jendela konfigurasi simulasi (Gambar [6](#fig:figura-SU)).
+Tiga sistem satuan dasar tersedia di DWSIM: ***Sistem SI*** (dipilih secara default), ***Sistem CGS***, dan ***Sistem Inggris (Imperial)***. Sistem satuan simulasi dapat dilihat/diubah pada bagian “Sistem Satuan” di tab “Opsi” pada jendela konfigurasi simulasi (Gambar [7](#fig:figura-SU)).
 
 
 
 <a id="fig:figura-SU"></a>
 ![<span id="fig:figura-SU" data-label="fig:figura-SU"></span>Antarmuka konfigurasi Sistem Satuan.](images/screens84/7.png)
 
-*Gambar 6: <span id="fig:figura-SU" data-label="fig:figura-SU"></span>Antarmuka konfigurasi Sistem Satuan.*
+*Gambar 7: <span id="fig:figura-SU" data-label="fig:figura-SU"></span>Antarmuka konfigurasi Sistem Satuan.*
 
 
 
@@ -250,7 +277,7 @@ Anda dapat menentukan bagaimana dan kapan blok spesifikasi dihitung di diagram a
 <a id="fig:figura-NF-2"></a>
 ![<span id="fig:figura-NF-2" data-label="fig:figura-NF-2"></span>Antarmuka pengaturan Perilaku.](images/screens86/behavior_86.png)
 
-*Gambar 7: <span id="fig:figura-NF-2" data-label="fig:figura-NF-2"></span>Antarmuka pengaturan Perilaku.*
+*Gambar 8: <span id="fig:figura-NF-2" data-label="fig:figura-NF-2"></span>Antarmuka pengaturan Perilaku.*
 
 
 
@@ -263,7 +290,7 @@ Pada kotak grup “Deskripsi” (*Description*), Anda dapat mengedit beberapa in
 <a id="fig:figura-NF"></a>
 ![<span id="fig:figura-NF" data-label="fig:figura-NF"></span>Antarmuka pengaturan Informasi.](images/screens100/04.png)
 
-*Gambar 8: <span id="fig:figura-NF" data-label="fig:figura-NF"></span>Antarmuka pengaturan Informasi.*
+*Gambar 9: <span id="fig:figura-NF" data-label="fig:figura-NF"></span>Antarmuka pengaturan Informasi.*
 
 
 
@@ -276,7 +303,7 @@ Pada bagian “Tabel Properti”, Anda dapat menentukan properti yang akan ditam
 <a id="fig:figura-NF-1"></a>
 ![<span id="fig:figura-NF-1" data-label="fig:figura-NF-1"></span>Antarmuka pengaturan Tabel Properti.](images/screens84/8.png)
 
-*Gambar 9: <span id="fig:figura-NF-1" data-label="fig:figura-NF-1"></span>Antarmuka pengaturan Tabel Properti.*
+*Gambar 10: <span id="fig:figura-NF-1" data-label="fig:figura-NF-1"></span>Antarmuka pengaturan Tabel Properti.*
 
 
 
@@ -285,20 +312,20 @@ Pada bagian “Tabel Properti”, Anda dapat menentukan properti yang akan ditam
 <a id="fig:figura-NF-1-1"></a>
 ![<span id="fig:figura-NF-1-1" data-label="fig:figura-NF-1-1"></span>Properti yang dipilih pada gambar sebelumnya ditampilkan pada diagram alir untuk Aliran Material.](images/screens84/9.png)
 
-*Gambar 10: <span id="fig:figura-NF-1-1" data-label="fig:figura-NF-1-1"></span>Properti yang dipilih pada gambar sebelumnya ditampilkan pada diagram alir untuk Aliran Material.*
+*Gambar 11: <span id="fig:figura-NF-1-1" data-label="fig:figura-NF-1-1"></span>Properti yang dipilih pada gambar sebelumnya ditampilkan pada diagram alir untuk Aliran Material.*
 
 
 
 #### Pemodelan Proses (Pembuatan Diagram Alir)
 
-Setelah mengonfigurasi simulasi, pengguna dibawa ke jendela simulasi utama (Gambar [11](#fig:figura-JanelaSImulacao)). Pada jendela ini, kita dapat menyoroti area-area berikut:
+Setelah mengonfigurasi simulasi, pengguna dibawa ke jendela simulasi utama (Gambar [12](#fig:figura-JanelaSImulacao)). Pada jendela ini, kita dapat menyoroti area-area berikut:
 
 
 
 <a id="fig:figura-JanelaSImulacao"></a>
 ![<span id="fig:figura-JanelaSImulacao" data-label="fig:figura-JanelaSImulacao"></span>Jendela simulasi DWSIM.](images/screens88/Captura de tela 2024-07-09 141013.png)
 
-*Gambar 11: <span id="fig:figura-JanelaSImulacao" data-label="fig:figura-JanelaSImulacao"></span>Jendela simulasi DWSIM.*
+*Gambar 12: <span id="fig:figura-JanelaSImulacao" data-label="fig:figura-JanelaSImulacao"></span>Jendela simulasi DWSIM.*
 
 
 
@@ -320,14 +347,14 @@ Setelah mengonfigurasi simulasi, pengguna dibawa ke jendela simulasi utama (Gamb
 
 - Jendela ***Manajer Skrip*** (*Script Manager*): menampilkan manajer skrip, yang dapat digunakan untuk menulis skrip Python guna mengotomatiskan tugas simulasi tertentu.
 
-Ketika menjalankan DWSIM di platform Windows, jendela simulasi dapat diposisikan ulang dengan bebas, dan informasi penataannya disimpan bersama data simulasi lainnya. Untuk memposisikan ulang jendela, pengguna harus mengeklik bilah atas jendela dengan tombol kiri mouse lalu menyeretnya ke tempat yang diinginkan. Pratinjau posisi jendela ditampilkan dengan warna biru (Gambar [12](#fig:figura-posicaojanelas)).
+Ketika menjalankan DWSIM di platform Windows, jendela simulasi dapat diposisikan ulang dengan bebas, dan informasi penataannya disimpan bersama data simulasi lainnya. Untuk memposisikan ulang jendela, pengguna harus mengeklik bilah atas jendela dengan tombol kiri mouse lalu menyeretnya ke tempat yang diinginkan. Pratinjau posisi jendela ditampilkan dengan warna biru (Gambar [13](#fig:figura-posicaojanelas)).
 
 
 
 <a id="fig:figura-posicaojanelas"></a>
 ![<span id="fig:figura-posicaojanelas" data-label="fig:figura-posicaojanelas"></span>Pemosisian ulang jendela.](images/screens40/000036.png)
 
-*Gambar 12: <span id="fig:figura-posicaojanelas" data-label="fig:figura-posicaojanelas"></span>Pemosisian ulang jendela.*
+*Gambar 13: <span id="fig:figura-posicaojanelas" data-label="fig:figura-posicaojanelas"></span>Pemosisian ulang jendela.*
 
 
 
@@ -445,14 +472,14 @@ Selain itu, operasi logika berikut tersedia di DWSIM:
 
 - ***Sakelar:*** (*Switch*) digunakan untuk mengalihkan nilai properti suatu objek di antara dua nilai;
 
-Gambar [13](#fig:figura-matno-fluxog) menunjukkan aliran material yang ditambahkan ke diagram alir dengan salah satu metode yang dijelaskan di atas. Terlihat bahwa aliran tersebut terpilih dan editor propertinya ditampilkan sebagai panel di bagian kiri jendela utama.
+Gambar [14](#fig:figura-matno-fluxog) menunjukkan aliran material yang ditambahkan ke diagram alir dengan salah satu metode yang dijelaskan di atas. Terlihat bahwa aliran tersebut terpilih dan editor propertinya ditampilkan sebagai panel di bagian kiri jendela utama.
 
 
 
 <a id="fig:figura-matno-fluxog"></a>
 ![<span id="fig:figura-matno-fluxog" data-label="fig:figura-matno-fluxog"></span>Aliran material pada diagram alir.](images/screens58/cui_msonfs.png)
 
-*Gambar 13: <span id="fig:figura-matno-fluxog" data-label="fig:figura-matno-fluxog"></span>Aliran material pada diagram alir.*
+*Gambar 14: <span id="fig:figura-matno-fluxog" data-label="fig:figura-matno-fluxog"></span>Aliran material pada diagram alir.*
 
 
 
@@ -460,14 +487,14 @@ Gambar [13](#fig:figura-matno-fluxog) menunjukkan aliran material yang ditambahk
 
 Aliran material merepresentasikan massa yang mengalir di antara operasi unit. Ada dua cara berbeda untuk menghubungkan aliran material ke operasi unit (atau *sebaliknya*):
 
-- Melalui menu konteks yang diaktifkan dengan klik kanan mouse pada objek (Gambar [14](#fig:figura-contextmenu));
+- Melalui menu konteks yang diaktifkan dengan klik kanan mouse pada objek (Gambar [15](#fig:figura-contextmenu));
 
 
 
 <a id="fig:figura-contextmenu"></a>
 ![<span id="fig:figura-contextmenu" data-label="fig:figura-contextmenu"></span>Menu konteks objek yang dipilih.](images/screens58/cui_connect.png)
 
-*Gambar 14: <span id="fig:figura-contextmenu" data-label="fig:figura-contextmenu"></span>Menu konteks objek yang dipilih.*
+*Gambar 15: <span id="fig:figura-contextmenu" data-label="fig:figura-contextmenu"></span>Menu konteks objek yang dipilih.*
 
 
 
@@ -478,7 +505,7 @@ Aliran material merepresentasikan massa yang mengalir di antara operasi unit. Ad
 <a id="fig:figura-contextmenu2"></a>
 ![<span id="fig:figura-contextmenu2" data-label="fig:figura-contextmenu2"></span>Menu pemilihan koneksi.](images/screens40/000039.png)
 
-*Gambar 15: <span id="fig:figura-contextmenu2" data-label="fig:figura-contextmenu2"></span>Menu pemilihan koneksi.*
+*Gambar 16: <span id="fig:figura-contextmenu2" data-label="fig:figura-contextmenu2"></span>Menu pemilihan koneksi.*
 
 
 
@@ -489,18 +516,18 @@ Aliran material merepresentasikan massa yang mengalir di antara operasi unit. Ad
 <a id="fig:figura-contextmenu2-1"></a>
 ![<span id="fig:figura-contextmenu2-1" data-label="fig:figura-contextmenu2-1"></span>Alat Buat dan Hubungkan.](images/screens40/000040.png)
 
-*Gambar 16: <span id="fig:figura-contextmenu2-1" data-label="fig:figura-contextmenu2-1"></span>Alat Buat dan Hubungkan.*
+*Gambar 17: <span id="fig:figura-contextmenu2-1" data-label="fig:figura-contextmenu2-1"></span>Alat Buat dan Hubungkan.*
 
 
 
-Sistem ekspander beserta koneksinya ditunjukkan pada Gambar [17](#fig:figura-conexaorapida3).
+Sistem ekspander beserta koneksinya ditunjukkan pada Gambar [18](#fig:figura-conexaorapida3).
 
 
 
 <a id="fig:figura-conexaorapida3"></a>
 ![<span id="fig:figura-conexaorapida3" data-label="fig:figura-conexaorapida3"></span>Ekspander dengan semua koneksi yang telah dikonfigurasi dengan benar.](images/screens58/cui_xpcon.png)
 
-*Gambar 17: <span id="fig:figura-conexaorapida3" data-label="fig:figura-conexaorapida3"></span>Ekspander dengan semua koneksi yang telah dikonfigurasi dengan benar.*
+*Gambar 18: <span id="fig:figura-conexaorapida3" data-label="fig:figura-conexaorapida3"></span>Ekspander dengan semua koneksi yang telah dikonfigurasi dengan benar.*
 
 
 
@@ -510,7 +537,7 @@ Alat untuk memutuskan hubungan antarobjek terdapat pada lokasi yang sama dengan 
 
 ###### *Menghapus objek dari diagram alir* {#menghapus-objek-dari-diagram-alir-.unnumbered}
 
-Objek yang dipilih dapat dihapus dari diagram alir dengan menekan tombol DEL pada keyboard atau dengan menggunakan menu konteks - item “Hapus” (*Delete*) (Gambar [14](#fig:figura-contextmenu)).
+Objek yang dipilih dapat dihapus dari diagram alir dengan menekan tombol DEL pada keyboard atau dengan menggunakan menu konteks - item “Hapus” (*Delete*) (Gambar [15](#fig:figura-contextmenu)).
 
 ###### Hubungkan Otomatis Objek yang Ditambahkan
 
@@ -528,14 +555,14 @@ Ada tiga opsi berbeda untuk pengaturan ini:
 
 ###### Memasukkan data proses {#memasukkan-data-proses-.unnumbered}
 
-Data proses objek (suhu, tekanan, laju alir, komposisi, dan/atau parameter lain) dapat dimasukkan pada jendela editor properti (Gambar [18](#fig:figura-visual1)). Properti yang tidak dapat diedit (hanya-baca) ditampilkan berwarna abu-abu.
+Data proses objek (suhu, tekanan, laju alir, komposisi, dan/atau parameter lain) dapat dimasukkan pada jendela editor properti (Gambar [19](#fig:figura-visual1)). Properti yang tidak dapat diedit (hanya-baca) ditampilkan berwarna abu-abu.
 
 
 
 <a id="fig:figura-visual1"></a>
 ![<span id="fig:figura-visual1" data-label="fig:figura-visual1"></span>Melihat properti objek pada jendela editor.](images/screens58/cui_edit1.png)
 
-*Gambar 18: <span id="fig:figura-visual1" data-label="fig:figura-visual1"></span>Melihat properti objek pada jendela editor.*
+*Gambar 19: <span id="fig:figura-visual1" data-label="fig:figura-visual1"></span>Melihat properti objek pada jendela editor.*
 
 
 
@@ -546,7 +573,7 @@ Sebagian besar properti dapat diedit langsung dengan mengetikkan nilai pada kota
 <a id="fig:figura-editando1"></a>
 ![<span id="fig:figura-editando1" data-label="fig:figura-editando1"></span>Pengeditan langsung suatu properti.](images/screens40/000042.png)
 
-*Gambar 19: <span id="fig:figura-editando1" data-label="fig:figura-editando1"></span>Pengeditan langsung suatu properti.*
+*Gambar 20: <span id="fig:figura-editando1" data-label="fig:figura-editando1"></span>Pengeditan langsung suatu properti.*
 
 
 
@@ -557,7 +584,7 @@ Anda juga dapat menggunakan konverter satuan inline untuk mengonversi nilai prop
 <a id="fig:figura-editando2"></a>
 ![<span id="fig:figura-editando2" data-label="fig:figura-editando2"></span>Mengonversi 50 C ke satuan suhu saat ini (K).](images/screens40/000017.png)
 
-*Gambar 20: <span id="fig:figura-editando2" data-label="fig:figura-editando2"></span>Mengonversi 50 C ke satuan suhu saat ini (K).*
+*Gambar 21: <span id="fig:figura-editando2" data-label="fig:figura-editando2"></span>Mengonversi 50 C ke satuan suhu saat ini (K).*
 
 
 
@@ -566,18 +593,18 @@ Anda juga dapat menggunakan konverter satuan inline untuk mengonversi nilai prop
 <a id="fig:figura-editando3"></a>
 ![<span id="fig:figura-editando3" data-label="fig:figura-editando3"></span>Nilai suhu hasil konversi (323.15 K).](images/screens40/000018.png)
 
-*Gambar 21: <span id="fig:figura-editando3" data-label="fig:figura-editando3"></span>Nilai suhu hasil konversi (323.15 K).*
+*Gambar 22: <span id="fig:figura-editando3" data-label="fig:figura-editando3"></span>Nilai suhu hasil konversi (323.15 K).*
 
 
 
-Jika semua properti objek telah didefinisikan dengan benar, objek tersebut akan dihitung oleh DWSIM dan representasinya pada diagram alir akan memiliki batas biru, bukan merah, yang menandakan bahwa objek berhasil dihitung (Gambar [22](#fig:figura-objcalc)).
+Jika semua properti objek telah didefinisikan dengan benar, objek tersebut akan dihitung oleh DWSIM dan representasinya pada diagram alir akan memiliki batas biru, bukan merah, yang menandakan bahwa objek berhasil dihitung (Gambar [23](#fig:figura-objcalc)).
 
 
 
 <a id="fig:figura-objcalc"></a>
 ![<span id="fig:figura-objcalc" data-label="fig:figura-objcalc"></span>Objek yang telah dihitung.](images/screens58/cui_calcobj.png)
 
-*Gambar 22: <span id="fig:figura-objcalc" data-label="fig:figura-objcalc"></span>Objek yang telah dihitung.*
+*Gambar 23: <span id="fig:figura-objcalc" data-label="fig:figura-objcalc"></span>Objek yang telah dihitung.*
 
 
 
@@ -591,31 +618,31 @@ DWSIM adalah simulator proses modular sekuensial, artinya semua perhitungan dila
 
 **Perhitungan DWSIM dimulai ketika pengguna mengedit properti yang mendefinisikan suatu objek.** Misalnya, mengedit laju alir massa suatu aliran ketika suhu, tekanan, dan komposisinya sudah terdefinisi dengan baik akan mengaktifkan kalkulator DWSIM.
 
-Kalkulator DWSIM dapat dikendalikan dengan menggunakan bilah tombolnya (Gambar [23](#fig:figura-calculador)). Mengeklik tombol <span class="image placeholder" original-image-src="screens58/cui_enablesolver.png" original-image-title="">image</span> mengaktifkan atau menonaktifkan kalkulator. Tombol <span class="image placeholder" original-image-src="screens58/cui_solvebtn.png" original-image-title="">image</span> melakukan perhitungan ulang penuh diagram alir. Kalkulator DWSIM aktif secara default. Jika dinonaktifkan, perubahan properti tetap diterima, tetapi **tidak** menghitung ulang objek tersebut maupun objek hilir pada diagram alir. Tombol <span class="image placeholder" original-image-src="screens58/cui_abortsolver.png" original-image-title="">image</span> menghentikan perhitungan yang sedang berlangsung.
+Kalkulator DWSIM dapat dikendalikan dengan menggunakan bilah tombolnya (Gambar [24](#fig:figura-calculador)). Mengeklik tombol <span class="image placeholder" original-image-src="screens58/cui_enablesolver.png" original-image-title="">image</span> mengaktifkan atau menonaktifkan kalkulator. Tombol <span class="image placeholder" original-image-src="screens58/cui_solvebtn.png" original-image-title="">image</span> melakukan perhitungan ulang penuh diagram alir. Kalkulator DWSIM aktif secara default. Jika dinonaktifkan, perubahan properti tetap diterima, tetapi **tidak** menghitung ulang objek tersebut maupun objek hilir pada diagram alir. Tombol <span class="image placeholder" original-image-src="screens58/cui_abortsolver.png" original-image-title="">image</span> menghentikan perhitungan yang sedang berlangsung.
 
 
 
 <a id="fig:figura-calculador"></a>
 ![<span id="fig:figura-calculador" data-label="fig:figura-calculador"></span>Bilah kontrol kalkulator DWSIM.](images/screens58/cui_solverpanel.png)
 
-*Gambar 23: <span id="fig:figura-calculador" data-label="fig:figura-calculador"></span>Bilah kontrol kalkulator DWSIM.*
+*Gambar 24: <span id="fig:figura-calculador" data-label="fig:figura-calculador"></span>Bilah kontrol kalkulator DWSIM.*
 
 
 
-Saat kalkulator DWSIM bekerja, pesan ditambahkan ke jendela “Informasi” (*Information*). Pesan-pesan ini memberi tahu pengguna apakah objek berhasil dihitung atau terjadi galat saat menghitungnya, serta informasi lainnya (Gambar [24](#fig:figura-mensagem)).
+Saat kalkulator DWSIM bekerja, pesan ditambahkan ke jendela “Informasi” (*Information*). Pesan-pesan ini memberi tahu pengguna apakah objek berhasil dihitung atau terjadi galat saat menghitungnya, serta informasi lainnya (Gambar [25](#fig:figura-mensagem)).
 
 
 
 <a id="fig:figura-mensagem"></a>
 ![<span id="fig:figura-mensagem" data-label="fig:figura-mensagem"></span>Pesan kalkulator DWSIM.](images/screens84/10.png)
 
-*Gambar 24: <span id="fig:figura-mensagem" data-label="fig:figura-mensagem"></span>Pesan kalkulator DWSIM.*
+*Gambar 25: <span id="fig:figura-mensagem" data-label="fig:figura-mensagem"></span>Pesan kalkulator DWSIM.*
 
 
 
 ##### Hasil
 
-Hasil simulasi masuk ke laporan yang Anda susun di jendela Laporan, yang dibuka oleh menu Hasil di kedua antarmuka (Gambar [25](#fig:figura-relat)). Laporan adalah daftar bagian, dan setiap bagian menulis satu bagian dokumen:
+Hasil simulasi masuk ke laporan yang Anda susun di jendela Laporan, yang dibuka oleh menu Hasil di kedua antarmuka (Gambar [26](#fig:figura-relat)). Laporan adalah daftar bagian, dan setiap bagian menulis satu bagian dokumen:
 
 - **Diagram Alir Proses (*Process Flow Diagram*):** gambar seluruh diagram alir, disesuaikan dengan halaman. Jika diagram alir yang lebar lebih pas pada halaman dalam keadaan diputar, laporan memutarnya 90 derajat ke kiri.
 
@@ -645,14 +672,14 @@ Tab Dokumen mengatur judul, ukuran halaman, sampul, daftar isi, sistem satuan, d
 
 Tombol Baru memulai laporan dari templat: Laporan Lengkap, Ringkasan Aliran (*Stream Summary*), Neraca Panas dan Material, Laporan Peralatan, atau Pemecahan Masalah. Simpan Templat (*Save Template*) menyimpan laporan saat ini sebagai templat milik Anda, dan templat tersebut kemudian muncul dalam daftar yang sama untuk setiap simulasi. Jika templat berasal dari simulasi lain, DWSIM menghilangkan bagian dan objek yang tidak dimiliki simulasi saat ini. Sebuah simulasi menyimpan laporan sebanyak yang Anda buat, dan laporan tersebut disimpan dalam berkas simulasi.
 
-Perbarui Pratinjau (*Update Preview*) menampilkan halaman laporan (Gambar [26](#fig:figura-relat2)), dan Ekspor menuliskannya sebagai PDF, Word (DOCX), Excel (XLSX), HTML, CSV, atau teks biasa. Berkas Excel memiliki satu lembar kerja untuk setiap tabel, dengan angka tetap sebagai angka. Skrip menulis laporan yang sama dengan metode GenerateReport pada FluentAPI, dan asisten AI menulisnya dengan alat laporan pada server MCP.
+Perbarui Pratinjau (*Update Preview*) menampilkan halaman laporan (Gambar [27](#fig:figura-relat2)), dan Ekspor menuliskannya sebagai PDF, Word (DOCX), Excel (XLSX), HTML, CSV, atau teks biasa. Berkas Excel memiliki satu lembar kerja untuk setiap tabel, dengan angka tetap sebagai angka. Skrip menulis laporan yang sama dengan metode GenerateReport pada FluentAPI, dan asisten AI menulisnya dengan alat laporan pada server MCP.
 
 
 
 <a id="fig:figura-relat"></a>
 ![<span id="fig:figura-relat" data-label="fig:figura-relat"></span>Jendela Laporan, dengan bagian-bagian laporan dan pratinjau satu halaman.](images/screens_report/report-window.png)
 
-*Gambar 25: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>Jendela Laporan, dengan bagian-bagian laporan dan pratinjau satu halaman.*
+*Gambar 26: <span id="fig:figura-relat" data-label="fig:figura-relat"></span>Jendela Laporan, dengan bagian-bagian laporan dan pratinjau satu halaman.*
 
 
 
@@ -661,7 +688,7 @@ Perbarui Pratinjau (*Update Preview*) menampilkan halaman laporan (Gambar [26](#
 <a id="fig:figura-relat2"></a>
 ![<span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Satu halaman laporan.](images/screens_report/report-page.png)
 
-*Gambar 26: <span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Satu halaman laporan.*
+*Gambar 27: <span id="fig:figura-relat2" data-label="fig:figura-relat2"></span>Satu halaman laporan.*
 
 
 
@@ -674,7 +701,7 @@ Utilitas Studi Sensitivitas melakukan penyapuan parametrik pada hingga dua varia
 <a id="fig:figura-SA1"></a>
 ![<span id="fig:figura-SA1" data-label="fig:figura-SA1"></span>Utilitas Analisis Sensitivitas (1).](images/screens30/image0020.png)
 
-*Gambar 27: <span id="fig:figura-SA1" data-label="fig:figura-SA1"></span>Utilitas Analisis Sensitivitas (1).*
+*Gambar 28: <span id="fig:figura-SA1" data-label="fig:figura-SA1"></span>Utilitas Analisis Sensitivitas (1).*
 
 
 
@@ -691,7 +718,7 @@ Antarmukanya sangat mirip dengan antarmuka Analisis Sensitivitas. Seseorang dapa
 <a id="fig:figura-MO-1"></a>
 ![<span id="fig:figura-MO-1" data-label="fig:figura-MO-1"></span>Utilitas Optimasi Multivariabel (1).](images/imagens16/0009.png)
 
-*Gambar 28: <span id="fig:figura-MO-1" data-label="fig:figura-MO-1"></span>Utilitas Optimasi Multivariabel (1).*
+*Gambar 29: <span id="fig:figura-MO-1" data-label="fig:figura-MO-1"></span>Utilitas Optimasi Multivariabel (1).*
 
 
 
@@ -706,7 +733,7 @@ DWSIM hanya mempertimbangkan batas untuk variabel bebas. Selain itu, jika fungsi
 <a id="fig:figura-MO-2"></a>
 ![<span id="fig:figura-MO-2" data-label="fig:figura-MO-2"></span>Utilitas Optimasi Multivariabel (2).](images/imagens16/0010.png)
 
-*Gambar 29: <span id="fig:figura-MO-2" data-label="fig:figura-MO-2"></span>Utilitas Optimasi Multivariabel (2).*
+*Gambar 30: <span id="fig:figura-MO-2" data-label="fig:figura-MO-2"></span>Utilitas Optimasi Multivariabel (2).*
 
 
 
@@ -717,7 +744,7 @@ Setelah semua variabel didefinisikan dan kasus dikonfigurasi, optimasi dapat dij
 <a id="fig:figura-MO-3"></a>
 ![<span id="fig:figura-MO-3" data-label="fig:figura-MO-3"></span>Utilitas Optimasi Multivariabel (3).](images/imagens16/0011.png)
 
-*Gambar 30: <span id="fig:figura-MO-3" data-label="fig:figura-MO-3"></span>Utilitas Optimasi Multivariabel (3).*
+*Gambar 31: <span id="fig:figura-MO-3" data-label="fig:figura-MO-3"></span>Utilitas Optimasi Multivariabel (3).*
 
 
 
@@ -730,7 +757,7 @@ Anda dapat menemukan **alat Ringkasan Neraca Massa dan Energi** (*Mass and Energ
 <a id="fig:figura-MO-3-1"></a>
 ![<span id="fig:figura-MO-3-1" data-label="fig:figura-MO-3-1"></span>Lokasi alat Ringkasan Neraca Massa dan Energi.](images/screens75/mebs1.png)
 
-*Gambar 31: <span id="fig:figura-MO-3-1" data-label="fig:figura-MO-3-1"></span>Lokasi alat Ringkasan Neraca Massa dan Energi.*
+*Gambar 32: <span id="fig:figura-MO-3-1" data-label="fig:figura-MO-3-1"></span>Lokasi alat Ringkasan Neraca Massa dan Energi.*
 
 
 
@@ -743,7 +770,7 @@ Di bagian bawah jendela alat, Anda akan menemukan residu neraca massa diagram al
 <a id="fig:figura-MO-3-2"></a>
 ![<span id="fig:figura-MO-3-2" data-label="fig:figura-MO-3-2"></span>Alat Ringkasan Neraca Massa dan Energi.](images/screens75/mebs2.png)
 
-*Gambar 32: <span id="fig:figura-MO-3-2" data-label="fig:figura-MO-3-2"></span>Alat Ringkasan Neraca Massa dan Energi.*
+*Gambar 33: <span id="fig:figura-MO-3-2" data-label="fig:figura-MO-3-2"></span>Alat Ringkasan Neraca Massa dan Energi.*
 
 
 
@@ -778,53 +805,53 @@ Utilitas yang Ditambahkan/Dilampirkan akan terlihat pada menu konteks yang terle
 <a id="fig:figura-utPCV-1-2"></a>
 ![<span id="fig:figura-utPCV-1-2" data-label="fig:figura-utPCV-1-2"></span>Mengakses Utilitas yang dilampirkan.](images/screens40/000045.png)
 
-*Gambar 33: <span id="fig:figura-utPCV-1-2" data-label="fig:figura-utPCV-1-2"></span>Mengakses Utilitas yang dilampirkan.*
+*Gambar 34: <span id="fig:figura-utPCV-1-2" data-label="fig:figura-utPCV-1-2"></span>Mengakses Utilitas yang dilampirkan.*
 
 
 
-- ***Titik Kritis Sejati*** - utilitas untuk menghitung titik kritis sejati suatu campuran (Gambar [34](#fig:figura-utPCV)).
+- ***Titik Kritis Sejati*** - utilitas untuk menghitung titik kritis sejati suatu campuran (Gambar [35](#fig:figura-utPCV)).
 
 
 
 <a id="fig:figura-utPCV"></a>
 ![<span id="fig:figura-utPCV" data-label="fig:figura-utPCV"></span>Utilitas - Titik Kritis Sejati.](images/screens/snap0020.png)
 
-*Gambar 34: <span id="fig:figura-utPCV" data-label="fig:figura-utPCV"></span>Utilitas - Titik Kritis Sejati.*
+*Gambar 35: <span id="fig:figura-utPCV" data-label="fig:figura-utPCV"></span>Utilitas - Titik Kritis Sejati.*
 
 
 
-- ***Selubung Fasa*** - perhitungan selubung kesetimbangan fasa aliran material (Gambar [35](#fig:figura-utDF));
+- ***Selubung Fasa*** - perhitungan selubung kesetimbangan fasa aliran material (Gambar [36](#fig:figura-utDF));
 
 
 
 <a id="fig:figura-utDF"></a>
 ![<span id="fig:figura-utDF" data-label="fig:figura-utDF"></span>Utilitas - Selubung Fasa.](images/screens34/0004.png)
 
-*Gambar 35: <span id="fig:figura-utDF" data-label="fig:figura-utDF"></span>Utilitas - Selubung Fasa.*
+*Gambar 36: <span id="fig:figura-utDF" data-label="fig:figura-utDF"></span>Utilitas - Selubung Fasa.*
 
 
 
-- ***Selubung Biner*** - selubung khusus untuk campuran biner (Gambar [36](#fig:figura-utDB)).
+- ***Selubung Biner*** - selubung khusus untuk campuran biner (Gambar [37](#fig:figura-utDB)).
 
 
 
 <a id="fig:figura-utDB"></a>
 ![<span id="fig:figura-utDB" data-label="fig:figura-utDB"></span>Utilitas - Selubung Biner.](images/screens36/snap019_.png)
 
-*Gambar 36: <span id="fig:figura-utDB" data-label="fig:figura-utDB"></span>Utilitas - Selubung Biner.*
+*Gambar 37: <span id="fig:figura-utDB" data-label="fig:figura-utDB"></span>Utilitas - Selubung Biner.*
 
 
 
 - ***Kurva Distilasi*** - kurva TBP, ASTM D86, D1160, D2887, dan EFV suatu aliran, beserta properti produk minyak bumi (titik nyala, densitas, viskositas, titik aliran dingin, dan indeks setana). Lihat Bagian [Kurva Distilasi dan Properti Produk Minyak Bumi](266-properti-lainnya.md#sec:distillation-curves).
 
-- ***Properti Aliran Dingin Minyak Bumi*** - properti khusus fraksi minyak bumi, seperti indeks setana, titik nyala, indeks bias, dan sebagainya (Gambar [37](#fig:figura-utDB-1)).
+- ***Properti Aliran Dingin Minyak Bumi*** - properti khusus fraksi minyak bumi, seperti indeks setana, titik nyala, indeks bias, dan sebagainya (Gambar [38](#fig:figura-utDB-1)).
 
 
 
 <a id="fig:figura-utDB-1"></a>
 ![<span id="fig:figura-utDB-1" data-label="fig:figura-utDB-1"></span>Utilitas - Properti Aliran Dingin Minyak Bumi.](images/snaps/pic0011.png)
 
-*Gambar 37: <span id="fig:figura-utDB-1" data-label="fig:figura-utDB-1"></span>Utilitas - Properti Aliran Dingin Minyak Bumi.*
+*Gambar 38: <span id="fig:figura-utDB-1" data-label="fig:figura-utDB-1"></span>Utilitas - Properti Aliran Dingin Minyak Bumi.*
 
 
 
@@ -844,25 +871,25 @@ DWSIM mengklasifikasikan reaksi kimia ke dalam tiga jenis berbeda: Konversi, yai
 > | *<span class="image placeholder" original-image-src="dialog-information.png" original-image-title="">image</span>* | <span class="sans-serif">*Silakan lihat Manual Teknis dan Panduan Peralatan dan Utilitas DWSIM untuk detail lebih lanjut tentang reaksi kimia dan reaktor.*</span> |
 > |:---|:--:|
 
-Reaksi kimia di DWSIM dikelola melalui **Pengelola Reaksi Kimia** (*Chemical Reactions Manager*) (panel **Pengaturan Simulasi \> Reaksi** (*Simulation Settings \> Reactions*)) (Gambar [38](#fig:Chemical-Reactions-Manager.)):
+Reaksi kimia di DWSIM dikelola melalui **Pengelola Reaksi Kimia** (*Chemical Reactions Manager*) (panel **Pengaturan Simulasi \> Reaksi** (*Simulation Settings \> Reactions*)) (Gambar [39](#fig:Chemical-Reactions-Manager.)):
 
 
 
 <a id="fig:Chemical-Reactions-Manager."></a>
 ![<span id="fig:Chemical-Reactions-Manager." data-label="fig:Chemical-Reactions-Manager."></span>Pengelola Reaksi Kimia.](images/screens58/cui_rm.png)
 
-*Gambar 38: <span id="fig:Chemical-Reactions-Manager." data-label="fig:Chemical-Reactions-Manager."></span>Pengelola Reaksi Kimia.*
+*Gambar 39: <span id="fig:Chemical-Reactions-Manager." data-label="fig:Chemical-Reactions-Manager."></span>Pengelola Reaksi Kimia.*
 
 
 
-Pengguna dapat mendefinisikan berbagai reaksi yang dikelompokkan dalam *Set Reaksi*. Set reaksi ini mencantumkan semua reaksi kimia, dan pengguna hanya perlu mengaktifkan reaksi yang ingin ia sediakan untuk satu reaktor atau lebih, karena parameter reaktor adalah **set reaksi**, bukan reaksi kimianya sendiri. Pada jendela konfigurasi set reaksi, urutan reaksi juga dapat didefinisikan. Indeks yang sama mendefinisikan reaksi paralel (Gambar [39](#fig:Reaction-Set-editor.)):
+Pengguna dapat mendefinisikan berbagai reaksi yang dikelompokkan dalam *Set Reaksi*. Set reaksi ini mencantumkan semua reaksi kimia, dan pengguna hanya perlu mengaktifkan reaksi yang ingin ia sediakan untuk satu reaktor atau lebih, karena parameter reaktor adalah **set reaksi**, bukan reaksi kimianya sendiri. Pada jendela konfigurasi set reaksi, urutan reaksi juga dapat didefinisikan. Indeks yang sama mendefinisikan reaksi paralel (Gambar [40](#fig:Reaction-Set-editor.)):
 
 
 
 <a id="fig:Reaction-Set-editor."></a>
 ![<span id="fig:Reaction-Set-editor." data-label="fig:Reaction-Set-editor."></span>Editor Set Reaksi.](images/snaps/pic0015.png)
 
-*Gambar 39: <span id="fig:Reaction-Set-editor." data-label="fig:Reaction-Set-editor."></span>Editor Set Reaksi.*
+*Gambar 40: <span id="fig:Reaction-Set-editor." data-label="fig:Reaction-Set-editor."></span>Editor Set Reaksi.*
 
 
 
@@ -870,11 +897,11 @@ Ketika reaksi dan set reaksinya telah didefinisikan dengan benar, set tersebut a
 
 #### <span id="subsec:Componentes-hipotéticos-e" label="subsec:Componentes-hipotéticos-e"></span>Karakterisasi Fraksi Minyak Bumi
 
-DWSIM menyediakan tiga alat untuk karakterisasi fraksi minyak bumi. Salah satunya mengarakterisasi fraksi C7+ dari properti bulk (Gambar [40](#fig:figura-ps1)). Alat lainnya mengarakterisasi minyak dari kurva distilasi ASTM atau TBP (Gambar [41](#fig:Characterizing-petroleum-from)). Ada pula alat untuk membuat pseudokomponen dari data tabel.
+DWSIM menyediakan tiga alat untuk karakterisasi fraksi minyak bumi. Salah satunya mengarakterisasi fraksi C7+ dari properti bulk (Gambar [41](#fig:figura-ps1)). Alat lainnya mengarakterisasi minyak dari kurva distilasi ASTM atau TBP (Gambar [42](#fig:Characterizing-petroleum-from)). Ada pula alat untuk membuat pseudokomponen dari data tabel.
 
 ###### ***- Karakterisasi dari properti bulk*** {#karakterisasi-dari-properti-bulk-.unnumbered}
 
-Metode ini memerlukan informasi minimum untuk menghasilkan pseudokomponen, meskipun semakin banyak data yang diberikan pengguna, semakin baik hasilnya (Gambar [40](#fig:figura-ps1)). Disarankan agar pengguna memberikan setidaknya berat jenis fraksi C7+. Data viskositas juga sangat penting.
+Metode ini memerlukan informasi minimum untuk menghasilkan pseudokomponen, meskipun semakin banyak data yang diberikan pengguna, semakin baik hasilnya (Gambar [41](#fig:figura-ps1)). Disarankan agar pengguna memberikan setidaknya berat jenis fraksi C7+. Data viskositas juga sangat penting.
 
 Alat ini memecah fraksi plus saja, dan fraksi yang dihasilkannya adalah fraksi dari fraksi plus tersebut. Sisa fluida, yang dilaporkan oleh reservoir atau analisis gas senyawa demi senyawa, yaitu inert dan hidrokarbon ringan, dimasukkan ke dalam daftar Komposisi yang Ditentukan (*Defined Composition*) di sebelahnya: satu baris per senyawa, dengan persentasenya terhadap seluruh fluida, berdasarkan basis molar, massa, atau volume cair. Pseudokomponen kemudian diskalakan ke bawah sesuai sisa yang ditinggalkan komposisi tersebut, dengan proporsi yang diberikan oleh distribusi, dan senyawa yang ditentukan dipilih ke dalam simulasi serta dituliskan ke dalam aliran. Jika daftar dibiarkan kosong, fraksi plus dikarakterisasi sendiri.
 
@@ -885,7 +912,7 @@ Apa yang boleh dinyatakan di sana diukur terhadap fraksi plus, bukan terhadap ti
 <a id="fig:figura-ps1"></a>
 ![<span id="fig:figura-ps1" data-label="fig:figura-ps1"></span>Utilitas karakterisasi fraksi minyak bumi C7+.](images/snaps/pic0009.png)
 
-*Gambar 40: <span id="fig:figura-ps1" data-label="fig:figura-ps1"></span>Utilitas karakterisasi fraksi minyak bumi C7+.*
+*Gambar 41: <span id="fig:figura-ps1" data-label="fig:figura-ps1"></span>Utilitas karakterisasi fraksi minyak bumi C7+.*
 
 
 
@@ -893,14 +920,14 @@ Apa yang boleh dinyatakan di sana diukur terhadap fraksi plus, bukan terhadap ti
 
 Alat ini mengambil data dari kurva distilasi ASTM atau TBP untuk menghasilkan pseudokomponen. Kurva viskositas, berat molekul, dan berat jenis juga dapat disertakan untuk meningkatkan karakterisasi.
 
-Antarmukanya bergaya wizard, dengan berbagai opsi penyesuaian (Gambar [41](#fig:Characterizing-petroleum-from)):
+Antarmukanya bergaya wizard, dengan berbagai opsi penyesuaian (Gambar [42](#fig:Characterizing-petroleum-from)):
 
 
 
 <a id="fig:Characterizing-petroleum-from"></a>
 ![<span id="fig:Characterizing-petroleum-from" data-label="fig:Characterizing-petroleum-from"></span>Mengarakterisasi minyak bumi dari kurva distilasi.](images/snaps/pf5.jpg)
 
-*Gambar 41: <span id="fig:Characterizing-petroleum-from" data-label="fig:Characterizing-petroleum-from"></span>Mengarakterisasi minyak bumi dari kurva distilasi.*
+*Gambar 42: <span id="fig:Characterizing-petroleum-from" data-label="fig:Characterizing-petroleum-from"></span>Mengarakterisasi minyak bumi dari kurva distilasi.*
 
 
 
@@ -913,14 +940,14 @@ Setelah pseudokomponen dibuat, aliran material dengan komposisi yang ditentukan 
 
 ###### ***- Pembuatan massal/batch pseudokomponen/pseudosenyawa*** {#pembuatan-massalbatch-pseudokomponenpseudosenyawa-.unnumbered}
 
-Alat Buat Pseudokomponen Secara Massal (*Bulk Create Pseudocompounds*) dapat digunakan untuk membuat pseudosenyawa secara batch ketika Anda memiliki data yang diperlukan dalam format tabel, atau hanya sebagian data. Jika sebagian data tidak ada, DWSIM dapat memperkirakannya sebelum mengekspor senyawa ke XML, JSON, atau menambahkannya ke Diagram Alir (Gambar [42](#fig:figura-ps1-1)).
+Alat Buat Pseudokomponen Secara Massal (*Bulk Create Pseudocompounds*) dapat digunakan untuk membuat pseudosenyawa secara batch ketika Anda memiliki data yang diperlukan dalam format tabel, atau hanya sebagian data. Jika sebagian data tidak ada, DWSIM dapat memperkirakannya sebelum mengekspor senyawa ke XML, JSON, atau menambahkannya ke Diagram Alir (Gambar [43](#fig:figura-ps1-1)).
 
 
 
 <a id="fig:figura-ps1-1"></a>
 ![<span id="fig:figura-ps1-1" data-label="fig:figura-ps1-1"></span>Pembuatan massal pseudokomponen/pseudosenyawa.](images/screens82/bulkcreatepseudos.png)
 
-*Gambar 42: <span id="fig:figura-ps1-1" data-label="fig:figura-ps1-1"></span>Pembuatan massal pseudokomponen/pseudosenyawa.*
+*Gambar 43: <span id="fig:figura-ps1-1" data-label="fig:figura-ps1-1"></span>Pembuatan massal pseudokomponen/pseudosenyawa.*
 
 
 

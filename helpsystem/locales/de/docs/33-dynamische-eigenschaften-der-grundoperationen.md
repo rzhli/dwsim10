@@ -26,7 +26,7 @@ Erhitzer und Kühler haben dieselben dynamischen Erweiterungen:
 
 - **Ambient Temperature** und **Ambient UA Product**: Wärmeaustausch mit der Umgebung, identisch mit dem Tankmodell.
 
-#### Ventil
+#### Ventil {#sec:valve-dynamics}
 
 Das Ventil bildet jetzt die Dynamik des Stellantriebs und die Erkennung von Kavitation ab:
 
@@ -37,6 +37,10 @@ Das Ventil bildet jetzt die Dynamik des Stellantriebs und die Erkennung von Kavi
 - **Liquid Pressure Recovery Factor** ( $F_{L}$ ): wird für die Erkennung von Kavitation nach IEC 60534 verwendet.
 
 - **Cavitation Alarm**: wird auf True gesetzt, wenn der Druckverlust $F_{L}^{2}(P_{1}-P_{v})$ überschreitet.
+
+Wenn der Strom, der in ein Ventil eintritt oder es verlässt, im dynamischen Modus seinen Durchfluss hält, berechnet das Ventil den Druck auf seiner anderen Seite. Wenn die Option **Dynamischer Modus: vorgegebene Durchflüsse mit der vollständigen Ventilgleichung lösen** (*Dynamic mode: solve flow specs with the full valve equation*) aktiviert ist, ermittelt das Ventil diesen Druck, indem es dieselbe Gleichung invertiert, die es verwendet, wenn beide Drücke bekannt sind, einschließlich der Grenzen für kritische Strömung nach IEC 60534. Wenn der Austrittsstrom mehr Durchfluss verlangt, als das Ventil bei kritischer Strömung durchlässt, bricht der Lauf mit einer Meldung ab, die den größten Durchfluss angibt, den das Ventil durchlassen kann. Wenn die Option deaktiviert ist, verwendet das Ventil die vereinfachten Formen früherer Versionen, die kritische Strömung nicht berücksichtigen. Bei neuen Ventilen und bei den Ventilen, die der Dynamik-Assistent (*Dynamics Wizard*) auslegt, ist die Option aktiviert. Wenn eine Datei geöffnet wird, die mit einer früheren Version gespeichert wurde, bleibt die Option bei ihren Ventilen deaktiviert, damit die Datei dieselben Ergebnisse liefert wie zuvor. Die Option befindet sich im Editor des Ventils und ist in den Berechnungsmodi Kv und Cv verfügbar.
+
+Wenn ein Ventil im Modus Kv oder Cv im stationären Zustand die Grenze der kritischen Strömung erreicht, ist der Austrittsdruck, den es berechnet, der Druck, bei dem die Strömung kritisch wird, und DWSIM zeigt eine Warnung an, weil ein niedrigerer Druck stromabwärts denselben Durchfluss durchlässt.
 
 #### Wärmeübertrager
 

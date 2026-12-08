@@ -697,14 +697,17 @@ public partial class MainWindow : Window
         RemoveDocument(view);
     }
 
+    /// <summary>True when the view is the only simulation open, so that closing it shows the welcome screen.</summary>
+    internal bool IsOnlyDocument(FlowsheetView view) => _openViews.Count == 1 && ReferenceEquals(_openViews[0], view);
+
     /// <summary>
-    /// Opens a simulation in place of a new one, without asking to save the new one: the simulation
-    /// wizard does this when the user picks a ready-made simulation of the process.
+    /// Closes a new simulation without asking to save it, and shows the Examples and Cases page of the welcome
+    /// screen: the New Simulation wizard does this when the user asks for a ready-made example.
     /// </summary>
-    internal void ReplaceDocument(FlowsheetView view, string path)
+    internal void CloseAndShowExamples(FlowsheetView view)
     {
-        OpenFlowsheetFile(path);
         if (_openViews.Contains(view)) RemoveDocument(view);
+        if (_openViews.Count == 0) ShowExamples(null);
     }
 
     /// <summary>Removes the tab and the content of a simulation and shows the next one.</summary>
@@ -839,7 +842,7 @@ public partial class MainWindow : Window
 
     private async void OpenNewFlowsheet()
     {
-        await NewDocumentAsync();
+        await OpenNewWithWizardAsync();
     }
 
     /// <summary>Creates an empty simulation as a document, without the setup wizard, and returns its view once it is ready.</summary>

@@ -1,15 +1,6 @@
 # Análise do fluxograma com IA
 
-O DWSIM integra o Assistente de IA diretamente ao fluxo de trabalho da simulação em vários pontos importantes. No assistente de nova simulação, o Assistente recomenda automaticamente o pacote de propriedades termodinâmicas mais adequado aos componentes modelados.
-
-
-
-
-![Recomendações de pacote de propriedades feitas pela IA.](images/screens100/a2.png)
-
-*Recomendações de pacote de propriedades feitas pela IA.*
-
-
+O DWSIM integra o Assistente de IA diretamente ao fluxo de trabalho da simulação em vários pontos importantes. Quando o Assistente de IA está instalado, o assistente Nova Simulação (*New Simulation*) pode pedir a ele um fluxograma inicial do processo escolhido, ou uma simulação inteira montada a partir de uma descrição do processo (Seção [Assistente Nova Simulação](06-simulacao.md#sec:new-simulation-wizard)).
 
 Em qualquer fluxograma aberto, os botões **Obter Insights** (*Get Insights*) e **Solucionar Problemas** (*Troubleshoot*) da barra de ferramentas enviam o estado completo do fluxograma ao Assistente e exibem uma análise estruturada em um visualizador Markdown; o primeiro se concentra em oportunidades de otimização, e o segundo no diagnóstico de problemas de convergência ou de configuração.
 
