@@ -37,6 +37,9 @@ namespace DWSIM.Extensions.SolidCraft
         const string DrawingName = "General arrangement";
         const double TagHeight = 3.5;
 
+        /// <summary>How far from the plant a site object may lie and still be drawn, mm.</summary>
+        const double SiteMargin = 15000;
+
         public class Result
         {
             public string Pdf, Dxf, Error, DxfError;
@@ -49,7 +52,8 @@ namespace DWSIM.Extensions.SolidCraft
         /// </summary>
         /// <param name="title">The title block cells (title, identification_number, document_type, ...); empty values keep the template's.</param>
         /// <param name="logo">A PNG or JPEG for the title block, or null.</param>
-        public static Result Make(string cli, string design, PlantModel model, IDictionary<string, string> title, string logo, string outputBase)
+        /// <param name="skipped">The subjects SolidCraft could not make in the design (as the run lists them), so that the site objects left out are not looked for.</param>
+        public static Result Make(string cli, string design, PlantModel model, IDictionary<string, string> title, string logo, string outputBase, ICollection<string> skipped = null)
         {
             var res = new Result();
             var temp = Path.Combine(Path.GetTempPath(), "dwsim-arrangement-" + Guid.NewGuid().ToString("N").Substring(0, 8));
@@ -59,6 +63,11 @@ namespace DWSIM.Extensions.SolidCraft
                 // 1: the drawing and its views, saved in a copy of the design
                 var copy = Path.Combine(temp, "arrangement.sc");
                 var cmds = new List<Command>();
+                // the site objects far from the plant stay out of the views, so that the plant keeps its scale
+                var far = SitePlan.FarFromPlant(model, SiteMargin)
+                    .Where(f => skipped == null || !skipped.Any(s => s.StartsWith("site " + f + " (", StringComparison.Ordinal))).ToList();
+                if (far.Count > 0)
+                    SolidCraftScript.Add(cmds, "timeline.suppress", "the far site", new JObject { ["features"] = new JArray(far), ["suppressed"] = true });
                 SolidCraftScript.Add(cmds, "drawing.create", "the drawing", new JObject
                 {
                     ["name"] = DrawingName,
@@ -74,8 +83,9 @@ namespace DWSIM.Extensions.SolidCraft
                     SolidCraftScript.Add(cmds, "drawing.title_block.logo", "the logo", new JObject { ["cell"] = "general_tolerances", ["file"] = Path.GetFullPath(logo) });
                 var first = Run(cli, cmds, Path.Combine(temp, "views.json"), design, copy, out res.Error);
                 if (first == null) return res;
-                var drawing = (string)first[0]?["id"];
-                var views = first[1];
+                var skip = far.Count > 0 ? 1 : 0;
+                var drawing = (string)first[skip]?["id"];
+                var views = first[skip + 1];
                 string plan = (string)views?["top"], front = (string)views?["view"];
                 if (drawing == null || plan == null || front == null)
                 {

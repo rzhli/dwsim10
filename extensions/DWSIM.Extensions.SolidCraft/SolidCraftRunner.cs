@@ -114,7 +114,7 @@ namespace DWSIM.Extensions.SolidCraft
                 CadJob.Report(L10n.T("SolidCraft: drawing the general arrangement (plan and elevations)"));
                 var logo = options.Logo;
                 var raster = !string.IsNullOrEmpty(logo) && new[] { ".png", ".jpg", ".jpeg" }.Contains(Path.GetExtension(logo).ToLowerInvariant());
-                var ga = GeneralArrangement.Make(cli, res.Design, plant, title ?? new Dictionary<string, string>(), raster ? logo : null, outputBase);
+                var ga = GeneralArrangement.Make(cli, res.Design, plant, title ?? new Dictionary<string, string>(), raster ? logo : null, outputBase, res.Skipped);
                 res.Arrangement = ga.Pdf;
                 res.ArrangementDxf = ga.Dxf;
                 res.ArrangementError = ga.Error;
@@ -191,7 +191,7 @@ namespace DWSIM.Extensions.SolidCraft
 
                 var failed = cmds[i];
                 skipped.Add(failed.Subject + " (" + failed.Name + "): " + m.Groups[3].Value.Trim());
-                if (failed.Subject.StartsWith("line ") || failed.Subject.StartsWith("label ") || failed.Subject.StartsWith("flow ") || failed.Subject.StartsWith("insulation ") || failed.Subject.StartsWith("replay "))
+                if (failed.Subject.StartsWith("line ") || failed.Subject.StartsWith("label ") || failed.Subject.StartsWith("flow ") || failed.Subject.StartsWith("insulation ") || failed.Subject.StartsWith("replay ") || failed.Subject.StartsWith("site "))
                 {
                     // the commands of a line, a label, a band or a jacket need each other: leave all of them
                     // out, and their sketches out of the command that hides the sketches

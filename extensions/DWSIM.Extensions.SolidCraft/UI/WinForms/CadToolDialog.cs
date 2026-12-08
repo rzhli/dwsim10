@@ -133,6 +133,7 @@ namespace DWSIM.Extensions.SolidCraft
             chkDynamicReplay.Checked = o.DynamicReplay;
             chkGltf.Checked = o.Gltf;
             chkArrangement.Checked = o.Arrangement;
+            chkSite.Checked = o.Site;
             tbRackHeight.Text = r.ToLength(o.RackHeight).ToString("0.###", CultureInfo.CurrentCulture);
             tbItemGap.Text = r.ToLength(o.ItemGap).ToString("0.###", CultureInfo.CurrentCulture);
             cbPlantLayout.SelectedIndex = (int)o.LayoutKind;
@@ -330,6 +331,7 @@ namespace DWSIM.Extensions.SolidCraft
                 o.DynamicReplay = chkDynamicReplay.Checked;
                 o.Gltf = chkGltf.Checked;
                 o.Arrangement = chkArrangement.Checked;
+                o.Site = chkSite.Checked;
                 if (!TryRead(tbRackHeight.Text, out var rack)) return L10n.T("The top of the pipe rack is not a number.");
                 if (!TryRead(tbItemGap.Text, out var gap)) return L10n.T("The gap between items is not a number.");
                 o.RackHeight = Math.Max(2.5, Math.Min(30, r.FromLength(rack)));

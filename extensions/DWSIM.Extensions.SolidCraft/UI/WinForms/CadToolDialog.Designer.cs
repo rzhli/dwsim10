@@ -47,6 +47,7 @@ namespace DWSIM.Extensions.SolidCraft
             this.chkDynamicReplay = new System.Windows.Forms.CheckBox();
             this.chkGltf = new System.Windows.Forms.CheckBox();
             this.chkArrangement = new System.Windows.Forms.CheckBox();
+            this.chkSite = new System.Windows.Forms.CheckBox();
             this.lblRackHeight = new System.Windows.Forms.Label();
             this.tbRackHeight = new System.Windows.Forms.TextBox();
             this.lblItemGap = new System.Windows.Forms.Label();
@@ -470,16 +471,18 @@ namespace DWSIM.Extensions.SolidCraft
             this.tlpModel.Controls.Add(this.chkDynamicReplay, 1, 2);
             this.tlpModel.Controls.Add(this.chkGltf, 0, 3);
             this.tlpModel.Controls.Add(this.chkArrangement, 1, 3);
-            this.tlpModel.Controls.Add(this.lblRackHeight, 0, 4);
-            this.tlpModel.Controls.Add(this.tbRackHeight, 1, 4);
-            this.tlpModel.Controls.Add(this.lblItemGap, 0, 5);
-            this.tlpModel.Controls.Add(this.tbItemGap, 1, 5);
-            this.tlpModel.Controls.Add(this.lblPlantLayout, 0, 6);
-            this.tlpModel.Controls.Add(this.cbPlantLayout, 1, 6);
+            this.tlpModel.Controls.Add(this.chkSite, 0, 4);
+            this.tlpModel.Controls.Add(this.lblRackHeight, 0, 5);
+            this.tlpModel.Controls.Add(this.tbRackHeight, 1, 5);
+            this.tlpModel.Controls.Add(this.lblItemGap, 0, 6);
+            this.tlpModel.Controls.Add(this.tbItemGap, 1, 6);
+            this.tlpModel.Controls.Add(this.lblPlantLayout, 0, 7);
+            this.tlpModel.Controls.Add(this.cbPlantLayout, 1, 7);
             this.tlpModel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpModel.Location = new System.Drawing.Point(3, 16);
             this.tlpModel.Name = "tlpModel";
-            this.tlpModel.RowCount = 7;
+            this.tlpModel.RowCount = 8;
+            this.tlpModel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpModel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpModel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpModel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
@@ -569,6 +572,17 @@ namespace DWSIM.Extensions.SolidCraft
             this.chkArrangement.TabIndex = 21;
             this.chkArrangement.Text = "General arrangement drawing";
             this.chkArrangement.UseVisualStyleBackColor = true;
+            //
+            // chkSite
+            //
+            this.chkSite.AutoSize = true;
+            this.tlpModel.SetColumnSpan(this.chkSite, 2);
+            this.chkSite.Location = new System.Drawing.Point(3, 95);
+            this.chkSite.Name = "chkSite";
+            this.chkSite.Size = new System.Drawing.Size(380, 17);
+            this.chkSite.TabIndex = 22;
+            this.chkSite.Text = "Site of the 3D window (buildings, walls, roads and paving)";
+            this.chkSite.UseVisualStyleBackColor = true;
             //
             // lblRackHeight
             //
@@ -1419,6 +1433,7 @@ namespace DWSIM.Extensions.SolidCraft
         private System.Windows.Forms.CheckBox chkDynamicReplay;
         private System.Windows.Forms.CheckBox chkGltf;
         private System.Windows.Forms.CheckBox chkArrangement;
+        private System.Windows.Forms.CheckBox chkSite;
         private System.Windows.Forms.Label lblRackHeight;
         private System.Windows.Forms.TextBox tbRackHeight;
         private System.Windows.Forms.Label lblItemGap;

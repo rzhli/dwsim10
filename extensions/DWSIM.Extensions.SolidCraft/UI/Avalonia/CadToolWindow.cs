@@ -43,7 +43,7 @@ namespace DWSIM.Extensions.SolidCraft
         TextBox projectNumber, department, preparedBy, area, checkedBy, revision, approvedBy, revisionText, logo;
         TextBlock programStatus, problem, renderTime, overwriteText;
         HyperlinkButton programDownload;
-        CheckBox openInApp, labels, flowAnimation, insulation, platforms, instruments, dynamicReplay, gltf, arrangement, render, keepCopy;
+        CheckBox openInApp, labels, flowAnimation, insulation, platforms, instruments, dynamicReplay, gltf, arrangement, site, render, keepCopy;
         CheckBox dwg, pdf, png, drawingSet, readMoves;
         List<CheckBox> itemChecks;
         StackPanel overwrite;
@@ -253,7 +253,8 @@ namespace DWSIM.Extensions.SolidCraft
                 var checks = new UniformGrid { Columns = 2 };
                 gltf = new CheckBox { Content = "glTF model (.glb, large)" };
                 arrangement = new CheckBox { Content = "General arrangement drawing" };
-                foreach (var c in new[] { labels, flowAnimation, insulation, platforms, instruments, dynamicReplay, gltf, arrangement }) checks.Children.Add(c);
+                site = new CheckBox { Content = "Site of the 3D window (buildings, walls, roads and paving)" };
+                foreach (var c in new[] { labels, flowAnimation, insulation, platforms, instruments, dynamicReplay, gltf, arrangement, site }) checks.Children.Add(c);
                 rackHeight = Short();
                 itemGap = Short();
                 plantLayout = new ComboBox { ItemsSource = CadTools.PlantLayoutTexts, MinWidth = 160 };
@@ -354,6 +355,7 @@ namespace DWSIM.Extensions.SolidCraft
                 dynamicReplay.IsChecked = o.DynamicReplay;
                 gltf.IsChecked = o.Gltf;
                 arrangement.IsChecked = o.Arrangement;
+                site.IsChecked = o.Site;
                 rackHeight.Text = r.ToLength(o.RackHeight).ToString("0.###", CultureInfo.CurrentCulture);
                 itemGap.Text = r.ToLength(o.ItemGap).ToString("0.###", CultureInfo.CurrentCulture);
                 plantLayout.SelectedIndex = (int)o.LayoutKind;
@@ -534,6 +536,7 @@ namespace DWSIM.Extensions.SolidCraft
                 o.DynamicReplay = dynamicReplay.IsChecked == true;
                 o.Gltf = gltf.IsChecked == true;
                 o.Arrangement = arrangement.IsChecked == true;
+                o.Site = site.IsChecked == true;
                 if (!TryRead(rackHeight.Text, out var rack)) return L10n.T("The top of the pipe rack is not a number.");
                 if (!TryRead(itemGap.Text, out var gap)) return L10n.T("The gap between items is not a number.");
                 o.RackHeight = Math.Max(2.5, Math.Min(30, r.FromLength(rack)));

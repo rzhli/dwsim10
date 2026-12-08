@@ -67,14 +67,72 @@ namespace DWSIM.Extensions.SolidCraft
         {
             public string Design;
             public long Written;
+
+            /// <summary>
+            /// The <see cref="Stamp"/> of the layout the design holds; null in a simulation saved
+            /// before it was kept, which is then taken as up to date.
+            /// </summary>
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public string Layout;
         }
 
-        /// <summary>Notes that the places of the items in <paramref name="design"/> are in the layout as the file stands now.</summary>
-        public static void MarkRead(IFlowsheet fs, string design)
+        static DesignRead LoadRead(IFlowsheet fs)
+        {
+            var props = fs?.ExtraProperties as IDictionary<string, object>;
+            if (props == null || !props.TryGetValue(ReadKey, out var value) || value == null) return null;
+            try { return JsonConvert.DeserializeObject<DesignRead>(value.ToString()); }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>
+        /// Notes that the places of the items in <paramref name="design"/> are in the layout as the file
+        /// stands now. With <paramref name="layoutInDesign"/> false (a data update, which moves nothing)
+        /// the design keeps the layout stamp it had.
+        /// </summary>
+        public static void MarkRead(IFlowsheet fs, string design, bool layoutInDesign = true)
         {
             var props = fs?.ExtraProperties as IDictionary<string, object>;
             if (props == null || !File.Exists(design)) return;
-            props[ReadKey] = JsonConvert.SerializeObject(new DesignRead { Design = Path.GetFullPath(design), Written = File.GetLastWriteTimeUtc(design).Ticks });
+            var path = Path.GetFullPath(design);
+            string stamp;
+            if (layoutInDesign) stamp = Stamp(fs);
+            else
+            {
+                var was = LoadRead(fs);
+                stamp = was != null && string.Equals(was.Design, path, StringComparison.OrdinalIgnoreCase) ? was.Layout : null;
+            }
+            props[ReadKey] = JsonConvert.SerializeObject(new DesignRead { Design = path, Written = File.GetLastWriteTimeUtc(design).Ticks, Layout = stamp });
+        }
+
+        /// <summary>
+        /// A short hash of what the 3D model's shapes and places come from in DWSIM: the layout of the
+        /// items, their sizes and, when the model takes it in, the site of the 3D window.
+        /// </summary>
+        public static string Stamp(IFlowsheet fs)
+        {
+            var props = fs?.ExtraProperties as IDictionary<string, object>;
+            if (props == null) return "";
+            string Text(string key) => props.TryGetValue(key, out var v) && v != null ? v.ToString() : "";
+            var text = "layout:" + Text(Key) + "|sizes:" + Text(PlantSizes.Key);
+            if (ExportOptions.Load().Site) text += "|site:" + Text(Viewer3D.SiteLayout.Key);
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text));
+                return BitConverter.ToString(hash, 0, 12).Replace("-", "").ToLowerInvariant();
+            }
+        }
+
+        /// <summary>
+        /// True when items were moved or resized in DWSIM (in the 3D window or by the assistant), or the
+        /// site changed, after <paramref name="design"/> was written or last read: the design does not
+        /// show those changes until the 3D model is exported again.
+        /// </summary>
+        public static bool LayoutChanged(IFlowsheet fs, string design)
+        {
+            if (!File.Exists(design)) return false;
+            var read = LoadRead(fs);
+            if (read?.Layout == null || !string.Equals(read.Design, Path.GetFullPath(design), StringComparison.OrdinalIgnoreCase)) return false;
+            return read.Layout != Stamp(fs);
         }
 
         /// <summary>

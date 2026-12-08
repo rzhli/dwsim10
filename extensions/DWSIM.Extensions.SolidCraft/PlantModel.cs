@@ -500,6 +500,12 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>What the export draws.</summary>
         public ExportOptions Options = new ExportOptions();
 
+        /// <summary>
+        /// The site built in the 3D window (buildings, roads, paving, walls), when the export reads
+        /// it (<see cref="SitePlan.Load"/>): the clash check and the SolidCraft model take it in.
+        /// </summary>
+        public List<SiteObject> Site = new List<SiteObject>();
+
         /// <summary>mm of plot plan per unit of canvas, and the canvas point placed at the world origin.</summary>
         public double Scale, CanvasOriginX, CanvasOriginY;
 

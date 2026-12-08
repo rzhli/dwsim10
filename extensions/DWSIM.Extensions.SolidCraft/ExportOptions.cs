@@ -48,6 +48,12 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>A general arrangement drawing (plan and elevation) made from the 3D model in SolidCraft.</summary>
         public bool Arrangement = true;
 
+        /// <summary>
+        /// The site built in the DWSIM 3D window (buildings, large utilities, walls, roads and paving)
+        /// as simple solids in the 3D model. A flowsheet without a site exports as before.
+        /// </summary>
+        public bool Site = true;
+
         /// <summary>Top of the pipe rack steel, m.</summary>
         public double RackHeight = 6;
 

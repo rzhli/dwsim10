@@ -29,10 +29,12 @@ namespace DWSIM.Extensions.SolidCraft
 {
     /// <summary>
     /// The plot plan of the 3D plant model: each item's outline in plan where the model places it,
-    /// with its tag and coordinates, the pipe rack with its bays, the access road round the plant
-    /// and the battery limit, a coordinate grid along the battery limit, the overall dimensions,
-    /// a north arrow and the equipment location table, at a standard scale on the sheet and title
-    /// block of the chosen standard. Drawn in CADCraft, saved as DXF and DWG and plotted to PDF and PNG.
+    /// with its tag and coordinates, the pipe rack with its bays, the site built in the 3D window
+    /// (buildings, roads, paving, fences, trees and the contours of the ground), the access road
+    /// round the plant while the window still draws its own site, the battery limit, a coordinate
+    /// grid along the battery limit, the overall dimensions, a north arrow and the location table,
+    /// at a standard scale on the sheet and title block of the chosen standard. Drawn in CADCraft,
+    /// saved as DXF and DWG and plotted to PDF and PNG.
     /// </summary>
     public static class PlotPlan
     {
@@ -103,9 +105,19 @@ namespace DWSIM.Extensions.SolidCraft
                 x0 = Math.Min(x0, rack.X0); x1 = Math.Max(x1, rack.X1);
                 y0 = Math.Min(y0, rack.Y0); y1 = Math.Max(y1, rack.Y0 + rack.Width);
             }
-            // the road round the plant and the battery limit outside it
+            // the road round the plant, while the 3D window draws its own site round it (once the
+            // site is handed over to objects, its roads are the ones drawn), and the battery limit
+            // outside the road and the site
+            var site = SitePlan.Load(fs);
+            var ownRoad = !SitePlan.Adopted(fs);
             double rx0 = x0 - RoadClearance, ry0 = y0 - RoadClearance, rx1 = x1 + RoadClearance, ry1 = y1 + RoadClearance;
-            double bx0 = rx0 - RoadWidth - LimitClearance, by0 = ry0 - RoadWidth - LimitClearance, bx1 = rx1 + RoadWidth + LimitClearance, by1 = ry1 + RoadWidth + LimitClearance;
+            double ex0 = ownRoad ? rx0 - RoadWidth : x0, ey0 = ownRoad ? ry0 - RoadWidth : y0, ex1 = ownRoad ? rx1 + RoadWidth : x1, ey1 = ownRoad ? ry1 + RoadWidth : y1;
+            foreach (var o in site)
+            {
+                var b = o.Bounds();
+                ex0 = Math.Min(ex0, b[0]); ey0 = Math.Min(ey0, b[1]); ex1 = Math.Max(ex1, b[2]); ey1 = Math.Max(ey1, b[3]);
+            }
+            double bx0 = ex0 - LimitClearance, by0 = ey0 - LimitClearance, bx1 = ex1 + LimitClearance, by1 = ey1 + LimitClearance;
             // round to whole metres, the grid starting on a whole step
             bx0 = Math.Floor(bx0 / 1000) * 1000; by0 = Math.Floor(by0 / 1000) * 1000; bx1 = Math.Ceiling(bx1 / 1000) * 1000; by1 = Math.Ceiling(by1 / 1000) * 1000;
 
@@ -143,6 +155,7 @@ namespace DWSIM.Extensions.SolidCraft
             C("linetype", new JObject { ["load"] = "*" });
             C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
             foreach (var (n, lt, lw) in new[] { ("EQUIPMENT", "Continuous", 0.5), ("RACK", "Continuous", 0.35), ("ROAD", "Continuous", 0.35), ("LIMIT", "PHANTOM", 0.5),
+                ("SITE", "Continuous", 0.35), ("FENCE", "Continuous", 0.25), ("PAVING", "Continuous", 0.18), ("TREES", "Continuous", 0.13), ("CONTOUR", "Continuous", 0.13),
                 ("GRID", "Continuous", 0.13), ("CENTER", "CENTER", 0.18), ("DIMENSION", "Continuous", 0.18), ("TEXT", "Continuous", 0.25),
                 ("TABLE", "Continuous", 0.25), ("BORDER", "Continuous", 0.7), ("TITLE", "Continuous", 0.35), ("VIEWPORT", "Continuous", 0.0) })
                 C("layer.new", new JObject { ["name"] = n, ["color"] = "white", ["linetype"] = lt, ["lineweight"] = lw });
@@ -151,11 +164,14 @@ namespace DWSIM.Extensions.SolidCraft
             // the battery limit, the road and the grid along the limit, every 5 or 10 m
             C("layer.current", new JObject { ["name"] = "LIMIT" });
             Rect(bx0, by0, bx1, by1);
-            C("layer.current", new JObject { ["name"] = "ROAD" });
-            Rect(rx0, ry0, rx1, ry1);
-            Rect(rx0 - RoadWidth, ry0 - RoadWidth, rx1 + RoadWidth, ry1 + RoadWidth);
-            C("layer.current", new JObject { ["name"] = "CENTER" });
-            Rect(rx0 - RoadWidth / 2, ry0 - RoadWidth / 2, rx1 + RoadWidth / 2, ry1 + RoadWidth / 2);
+            if (ownRoad)
+            {
+                C("layer.current", new JObject { ["name"] = "ROAD" });
+                Rect(rx0, ry0, rx1, ry1);
+                Rect(rx0 - RoadWidth, ry0 - RoadWidth, rx1 + RoadWidth, ry1 + RoadWidth);
+                C("layer.current", new JObject { ["name"] = "CENTER" });
+                Rect(rx0 - RoadWidth / 2, ry0 - RoadWidth / 2, rx1 + RoadWidth / 2, ry1 + RoadWidth / 2);
+            }
             var step = Math.Max(pw, ph) > 80000 ? 10000 : 5000;
             C("layer.current", new JObject { ["name"] = "GRID" });
             for (var gx = Math.Ceiling(bx0 / step) * step; gx <= bx1; gx += step)
@@ -173,8 +189,22 @@ namespace DWSIM.Extensions.SolidCraft
                 Text(gx, by0 - 4 * S, "E " + (gx / 1000).ToString("0", Inv), 0.8 * th, "TC");
             for (var gy = Math.Ceiling(by0 / step) * step; gy <= by1; gy += step)
                 Text(bx0 - 4 * S, gy, "N " + (gy / 1000).ToString("0", Inv), 0.8 * th, "MR");
-            Text((rx0 + rx1) / 2, ry0 - RoadWidth / 2 + 0.2 * th, "ACCESS ROAD, 6 m", th, "BC");
+            if (ownRoad) Text((rx0 + rx1) / 2, ry0 - RoadWidth / 2 + 0.2 * th, "ACCESS ROAD, 6 m", th, "BC");
             Text(bx0 + 2 * S, by1 - 2 * S, "BATTERY LIMIT", th, "TL");
+
+            // the site of the 3D window, a block per layer, and the contours of its ground
+            var buildings = site.Where(o => SitePlan.IsBlock(o) && o.Category == Viewer3D.SiteCatalog.Buildings).ToList();
+            var siteBlocks = SiteDrawing(site, buildings, th);
+            var contours = Contours(fs, bx0, by0, bx1, by1, out var contourStep);
+            if (contours != null) siteBlocks.Add(("CONTOUR", contours));
+            var sk = 0;
+            foreach (var (layer, dxf) in siteBlocks)
+            {
+                var file = Path.Combine(temp, "site" + (++sk) + ".dxf");
+                dxf.Save(file);
+                C("layer.current", new JObject { ["name"] = layer });
+                C("insert", new JObject { ["name"] = "PP_SITE_" + layer, ["file"] = file.Replace('\\', '/'), ["at"] = P(0, 0) });
+            }
 
             // the pipe rack: its outline, a column at each bay and its top of steel
             if (rack != null)
@@ -255,16 +285,25 @@ namespace DWSIM.Extensions.SolidCraft
             var tx = sheet.Width - mo - DrawingSheets.TitleWidth;
             var top = sheet.Height - mo - 5;
             const double rh = 5.5;
-            var notes = new[]
+            var noteList = new List<string>
             {
                 "NOTES",
                 "1. COORDINATES AND ELEVATIONS IN M, DIMENSIONS IN MM.",
                 "2. NORTH IS +Y OF THE PLANT. GRADE EL +0.000.",
                 "3. PRELIMINARY LAYOUT FROM THE DWSIM 3D PLANT MODEL.",
             };
+            if (site.Count > 0) noteList.Add((noteList.Count) + ". SITE AS BUILT IN THE DWSIM 3D WINDOW.");
+            if (contours != null) noteList.Add((noteList.Count) + ". GROUND CONTOURS EVERY " + (contourStep / 1000).ToString("0.##", Inv) + " M.");
+            var notes = noteList.ToArray();
             var room = (int)Math.Floor((top - (mo + titleHeight + 8 + notes.Length * 4.5)) / rh) - 1;
             string Size(EquipmentItem e) { var o = outlines[e]; return ((o.X1 - o.X0) / 1000).ToString("0.0", Inv) + " x " + ((o.Y1 - o.Y0) / 1000).ToString("0.0", Inv); }
             var rows = items.Where(outlines.ContainsKey).Select(e => new JArray(Short(e.Tag, 12), Short(e.Description ?? "", 22), M(e.Origin.X), M(e.Origin.Y), Size(e))).ToList();
+            for (var i = 0; i < buildings.Count; i++)
+            {
+                var b = buildings[i].Bounds();
+                rows.Add(new JArray(BuildingTag(i), Short(buildings[i].Name.ToUpperInvariant(), 22), M(buildings[i].X), M(buildings[i].Y),
+                    ((b[2] - b[0]) / 1000).ToString("0.0", Inv) + " x " + ((b[3] - b[1]) / 1000).ToString("0.0", Inv)));
+            }
             if (rows.Count > room) { rows = rows.Take(Math.Max(1, room - 1)).ToList(); rows.Add(new JArray("...", "", "", "", "")); }
             C("table", new JObject
             {
@@ -316,6 +355,112 @@ namespace DWSIM.Extensions.SolidCraft
             if (File.Exists(outputBase + ".png")) result.Png = outputBase + ".png";
             if (result.Drawing == null) result.Error = "CADCraft did not save the drawing" + (result.Failed.Count > 0 ? " (" + result.Failed.Last() + ")" : "");
             return result;
+        }
+
+        static string BuildingTag(int i) => "B-" + (i + 1).ToString(Inv);
+
+        /// <summary>
+        /// The site of the 3D window in plan, a drawing per layer: buildings and other blocks by their
+        /// turned footprint (a building with its name and tag), roads and footpaths by their edges and
+        /// centre line, paved areas by their outline, fences, walls and hedges by their line, trees by
+        /// their crown and woods and lawns by their outline.
+        /// </summary>
+        static List<(string Layer, Dxf D)> SiteDrawing(List<SiteObject> site, List<SiteObject> buildings, double th)
+        {
+            Dxf blocks = new Dxf(), roads = new Dxf(), paving = new Dxf(), fences = new Dxf(), trees = new Dxf();
+            void Poly(Dxf d, List<double[]> pts, bool closed) => d.Poly(closed, pts.SelectMany(p => p).ToArray());
+            foreach (var o in site)
+            {
+                switch (o.Shape)
+                {
+                    case Viewer3D.SiteCatalog.Shape.Point:
+                        if (o.Category == Viewer3D.SiteCatalog.Nature) trees.Circle(o.X, o.Y, Math.Max(o.W, o.D) / 2);
+                        else
+                        {
+                            Poly(blocks, o.Outline(), true);
+                            var k = buildings.IndexOf(o);
+                            if (k >= 0)
+                            {
+                                var h = Math.Min(th, 0.18 * Math.Min(o.W, o.D));
+                                blocks.Text(o.X, o.Y + 0.7 * h, o.Name.ToUpperInvariant(), h, "MC");
+                                blocks.Text(o.X, o.Y - 0.9 * h, BuildingTag(k), 0.8 * h, "MC");
+                            }
+                        }
+                        break;
+                    case Viewer3D.SiteCatalog.Shape.Line:
+                        if (SitePlan.IsRoad(o)) { Poly(roads, o.Outline(), true); if (o.Kind == "road") Poly(roads, o.Points, false); }
+                        else if (SitePlan.IsWall(o)) Poly(fences, o.Outline(), true);
+                        else if (o.Category == Viewer3D.SiteCatalog.Nature) Poly(trees, o.Points, false);
+                        else Poly(fences, o.Points, false);
+                        break;
+                    default:
+                        if (o.Category == Viewer3D.SiteCatalog.Nature) Poly(trees, o.Points, true);
+                        else if (o.Category == Viewer3D.SiteCatalog.Fences) Poly(fences, o.Points, true);
+                        else Poly(paving, o.Points, true);
+                        break;
+                }
+            }
+            var list = new List<(string, Dxf)>();
+            if (site.Any(o => o.Shape == Viewer3D.SiteCatalog.Shape.Point && o.Category != Viewer3D.SiteCatalog.Nature)) list.Add(("SITE", blocks));
+            if (site.Any(SitePlan.IsRoad)) list.Add(("ROAD", roads));
+            if (site.Any(o => o.Shape == Viewer3D.SiteCatalog.Shape.Area && o.Category != Viewer3D.SiteCatalog.Nature && o.Category != Viewer3D.SiteCatalog.Fences)) list.Add(("PAVING", paving));
+            if (site.Any(o => o.Category == Viewer3D.SiteCatalog.Fences || o.Shape == Viewer3D.SiteCatalog.Shape.Line && !SitePlan.IsRoad(o) && o.Category != Viewer3D.SiteCatalog.Nature)) list.Add(("FENCE", fences));
+            if (site.Any(o => o.Category == Viewer3D.SiteCatalog.Nature)) list.Add(("TREES", trees));
+            return list;
+        }
+
+        /// <summary>
+        /// The contours of the ground shaped in the 3D window, inside the battery limit, at the
+        /// smallest round step that gives at most 25 of them; null when the ground is flat or has
+        /// no relief. The grid is thinned on a very large terrain.
+        /// </summary>
+        static Dxf Contours(IFlowsheet fs, double bx0, double by0, double bx1, double by1, out double step)
+        {
+            step = 0;
+            var t = Viewer3D.SiteLayout.LoadTerrain(fs);
+            if (t == null || Viewer3D.SiteLayout.Check(t) != null) return null;
+            var raw = Convert.FromBase64String(t.Heights);
+            double H(int i, int j) => BitConverter.ToInt16(raw, 2 * (j * t.Nx + i)) * 10.0;
+            // the cells inside the battery limit
+            int i0 = Math.Max(0, (int)Math.Floor((bx0 - t.X0) / t.Cell)), j0 = Math.Max(0, (int)Math.Floor((by0 - t.Y0) / t.Cell));
+            int i1 = Math.Min(t.Nx - 1, (int)Math.Ceiling((bx1 - t.X0) / t.Cell)), j1 = Math.Min(t.Ny - 1, (int)Math.Ceiling((by1 - t.Y0) / t.Cell));
+            if (i1 - i0 < 1 || j1 - j0 < 1) return null;
+            var thin = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((double)(i1 - i0) * (j1 - j0) / 250000)));
+            double lo = double.MaxValue, hi = double.MinValue;
+            for (var j = j0; j <= j1; j += thin)
+                for (var i = i0; i <= i1; i += thin)
+                {
+                    var h = H(i, j);
+                    lo = Math.Min(lo, h); hi = Math.Max(hi, h);
+                }
+            step = new[] { 250.0, 500, 1000, 2000, 5000, 10000, 20000 }.FirstOrDefault(s => (hi - lo) / s <= 25);
+            if (step == 0 || hi - lo < 250) { step = 0; return null; }
+            var d = new Dxf();
+            double X(double i) => t.X0 + i * t.Cell;
+            double Y(double j) => t.Y0 + j * t.Cell;
+            for (var level = Math.Ceiling(lo / step) * step; level <= hi; level += step)
+            {
+                for (var j = j0; j + thin <= j1; j += thin)
+                    for (var i = i0; i + thin <= i1; i += thin)
+                    {
+                        // the corners anticlockwise, and the points where the level crosses the edges
+                        var ci = new[] { i, i + thin, i + thin, i };
+                        var cj = new[] { j, j, j + thin, j + thin };
+                        var v = new double[4];
+                        for (var c = 0; c < 4; c++) v[c] = H(ci[c], cj[c]);
+                        var cross = new List<double[]>();
+                        for (var e = 0; e < 4; e++)
+                        {
+                            int a = e, b = (e + 1) % 4;
+                            if ((v[a] >= level) == (v[b] >= level)) continue;
+                            var f = (level - v[a]) / (v[b] - v[a]);
+                            cross.Add(new[] { X(ci[a] + f * (ci[b] - ci[a])), Y(cj[a] + f * (cj[b] - cj[a])) });
+                        }
+                        if (cross.Count >= 2) d.Line(cross[0][0], cross[0][1], cross[1][0], cross[1][1]);
+                        if (cross.Count == 4) d.Line(cross[2][0], cross[2][1], cross[3][0], cross[3][1]);
+                    }
+            }
+            return d;
         }
 
         static string Short(string s, int n) => s == null || s.Length <= n ? s ?? "" : s.Substring(0, n - 1) + ".";

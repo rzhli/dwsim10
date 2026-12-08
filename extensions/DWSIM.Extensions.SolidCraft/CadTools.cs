@@ -107,11 +107,17 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>Read the places of the items moved in SolidCraft before drawing.</summary>
         public bool ReadMoves;
 
+        /// <summary>Items were moved or resized in DWSIM, or the site changed, after the design was written or read.</summary>
+        public bool LayoutChanged;
+
         /// <summary>What the dialogs say about <see cref="Design"/>.</summary>
         public string DesignText => Design == null ? ""
             : DesignChanged
                 ? L10n.T("The 3D model ({0}) was saved in SolidCraft after DWSIM last read the places of its items: items moved there since then are not in the drawings unless they are read first.", Path.GetFileName(Design))
-                : L10n.T("The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read.", Path.GetFileName(Design));
+                  + (LayoutChanged ? " " + L10n.T("Items were also moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export.") : "")
+                : LayoutChanged
+                    ? L10n.T("Nothing was moved in SolidCraft since DWSIM read the 3D model ({0}), but items were moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export.", Path.GetFileName(Design))
+                    : L10n.T("The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read.", Path.GetFileName(Design));
 
         public bool ShowsItems => Items != null;
 
@@ -362,7 +368,7 @@ namespace DWSIM.Extensions.SolidCraft
                     break;
                 case CadTool.PlotPlan:
                     r.Title = L10n.T("Plot Plan");
-                    r.Description = L10n.T("Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG.");
+                    r.Description = L10n.T("Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the site built in the 3D window (buildings, roads, paving, fences, trees and the contours of the ground) and the battery limit, saved as DXF, DWG, PDF and PNG.");
                     r.OutputIsFile = true;
                     r.Output = Path.Combine(drawings, name + " - Plot Plan.dxf");
                     break;
@@ -381,6 +387,7 @@ namespace DWSIM.Extensions.SolidCraft
                 {
                     r.Design = design;
                     r.DesignChanged = PlantLayout.DesignChanged(fs, design);
+                    r.LayoutChanged = PlantLayout.LayoutChanged(fs, design);
                     r.ReadMoves = r.DesignChanged;
                 }
             }
@@ -400,6 +407,8 @@ namespace DWSIM.Extensions.SolidCraft
             r.DefaultOutput = r.Output;
             var kept = SavedOutput(fs, tool);
             if (kept != null) r.Output = kept;
+            if (tool == CadTool.UpdatePlantModel && PlantLayout.LayoutChanged(fs, Path.Combine(r.Output, name + ".sc")))
+                r.Description += " " + L10n.T("Items were moved or resized in DWSIM, or the site changed, after the model was exported: the update sends the data only, so export the 3D plant model again to bring those changes into SolidCraft.");
             return r;
         }
 

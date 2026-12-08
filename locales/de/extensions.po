@@ -79,6 +79,15 @@ msgid "The 3D model ({0}) was saved in SolidCraft after DWSIM last read the plac
 msgstr "Das 3D-Modell ({0}) wurde in SolidCraft gespeichert, nachdem DWSIM zuletzt die Positionen seiner Elemente gelesen hatte: Elemente, die seitdem dort verschoben wurden, erscheinen nur dann in den Zeichnungen, wenn sie vorher gelesen werden."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Items were also moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export."
+msgstr "Außerdem wurden nach dem Export Elemente in DWSIM verschoben oder in der Größe geändert, oder das Gelände hat sich geändert: Die Zeichnungen zeigen die Positionen, die DWSIM kennt, und das SolidCraft-Modell zeigt sie nach dem nächsten Export."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Nothing was moved in SolidCraft since DWSIM read the 3D model ({0}), but items were moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export."
+msgstr "Seit DWSIM das 3D-Modell ({0}) gelesen hat, wurde in SolidCraft nichts verschoben, aber nach dem Export wurden Elemente in DWSIM verschoben oder in der Größe geändert, oder das Gelände hat sich geändert: Die Zeichnungen zeigen die Positionen, die DWSIM kennt, und das SolidCraft-Modell zeigt sie nach dem nächsten Export."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
 msgid "The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read."
 msgstr "Die Positionen der Elemente im 3D-Modell ({0}) sind die, die DWSIM kennt: Seit dem Lesen wurde in SolidCraft nichts verschoben."
@@ -213,8 +222,8 @@ msgid "Plot Plan"
 msgstr "Aufstellungsplan"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
-msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
-msgstr "Zeichnet den Aufstellungsplan des 3D-Anlagenmodells mit den Gerätekoordinaten, dem Rohrleitungsträger, der Straße und der Anlagengrenze und speichert ihn als DXF, DWG, PDF und PNG."
+msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the site built in the 3D window (buildings, roads, paving, fences, trees and the contours of the ground) and the battery limit, saved as DXF, DWG, PDF and PNG."
+msgstr "Zeichnet den Aufstellungsplan des 3D-Anlagenmodells mit den Gerätekoordinaten, dem Rohrleitungsträger, dem im 3D-Fenster gebauten Gelände (Gebäude, Straßen, Pflasterflächen, Zäune, Bäume und die Höhenlinien des Bodens) und der Anlagengrenze und speichert ihn als DXF, DWG, PDF und PNG."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "All Drawings"
@@ -227,6 +236,10 @@ msgstr "Zeichnet das Verfahrensfließbild, das P&ID, die Gerätezeichnungen, die
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Drawing file"
 msgstr "Zeichnungsdatei"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Items were moved or resized in DWSIM, or the site changed, after the model was exported: the update sends the data only, so export the 3D plant model again to bring those changes into SolidCraft."
+msgstr "Nach dem Export des Modells wurden Elemente in DWSIM verschoben oder in der Größe geändert, oder das Gelände hat sich geändert: Die Aktualisierung sendet nur die Daten, exportieren Sie das 3D-Anlagenmodell also erneut, um diese Änderungen nach SolidCraft zu bringen."
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "16 (draft)"
@@ -477,21 +490,6 @@ msgstr "3D-Anlagenmodell: Der Web-Viewer konnte nicht geschrieben werden ({0})."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
-msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
-msgstr "3D-Anlagenmodell: Leitung {0} verläuft durch {1} ({2:0.##} m innen)."
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
-#, csharp-format
-msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
-msgstr "3D-Anlagenmodell: Die Leitungen {0} und {1} treffen aufeinander (sie dringen {2:0} mm ineinander ein)."
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
-#, csharp-format
-msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
-msgstr "3D-Anlagenmodell: {0} und {1} überlappen sich ({2:0} mm)."
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
-#, csharp-format
 msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
 msgstr "3D-Anlagenmodell: {0} weitere Kollisionen, aufgelistet in {1} - clashes.csv."
 
@@ -541,12 +539,46 @@ msgstr "3D-Anlagenmodell: {0} Elemente und {1} Leitungen in {2} gespeichert (Sol
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr "3D-Anlagenmodell: Leitung {0} verläuft durch {1} ({2:0.##} m innen)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr "3D-Anlagenmodell: Die Leitungen {0} und {1} treffen aufeinander (sie dringen {2:0} mm ineinander ein)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: line {0} passes through {1} of the site ({2:0.##} m inside)."
+msgstr "3D-Anlagenmodell: Leitung {0} verläuft durch {1} des Geländes ({2:0.##} m innen)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} stands on {1} of the site."
+msgstr "3D-Anlagenmodell: {0} steht auf {1} des Geländes."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} of the site overlap."
+msgstr "3D-Anlagenmodell: {0} und {1} des Geländes überlappen sich."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr "3D-Anlagenmodell: {0} und {1} überlappen sich ({2:0} mm)."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them."
 msgstr "3D-Anlagenmodell: Die Positionen von {0} in SolidCraft verschobenen Elementen werden mit der Simulation aufbewahrt; speichern Sie sie, um sie zu behalten."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "Building the 3D model data"
 msgstr "Daten des 3D-Modells werden erstellt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: items were moved or resized in DWSIM, or the site changed, after the model was exported; a data update does not move anything, so export the 3D plant model again to bring those changes into SolidCraft."
+msgstr "3D-Anlagenmodell: Nach dem Export des Modells wurden Elemente in DWSIM verschoben oder in der Größe geändert, oder das Gelände hat sich geändert; eine Datenaktualisierung verschiebt nichts, exportieren Sie das 3D-Anlagenmodell also erneut, um diese Änderungen nach SolidCraft zu bringen."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "SolidCraft: reading the saved design"
@@ -1071,6 +1103,10 @@ msgstr "glTF-Modell (.glb, groß)"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "General arrangement drawing"
 msgstr "Zeichnung der Gesamtanordnung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Site of the 3D window (buildings, walls, roads and paving)"
+msgstr "Gelände des 3D-Fensters (Gebäude, Mauern, Straßen und Pflasterflächen)"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Render a photorealistic picture of the model (path tracing)"
@@ -3448,6 +3484,9 @@ msgstr "3D-Designer/-Viewer"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "3D-Überflugvideo aufnehmen (DWSIM 3D)"
+
+#~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
+#~ msgstr "Zeichnet den Aufstellungsplan des 3D-Anlagenmodells mit den Gerätekoordinaten, dem Rohrleitungsträger, der Straße und der Anlagengrenze und speichert ihn als DXF, DWG, PDF und PNG."
 
 #~ msgid "Unit"
 #~ msgstr "Einheit"

@@ -2624,6 +2624,42 @@ def step_inject_offline_search() -> None:
     print(f"  - injected search shim into {n_pages} pages")
 
 
+def step_drop_unused_files() -> None:
+    """Delete the source maps of the theme, because only the browser's developer tools read them.
+    search/search_index.json stays: the theme fetches it when the bundle is served over HTTP."""
+    removed = [p for p in DIST_DIR.rglob("*.map") if p.is_file()]
+    freed = sum(p.stat().st_size for p in removed)
+    for p in removed:
+        p.unlink()
+    print(f"  - removed {len(removed)} unused files ({freed/1024/1024:.1f} MB)")
+
+
+def step_share_english_images() -> None:
+    """A translated bundle points its pages at the images of the English bundle and drops its own
+    copy, because the translations use the English images. The bundles are installed side by side
+    (docs/dwsim-help and docs/dwsim-help.<lang>), so "../dwsim-help/images/" reaches them."""
+    english = OUTPUT_DIR / "dist" / "dwsim-help" / "images"
+    own = DIST_DIR / "images"
+    if not own.exists():
+        return
+    # every image of the translation must be in the English bundle, or the page would lose it
+    if english.exists():
+        missing = [p.relative_to(own) for p in own.rglob("*") if p.is_file() and not (english / p.relative_to(own)).exists()]
+        if missing:
+            print(f"  ! {len(missing)} images are not in the English bundle; keeping the images of {LANG}")
+            return
+    n = 0
+    for html in DIST_DIR.glob("*.html"):
+        text = html.read_text(encoding="utf-8")
+        new = text.replace(' src="images/', ' src="../dwsim-help/images/')
+        if new != text:
+            html.write_text(new, encoding="utf-8")
+            n += 1
+    freed = sum(p.stat().st_size for p in own.rglob("*") if p.is_file())
+    _rmtree(own)
+    print(f"  - {n} pages use ../dwsim-help/images ({freed/1024/1024:.1f} MB not copied)")
+
+
 def step_build_portable() -> None:
     """Build a `file://`-friendly static help bundle into dist/dwsim-help/.
 
@@ -2648,6 +2684,10 @@ def step_build_portable() -> None:
     # under file://, which leaves the layout half-rendered).
     portable = re.sub(r"^\s*-\s*navigation\.instant\s*$\n?", "", portable, flags=re.MULTILINE)
     portable = re.sub(r"^\s*-\s*navigation\.tracking\s*$\n?", "", portable, flags=re.MULTILINE)
+    # Write into each page only the navigation that the page shows. With navigation.expand every page
+    # carries the whole tree of about 270 pages, which is 70 % of the HTML of the bundle; with
+    # navigation.prune a closed section is a link to its first page. The two features exclude each other.
+    portable = re.sub(r"^(\s*-\s*)navigation\.expand\s*$", r"\1navigation.prune", portable, flags=re.MULTILINE)
     # Add Material's built-in `offline` plugin — it inlines the search index
     # into a <script> tag so search works under file:// without any custom shim.
     # Must come AFTER `search:` in the plugins list (which we already have).
@@ -2749,7 +2789,10 @@ def main():
         step_build_portable()
         step_localize_cdn_assets()
         step_bundle_fonts()
-        if not translated:
+        step_drop_unused_files()
+        if translated:
+            step_share_english_images()
+        else:
             step_export_assistant_knowledge()
     if args.install_assistant_knowledge:
         step_install_assistant_knowledge()

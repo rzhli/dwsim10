@@ -79,6 +79,15 @@ msgid "The 3D model ({0}) was saved in SolidCraft after DWSIM last read the plac
 msgstr "3D 模型（{0}）是在 DWSIM 上次讀取其項目位置之後儲存到 SolidCraft 的：自那以後在 SolidCraft 中移動的項目，只有先讀取才會出現在圖紙中。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Items were also moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export."
+msgstr "匯出之後，DWSIM 中也有項目被移動或改變尺寸，或者場地發生了變化：圖紙顯示 DWSIM 目前擁有的位置，SolidCraft 模型在下一次匯出後顯示這些位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Nothing was moved in SolidCraft since DWSIM read the 3D model ({0}), but items were moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export."
+msgstr "自 DWSIM 讀取 3D 模型（{0}）以來，沒有在 SolidCraft 中移動過任何項目，但匯出之後，DWSIM 中有項目被移動或改變尺寸，或者場地發生了變化：圖紙顯示 DWSIM 目前擁有的位置，SolidCraft 模型在下一次匯出後顯示這些位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
 msgid "The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read."
 msgstr "3D 模型（{0}）中項目的位置就是 DWSIM 當前擁有的位置：自讀取以來沒有在 SolidCraft 中移動過任何項目。"
@@ -213,8 +222,8 @@ msgid "Plot Plan"
 msgstr "總平面佈置圖"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
-msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
-msgstr "繪製 3D 裝置模型的總平面佈置圖，包含設備座標、管廊、道路和界區，並儲存為 DXF、DWG、PDF 和 PNG。"
+msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the site built in the 3D window (buildings, roads, paving, fences, trees and the contours of the ground) and the battery limit, saved as DXF, DWG, PDF and PNG."
+msgstr "繪製 3D 裝置模型的總平面佈置圖，包含設備座標、管廊、在 3D 視窗中建造的場地（建築、道路、鋪裝、圍欄、樹木和地面等高線）和界區，並儲存為 DXF、DWG、PDF 和 PNG。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "All Drawings"
@@ -227,6 +236,10 @@ msgstr "將工藝流程圖、P&ID、設備圖、管道軸測圖、資料表和�
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Drawing file"
 msgstr "圖紙檔案"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Items were moved or resized in DWSIM, or the site changed, after the model was exported: the update sends the data only, so export the 3D plant model again to bring those changes into SolidCraft."
+msgstr "模型匯出之後，DWSIM 中有項目被移動或改變尺寸，或者場地發生了變化：更新只傳送資料，因此請重新匯出 3D 工廠模型，把這些變化帶入 SolidCraft。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "16 (draft)"
@@ -476,21 +489,6 @@ msgstr "3D 裝置模型：無法寫入網頁檢視器（{0}）。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
-msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
-msgstr "3D工廠模型：管線{0}穿過{1}（深入{2:0.##} m）。"
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
-#, csharp-format
-msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
-msgstr "3D工廠模型：管線{0}和{1}相交（相互切入{2:0} mm）。"
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
-#, csharp-format
-msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
-msgstr "3D工廠模型：{0}和{1}重疊（{2:0} mm）。"
-
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
-#, csharp-format
 msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
 msgstr "3D 裝置模型：另有 {0} 處碰撞，已列在 {1} - clashes.csv 中。"
 
@@ -540,12 +538,46 @@ msgstr "3D 裝置模型：{0} 個項目和 {1} 條管線已儲存到 {2}（Solid
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 #, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr "3D工廠模型：管線{0}穿過{1}（深入{2:0.##} m）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr "3D工廠模型：管線{0}和{1}相交（相互切入{2:0} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: line {0} passes through {1} of the site ({2:0.##} m inside)."
+msgstr "3D工廠模型：管線{0}穿過場地的{1}（深入{2:0.##} m）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} stands on {1} of the site."
+msgstr "3D工廠模型：{0}位於場地的{1}上。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} of the site overlap."
+msgstr "3D工廠模型：{0}和場地的{1}重疊。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr "3D工廠模型：{0}和{1}重疊（{2:0} mm）。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
 msgid "3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them."
 msgstr "3D 裝置模型：在 SolidCraft 中移動的 {0} 個項目的位置已隨模擬保留；請儲存模擬以保留它們。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "Building the 3D model data"
 msgstr "正在構建 3D 模型資料"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: items were moved or resized in DWSIM, or the site changed, after the model was exported; a data update does not move anything, so export the 3D plant model again to bring those changes into SolidCraft."
+msgstr "3D工廠模型：模型匯出之後，DWSIM 中有項目被移動或改變尺寸，或者場地發生了變化；資料更新不會移動任何東西，因此請重新匯出 3D 工廠模型，把這些變化帶入 SolidCraft。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
 msgid "SolidCraft: reading the saved design"
@@ -1068,6 +1100,10 @@ msgstr "glTF 模型（.glb，較大）"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "General arrangement drawing"
 msgstr "總體佈置圖"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Site of the 3D window (buildings, walls, roads and paving)"
+msgstr "3D 視窗中的場地（建築、牆、道路和鋪裝）"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Render a photorealistic picture of the model (path tracing)"
@@ -3422,6 +3458,9 @@ msgstr "3D 設計器/檢視器"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "錄製 3D 飛越影片 (DWSIM 3D)"
+
+#~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
+#~ msgstr "繪製 3D 裝置模型的總平面佈置圖，包含設備座標、管廊、道路和界區，並儲存為 DXF、DWG、PDF 和 PNG。"
 
 #~ msgid "Unit"
 #~ msgstr "單位"

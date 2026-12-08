@@ -161,7 +161,68 @@ namespace DWSIM.Extensions.SolidCraft
                 }
             }
 
+            if (model.Site != null && model.Site.Count > 0) FindOnSite(model, items, boxes, clashes);
+
             return clashes;
+        }
+
+        /// <summary>Kinds of the clashes with the site built in the 3D window.</summary>
+        public const string LineThroughSite = "line through site", ItemOnRoad = "item on road", ItemInSite = "item and site overlap";
+
+        /// <summary>
+        /// The clashes with the site: items that stand on a road or a footpath or run into a building,
+        /// a large utility or a wall, and lines that pass through a building, a utility or a wall.
+        /// Lines cross roads overhead, and items stand on paving, by design.
+        /// </summary>
+        static void FindOnSite(PlantModel model, List<EquipmentItem> items, Dictionary<EquipmentItem, Tuple<Vec3, Vec3>> boxes, List<Clash> clashes)
+        {
+            var solid = model.Site.Where(o => SitePlan.IsBlock(o) || SitePlan.IsWall(o)).Select(o => (O: o, Outline: o.Outline())).Where(s => s.Outline.Count >= 3).ToList();
+            var roads = model.Site.Where(SitePlan.IsRoad).Select(o => (O: o, Outline: o.Outline())).Where(s => s.Outline.Count >= 3).ToList();
+            string Name(SiteObject o) => o.Name + " " + o.Number;
+
+            foreach (var item in items)
+            {
+                var b = boxes[item];
+                if (b.Item1.X > b.Item2.X) continue;
+                // a hair inside the outline, so that an item that only touches a wall or a kerb does not count
+                double x0 = b.Item1.X + 50, y0 = b.Item1.Y + 50, x1 = b.Item2.X - 50, y1 = b.Item2.Y - 50;
+                if (x0 > x1 || y0 > y1) continue;
+                foreach (var s in solid)
+                    if (b.Item1.Z < s.O.Z + s.O.H && b.Item2.Z > s.O.Z && SitePlan.Touches(s.Outline, x0, y0, x1, y1))
+                        clashes.Add(new Clash { A = item.Tag, B = Name(s.O), Kind = ItemInSite, At = new Vec3((x0 + x1) / 2, (y0 + y1) / 2, s.O.Z) });
+                foreach (var s in roads)
+                    if (b.Item1.Z < s.O.Z + 500 && SitePlan.Touches(s.Outline, x0, y0, x1, y1))
+                        clashes.Add(new Clash { A = item.Tag, B = Name(s.O), Kind = ItemOnRoad, At = new Vec3((x0 + x1) / 2, (y0 + y1) / 2, s.O.Z) });
+            }
+
+            foreach (var run in model.Pipes)
+            {
+                var path = run.Path;
+                if (path == null || path.Count < 2) continue;
+                var r = run.OuterDiameter / 2 + run.Insulation;
+                foreach (var s in solid)
+                {
+                    double inside = 0;
+                    Vec3 first = default;
+                    for (var i = 1; i < path.Count; i++)
+                    {
+                        var a = path[i - 1];
+                        var c = path[i];
+                        var length = (c - a).Length;
+                        var n = Math.Max(1, (int)Math.Ceiling(length / Step));
+                        for (var k = 0; k < n; k++)
+                        {
+                            var p = a + (c - a) * ((k + 0.5) / n);
+                            if (p.Z + r <= s.O.Z || p.Z - r >= s.O.Z + s.O.H) continue;
+                            if (SitePlan.Distance(s.Outline, p.X, p.Y) >= r && !SitePlan.Contains(s.Outline, p.X, p.Y)) continue;
+                            if (inside == 0) first = p;
+                            inside += length / n;
+                        }
+                    }
+                    if (inside > 0)
+                        clashes.Add(new Clash { A = run.Tag, B = Name(s.O), Kind = LineThroughSite, Amount = inside / 1000, At = first });
+                }
+            }
         }
 
         static double RouteLength(List<Vec3> path)
@@ -202,7 +263,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
         }
 
-        static Tuple<Vec3, Vec3> Bounds(List<Primitive> parts)
+        internal static Tuple<Vec3, Vec3> Bounds(List<Primitive> parts)
         {
             double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
             foreach (var s in parts)

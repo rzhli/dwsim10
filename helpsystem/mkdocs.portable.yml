@@ -10,7 +10,7 @@ theme:
   features:
     - navigation.top
     - navigation.indexes
-    - navigation.expand
+    - navigation.prune
     - search.highlight
     - search.suggest
     - content.code.copy

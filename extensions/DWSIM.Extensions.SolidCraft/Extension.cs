@@ -231,6 +231,8 @@ namespace DWSIM.Extensions.SolidCraft
             CadJob.Report(L10n.T("Building the 3D model of the flowsheet"));
             var options = ExportOptions.Load();
             var model = PlantModelBuilder.Build(fs, name, layout, options);
+            // the site built in the 3D window, for the clash check and the model
+            model.Site = SitePlan.Load(fs);
 
             // the line list and the take-off, written first: they need no SolidCraft
             var lineList = outputBase + " - line list.csv";
@@ -262,12 +264,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
             catch (Exception) { }
             foreach (var c in clashes.Take(10))
-                fs.ShowMessage(c.Kind == "line through item"
-                        ? L10n.T("3D plant model: line {0} passes through {1} ({2:0.##} m inside).", c.A, c.B, c.Amount)
-                        : c.Kind == "lines meet"
-                            ? L10n.T("3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other).", c.A, c.B, c.Amount)
-                            : L10n.T("3D plant model: {0} and {1} overlap ({2:0} mm).", c.A, c.B, c.Amount),
-                    IFlowsheet.MessageType.Warning);
+                fs.ShowMessage(ClashText(c), IFlowsheet.MessageType.Warning);
             if (clashes.Count > 10)
                 fs.ShowMessage(L10n.T("3D plant model: {0} more clashes, listed in {1} - clashes.csv.", clashes.Count - 10, outputBase), IFlowsheet.MessageType.Warning);
             if (clashes.Count > 0)
@@ -341,6 +338,20 @@ namespace DWSIM.Extensions.SolidCraft
             return result;
         }
 
+        /// <summary>What the flowsheet messages say about a clash.</summary>
+        static string ClashText(ClashCheck.Clash c)
+        {
+            switch (c.Kind)
+            {
+                case "line through item": return L10n.T("3D plant model: line {0} passes through {1} ({2:0.##} m inside).", c.A, c.B, c.Amount);
+                case "lines meet": return L10n.T("3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other).", c.A, c.B, c.Amount);
+                case ClashCheck.LineThroughSite: return L10n.T("3D plant model: line {0} passes through {1} of the site ({2:0.##} m inside).", c.A, c.B, c.Amount);
+                case ClashCheck.ItemOnRoad: return L10n.T("3D plant model: {0} stands on {1} of the site.", c.A, c.B);
+                case ClashCheck.ItemInSite: return L10n.T("3D plant model: {0} and {1} of the site overlap.", c.A, c.B);
+                default: return L10n.T("3D plant model: {0} and {1} overlap ({2:0} mm).", c.A, c.B, c.Amount);
+            }
+        }
+
         /// <summary>
         /// Takes the places of the items moved in a SolidCraft design into the layout kept with the
         /// simulation (so the next model and the drawings have them); returns how many were taken.
@@ -348,6 +359,8 @@ namespace DWSIM.Extensions.SolidCraft
         public static int ReadMoves(IFlowsheet fs, string solidcraftFolder, string design)
         {
             var warnings = new List<string>();
+            // a design that was already behind the layout stays behind it after its moves are read
+            var behind = PlantLayout.LayoutChanged(fs, design);
             var moves = PlantLayout.ReadMoves(solidcraftFolder, design, warnings);
             foreach (var w in warnings) fs.ShowMessage(L10n.T("3D plant model: {0}", w), IFlowsheet.MessageType.Warning);
             if (moves == null) return 0;
@@ -366,7 +379,7 @@ namespace DWSIM.Extensions.SolidCraft
                 fs.ShowMessage(L10n.T("3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them.", kept),
                     IFlowsheet.MessageType.Information);
             }
-            PlantLayout.MarkRead(fs, design);
+            PlantLayout.MarkRead(fs, design, layoutInDesign: !behind);
             return kept;
         }
 
@@ -433,6 +446,9 @@ namespace DWSIM.Extensions.SolidCraft
             var name = PlantModelExtender.ModelName(fs);
             var outputBase = Path.Combine(modelFolder ?? PlantModelExtender.OutputFolder(fs), name);
             var model = PlantModelBuilder.Build(fs, name, PlantLayout.Load(fs), ExportOptions.Load());
+            // a data update moves nothing: say so when the places in the design are behind the ones in DWSIM
+            if (PlantLayout.LayoutChanged(fs, outputBase + ".sc"))
+                fs.ShowMessage(L10n.T("3D plant model: items were moved or resized in DWSIM, or the site changed, after the model was exported; a data update does not move anything, so export the 3D plant model again to bring those changes into SolidCraft."), IFlowsheet.MessageType.Warning);
 
             // what the saved design holds: the size each line is drawn at, and the text parameters
             // of its labels (one read of the design for both)
@@ -493,7 +509,7 @@ namespace DWSIM.Extensions.SolidCraft
             var savedLabels = SolidCraftScript.KeepLabels(cmds, savedParameters ?? new HashSet<string>());
             var skipped = new List<string>();
             var error = SolidCraftRunner.UpdateDesign(folder, cmds, outputBase, skipped);
-            if (error == null && wasRead) PlantLayout.MarkRead(fs, outputBase + ".sc");
+            if (error == null && wasRead) PlantLayout.MarkRead(fs, outputBase + ".sc", layoutInDesign: false);
             if (skipped.Any(s => s.StartsWith(SolidCraftScript.LabelsSubject))) savedLabels = 0;
             var missing = skipped.Count(s => !s.StartsWith(SolidCraftScript.LabelsSubject));
             fs.ShowMessage(error == null

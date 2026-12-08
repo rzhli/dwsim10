@@ -240,6 +240,8 @@ namespace DWSIM.Extensions.SolidCraft
                 });
             }
 
+            if (model.Options?.Site != false) AddSite(cmds, model, sketches);
+
             // the route sketches stay in the design, to edit a line, but hidden
             if (sketches.Count > 0)
                 Add(cmds, "browser.visibility", "the sketches", new JObject { ["visible"] = false, ["items"] = new JArray(sketches) });
@@ -770,6 +772,56 @@ namespace DWSIM.Extensions.SolidCraft
                 line(new Vec3(rack.X0, yb, zb), new Vec3(rack.X1, yb, zb));
             });
             Add(cmds, "appearance.assign", subject, new JObject { ["components"] = new JArray(name), ["color"] = EquipmentTemplates.Skirt });
+        }
+
+        /// <summary>
+        /// The site built in the 3D window as simple solids in a grounded component of its own: each
+        /// building and large utility a block of its footprint and height, each wall a band of its
+        /// width, each road and footpath a slab 150 mm thick under the ground line, and each paved
+        /// area a slab 100 mm thick. Every object is a subject of its own, so one that SolidCraft
+        /// cannot make is left out without the rest.
+        /// </summary>
+        static void AddSite(List<Command> cmds, PlantModel model, List<string> sketches)
+        {
+            var site = model.Site?.Where(SitePlan.InModel).ToList();
+            if (site == null || site.Count == 0) return;
+            const string component = "Site";
+            Add(cmds, "component.create", "the site", new JObject { ["name"] = component, ["parent"] = "root", ["grounded"] = true });
+            foreach (var o in site)
+            {
+                var outline = o.Outline();
+                if (outline.Count < 3) continue;
+                double bottom, height;
+                string color;
+                if (SitePlan.IsBlock(o)) { bottom = o.Z; height = o.H; color = o.Category == Viewer3D.SiteCatalog.Buildings ? "#c9c2b5" : "#9aa3ab"; }
+                else if (SitePlan.IsWall(o)) { bottom = o.Z; height = Math.Max(o.H, 500); color = "#b8b5ad"; }
+                else if (SitePlan.IsRoad(o)) { bottom = o.Z - 150; height = 150; color = o.Kind == "path" ? "#8a8680" : "#3c3f43"; }
+                else { bottom = o.Z - 100; height = 100; color = o.Kind == "concrete" ? "#a9a8a2" : o.Kind == "gravel" ? "#8d877c" : "#46494d"; }
+                var name = SitePlan.FeatureName(o);
+                var sketch = name + " outline";
+                var subject = SitePlan.Subject(o);
+                Add(cmds, "sketch.create", subject, new JObject
+                {
+                    ["name"] = sketch,
+                    ["plane"] = new JObject { ["origin"] = new JArray(0, 0, Round(bottom)), ["x_dir"] = new JArray(1, 0, 0), ["y_dir"] = new JArray(0, 1, 0) }
+                });
+                Add(cmds, "sketch.line", subject, new JObject
+                {
+                    ["points"] = new JArray(outline.Select(p => new JArray(Round(p[0]), Round(p[1])))),
+                    ["closed"] = true,
+                    ["connect"] = false
+                });
+                Add(cmds, "sketch.finish", subject, new JObject());
+                Add(cmds, "solid.extrude", subject, new JObject { ["sketch"] = sketch, ["distance"] = Round(height), ["name"] = name, ["body_name"] = name });
+                Add(cmds, "appearance.assign", subject, new JObject { ["bodies"] = new JArray(name), ["color"] = color });
+                sketches.Add(sketch);
+            }
+            Add(cmds, "component.metadata.set", "the site", new JObject
+            {
+                ["component"] = component,
+                ["description"] = "The site built in the DWSIM 3D window",
+                ["properties"] = new JObject { ["Objects"] = site.Count }
+            });
         }
 
         static int Line(List<Command> cmds, string subject, Vec3 from, Vec3 to)
