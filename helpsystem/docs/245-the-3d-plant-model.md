@@ -35,13 +35,15 @@ The options of the dialog:
 
 - **Replay of the last dynamic run:** the monitored variables of the last dynamic run move markers on gauges in the model (a level rises and falls on the front of its vessel). Play the motion study named Dynamic Replay; a GIF is saved as well. The data of a run stay in memory, so run the schedule before exporting.
 
-- **General arrangement drawing:** the plan and the front and right elevations on an A1 sheet, drawn by SolidCraft from the model before the labels and the flow markers join it. The tags of the items are written under them in the plan and under the ground line in the elevation, and the title block takes the project number, revision, status, people and owner of the drawing settings, with the logo when it is a picture. It adds about 40 s to the export.
+- **General arrangement drawing:** the plan and the front and right elevations on an A1 sheet, drawn by SolidCraft from the model before the labels and the flow markers join it. The tags of the items are written under them in the plan and under the ground line in the elevation, and the title block takes the project number, revision, status, people and owner of the drawing settings, with the logo when it is a picture. If an object of the site lies more than 15 m from the plant, the drawing leaves it out, so that a far road or building does not shrink the plant on the sheet. It adds about 40 s to the export.
 
 - **glTF model (.glb, large):** the model as binary glTF. SolidCraft meshes the curved faces finely, so the file runs to about 100 MB for a small plant, and the option is off unless you turn it on.
 
+- **Site of the 3D window (buildings, walls, roads and paving):** the site you built round the plant in DWSIM 3D goes into the model as simple solids in a component named Site. Each building and large utility becomes a block of its footprint and height, each wall a band of its width, each road and footpath a slab under the ground line, and each paved area a thin slab. Trees, vehicles and the small objects stay out of the model. When the simulation does not have a site, the model is the same as before.
+
 - **Top of the pipe rack** and **Smallest gap between items:** in the length units of the flowsheet.
 
-Two checks run during the export and report in the messages of the flowsheet. The clash check finds lines that pass through items, lines that meet and items that overlap. The line hydraulics screening estimates the pressure drop along each routed line (Darcy-Weisbach with the Churchill friction factor, bends as equivalent lengths, the static head, a two-phase line taken as homogeneous) and names the lines where it matters: the simulation gives each stream one pressure, so these are the lines that need a proper hydraulic calculation.
+Two checks run during the export and report in the messages of the flowsheet. The clash check finds lines that pass through items, lines that meet and items that overlap. When the simulation has a site, it also finds items that stand on a road or a footpath, items that run into a building or a wall, and lines that pass through a building or a wall; the lines cross the roads overhead, so they are not reported there. The line hydraulics screening estimates the pressure drop along each routed line (Darcy-Weisbach with the Churchill friction factor, bends as equivalent lengths, the static head, a two-phase line taken as homogeneous) and names the lines where it matters: the simulation gives each stream one pressure, so these are the lines that need a proper hydraulic calculation.
 
 
 

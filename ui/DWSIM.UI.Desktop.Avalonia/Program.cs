@@ -34,6 +34,10 @@ class Program
         // keeps that path on an encoding the runtime knows.
         PrepareTextEncodings();
 
+        // an extension may need an assembly from another extension folder (the asphaltene tools need
+        // the asphaltene package in ppacks, which loads after the extensions)
+        ExtensionAssemblyResolver.Install();
+
         // a second DWSIM an extension started to work without any window (a digital twin's forecast)
         var workerExit = 0;
         if (DWSIM.SharedClasses.HeadlessWorker.TryRun(ref workerExit))

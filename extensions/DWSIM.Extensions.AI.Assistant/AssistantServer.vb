@@ -196,11 +196,13 @@ Friend Module ReportExportHelper
         ' even when the host never calls ReleaseResources (or when DWSIM crashes or is killed)
         JobObjectHelper.AssignToShutdownJob(_serverProcess)
 
-        ' poll up to 20 s for the server to become ready
+        ' poll for the server to become ready while its process is alive; the first start of the
+        ' single-file binary unpacks it (and macOS checks it), which can take well over 20 s
         Dim sw = System.Diagnostics.Stopwatch.StartNew()
-        While sw.ElapsedMilliseconds < 20000
+        While sw.ElapsedMilliseconds < 90000
             System.Threading.Thread.Sleep(500)
             If IsPortListening(5834) Then Return True
+            If _serverProcess.HasExited Then Return IsPortListening(5834)
         End While
         Return False
     End Function

@@ -20666,9 +20666,77 @@ msgid "Manipulated Variable Span"
 msgstr "Rango de la variable manipulada"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "Ratio to the Wild Variable"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "Ratio Bias"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "Split Point"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "First Manipulated Variable at Minimum Output"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "First Manipulated Variable at the Split Point"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "Second Manipulated Variable at the Split Point"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "Second Manipulated Variable at Maximum Output"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "On-Off Control"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "On-Off High Switch Point"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "On-Off Low Switch Point"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "On-Off Output at the High Switch"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+msgid "On-Off Output at the Low Switch"
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+#, csharp-format
+msgid "{0}: the controller has both a cascade master and a ratio variable; the cascade master sets the setpoint and the ratio is not used."
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+#, csharp-format
+msgid "{0}: the ratio variable's object is no longer in the flowsheet; the setpoint stays at {1}."
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the feedforward gain is {1}, but the controller doesn't have a measured disturbance, so the feedforward doesn't act. Choose the disturbance in the controller's editor."
 msgstr "{0}: la ganancia de feedforward es {1}, pero el controlador no tiene una perturbación medida, por lo que el feedforward no actúa. Elija la perturbación en el editor del controlador."
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+#, csharp-format
+msgid "{0}: the on-off high switch point ({1}) is not above the low switch point ({2}); the output holds its value until they are corrected."
+msgstr ""
+
+#: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
+#, csharp-format
+msgid "{0}: the split range is spread over the output limits {1} to {2}, with the split point at {3}; set the minimum and maximum output to the range the split is meant for (0 and 100 for valve openings)."
+msgstr ""
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb engine/DWSIM.UnitOperations/Controllers/PythonController.vb
 msgid "SP/PV"

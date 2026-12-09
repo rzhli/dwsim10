@@ -1,7 +1,7 @@
 ﻿Version 11.0.0
 
 - [NEW] DWSIM 3D (CAD Tools > 3D Designer/Viewer): the flowsheet as a 3D plant that stays in step with the simulation, in both interfaces and on Windows, Linux and macOS, sized from the equipment results, with day and night, weather, operators on rounds, maintenance crews, flyby videos and a person who walks the plant, turns hand valves and reads local gauges
-- [NEW] DWSIM 3D site builder: buildings, roads, fences, trees, vehicles, safety items and utilities around the plant, whose costs and materials can feed the Techno-Economic Analysis and the Life Cycle Assessment
+- [NEW] DWSIM 3D site builder: buildings, roads, fences, trees, vehicles, safety items and utilities around the plant, whose costs and materials can feed the Techno-Economic Analysis and the Life Cycle Assessment, and which the plot plan, the SolidCraft model and the clash check of the CAD tools take in
 - [NEW] DWSIM 3D plant model import: a 3D model of the plant from a plant design program (3D DWF or DWFX), IFC, glTF, OBJ, STL, PLY or FBX, or STEP, IGES, Rhino and FreeCAD through SolidCraft, shown in the place of the equipment
 - [NEW] DWSIM 3D in dynamic mode: liquid levels, valve openings, running machines and burner glow on the equipment, and with a digital twin the plant and model values of each object with their residuals
 - [NEW] Plant View, Plant Designer and Flare in 3D (Plus): the pipe network shown and drawn on the plant in 3D, and the flare stack at its real size in the DWSIM 3D window with its flame and the radiation over the plant
@@ -9,7 +9,8 @@
 - [NEW] Digital Twin (Plus): a dynamic flowsheet that follows a running plant over OPC UA, with equipment health, data reconciliation that finds a faulty instrument, real-time optimization in advisory mode, a historian, forecasts and writes within limits, and a service that serves read-only 3D screens to the control room
 - [NEW] Digital Twin in the DWSIM 3D window (Plus): the suspect instrument and the optimum shown on the plant, field rounds to a local gauge whose reading goes into the reconciliation, a time bar from the history to the forecast, maintenance work orders from the health trends, alarms that take the view to the instrument, --focus for control-room screens, and the live flare
 - [NEW] Digital Twin training exercises (Plus): Training exercise... on the History tab turns a period of the plant's history into an Operator Training scenario that starts from the twin's copy of the model and plays back the recorded inputs and hidden faults
-- [NEW] Process Safety menu (Plus): a HAZOP study that takes its nodes, causes and safeguards from the flowsheet, and a Preliminary Hazard Analysis of releases, fires, explosions and clouds shown over the plant in the DWSIM 3D window
+- [NEW] Process Safety menu (Plus): a HAZOP study that takes its nodes, causes and safeguards from the flowsheet, and a Preliminary Hazard Analysis (PrHA) of releases, fires, explosions and clouds shown over the plant in the DWSIM 3D window, with the risk contours and the F-N curve of the plant
+- [NEW] Occupational health study and risk map in the PrHA (Plus): work points and exposure groups proposed from the 3D plant, noise map and daily doses, fugitive emissions and chemical exposure, heat stress, ergonomics of the manual valves, a risk inventory under the Brazilian, international or US standards, and the risk map of the plant with its A3 poster
 - [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
 - [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
 - [NEW] Download and install of new versions (Options in the classic interface, Preferences in the cross-platform one): when the startup check finds a newer version, DWSIM offers to download the installer of its edition and platform, checks it against the checksum of the release and installs it when DWSIM closes; the installer wizard on Windows, the new DWSIM.app over the installed one on macOS, the Debian package with the system password dialog on Linux, and DWSIM starts again on macOS and Linux; a portable copy opens the release page
@@ -71,6 +72,8 @@
 - [NEW] Rigorous columns: initial estimates predicted from earlier converged solutions (secant, nearest neighbour or both), solved again from the default estimates when a prediction fails
 - [NEW] New Simulation wizard (both interfaces): starting point (blank, process of the catalog, ready-made example or AI assistant), process, compounds, suggested reactions, recommended property packages, and units and options; Cancel leaves the simulation as it was
 - [NEW] Dynamics Wizard (both interfaces): sizes separators, tanks and valves from the steady state, adds the pressure, level and interface loops, sets the pressure or flow specification of feeds and products, and runs a short test after applying the changes
+- [NEW] Pipe Network Report (Plus, Tools menu of the network designer): summary, diagram, one data table for each kind of block, streams on the connections, profiles of each pipe segment and continuous profiles along paths of several pipe segments, in the report window, with export to PDF, Word, Excel, HTML, CSV and text
+- [NEW] PID controller: ratio, split-range and on-off modes, set on a Modes page of the Cross-Platform editor and through the Fluent API (contributed by Spogis)
 - [CHG] Recycle, Global Broyden: the tear vector now carries each compound's flow and is scaled, so the flowsheet's flow and composition converge too; flowsheets saved on Global Broyden converge in a different number of passes than before; Broyden starts its matrix over when a step is more than 100 times longer than the residual
 - [CHG] Equilibrium Reactor: a new reactor starts with an internal loop tolerance of 1e-7 (it was 1e-3, which left the outlet up to a few 1e-3 mole fraction away from equilibrium at the same cost); files saved before keep their tolerances and their results
 - [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
@@ -98,6 +101,7 @@
 - [CHG] AI-Assisted Convergence Enhancer: the extension was removed, and flashes and reactors converge with their own methods
 - [CHG] Naphtali-Sandholm columns and Gibbs reactor: the Newton solver reuses the evaluation at the accepted point and keeps the matrix for a few steps (Shamanskii steps)
 - [CHG] Fluent API guide: all sixteen examples run as printed in Python, C# and VB.NET
+- [CHG] AI assistant: it checks the supporter key that DWSIM passes to it when it starts, so it offers the Azure model without the key being entered in its settings
 - [FIX] SRK and the Peng-Robinson family: a fugacity coefficient that overflowed came back as infinity and failed the flash or the Gibbs reactor
 - [FIX] PT flash: a two-phase split that didn't add up to the feed was returned with a mass balance error; it is now solved again with three phases
 - [FIX] Conversion reactor: parallel reactions that asked for more of a compound than the feed had gave it a negative outlet flow
@@ -132,3 +136,7 @@
 - [FIX] Compound Creator: a ChemSep or KDB compound imported from JSON kept its liquid density coefficients in kmol/m3, although DWSIM reads those of a User compound in kg/m3
 - [FIX] Valve in dynamic mode with a flow specification: the other pressure comes from the full valve equation, choked flow included, so it matches the steady state (new valve option, off for valves of older files)
 - [FIX] Valve in a Kv or Cv mode at the choked-flow limit: the outlet pressure is the pressure at which the flow chokes, with a warning, where the calculation could stop with a capacity error
+- [FIX] Pipe Network profile plots: the distance ran one increment too far for each section of a pipe, so a path of 8900 m ended at 9120 m
+- [FIX] PID controller under a cascade master: a run wrote the computed setpoint over the setpoint entered for the slave, which kept it after the run and in the saved file
+- [FIX] Cross-Platform interface: an extension built on a property package failed to load, as the asphaltene tools did
+- [FIX] AI assistant: DWSIM reported that the server didn't start when its first start took longer than 20 s

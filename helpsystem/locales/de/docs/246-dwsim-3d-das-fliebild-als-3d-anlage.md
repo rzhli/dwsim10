@@ -116,7 +116,7 @@ Die Kamera hält sich an feste Ansichten, wie in einer technischen Zeichnung, so
 
 Die Objekte und ihre Verbindungen sind in der 2D-Zeichnung und im 3D-Fenster dieselben. Wenn Sie in der Zeichnung ein Objekt hinzufügen, verbinden, umbenennen oder löschen, ändert sich die 3D-Anlage einen Moment später, und wenn Sie dasselbe im 3D-Fenster tun, ändert sich auch die Zeichnung. Eine Auswahl in einem von beiden wählt dasselbe Objekt im anderen aus, und neue Ergebnisse aktualisieren die Anlage nach jeder Berechnung. Die Positionen sind getrennt: Wenn Sie ein Symbol in der Zeichnung verschieben, bleibt die Ausrüstung in 3D, wo sie ist, und umgekehrt. Wenn ein Objekt noch keinen Platz in 3D hat, platziert DWSIM es anhand der Zeichnung in der Nähe der Objekte, mit denen es verbunden ist.
 
-Die Anordnung der Ausrüstung wird in der Simulationsdatei gespeichert, und es ist dieselbe Anordnung, die 3D-Anlagenmodell exportieren verwendet, sodass die Anlage, die Sie im 3D-Fenster anordnen, die Anlage ist, die SolidCraft erstellt.
+Die Anordnung der Ausrüstung wird in der Simulationsdatei gespeichert, und es ist dieselbe Anordnung, die Export 3D Plant Model verwendet, sodass die Anlage, die Sie im 3D-Fenster anordnen, die Anlage ist, die SolidCraft aufbaut. Das Gelände, das Sie um sie herum aufbauen, geht in den Aufstellungsplan ein, und seine Gebäude, Mauern, Straßen und Befestigungen gehen als einfache Volumenkörper in das SolidCraft-Modell ein.
 
 #### Die Ausrüstung anordnen und das Fließbild aufbauen
 

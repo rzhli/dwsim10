@@ -116,7 +116,7 @@ La cámara se mantiene en vistas fijas, como en un dibujo técnico, para que la 
 
 Los objetos y sus conexiones son los mismos en el dibujo 2D y en la ventana 3D. Cuando usted agrega, conecta, renombra o elimina un objeto en el dibujo, la planta 3D cambia un momento después, y cuando hace lo mismo en la ventana 3D, el dibujo también cambia. Una selección en uno de ellos selecciona el mismo objeto en el otro, y los nuevos resultados actualizan la planta después de cada cálculo. Las posiciones son independientes: cuando usted mueve un icono en el dibujo, el equipo permanece donde está en 3D, y viceversa. Cuando un objeto todavía no tiene una posición en 3D, DWSIM lo coloca a partir del dibujo, cerca de los objetos a los que está conectado.
 
-La disposición de los equipos se guarda en el archivo de la simulación, y es la misma disposición que usa Exportar modelo 3D de la planta (*Export 3D Plant Model*), de modo que la planta que usted dispone en la ventana 3D es la planta que construye SolidCraft.
+La disposición de los equipos se guarda en el archivo de la simulación, y es la misma disposición que usa Export 3D Plant Model, de modo que la planta que usted dispone en la ventana 3D es la planta que construye SolidCraft. El sitio que usted construye alrededor de ella pasa al plano de implantación, y sus edificios, muros, caminos y pavimento pasan al modelo de SolidCraft como sólidos simples.
 
 #### Disposición de los equipos y construcción del diagrama de flujo
 

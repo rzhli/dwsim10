@@ -2,15 +2,15 @@
 
 #### Présentation {#présentation-1}
 
-Une analyse préliminaire des risques (APR, PHA en anglais) demande ce qui est stocké dans l’installation, comment cela peut s’échapper, et ce qu’il advient des personnes, des bâtiments et des équipements alentour lorsque cela se produit. Chaque ligne de son tableau est une hypothèse d’accident : une fuite d’une taille donnée à partir d’un équipement donné, avec ses causes, la façon dont les opérateurs la détectent, ses effets, sa fréquence, sa gravité et le risque que le couple donne. Les lignes directrices du CCPS \[1\] décrivent la méthode.
+Une analyse préliminaire des risques (APR, PrHA en anglais) demande ce qui est stocké dans l’installation, comment cela peut s’échapper, et ce qu’il advient des personnes, des bâtiments et des équipements alentour lorsque cela se produit. Chaque ligne de son tableau est une hypothèse d’accident : une fuite d’une taille donnée à partir d’un équipement donné, avec ses causes, la façon dont les opérateurs la détectent, ses effets, sa fréquence, sa gravité et le risque que le couple donne. Les lignes directrices du CCPS \[1\] décrivent la méthode.
 
 Une équipe d’APR renseigne habituellement les effets et les fréquences à partir de l’expérience. L’APR de DWSIM les calcule à partir du schéma de procédé. Elle prend l’inventaire et les conditions de chaque capacité et de chaque conduite dans la simulation, y ouvre les brèches standard, exécute les modèles de rejet et d’effet, et écrit le tableau à partir des résultats. Lorsque le schéma de procédé a un modèle d’installation 3D, DWSIM sait où se trouve chaque équipement, de sorte qu’il indique aussi quels bâtiments un effet atteint, quelles zones sont dangereuses, si l’eau d’incendie atteint chaque équipement, et si les personnes peuvent évacuer. La fenêtre 3D montre chacun de ces résultats sur l’installation. Tout ce que DWSIM propose est un brouillon : l’équipe lit le tableau, modifie ce avec quoi elle n’est pas d’accord et classe les recommandations.
 
-L’APR fait partie de DWSIM Patreon, niveau 3 (Premium+), dans l’interface classique et dans l’interface multiplateforme. Une fois l’abonnement actif, le menu **Sécurité** (*Process Safety*) contient l’entrée **Analyse préliminaire des risques (APR)** (*Preliminary Hazard Analysis (PHA)*). Un schéma de procédé contient une APR, qui est conservée dans le fichier de simulation. DWSIM conserve l’APR dans le schéma de procédé chaque fois que l’équipe la modifie, et **Enregistrer** (*Save*) en haut fait de même sur demande ; le fichier de simulation doit encore être enregistré pour la conserver. Les libellés de la fenêtre sont en anglais, et la liste **Langue** (*Language*) en haut écrit les textes générés (les dangers, les causes, les effets et les recommandations) en anglais ou en portugais.
+L’APR fait partie de DWSIM Patreon, niveau 2 (Premium), dans l’interface Classic et dans l’interface multiplateforme. Une fois l’abonnement actif, le menu **Sécurité** (*Process Safety*) contient l’entrée **Analyse préliminaire des risques (APR)** (*Preliminary Hazard Analysis (PrHA)*). Un schéma de procédé contient une seule APR, qui est conservée dans le fichier de simulation. DWSIM conserve l’APR dans le schéma de procédé chaque fois que l’équipe la modifie, et **Enregistrer** (*Save*) en haut fait de même à la demande ; le fichier de simulation doit quand même être enregistré pour la conserver. La fenêtre et les textes que DWSIM écrit dans l’étude (les dangers, les causes, les effets et les recommandations) suivent la langue de l’interface.
 
 #### La fenêtre
 
-Les boutons en haut sont **Établir l’inventaire** (*Build the inventory*), **Enregistrer** (*Save*) et **Exporter vers Excel...** (*Export to Excel...*), et le bouton **Conseils** (*Hints*) à côté d’eux affiche et masque le panneau de conseils à droite des onglets (section [Conseils et revues](#sec:pha_hints)). La ligne grise au bas de la fenêtre indique où en est l’étude : les équipements, les hypothèses d’accident et combien d’entre elles se trouvent dans chaque catégorie de risque après les recommandations. Les onglets sont répartis en cinq groupes, dans l’ordre du travail (tableau [1](#tab:pha_tabs)). Lorsque cette section nomme un onglet, l’onglet se trouve dans son groupe.
+Les boutons du haut sont **Établir l’inventaire** (*Build the inventory*), **Enregistrer** (*Save*) et **Exporter vers Excel...** (*Export to Excel...*), et le bouton **Conseils** (*Hints*) à côté d’eux affiche et masque le panneau des conseils à droite des onglets (section [Conseils et revues](#sec:pha_hints)). La ligne grise au bas de la fenêtre indique où en est l’étude : les équipements, les hypothèses d’accident et combien d’entre elles tombent dans chaque catégorie de risque après les recommandations. Les onglets forment six groupes, dans l’ordre du travail (tableau [1](#tab:pha_tabs)). Lorsque cette section nomme un onglet, l’onglet se trouve dans son groupe.
 
 
 
@@ -20,10 +20,11 @@ Les boutons en haut sont **Établir l’inventaire** (*Build the inventory*), **
 
 | **Groupe** | **Onglets** | **Ce qu’ils contiennent** |
 |:---|:---|:---|
-| Installation | Inventaire, Secteurs, Données des constituants | Ce que l’installation contient et où |
-| Rejets et effets | Rejets, Effets, Bâtiments | Ce qui peut fuir, jusqu’où ses effets portent et quels bâtiments ils atteignent |
-| Implantation | Plan d’implantation, Zones ATEX, Implantation des bâtiments, Couverture incendie, Voies d’évacuation | Les études qui dépendent de la position des équipements et des bâtiments |
-| Risque | Tableau de l’APR, Matrice de risque | Les hypothèses d’accident avec leur fréquence, leur gravité et leur risque |
+| Installation | Inventaire, Secteurs, Données des constituants | Ce que contient l’installation et où |
+| Rejets et effets | Rejets, Effets, Bâtiments | Ce qui peut fuir, jusqu’où vont ses effets et quels bâtiments ils atteignent |
+| Implantation | Plan d’implantation, Zones ATEX, Implantation des bâtiments, Couverture incendie, Voies d’évacuation, Carte des risques | Les études qui dépendent de la position des équipements et des bâtiments, et la carte des risques de l’installation |
+| Risque | Tableau de l’APR, Matrice de risque, Contours de risque | Les hypothèses d’accident avec leur fréquence, leur gravité et leur risque, et le risque individuel et sociétal de l’installation |
+| Santé au travail | Postes de travail et groupes, Bruit, Agents chimiques, Chaleur, Vannes manuelles, Inventaire des risques | L’exposition quotidienne des personnes qui travaillent dans l’installation |
 | Paramètres |  | Les hypothèses de l’étude |
 
 Tableau 1: Les groupes d’onglets de la fenêtre de l’APR.
@@ -157,7 +158,7 @@ Le tableau du milieu donne l’eau d’incendie de chaque incendie qui a une fr�
 
 
 
-L’APR et le réseau d’eau d’incendie de l’installation, qui est un réseau de conduites de DWSIM, partagent leurs résultats par le schéma de procédé. **Envoyer au réseau incendie** (*Send to the fire network*) écrit dans le schéma de procédé les incendies de l’APR, les points de sortie que chaque incendie ouvre avec leurs débits, et les suggestions. Dans la fenêtre **Protection incendie** (*Fire Protection*) du réseau de conduites, **Plant from the 3D Model** dessine les secteurs de l’installation du modèle 3D dans le plan du réseau, **Add PHA Suggestions** ajoute chaque point de sortie suggéré avec une nouvelle branche depuis le nœud le plus proche, et **Import PHA Fires** transforme chaque incendie de l’APR en un scénario du réseau, avec les points de sortie de cet incendie ouverts aux débits dont il a besoin. Lorsque vous établissez de nouveau l’inventaire de l’APR après cela, la couverture compte les points de sortie du réseau et leurs débits résolus.
+L’APR et le réseau d’eau d’incendie de l’installation, qui est un réseau de conduites de DWSIM, partagent leurs résultats par le schéma de procédé. **Envoyer au réseau incendie** (*Send to the fire network*) écrit dans le schéma de procédé les incendies de l’APR, les points de sortie que chaque incendie ouvre avec leurs débits, et les suggestions. Dans la fenêtre **Protection incendie** (*Fire Protection*) du réseau de conduites, **Plant from the 3D Model** dessine les secteurs de l’installation du modèle 3D dans le plan du réseau, **Add PrHA Suggestions** ajoute chaque point de sortie suggéré avec une nouvelle branche depuis le nœud le plus proche, et **Import PrHA Fires** transforme chaque incendie de l’APR en un scénario du réseau, avec les points de sortie de cet incendie ouverts aux débits dont il a besoin. Lorsque vous établissez de nouveau l’inventaire de l’APR après cela, la couverture compte les points de sortie du réseau et leurs débits résolus.
 
 #### Voies d’évacuation
 
@@ -195,7 +196,7 @@ Tableau 3: L’état d’une voie d’évacuation.
 
 #### Le tableau et la matrice de risque
 
-L’onglet **Tableau de l’APR** (*PHA worksheet*) a une ligne par hypothèse d’accident : chaque fuite de chaque équipement qui a une fréquence. DWSIM propose chaque colonne à partir des résultats des autres onglets (tableau [4](#tab:pha_columns)).
+L’onglet **Tableau de l’APR** (*PrHA worksheet*) a une ligne par hypothèse d’accident : chaque fuite de chaque équipement qui a une fréquence. DWSIM propose chaque colonne à partir des résultats des autres onglets (tableau [4](#tab:pha_columns)).
 
 
 
@@ -250,11 +251,149 @@ Tableau 5: Les catégories de fréquence et de gravité de la matrice par défau
 
 DWSIM ne peut pas savoir de combien chaque recommandation réduit la fréquence ou la gravité, de sorte que les colonnes *après* commencent avec les mêmes catégories que les colonnes d’avant. L’équipe les fixe une fois qu’elle accepte les recommandations. L’onglet **Matrice de risque** (*Risk matrix*) compte les hypothèses dans chaque cellule, avant et après les recommandations, et la légende en dessous donne les catégories.
 
+#### Contours de risque et courbe F-N {#sec:pha_risk}
+
+La feuille de travail classe chaque hypothèse d’accident séparément. L’onglet **Contours de risque** (*Risk contours*) du groupe **Risque** (*Risk*) additionne tous les scénarios, comme le fait une analyse quantitative des risques \[4, 12\]. Pour chaque lieu autour de l’installation, il somme la probabilité de décès d’une personne qui y reste en permanence sur toutes les fuites, toutes les issues et tous les cas météorologiques, ce qui donne le risque individuel par an. Un feu torche, un feu de nappe, une boule de feu et une explosion agissent autour de l’équipement. Un feu éclair et un nuage toxique se déplacent dans le sens du vent, donc leur risque en un lieu dépend de la fréquence à laquelle le vent souffle vers ce lieu, que donne la rose des vents des paramètres. DWSIM somme le risque sur une grille et trace les contours à chaque décade de $10^{-3}$ à $10^{-9}$ par an.
+
+Le tableau à gauche de l’onglet donne le risque à la clôture et à chaque bâtiment : le risque du lieu d’une personne à l’extérieur, le risque de la personne pour les occupants d’un bâtiment tel que le compte l’implantation des bâtiments, le critère et la classe (non tolérable, réduire (ALARP) ou négligeable). Le tableau en dessous liste les personnes autour de l’installation : les bâtiments occupés du site, à l’intérieur, chaque zone de procédé, à l’extérieur, et les lieux que l’équipe ajoute, comme un village, une route ou un parking, avec leur position, leur rayon, leurs personnes, leur présence et l’indication qu’elles sont à l’intérieur ou non. Le graphique de droite est la courbe F-N, la fréquence par an d’un accident qui tue $N$ personnes ou plus, par rapport aux droites du risque sociétal non tolérable et négligeable, et le tableau en dessous liste les événements qui forment la courbe. DWSIM suit chaque effet jusqu’à une probabilité de décès d’un sur un million, donc un risque inférieur à la somme des fréquences multipliée par $10^{-6}$ ne peut pas être distingué de zéro, et les contours en dessous de cette résolution sont omis.
+
+
+
+<a id="fig:pha_risk"></a>
+![L’onglet Contours de risque de l’exemple : le risque à la clôture et aux bâtiments, les personnes autour de l’installation et la courbe F-N.](images/screens_pha/pha_15_risk.png)
+
+*Figure 9: L’onglet Contours de risque de l’exemple : le risque à la clôture et aux bâtiments, les personnes autour de l’installation et la courbe F-N.*
+
+
+
+**Afficher sur le plan d’implantation** (*Show on the plot plan*) trace les bandes de chaque décade avec les lignes de contour, la clôture et les lieux, et **Afficher les contours en 3D** (*Show the contours in 3D*) trace les mêmes bandes sur le sol de la fenêtre 3D (figure [10](#fig:pha_3d_risk)). Les paramètres du risque sont la rose des vents (la part du temps pendant laquelle le vent souffle de chacune des 8 directions), le nord du site 3D, la maille de la grille, le risque individuel pour le public ($10^{-5}$ non tolérable et $10^{-6}$ négligeable par an par défaut) et les droites F-N ($F = 10^{-3}/N^{2}$ et $F = 10^{-5}/N^{2}$ par défaut). Les valeurs par défaut des critères sont celles de la CETESB P4.261 \[12\] telles que les citent des sources secondaires, donc vérifiez-les par rapport à l’édition qui s’applique à l’installation.
+
+
+
+<a id="fig:pha_3d_risk"></a>
+![Les contours de risque individuel de l’exemple dans la fenêtre 3D.](images/screens_pha/pha_3d_risk.jpg)
+
+*Figure 10: Les contours de risque individuel de l’exemple dans la fenêtre 3D.*
+
+
+
+#### Santé au travail {#sec:pha_health}
+
+Les accidents sont des événements rares. Les personnes qui conduisent l’installation rencontrent aussi ses agents tous les jours, à petites doses : le bruit des vannes et des machines, les vapeurs qui fuient des raccords, la chaleur des équipements chauds et l’effort de manœuvre des vannes manuelles. Le groupe **Santé au travail** (*Occupational health*) de la fenêtre estime ces expositions à partir du même schéma de procédé, du même modèle 3D de l’installation et du même site. Les résultats sont des estimations issues de modèles, qui servent à planifier les mesurages et les mesures de maîtrise, et ils ne remplacent pas les mesurages qu’exigent les normes.
+
+##### Les normes de l’étude
+
+Le paramètre **Santé au travail : normes appliquées et citées** (*Occupational health: standards applied and cited*) choisit les normes que les onglets appliquent et citent (tableau [6](#tab:pha_frames)). Une nouvelle étude prend le référentiel Brésil lorsque l’interface est en portugais du Brésil, et le référentiel International dans les autres langues. La physique du bruit, de la dispersion et de la chaleur ne change pas avec le référentiel, et seuls les critères, les noms et les citations changent.
+
+
+
+<a id="tab:pha_frames"></a>
+
+
+
+| **Référentiel** | **Bruit** | **Chaleur** | **Inventaire et carte** |
+|:---|:---|:---|:---|
+| Brésil | NR-15 Anexo 1 ($q=5$) et NHO-01 ($q=3$) \[15, 17\] | IBUTG de la NHO-06, NR-15 Anexo 3 et valeur d’action de la NR-09 \[15, 16, 18\] | Inventaire du PGR de la NR-1, carte des risques de la NR-5 \[24, 25\] |
+| International | 85 dB(A), $q=3$ (TLV de l’ACGIH, ISO 9612) \[26\] | WBGT de l’ISO 7243, TLV de l’ACGIH \[19, 26\] | Inventaire des risques de l’ISO 45001 \[27\] |
+| États-Unis | PEL de l’OSHA ($q=5$) et REL du NIOSH ($q=3$) | WBGT de l’ISO 7243, REL du NIOSH \[19\] | Inventaire des risques de l’ISO 45001 \[27\] |
+
+Tableau 6: Les référentiels de normes de l’étude de santé au travail.
+
+
+
+##### Postes de travail et groupes d’exposition
+
+Un poste de travail est un lieu où des personnes passent du temps, et un groupe d’exposition homogène est un ensemble de travailleurs qui ont les mêmes tâches, donc la même exposition. Chaque groupe a une base, où il passe le temps que ses tâches laissent libre, et ses tâches : un séjour à un point ou une ronde sur plusieurs points, avec les minutes à chaque point, le nombre de fois par poste et le nombre de postes d’intervalle. Une tâche peut ouvrir le procédé (prélèvement, purge, changement de filtre, raclage, maintenance ou chargement) et a une activité, du repos au travail très lourd. **Proposer à partir de l’installation** (*Propose from the plant*), dans l’onglet **Postes de travail et groupes** (*Work points and groups*), ajoute un point dans chaque bâtiment occupé du site et à côté de chaque équipement qu’une personne visite, le groupe des opérateurs de la salle de contrôle et le groupe des opérateurs extérieurs, qui font le tour des équipements deux fois par poste. Si l’on clique de nouveau sur le bouton, DWSIM ajoute seulement ce qui manque, et les points que l’équipe a supprimés ou déplacés restent tels que l’équipe les a laissés.
+
+L’onglet **Données des constituants** (*Compound data*) contient les valeurs limites d’exposition professionnelle qu’utilise l’exposition aux agents chimiques : la NR-15 Anexo 11, le REL du NIOSH et le PEL de l’OSHA. Les TLV de l’ACGIH sont protégées par le droit d’auteur de l’ACGIH, donc DWSIM ne les fournit pas, et l’équipe peut les saisir.
+
+##### Bruit
+
+L’onglet **Bruit** (*Noise*) calcule la puissance acoustique des vannes de régulation du schéma de procédé avec l’IEC 60534-8-3 pour le gaz et l’IEC 60534-8-4 pour le liquide \[13, 14\], des pompes, des compresseurs et des détendeurs selon leur puissance (Bies et Hansen), et des aéroréfrigérants selon la vitesse en bout de pale de leur ventilateur. Ensuite, il propage le son jusqu’au sol avec l’ISO 9613-2 \[20\], par octaves de 63 Hz à 8 kHz, en tenant compte de la distance, de l’absorption de l’air, du sol et de l’effet d’écran des grands équipements et des bâtiments. L’équipe peut saisir la puissance acoustique du fabricant, écarter une source, ou ajouter une source que DWSIM ne modélise pas, comme une torche ou un four. La dose journalière de chaque groupe suit son poste un jour où toutes les tâches ont lieu, par rapport aux critères du référentiel, et la valeur d’action est une dose de 50 %. Le plan d’implantation et la fenêtre 3D tracent la carte de bruit par bandes de 5 dB(A).
+
+
+
+<a id="fig:pha_noise"></a>
+![L’onglet Bruit de l’exemple : les sources, la dose journalière des groupes et le niveau aux postes de travail.](images/screens_pha/pha_17_noise.png)
+
+*Figure 11: L’onglet Bruit de l’exemple : les sources, la dose journalière des groupes et le niveau aux postes de travail.*
+
+
+
+##### Agents chimiques
+
+L’onglet **Agents chimiques** (*Chemicals*) estime les émissions fugitives de chaque équipement à partir de ses raccords (vannes, garnitures de pompes et de compresseurs, soupapes de sûreté, raccords, lignes à extrémité ouverte et raccords de prélèvement), de leur service et des facteurs d’émission moyens de l’EPA-453/R-95-017 \[21\]. Il les disperse jusqu’aux postes de travail à l’extérieur avec un panache gaussien, dans la météo qui a le vent le plus faible et la pire direction pour chaque point, et à l’intérieur d’un bâtiment qui abrite des équipements avec un volume parfaitement mélangé. Une tâche qui ouvre le procédé ajoute son pic dans le champ proche du travailleur, selon le modèle à deux zones de l’AIHA. L’exposition d’un groupe est sa moyenne pondérée dans le temps sur le poste avec ses pics de 15 minutes, et lorsqu’un poste dure plus de 8 heures, la limite est abaissée selon Brief et Scala. Pour un mélange, DWSIM additionne le rapport de chaque constituant à sa limite. Le verdict compare l’exposition aux limites du référentiel : au-dessus de la limite, au-dessus de la valeur d’action (la moitié de la limite) ou en dessous de celle-ci.
+
+##### Chaleur
+
+L’onglet **Chaleur** (*Heat*) trouve les surfaces chaudes du modèle 3D de l’installation, à plus de 5 °C au-dessus de l’air, avec leur calorifuge, et calcule à chaque poste de travail la température de l’air, la température moyenne de rayonnement, la température de globe (ISO 7726) et la température humide naturelle (Liljegren et al.), et en déduit le WBGT \[19\]. Un point à l’extérieur reçoit le soleil si les paramètres donnent l’éclairement solaire, et un point dans un bâtiment qui abrite des équipements chauds prend son air plus chaud. Les limites se rapportent à l’heure la plus chaude du travail, donc DWSIM prend les 60 minutes du poste de chaque groupe qui sont les plus au-dessus de la limite de leur propre activité, et compare leur WBGT moyen et leur métabolisme $M$ (en W) à la limite, $56.7 - 11.5\log_{10}M$, et à la valeur d’action, $59.9 - 14.1\log_{10}M$. Ce sont les valeurs de la NR-15 Anexo 3 et de la NR-09, de la TLV et de la limite d’action de l’ACGIH, et du REL et du RAL du NIOSH, donc elles sont les mêmes dans les trois référentiels.
+
+
+
+<a id="fig:pha_heat"></a>
+![L’onglet Chaleur de l’exemple : la surface chaude, l’heure la plus chaude de chaque groupe et l’ambiance thermique aux postes de travail.](images/screens_pha/pha_19_heat.png)
+
+*Figure 12: L’onglet Chaleur de l’exemple : la surface chaude, l’heure la plus chaude de chaque groupe et l’ambiance thermique aux postes de travail.*
+
+
+
+##### Vannes manuelles
+
+L’onglet **Vannes manuelles** (*Manual valves*) vérifie les vannes manuelles du modèle 3D de l’installation selon l’ABS Guide for Ergonomic Notations \[22\] et l’EN 12570 \[23\]. Pour chaque vanne, DWSIM trouve la surface sur laquelle se tient l’opérateur, le sol ou une plate-forme à moins de 600 mm de la vanne, et indique si l’opérateur doit l’atteindre par-dessus un garde-corps. Il compare la hauteur du volant ou du levier au-dessus de cette surface aux plages de la catégorie de la vanne, et l’effort à la jante à 450 N pour décoller la vanne et à l’effort de manœuvre de l’EN 12570. L’effort vient d’une estimation de criblage du couple à partir de la pression sur la vanne fermée, jusqu’à ce que l’équipe saisisse la valeur du fabricant. Le verdict est *à modifier* (*needs a change*), *à améliorer* (*should be improved*) ou *correcte* (*fine*), et les constats indiquent ce qui corrige la vanne.
+
+##### L’inventaire des risques
+
+L’onglet **Inventaire des risques** (*Risk inventory*) (**Inventaire du PGR** (*PGR inventory*) dans le référentiel Brésil) place les résultats des autres onglets dans un seul inventaire : pour chaque groupe, son bruit, sa chaleur, chaque constituant qu’il respire, leur mélange, et les vannes manuelles lorsque le groupe travaille dans l’installation, avec la source, le dommage possible et l’exposition par rapport à sa limite. DWSIM cote la probabilité de 1 à 4 à partir du rapport de l’exposition à la limite, selon les catégories d’exposition de la stratégie de l’AIHA \[28\], et la gravité de 1 à 4 à partir du dommage de l’agent, selon les cotations des effets sur la santé de la même stratégie. Le niveau est leur produit : faible jusqu’à 3, modéré jusqu’à 6, élevé jusqu’à 9 et critique à partir de 12. L’équipe saisit ses propres cotations là où celles de DWSIM ne s’appliquent pas, les mesures de maîtrise en place et l’action du plan, et l’étude conserve seulement ce que l’équipe a saisi, donc l’inventaire suit chaque modification des autres onglets.
+
+
+
+<a id="fig:pha_pgr"></a>
+![L’inventaire des risques de l’exemple, avec sa matrice de probabilité et de gravité.](images/screens_pha/pha_21_pgr.png)
+
+*Figure 13: L’inventaire des risques de l’exemple, avec sa matrice de probabilité et de gravité.*
+
+
+
+#### La carte des risques {#sec:pha_riskmap}
+
+Une carte des risques est un dessin de l’installation avec un cercle à chaque endroit où des personnes rencontrent un risque, affiché à l’entrée de chaque zone. Ses couleurs viennent de la Portaria 25/1994 de la NR-5 \[25\] : vert pour les risques physiques, rouge pour les chimiques, marron pour les biologiques, jaune pour les ergonomiques et bleu pour les risques d’accident. Chaque cercle est petit, moyen ou grand selon la gravité du risque, et les risques d’un même endroit et d’une même taille partagent un cercle divisé en secteurs. L’onglet **Carte des risques** (*Risk map*) du groupe **Implantation** (*Layout*) (**Carte des risques (NR-5)** (*Risk map (NR-5)*) dans le référentiel Brésil) propose les risques à partir de ce que l’étude contient déjà : les sources de bruit, les surfaces chaudes et froides, les constituants toxiques et corrosifs des équipements, l’exposition aux postes de travail, les vannes manuelles, l’incendie et l’explosion de chaque équipement qui contient des matières inflammables, la pression de chaque ballon selon son équivalent TNT, les machines tournantes, les équipements de plus de 4 m de haut, et la salle de contrôle, l’entrepôt, l’atelier, la sous-station et l’entrée du site. Le comité de sécurité (la CIPA au Brésil) revoit la carte : il modifie la taille ou le texte d’un risque, met de côté ceux qui ne s’appliquent pas et ajoute les siens.
+
+
+
+<a id="fig:pha_riskmap"></a>
+![L’onglet Carte des risques de l’exemple : les 10 risques que DWSIM propose à 6 endroits.](images/screens_pha/pha_22_risk_map.png)
+
+*Figure 14: L’onglet Carte des risques de l’exemple : les 10 risques que DWSIM propose à 6 endroits.*
+
+
+
+**Afficher sur le plan d’implantation** (*Show on the plot plan*) trace les cercles sous chaque endroit, et **Afficher en 3D** (*Show in 3D*) trace un anneau sur le sol pour chaque risque dans la couleur de son groupe (figure [15](#fig:pha_3d_riskmap)). **Enregistrer l’affiche...** (*Save the poster...*) écrit la carte sur des pages A3 au format paysage, en PDF ou en PNG, avec le plan et le tableau des risques (figure [16](#fig:pha_poster)). **Cartouche du document...** (*Document form...*), à côté de **Exporter vers Excel...**, choisit le cartouche du classeur et de l’affiche, Petrobras N-381 ou ISO 7200, et en remplit les champs (section [Cartouches des documents](247-plans-avec-cadcraft.md#sec:document_forms)).
+
+
+
+<a id="fig:pha_3d_riskmap"></a>
+![La carte des risques de l’exemple dans la fenêtre 3D.](images/screens_pha/pha_3d_risk_map.jpg)
+
+*Figure 15: La carte des risques de l’exemple dans la fenêtre 3D.*
+
+
+
+
+
+<a id="fig:pha_poster"></a>
+![L’affiche de la carte des risques de l’exemple, sur une page A3.](images/screens_pha/pha_22b_poster.png)
+
+*Figure 16: L’affiche de la carte des risques de l’exemple, sur une page A3.*
+
+
+
 #### Paramètres et export
 
-L’onglet **Paramètres** (*Settings*) contient toutes les hypothèses de l’étude : les températures qui rendent une surface chaude ou froide, le critère toxique, les secteurs, les diamètres de brèche, les coefficients de décharge, les cas météorologiques, la température et l’humidité ambiantes, la hauteur du rejet, les niveaux de chaleur et de surpression, l’intensité de l’explosion, la profondeur d’une nappe sans cuvette de rétention, le rejet le plus long et l’exposition la plus longue, les renouvellements d’air d’un bâtiment, la limite du site, la direction du vent des dessins 3D, et les bornes des catégories de fréquence. Plus bas se trouvent les paramètres des zones ATEX, de l’implantation des bâtiments, de l’eau d’incendie et des voies d’évacuation. Appuyez sur **Appliquer et recalculer** (*Apply and build again*) pour exécuter l’étude avec les nouvelles valeurs.
+L’onglet **Paramètres** (*Settings*) contient toutes les hypothèses de l’étude : les températures qui rendent une surface chaude ou froide, le critère toxique, les secteurs, les diamètres des brèches, les coefficients de décharge, les cas météorologiques, la température et l’humidité ambiantes, la hauteur du rejet, les niveaux de rayonnement thermique et de surpression, l’indice de violence de l’explosion, la profondeur d’une nappe sans cuvette de rétention, le rejet le plus long et l’exposition la plus longue, les renouvellements d’air d’un bâtiment, les limites du site, la direction du vent des dessins 3D, et les bornes des catégories de fréquence. Plus bas se trouvent les paramètres des zones ATEX, de l’implantation des bâtiments, de l’eau d’incendie, des voies d’évacuation, des contours de risque et de l’étude de santé au travail. Cliquez sur **Appliquer et recalculer** (*Apply and build again*) pour exécuter l’étude avec les nouvelles valeurs.
 
-**Exporter vers Excel...** (*Export to Excel...*) écrit toute l’étude dans un classeur, avec une feuille pour chaque partie : l’inventaire, les secteurs, les composés par équipement, les données des constituants, les rejets, les effets et leurs zones, les bâtiments, le tableau de l’APR, la matrice de risque, les zones ATEX, l’implantation des bâtiments et ses contributions, la couverture incendie, le besoin en eau d’incendie, les voies d’évacuation et les points de sortie suggérés. Lorsque l’étude contient des éléments de l’assistant IA, le classeur les liste dans une feuille **Éléments assistés par l’AI** (*AI-assisted items*).
+**Exporter vers Excel...** (*Export to Excel...*) écrit toute l’étude dans un classeur, avec une feuille pour chaque partie : l’inventaire, les secteurs, les constituants par équipement, les données des constituants, les rejets, les effets et leurs zones, les bâtiments, le tableau de l’APR, la matrice de risque, les zones ATEX, l’implantation des bâtiments et ses contributions, la couverture incendie, la demande en eau d’incendie, les voies d’évacuation et les sorties suggérées, le risque individuel, la population et la courbe F-N, les sources et les doses de bruit, les sources et l’exposition chimiques, les sources de chaleur et la contrainte thermique, les vannes manuelles, l’inventaire des risques et la carte des risques. Lorsque l’étude contient des éléments de l’assistant IA, le classeur les liste dans une feuille **Éléments assistés par l’AI** (*AI-assisted items*).
+
+La fenêtre Rapport (*Report*) du menu Résultats (*Results*) contient une section pour chaque partie de l’étude qui a un résultat : **Risque quantitatif** (*Quantitative risk*), **Bruit au travail** (*Occupational noise*), **Exposition professionnelle aux agents chimiques** (*Occupational chemical exposure*), **Contrainte thermique professionnelle** (*Occupational heat stress*), **Ergonomie des vannes manuelles** (*Ergonomics of the manual valves*), **Inventaire des risques professionnels** (*Occupational risk inventory*) et **Carte des risques de l’installation** (*Risk map of the plant*), chacune avec son plan d’implantation, ses tableaux et sa méthode.
 
 #### Conseils et revues {#sec:pha_hints}
 
@@ -269,7 +408,7 @@ Les boutons sous le panneau envoient une demande à l’assistant IA de DWSIM su
 <a id="fig:pha_hints"></a>
 ![Le conseil de l’hypothèse 3 de l’exemple : une ligne de gravité IV sans recommandation qui isole l’inventaire.](images/screens_pha/pha_14_hints.png)
 
-*Figure 9: Le conseil de l’hypothèse 3 de l’exemple : une ligne de gravité IV sans recommandation qui isole l’inventaire.*
+*Figure 17: Le conseil de l’hypothèse 3 de l’exemple : une ligne de gravité IV sans recommandation qui isole l’inventaire.*
 
 
 
@@ -277,7 +416,7 @@ Les boutons sous le panneau envoient une demande à l’assistant IA de DWSIM su
 
 L’exemple est l’installation de séparation à deux étages de l’étude HAZOP (section [§](254-etude-hazop.md#sec:hazop)) : l’alimentation à 30 bar va à V-100, et son liquide passe par LV-100 vers V-200 à 8 bar. Son site, construit dans la fenêtre 3D, a une salle de contrôle à 36 m à l’est de V-100, un bureau de l’installation dans une remorque à 45 m au nord, un entrepôt à 32 m à l’ouest, un bâtiment d’administration à 130 m au sud-est, deux poteaux d’incendie, un point de rassemblement à 90 m à l’ouest, et une clôture de 120 m par 120 m avec un portail sur son côté ouest.
 
-L’inventaire compte 12 équipements dans 2 secteurs, qui contiennent 1945 kg, tous inflammables (figure [1](#fig:pha_inventory)). V-100 contient 1067 kg de liquide et 117 kg de vapeur à 29 bar g et 31.5 °C, et ses dangers sont *Inflammable*, *Au-dessus du point d’éclair*, *Vaporisation instantanée* et *Pression*. La petite fuite du ciel gazeux de V-100 laisse échapper 0.18 kg/s à $7.4\times10^{-5}$ par an, et la rupture laisse échapper 707 kg/s en 0.2 s à $3.5\times10^{-6}$ par an. Le tableau [6](#tab:pha_example_effects) donne quelques-uns des effets.
+L’inventaire compte 12 équipements dans 2 secteurs, qui contiennent 1945 kg, tous inflammables (figure [1](#fig:pha_inventory)). V-100 contient 1067 kg de liquide et 117 kg de vapeur à 29 bar g et 31.5 °C, et ses dangers sont *Inflammable*, *Au-dessus du point d’éclair*, *Vaporisation instantanée* et *Pression*. La petite fuite du ciel gazeux de V-100 laisse échapper 0.18 kg/s à $7.4\times10^{-5}$ par an, et la rupture laisse échapper 707 kg/s en 0.2 s à $3.5\times10^{-6}$ par an. Le tableau [7](#tab:pha_example_effects) donne quelques-uns des effets.
 
 
 
@@ -293,7 +432,7 @@ L’inventaire compte 12 équipements dans 2 secteurs, qui contiennent 1945 kg, 
 | Feu éclair, petite fuite du ciel gazeux de V-200, F 1.5 m/s | LII (3.31 %) à 11.7 m, moitié de la LII à 16.5 m | III Critique |
 | Explosion, petite fuite du ciel gazeux de V-100, D 5 m/s | 0.1 bar à 8.7 m, 0.03 bar à 23.8 m | II Marginale |
 
-Tableau 6: Quelques effets de l’exemple.
+Tableau 7: Quelques effets de l’exemple.
 
 
 
@@ -303,19 +442,29 @@ Les deux poteaux d’incendie atteignent V-100 et V-200, mais le feu de nappe de
 
 Le tableau compte 28 hypothèses d’accident (figure [8](#fig:pha_worksheet)) : 7 sont tolérables et 21 sont modérées, et la matrice n’a aucun risque non tolérable. Pour la rupture du ciel gazeux de V-100, de fréquence A et de gravité IV, DWSIM recommande des détecteurs de gaz inflammable avec alarme, une vanne d’arrêt télécommandée pour isoler l’inventaire de V-100, une protection passive contre l’incendie et le refroidissement des équipements voisins, une revue de l’implantation de la salle de contrôle, et une analyse quantitative du risque pour le public au-delà de la limite du site. Les vérifications du panneau de conseils trouvent que le bureau de l’installation doit être déplacé, que le feu éclair de la ligne 8 couvre le seul point de rassemblement, et que quatre lignes de gravité IV n’ont pas de vanne d’arrêt télécommandée parmi leurs recommandations.
 
+Les contours de risque comptent 172 scénarios qui ont une fréquence (figure [9](#fig:pha_risk)). Le risque individuel le plus élevé est de $1.7\times10^{-4}$ par an, aux équipements, et la clôture atteint $6.9\times10^{-6}$ par an, ce qui se situe dans la zone ALARP du critère du public. La salle de contrôle a un risque du lieu de $2.2\times10^{-5}$ et un risque de la personne de $5.1\times10^{-6}$ par an. La courbe F-N monte jusqu’à 6 décès, à cause des explosions des ruptures des conduites dans la météo F, et reste dans la zone ALARP, et la perte potentielle de vies est de $1.9\times10^{-4}$ par an.
+
+Lorsque DWSIM propose les postes de travail et les groupes, il ajoute 5 points et les deux groupes. Les cinq vannes de régulation sont les seules sources de bruit : PV-200 est la plus bruyante, avec 89.7 dB(A) de puissance acoustique, et le niveau le plus élevé de la carte est de 80.1 dB(A) près d’elle (figure [11](#fig:pha_noise)). Les 17 points d’émission fuient 0.632 kg/h au total, et les groupes respirent 0.076 et 0.078 ppm de n-hexane pour un REL du NIOSH de 50 ppm. V-100 est la seule surface chaude, à 31.5 °C, et l’heure la plus chaude des deux groupes a un WBGT de 22.5 °C pour des limites de 30.8 et 30.0 °C (figure [12](#fig:pha_heat)). La seule vanne manuelle, FV-100, a son volant à 2020 mm au-dessus du sol, ce qui est hors de portée, donc elle a besoin d’une plate-forme, d’une roue à chaîne ou d’une rallonge de tige. L’inventaire des risques contient 17 risques, tous faibles sauf les vannes manuelles des opérateurs extérieurs, dont le risque est élevé (figure [13](#fig:pha_pgr)). La carte des risques contient 10 risques à 6 endroits : 2 grands, 5 moyens et 3 petits (figure [14](#fig:pha_riskmap)).
+
 #### Limites
 
-- Les fréquences sont les fréquences génériques du Purple Book. Les brèches moyennes et grandes d’une capacité n’y ont pas de fréquence, de sorte qu’elles ne deviennent pas des lignes du tableau.
+- Les fréquences sont les fréquences génériques du Purple Book. Les brèches moyennes et grandes d’un ballon n’y ont pas de fréquence, donc elles ne deviennent pas des lignes de la feuille de travail.
 
-- Les modèles d’effet sont des modèles de dégrossissage sur terrain plat. Les nuages suivent un panache gaussien, et les explosions suivent la méthode TNO multi-énergie avec une seule intensité d’explosion pour toute l’installation.
+- Les modèles d’effets sont des modèles de criblage sur un terrain plat. Les nuages suivent un panache gaussien, et les explosions suivent la méthode multi-énergie du TNO avec un seul indice de violence pour toute l’installation.
 
-- Les positions proviennent du modèle d’installation 3D et du site de la fenêtre 3D. Un volume ou une longueur que DWSIM estime à partir de l’implantation porte un astérisque.
+- Les positions viennent du modèle 3D de l’installation et du site de la fenêtre 3D. Lorsque DWSIM estime un volume ou une longueur à partir de l’implantation, la valeur porte un astérisque.
 
-- La classification des zones dangereuses est une première proposition, et l’équipe la vérifie par rapport à la norme avant qu’elle n’aille aux plans.
+- La classification des zones ATEX est une première proposition, et l’équipe la vérifie par rapport à la norme avant qu’elle passe sur les plans.
 
-- DWSIM ne sait pas de combien une recommandation réduit la fréquence ou la gravité, de sorte que l’équipe fixe les catégories après les recommandations.
+- DWSIM ne sait pas de combien une recommandation abaisse la fréquence ou la gravité, donc l’équipe fixe les catégories après les recommandations.
 
-- L’APR s’exporte vers un classeur Excel ; elle n’a pas de rapport Word ou PDF.
+- La feuille de travail de l’APR s’exporte vers un classeur Excel. La fenêtre Rapport (*Report*) contient des sections pour le risque quantitatif, l’étude de santé au travail et la carte des risques, et elle n’en contient pas pour la feuille de travail.
+
+- Le risque individuel est calculé pour une personne à l’extérieur qui ne s’échappe pas, à partir des modèles de criblage sur un terrain plat, donc les contours sont une première estimation pour l’implantation et l’aménagement du territoire.
+
+- Les expositions professionnelles sont des estimations issues de modèles pour une installation en fonctionnement normal. Les facteurs d’émission décrivent une installation qui n’a pas de programme de détection et de réparation des fuites, l’onglet de la chaleur prend un seul jeu de conditions météorologiques, et le couple d’une vanne est une estimation de criblage. L’équipe vérifie les risques élevés et critiques par des mesurages avant d’agir sur eux.
+
+- L’inventaire des risques et la carte des risques couvrent les agents que DWSIM peut trouver dans l’étude, le modèle 3D de l’installation et le site. Les vibrations, les rayonnements, les espaces confinés, le contact cutané et les risques des tâches n’y figurent pas, donc l’équipe les ajoute.
 
 #### Références
 
@@ -340,4 +489,38 @@ AIGA 093/16, Guideline for the Location of Occupied Buildings in Industrial Gas 
 Health and Safety Executive, Reducing Risks, Protecting People (R2P2), HSE Books, Sudbury, 2001.
 
 API Standard 521, Pressure-relieving and Depressuring Systems, 7th ed., American Petroleum Institute, Washington, 2020.
+
+CETESB, Norma P4.261, Risco de Acidente de Origem Tecnológica: Método para Decisão e Termos de Referência, Companhia Ambiental do Estado de São Paulo, São Paulo.
+
+IEC 60534-8-3, Industrial-process control valves, Part 8-3: Noise considerations, Control valve aerodynamic noise prediction method, International Electrotechnical Commission, Genève.
+
+IEC 60534-8-4, Industrial-process control valves, Part 8-4: Noise considerations, Prediction of noise generated by hydrodynamic flow, International Electrotechnical Commission, Genève.
+
+Ministério do Trabalho e Emprego, NR-15, Atividades e Operações Insalubres, Anexos 1, 3 e 11, Brasília.
+
+Ministério do Trabalho e Emprego, NR-09, Avaliação e Controle das Exposições Ocupacionais a Agentes Físicos, Químicos e Biológicos, Anexo 3, Brasília.
+
+FUNDACENTRO, NHO 01, Avaliação da Exposição Ocupacional ao Ruído, São Paulo, 2001.
+
+FUNDACENTRO, NHO 06, Avaliação da Exposição Ocupacional ao Calor, 2e éd., São Paulo, 2017.
+
+ISO 7243:2017, Ergonomics of the thermal environment, Assessment of heat stress using the WBGT index, International Organization for Standardization, Genève, 2017.
+
+ISO 9613-2:1996, Acoustics, Attenuation of sound during propagation outdoors, Part 2: General method of calculation, International Organization for Standardization, Genève, 1996.
+
+U.S. Environmental Protection Agency, Protocol for Equipment Leak Emission Estimates, EPA-453/R-95-017, Research Triangle Park, 1995.
+
+American Bureau of Shipping, Guide for Ergonomic Notations, Houston, 2021.
+
+EN 12570, Industrial valves, Method for sizing the operating element, European Committee for Standardization, Bruxelles.
+
+Ministério do Trabalho e Emprego, NR-1, Disposições Gerais e Gerenciamento de Riscos Ocupacionais, Brasília.
+
+Ministério do Trabalho e Emprego, NR-5, Comissão Interna de Prevenção de Acidentes, et Portaria 25 du 29 décembre 1994 (carte des risques), Brasília.
+
+ACGIH, TLVs and BEIs, American Conference of Governmental Industrial Hygienists, Cincinnati.
+
+ISO 45001:2018, Occupational health and safety management systems, Requirements with guidance for use, International Organization for Standardization, Genève, 2018.
+
+Jahn, S. D., Bullock, W. H., Ignacio, J. S., A Strategy for Assessing and Managing Occupational Exposures, 4e éd., AIHA, Falls Church, 2015.
 

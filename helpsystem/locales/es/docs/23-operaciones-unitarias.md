@@ -5032,9 +5032,13 @@ El menú Herramientas (*Tools*) del diseñador reúne las vistas de análisis. A
 
 - **Informe del campo** (*Field Report*), **Asignación de gas lift** (*Gas Lift Allocation*) y **Meta del campo** (*Field Target*) completan las herramientas de análisis de producción.
 
+- **Informe de la red de tuberías...** (*Pipe Network Report...*): abre el informe de la red en la ventana de informes del diagrama de flujo, con tablas de los bloques por tipo y perfiles continuos a lo largo de trayectos de varios segmentos de tubería (Sección [Informe de la red de tuberías](#sec:pn_report)).
+
 ##### Redes de antorcha y de alivio {#sec:pn_flare}
 
 Una red de antorcha es una red de tuberías cuyas fuentes son dispositivos de alivio de presión y cuyo único contorno de presión es la atmósfera detrás de la punta de la antorcha. El solver nodal devuelve entonces la contrapresión acumulada en cada dispositivo de forma implícita. Cuatro bloques y un modelo de flujo atienden este servicio.
+
+A una red de este tipo se le plantean dos preguntas distintas, y cada una tiene su propio comando en el menú Herramientas del editor de la red. Cuando la red ya existe y se quiere saber si soporta las cargas de alivio, *Verificar la red de antorcha existente (verificación)* (*Rate Existing Flare Network (Rating)*) toma los tamaños de las tuberías y los orificios tal como están, ejecuta los escenarios e informa qué cumple y qué falla; no cambia ningún tamaño. Cuando la red se está diseñando y se quiere saber qué tamaños necesita, *Dimensionar la red de antorcha* agranda las tuberías hasta que se cumplan todos los límites. Ambos comandos leen los mismos datos: los dispositivos de alivio, las tuberías y los escenarios de alivio que se describen a continuación.
 
 ###### Dispositivo de alivio
 
@@ -5074,9 +5078,31 @@ con la transmisividad $\tau$ y la fracción radiada $F$ de API 521, la altura de
 
 Un escenario es una contingencia: los dispositivos que alivian juntos y sus caudales; si el escenario no nombra un dispositivo, este permanece cerrado. *Escenarios de alivio* (*Relief Scenarios*) en el menú Herramientas (*Tools*) mantiene la tabla de dispositivos por escenario, ejecuta cada escenario por turno (cada resolución arranca en caliente desde la anterior) y nombra el escenario determinante por dispositivo (el mayor margen sobre la contrapresión admisible), por tubería (el mayor número de Mach) y en total; la red queda resuelta con el escenario determinante, y la propiedad *Active Relief Scenario* selecciona el escenario que impone cada resolución posterior. *Casos de carga de alivio* (*Relief Load Cases*) calcula los caudales a partir del diagrama de flujo con los métodos de API 521: fuego sobre un recipiente mojado ($Q = C F A^{0.82}$ sobre el área mojada dentro de la zona de fuego, $W = Q/\lambda$ a la presión de alivio), fuego sobre un recipiente lleno de gas (forma con la temperatura de pared), salida bloqueada detrás de una bomba (curva de carga) o de una válvula de control totalmente abierta (formas ISA para gas, líquido y bifásico), falla en apertura de la válvula de control y paso de gas (blow-by), pérdida de enfriamiento y aporte de calor anormal ($W = Q/\lambda$), expansión térmica de un líquido bloqueado ($W = \alpha_v Q/c_p$), rotura de tubos de intercambiador (dos veces el área del tubo: gas con flujo bloqueado o subsónico, líquido por orificio, bifásico por omega) y casos compuestos que suman otros. El objeto protegido del diagrama de flujo aporta la geometría, la carga térmica, la curva y las presiones; un caso escrito en un escenario se recalcula en cada ejecución por lotes. El *Informe de la red de flare* (*Flare Network Report*) reúne las tablas de dispositivos, tuberías, equipos y radiación de todos los escenarios.
 
+###### Verificación de una red existente
+
+*Verificar la red de antorcha existente (verificación)* en el menú Herramientas responde si una red que ya está construida soporta sus cargas de alivio. El procedimiento es el siguiente.
+
+1.  Dibuje la red tal como está construida: un *Dispositivo de alivio* por cada válvula o disco, las tuberías de descarga, los ramales y los colectores como bloques *Tubería* (*Pipe*) con su longitud real y su diámetro interno, el tambor de separación, el tambor de sello y la punta de la antorcha si el sistema los tiene, y un *Sumidero* con una especificación de presión (la atmósfera) al final.
+
+2.  En cada dispositivo de alivio, seleccione la corriente de materia asociada (el fluido que alivia), escriba la presión de ajuste y la sobrepresión, elija el tipo de dispositivo y seleccione el *Orificio instalado* que figura en su placa de datos.
+
+3.  En *Configuración* (*Settings*), seleccione el solver *Newton nodal* (*Nodal Newton*) y el modelo de flujo *Gas compresible*.
+
+4.  Abra *Verificar la red de antorcha existente (verificación)*, haga clic en *Escenarios de alivio* (*Relief Scenarios*) y agregue un escenario por cada contingencia (incendio en la planta, falla de energía, salida bloqueada), con el caudal de cada dispositivo que alivia en ella. Si los caudales no se conocen, *Casos de carga de alivio* (*Relief Load Cases*) los calcula a partir del diagrama de flujo con los métodos de API 521.
+
+5.  Lea la pestaña *Lista de verificación de datos* (*Input checklist*). Cada fila nombra un bloque, indica qué falta y dónde escribirlo. Las filas marcadas *Corregir* (*Fix*) detienen la verificación, las filas marcadas *Revisar* (*Review*) merecen una mirada, y las filas marcadas *Nota* (*Note*) son informativas. Haga clic en *Revisar datos* (*Check Inputs*) después de cada corrección.
+
+6.  Haga clic en *Verificar red* (*Rate Network*).
+
+A continuación, la verificación ejecuta cada escenario sobre la red tal como está construida. Si la opción *Ejecutar también cada dispositivo por separado a la capacidad nominal de su orificio* (*Also run each device alone at the rated capacity of its orifice*) está marcada, agrega una ejecución por dispositivo a la capacidad de su orificio instalado, porque API 520 Parte II (Sección 5.3)  verifica el ramal y la tubería de descarga de un dispositivo a su capacidad nominal. Los tamaños de las tuberías y los orificios son los mismos después de la ejecución que antes de ella, y el diagrama queda resuelto bajo el peor de los escenarios de la lista.
+
+Los resultados se presentan en cinco pestañas. *Hallazgos* (*Findings*) enumera lo que falla en forma de oraciones: el dispositivo o la tubería, el escenario, el valor frente a su límite y, para un dispositivo que supera su contrapresión admisible, la tubería con la mayor caída de presión en su trayecto hacia la antorcha, que es la primera candidata para un tamaño mayor. *Dispositivos de alivio* (*Relief devices*) tiene dos veredictos por dispositivo. El veredicto de capacidad compara el área de orificio que necesita la mayor carga a la contrapresión de ese escenario (API 520 Parte I) con el área instalada, como porcentaje: si supera 100 %, el orificio instalado es demasiado pequeño para la carga. El veredicto de contrapresión compara la contrapresión acumulada de una válvula convencional, o la contrapresión total de los otros tipos, con la admisible. Si la contrapresión alcanza la presión de alivio en un escenario, el dispositivo no puede descargar en absoluto y la fila lo indica. *Tuberías* (*Pipes*) da el mayor número de Mach de cada tubería frente a su límite, si se bloquea y el escenario que gobierna. *Tambor, sello y punta* (*Drum, seal and tip*) da la velocidad del vapor del tambor de separación, la caída de presión del tambor de sello y el número de Mach de salida de la punta frente a sus límites. *Informe* (*Report*) contiene las mismas tablas como un solo documento, que *Copiar informe* (*Copy Report*) coloca en el portapapeles. *Detalles del escenario* (*Scenario Details*) abre el Informe de la red de flare (*Flare Network Report*) con las tablas de todos los escenarios, incluidos los de radiación.
+
+La red cumple cuando cada dispositivo, tubería y equipo está dentro de sus límites en todas las ejecuciones; entonces la propiedad *Flare Rating Pass* del bloque vale 1. Si un escenario no converge, la verificación lo indica en los hallazgos y las cifras de ese escenario deben leerse como indicativas.
+
 ###### Diseño
 
-*Dimensionar la red de antorcha* (*Size Flare Network*) agranda las tuberías marcadas para dimensionamiento según los tamaños nominales de ASME B36.10  (pared estándar o extra fuerte), y ejecuta todos los escenarios en cada pasada, más un escenario por dispositivo aislado a la capacidad nominal de su orificio instalado, ya que API 520 Parte II (Sección 5.3)  dimensiona los ramales y las tuberías de cola de un dispositivo con su capacidad nominal y los colectores comunes con las capacidades requeridas, hasta que ninguna tubería supera su límite de Mach ni bloquea el flujo y todos los dispositivos están dentro de su contrapresión admisible: una violación de Mach aumenta el diámetro interno en $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, y una violación de contrapresión agranda la tubería con mayor caída en la trayectoria del dispositivo hacia la antorcha. Los dispositivos en el modo Dimensionamiento reciben el orificio API 526 que necesita su escenario determinante. Los hallazgos del tambor, del sello y de la punta permanecen en el informe para el ingeniero.
+*Dimensionar la red de antorcha* es el comando de diseño: cambia los tamaños de las tuberías, de modo que no es el que se debe usar en una red que solo se está verificando. Agranda las tuberías marcadas para dimensionamiento recorriendo los tamaños nominales de ASME B36.10  (pared estándar o extrarresistente), ejecutando todos los escenarios en cada pasada, más un escenario por cada dispositivo solo a la capacidad nominal de su orificio instalado, porque API 520 Parte II (Sección 5.3)  dimensiona los ramales y las tuberías de descarga de un dispositivo con su capacidad nominal y los colectores comunes con las capacidades requeridas, hasta que ninguna tubería supere su límite de Mach ni se bloquee y todos los dispositivos estén dentro de su contrapresión admisible: si se viola el límite de Mach, el diámetro interno aumenta en un factor de $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, y si se viola la contrapresión, se agranda la tubería de mayor caída de presión en el trayecto del dispositivo hacia la antorcha. Los dispositivos en modo de dimensionamiento reciben el orificio API 526 que necesita su escenario determinante. Los hallazgos del tambor, el sello y la punta permanecen en el informe para el ingeniero.
 
 ###### Herramienta de dimensionamiento de la chimenea de la antorcha
 
@@ -5351,6 +5377,28 @@ Para cada objeto de la red, el solver informa:
 
 Para cada nodo, el solver también informa los residuos adimensionales de los balances de masa, presión y energía ($r_m$, $r_P$, $r_E$) como indicadores de convergencia. Una solución convergida de la red tiene los tres residuos por debajo de la tolerancia especificada $\epsilon$.
 
+##### Informe de la red de tuberías {#sec:pn_report}
+
+El elemento *Informe de la red de tuberías...* (*Pipe Network Report...*) en la parte superior del menú Herramientas (*Tools*) del diseñador abre la ventana de informes del diagrama de flujo en un informe llamado *Red de tuberías* (*Pipe Network*) seguido de la etiqueta del bloque. Si ese informe todavía no existe, DWSIM lo crea con las seis secciones de la red de tuberías, y si ya existe, la ventana lo selecciona, para que se conserven los cambios hechos en él. El informe funciona como los demás informes del diagrama de flujo: la ventana muestra una vista previa de las páginas, y *Exportar...* (*Export...*) lo guarda en PDF, Word (DOCX), Excel (XLSX), HTML, CSV o texto. En el archivo de Excel, cada tabla y cada gráfico recibe una hoja propia, de modo que los datos de la red pueden pasar directamente a una hoja de cálculo. Las seis secciones también están en la lista *Agregar...* (*Add...*) de cada informe del diagrama de flujo, para que un informe de simulación pueda mostrar las redes de tuberías junto al resto de la planta. Cuando el diagrama de flujo tiene más de una red, la opción *Red de tuberías* (*Pipe network*) de cada sección elige una de ellas o todas. El informe requiere una suscripción Premium o Premium+ activa.
+
+- **Resumen de la red de tuberías** (*Pipe Network Summary*): el solver, el modelo de flujo, el estado de la última solución, los residuos de los balances de masa, presión y energía, el número de bloques de cada tipo y una tabla de los flujos que cruzan la frontera de la red. Esa tabla agrupa las fuentes, los sumideros y los demás bloques de frontera por tipo y termina con el total que entra y el total que sale de la red.
+
+- **Diagrama de la red de tuberías** (*Pipe Network Diagram*): la imagen del diagrama, ajustada a la página. Si la imagen queda más grande cuando se gira 90 grados a la izquierda, la sección la gira, y la opción *Girar 90 grados a la izquierda* (*Turn 90 degrees to the left*) puede forzar o impedir el giro. La opción *Leyenda* (*Caption*) escribe un texto debajo de la imagen.
+
+- **Bloques de la red de tuberías** (*Pipe Network Blocks*): una tabla para cada tipo de bloque (fuentes, segmentos de tubería, bombas, válvulas, dispositivos de alivio, etc.), con los bloques en columnas y sus propiedades en filas. La pestaña *Objetos* (*Objects*) elige los bloques, y la pestaña *Propiedades* (*Properties*) enumera las propiedades agrupadas por tipo, para que cada tipo tenga sus propias filas. Si un tipo no tiene una propiedad marcada, su tabla muestra las propiedades predeterminadas, y la opción *Todas las propiedades de cada bloque* (*Every property of each block*) las muestra todas.
+
+- **Conexiones de la red de tuberías** (*Pipe Network Connections*): una fila para cada conexión entre un bloque y un nodo, con el flujo másico, molar y volumétrico, la presión, la temperatura, la fracción másica de vapor y la densidad de la corriente en el punto donde la conexión se une a su nodo.
+
+- **Perfiles de la red de tuberías** (*Pipe Network Profiles*): un gráfico para cada segmento de tubería y variable, a lo largo de la longitud del segmento. Las variables son las mismas que en los gráficos de perfiles del diseñador, incluida la elevación.
+
+- **Perfiles de trayectos de la red de tuberías** (*Pipe Network Path Profiles*): perfiles continuos a lo largo de trayectos formados por varios segmentos de tubería, con una curva para cada trayecto en el mismo gráfico, como en los gráficos de perfiles de varias ramas de los simuladores de pozos y de tuberías. La distancia en el eje horizontal va desde el inicio del primer segmento hasta el final del último.
+
+Como una red puede tener cientos de segmentos de tubería, el informe de simulación predeterminado del diagrama de flujo deja desactivadas las dos secciones de perfiles. Están activadas en el informe que abre el diseñador, y también lo están cuando usted las agrega a un informe con *Agregar...*.
+
+###### Trayectos:
+
+Hay dos formas de indicar los trayectos de la sección *Perfiles de trayectos de la red de tuberías*. Cuando la opción *Trayectos* (*Paths*) está vacía, la sección toma los segmentos de tubería marcados en la pestaña *Objetos*, o todos ellos cuando no hay ninguno marcado, y los encadena en el sentido del flujo. Sigue el flujo desde cada segmento a través de los nodos y de los bloques que no son tuberías, como bombas, compresores, válvulas y estranguladores, hasta llegar al siguiente segmento marcado, por lo que los segmentos de un trayecto no necesitan tocarse entre sí. Un segmento que no tiene un segmento marcado aguas arriba inicia un trayecto. La opción *Trayectos* también puede enumerar los trayectos a mano: las etiquetas de los segmentos van en el orden del flujo, separadas por comas, y un punto y coma separa un trayecto del siguiente, como en `FL-W1, SUCTION, EXPORT; FL-W2, SUCTION, EXPORT`. Si una etiqueta no está en la red, o un segmento todavía no tiene resultados, el informe lo omite y escribe una advertencia. La sección comienza con una tabla de los trayectos, con sus segmentos y su longitud total, y luego dibuja un gráfico para cada variable marcada. La opción *Tabla de los puntos debajo de cada gráfico* (*Table of the points under each chart*) agrega los valores de cada curva debajo de su gráfico, y *Tamaño del gráfico* (*Chart size*) define el tamaño de los gráficos en la página.
+
 ##### Supuestos y limitaciones
 
 1.  **Estado estacionario o cuasiestacionario**: el modelo no resuelve comportamientos transitorios como oscilaciones, golpe de ariete o inicio de flujo tapón (slug). Todos los flujos y presiones representan condiciones de estado estacionario promediadas en el tiempo. En una simulación dinámica, la red sigue resolviéndose en estado estacionario en cada paso, con las condiciones de contorno de ese instante ([Modo dinámico](#sec:pn_dynamic)); lo que cambia con el tiempo son los contornos y las posiciones de los actuadores, no el estado del fluido en la línea.
@@ -5399,23 +5447,25 @@ Para cada nodo, el solver también informa los residuos adimensionales de los ba
 
 ##### Flujo de trabajo típico
 
-1.  Abra un diagrama de flujo de DWSIM nuevo o existente y agregue el bloque *Red de tuberías* (*Pipe Network*) desde la paleta de operaciones unitarias.
+1.  Abra un diagrama de flujo nuevo o existente de DWSIM y agregue el bloque *Red de tuberías* (*Pipe Network*) desde la paleta de operaciones unitarias.
 
-2.  Haga doble clic en el bloque para abrir el editor del lienzo de la red.
+2.  Haga doble clic en el bloque para abrir el editor de lienzo de la red.
 
-3.  Arrastre objetos *Fuente* (*Source*) y *Sink* al lienzo y especifique sus condiciones de contorno (presión, caudal y composición). La composición de las corrientes se hereda de las corrientes de materia de DWSIM conectadas.
+3.  Arrastre objetos *Fuente* (*Source*) y *Sumidero* al lienzo y especifique sus condiciones de frontera (presión, caudal y composición). La composición de las corrientes se hereda de las corrientes de materia de DWSIM conectadas.
 
-4.  Agregue objetos *Tubería* (*Pipe*), *Nodo* (*Node*), *Bomba* (*Pump*) y otros según sea necesario para construir la topología de la red. Conecte los objetos trazando enlaces entre los puertos de entrada y de salida.
+4.  Agregue objetos *Tubería* (*Pipe*), *Nodo* (*Node*), *Bomba* (*Pump*) y otros según sea necesario para construir la topología de la red. Conecte los objetos dibujando vínculos entre los puertos de entrada y de salida.
 
-5.  Para cada segmento de tubería, especifique la geometría (diámetro, longitud, rugosidad, ángulo), las condiciones térmicas (temperatura ambiente, HTC global) y la correlación de caída de presión preferida.
+5.  Para cada segmento de tubería, especifique la geometría (diámetro, longitud, rugosidad, ángulo), las condiciones térmicas (temperatura ambiente, coeficiente global de transferencia de calor) y la correlación de caída de presión preferida.
 
 6.  Seleccione el método del solver y los ajustes de convergencia en la pestaña **Solver**.
 
-7.  Vuelva al diagrama de flujo principal y ejecute la simulación. El solver itera hasta que la función objetivo queda por debajo de la tolerancia de convergencia o se alcanza el límite de iteraciones.
+7.  Vuelva al diagrama de flujo principal y ejecute la simulación. El solver itera hasta que la función objetivo cae por debajo de la tolerancia de convergencia o se alcanza el límite de iteraciones.
 
-8.  Revise los resultados abriendo el editor de la red: cada objeto muestra sus resultados de presión, temperatura y flujo, y los nodos muestran sus residuos de balance como indicadores de convergencia.
+8.  Inspeccione los resultados abriendo el editor de la red: cada objeto muestra sus resultados de presión, temperatura y flujo, y los nodos muestran sus residuos de balance como indicadores de convergencia.
 
-9.  Para llevar la red convergida a una ejecución dinámica, especifique las corrientes de contorno por flujo, asigne a los bloques accionados una constante de tiempo en sus editores, revise la pestaña **Dinámica** (*Dynamics*) del editor de la red y contrólela desde el Administrador de dinámica (*Dynamics Manager*) del diagrama de flujo ([Modo dinámico](#sec:pn_dynamic)).
+9.  Para una red de antorcha, siga la Sección [Redes de antorcha y de alivio](#sec:pn_flare): use *Verificar la red de antorcha existente (verificación)* (*Rate Existing Flare Network (Rating)*) para comprobar una red que ya está construida, o *Dimensionar la red de antorcha* para encontrar los tamaños de una nueva.
+
+10. Para llevar la red convergida a una ejecución dinámica, establezca las corrientes de frontera con una especificación de flujo, dé a los bloques accionados una constante de tiempo en sus editores, revise la pestaña **Dinámica** (*Dynamics*) del editor de la red y manéjela desde el Administrador de dinámica (*Dynamics Manager*) del diagrama de flujo ([Modo dinámico](#sec:pn_dynamic)).
 
 #### Orificio de restricción {#sec:restriction_orifice}
 

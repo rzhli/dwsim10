@@ -55,6 +55,15 @@ if [ -d "$app/Contents/MacOS/viewer3d/DWSIM 3D.app" ]; then
     fi
 fi
 
+# codesign --deep reads every folder of Contents/MacOS whose name has a dot as a nested bundle and
+# fails on it ("bundle format unrecognized"), and the translated help lives in docs/dwsim-help.<lang>.
+# The documents move to Contents/Resources, where folders with dots are plain resources, and a link
+# keeps the path docs/ beside the executable, where DWSIM looks for them.
+if [ -d "$app/Contents/MacOS/docs" ]; then
+    mv "$app/Contents/MacOS/docs" "$app/Contents/Resources/docs"
+    ln -s ../Resources/docs "$app/Contents/MacOS/docs"
+fi
+
 # Debug symbols do not belong in a shipped app, and codesign seals the MacOS folder and then
 # trips over each .pdb as an unsigned subcomponent ("code object is not signed at all"). Drop them.
 find "$app/Contents/MacOS" -name '*.pdb' -delete

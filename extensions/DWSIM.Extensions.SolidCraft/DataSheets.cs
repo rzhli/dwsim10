@@ -905,17 +905,17 @@ namespace DWSIM.Extensions.SolidCraft
             DrawingSheets.Margins(style, out var ml, out var mo);
             var size = SheetSize.For(style).First();
             DrawingSheets.TitleBlock(style, out var titleHeight);
-            var rightX = size.Width - mo - DrawingSheets.TitleWidth;
+            var rightX = size.Width - mo - DrawingSheets.TitleWidthOf(style);
             var columns = new[]
             {
                 (X: ml + 5, W: rightX - 10 - (ml + 5), Top: size.Height - mo - 5, Bottom: mo + 5),
-                (X: rightX, W: DrawingSheets.TitleWidth, Top: size.Height - mo - 5, Bottom: mo + titleHeight + 5)
+                (X: rightX, W: DrawingSheets.TitleWidthOf(style), Top: size.Height - mo - 5, Bottom: mo + titleHeight + 5)
             };
 
             File.Delete(outputBase + ".dxf");
             if (session.Tool("new_drawing", new JObject { ["metric"] = true }, "new drawing for " + sheet.Tag) == null) return null;
             void C(string n, JObject p) => session.Execute(n, p);
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (ln, lw) in new[] { ("TABLE", 0.25), ("BORDER", 0.7), ("TITLE", 0.35) })
                 C("layer.new", new JObject { ["name"] = ln, ["color"] = "white", ["linetype"] = "Continuous", ["lineweight"] = lw });
             C("layout.new", new JObject { ["name"] = "DS", ["viewport"] = false });

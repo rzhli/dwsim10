@@ -89,10 +89,14 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly ScrollViewer _scroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = new SolidColorBrush(Color.FromRgb(160, 160, 160)) };
         private readonly TextBox _warnings = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 80, IsVisible = false };
 
-        public ReportWindow(IFlowsheet flowsheet, string title)
+        public ReportWindow(IFlowsheet flowsheet, string title) : this(flowsheet, title, null) { }
+
+        /// <summary>The window on a report of a tool (see <see cref="R.ReportEditor.Show"/>), or on the first report when it is null.</summary>
+        public ReportWindow(IFlowsheet flowsheet, string title, R.ReportDefinition show)
         {
             _flowsheet = flowsheet;
             _editor = new R.ReportEditor(flowsheet);
+            if (show != null) _editor.Show(show);
             Title = title;
             Width = 1240;
             Height = 760;
@@ -381,6 +385,14 @@ namespace DWSIM.UI.Desktop.Avalonia
             _report.ItemsSource = _editor.Definitions.Select(d => d.Name).ToList();
             _report.SelectedIndex = _editor.Definitions.IndexOf(_editor.Current);
             _loading = was;
+        }
+
+        /// <summary>Shows a report of a tool in the open window (see <see cref="R.ReportEditor.Show"/>).</summary>
+        public void ShowReport(R.ReportDefinition definition)
+        {
+            if (definition == null) return;
+            _editor.Show(definition);
+            AfterListChange();
         }
 
         private void AfterListChange()

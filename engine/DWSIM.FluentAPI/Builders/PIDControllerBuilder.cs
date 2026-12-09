@@ -145,6 +145,68 @@ namespace DWSIM.Automation.FluentAPI.Builders
             return this;
         }
 
+        /// <summary>
+        /// Puts the output on the manipulated variable's own scale: OutputAbs = offset -/+ span x the controller
+        /// output (100 for a valve opening). Zero keeps the output scaled by the setpoint.
+        /// </summary>
+        public PIDControllerBuilder WithSpan(double span)
+        {
+            Object.ManipulatedVariableSpan = span;
+            return this;
+        }
+
+        /// <summary>
+        /// Ratio control: the setpoint becomes <paramref name="ratio"/> x the wild variable + <paramref name="bias"/>,
+        /// read at every step, in the controlled variable's units per the wild variable's units.
+        /// </summary>
+        public PIDControllerBuilder WithRatio(string wildObjectTag, string propertyId, double ratio,
+            double bias = 0.0, string units = null)
+        {
+            Object.RatioObjectData = (SpecialOpObjectInfo)Describe(wildObjectTag, propertyId, units);
+            Object.Ratio = ratio;
+            Object.RatioBias = bias;
+            return this;
+        }
+
+        /// <summary>
+        /// Split-range control: the absolute output, between the output limits, is split at
+        /// <paramref name="splitPoint"/>. The first manipulated variable (<see cref="Manipulates"/>) goes from
+        /// <paramref name="firstAtMinimum"/> at the lower limit to <paramref name="firstAtSplit"/> at the split
+        /// point, the second from <paramref name="secondAtSplit"/> there to <paramref name="secondAtMaximum"/> at
+        /// the upper limit; each holds its end value on the other side. The defaults open the first below the
+        /// split and the second above it, both shut at the split (a nitrogen valve and a vent).
+        /// </summary>
+        public PIDControllerBuilder SplitRange(string secondObjectTag, string propertyId, double splitPoint = 50.0,
+            double firstAtMinimum = 100.0, double firstAtSplit = 0.0, double secondAtSplit = 0.0,
+            double secondAtMaximum = 100.0, string units = null)
+        {
+            Object.SplitRangeObjectData = (SpecialOpObjectInfo)Describe(secondObjectTag, propertyId, units);
+            Object.SplitPoint = splitPoint;
+            Object.SplitFirstAtMinimum = firstAtMinimum;
+            Object.SplitFirstAtSplit = firstAtSplit;
+            Object.SplitSecondAtSplit = secondAtSplit;
+            Object.SplitSecondAtMaximum = secondAtMaximum;
+            return this;
+        }
+
+        /// <summary>
+        /// On-off control in place of the PID law: the output goes to <paramref name="outputHigh"/> when the
+        /// process variable reaches <paramref name="switchHigh"/>, to <paramref name="outputLow"/> when it falls
+        /// to <paramref name="switchLow"/>, and keeps its value between the two.
+        /// </summary>
+        public PIDControllerBuilder OnOff(double switchLow, double switchHigh, double outputLow = 0.0,
+            double outputHigh = 100.0)
+        {
+            if (switchHigh <= switchLow)
+                throw new ArgumentException("The high switch point must be above the low one.", nameof(switchHigh));
+            Object.OnOffControl = true;
+            Object.OnOffSwitchLow = switchLow;
+            Object.OnOffSwitchHigh = switchHigh;
+            Object.OnOffOutputLow = outputLow;
+            Object.OnOffOutputHigh = outputHigh;
+            return this;
+        }
+
         // ------------------------------------------------------------- State
 
         /// <summary>Takes the controller in or out of service.</summary>

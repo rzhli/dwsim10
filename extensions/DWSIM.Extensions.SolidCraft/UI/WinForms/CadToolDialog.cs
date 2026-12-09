@@ -66,7 +66,7 @@ namespace DWSIM.Extensions.SolidCraft
             chkOpenInApp.Text = r.OpenInAppText;
             chkOpenInApp.Checked = r.OpenInApp;
 
-            gbDrawing.Visible = gbTitle.Visible = r.IsDrawing;
+            gbDrawing.Visible = gbTitle.Visible = btnDocumentForm.Visible = r.IsDrawing;
             cbStandard.Items.AddRange(CadTools.Standards);
             cbPlantLayout.Items.AddRange(CadTools.PlantLayoutTexts);
             cbStatus.Items.AddRange(CadTools.Statuses);
@@ -276,6 +276,19 @@ namespace DWSIM.Extensions.SolidCraft
         {
             ShowOptions(new ExportOptions { CADCraftPath = Request.Options.CADCraftPath });
             if (!string.IsNullOrEmpty(Request.DefaultOutput)) tbOutput.Text = Request.DefaultOutput;
+        }
+
+        /// <summary>The fields of the document forms: what the dialog holds goes into the options first, and comes back from them after.</summary>
+        private void btnDocumentForm_Click(object sender, EventArgs e)
+        {
+            var problem = Collect();
+            if (problem != null) { Problem(problem); return; }
+            using (var dialog = new DocumentFormDialog(Request.Options))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            }
+            CadExport.Options = Request.Options;
+            ShowOptions(Request.Options);
         }
 
         static bool TryRead(string text, out double value)

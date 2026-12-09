@@ -315,7 +315,7 @@ nav:
     - Notes and Limitations: 251-notes-and-limitations.md
   - Process Safety:
     - Overview: 252-process-safety.md
-    - Preliminary Hazard Analysis (PHA): 253-preliminary-hazard-analysis-pha.md
+    - Preliminary Hazard Analysis (PrHA): 253-preliminary-hazard-analysis-prha.md
     - HAZOP Study: 254-hazop-study.md
     - LOPA Study: 255-lopa-study.md
     - Management of Change: 256-management-of-change.md

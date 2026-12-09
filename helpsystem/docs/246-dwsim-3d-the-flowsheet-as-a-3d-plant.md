@@ -116,7 +116,7 @@ The camera keeps to fixed views, as in a technical drawing, so that the plant al
 
 The objects and their connections are the same in the 2D drawing and in the 3D window. When you add, connect, rename or delete an object in the drawing, the 3D plant changes a moment later, and when you do the same in the 3D window, the drawing changes too. A selection in one of them selects the same object in the other one, and new results update the plant after each calculation. The positions are separate: when you move an icon in the drawing, the equipment stays where it is in 3D, and the other way round. When an object does not have a place in 3D yet, DWSIM places it from the drawing, near the objects it is connected to.
 
-The arrangement of the equipment is saved in the simulation file, and it is the same arrangement that Export 3D Plant Model uses, so the plant you arrange in the 3D window is the plant that SolidCraft builds.
+The arrangement of the equipment is saved in the simulation file, and it is the same arrangement that Export 3D Plant Model uses, so the plant you arrange in the 3D window is the plant that SolidCraft builds. The site you build round it goes into the plot plan, and its buildings, walls, roads and paving go into the SolidCraft model as simple solids.
 
 #### Arranging the equipment and building the flowsheet
 

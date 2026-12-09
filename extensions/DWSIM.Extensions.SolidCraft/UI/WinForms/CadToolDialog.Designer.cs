@@ -90,6 +90,7 @@ namespace DWSIM.Extensions.SolidCraft
             this.cbView = new System.Windows.Forms.ComboBox();
             this.btnPreview = new System.Windows.Forms.Button();
             this.btnDefaults = new System.Windows.Forms.Button();
+            this.btnDocumentForm = new System.Windows.Forms.Button();
             this.lblFormats = new System.Windows.Forms.Label();
             this.flpFormats = new System.Windows.Forms.FlowLayoutPanel();
             this.chkDwg = new System.Windows.Forms.CheckBox();
@@ -1112,6 +1113,17 @@ namespace DWSIM.Extensions.SolidCraft
             this.btnDefaults.UseVisualStyleBackColor = true;
             this.btnDefaults.Click += new System.EventHandler(this.btnDefaults_Click);
             //
+            // btnDocumentForm
+            //
+            this.btnDocumentForm.AutoSize = true;
+            this.btnDocumentForm.Location = new System.Drawing.Point(204, 3);
+            this.btnDocumentForm.Name = "btnDocumentForm";
+            this.btnDocumentForm.Size = new System.Drawing.Size(112, 23);
+            this.btnDocumentForm.TabIndex = 3;
+            this.btnDocumentForm.Text = "Document form...";
+            this.btnDocumentForm.UseVisualStyleBackColor = true;
+            this.btnDocumentForm.Click += new System.EventHandler(this.btnDocumentForm_Click);
+            //
             // gbItems
             //
             this.gbItems.AutoSize = true;
@@ -1302,6 +1314,7 @@ namespace DWSIM.Extensions.SolidCraft
             this.flpButtons.Controls.Add(this.btnRun);
             this.flpButtons.Controls.Add(this.btnCancel);
             this.flpButtons.Controls.Add(this.btnDefaults);
+            this.flpButtons.Controls.Add(this.btnDocumentForm);
             this.flpButtons.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flpButtons.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
             this.flpButtons.Location = new System.Drawing.Point(11, 575);
@@ -1482,6 +1495,7 @@ namespace DWSIM.Extensions.SolidCraft
         private System.Windows.Forms.ComboBox cbView;
         private System.Windows.Forms.Button btnPreview;
         private System.Windows.Forms.Button btnDefaults;
+        private System.Windows.Forms.Button btnDocumentForm;
         private System.Windows.Forms.GroupBox gbItems;
         private System.Windows.Forms.TableLayoutPanel tlpItems;
         private System.Windows.Forms.Label lblItems;

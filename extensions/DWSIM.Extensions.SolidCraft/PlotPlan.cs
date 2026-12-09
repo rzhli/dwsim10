@@ -130,7 +130,7 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var size in SheetSize.For(style))
             {
                 sheet = size;
-                areaX0 = ml + 12; areaX1 = size.Width - mo - DrawingSheets.TitleWidth - 12;
+                areaX0 = ml + 12; areaX1 = size.Width - mo - DrawingSheets.TitleWidthOf(style) - 12;
                 areaY0 = mo + 12; areaY1 = size.Height - mo - 12;
                 var fit = Scales.FirstOrDefault(s => pw / s + 40 <= areaX1 - areaX0 && ph / s + 40 <= areaY1 - areaY0);
                 if (fit > 0) scale = fit;
@@ -153,7 +153,7 @@ namespace DWSIM.Extensions.SolidCraft
                 C("pline", new JObject { ["vertices"] = new JArray(P(ax, ay), P(bx, ay), P(bx, by), P(ax, by)), ["closed"] = true });
 
             C("linetype", new JObject { ["load"] = "*" });
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (n, lt, lw) in new[] { ("EQUIPMENT", "Continuous", 0.5), ("RACK", "Continuous", 0.35), ("ROAD", "Continuous", 0.35), ("LIMIT", "PHANTOM", 0.5),
                 ("SITE", "Continuous", 0.35), ("FENCE", "Continuous", 0.25), ("PAVING", "Continuous", 0.18), ("TREES", "Continuous", 0.13), ("CONTOUR", "Continuous", 0.13),
                 ("GRID", "Continuous", 0.13), ("CENTER", "CENTER", 0.18), ("DIMENSION", "Continuous", 0.18), ("TEXT", "Continuous", 0.25),
@@ -282,7 +282,7 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var cs in new[] { "Header", "Data" })
                 C("tablestyle.cellstyle", new JObject { ["style"] = "PP", ["name"] = cs, ["textStyle"] = DrawingSheets.TextStyle, ["textHeight"] = TextHeight });
             C("layer.current", new JObject { ["name"] = "TABLE" });
-            var tx = sheet.Width - mo - DrawingSheets.TitleWidth;
+            var tx = sheet.Width - mo - DrawingSheets.TitleWidthOf(style);
             var top = sheet.Height - mo - 5;
             const double rh = 5.5;
             var noteList = new List<string>
@@ -307,7 +307,7 @@ namespace DWSIM.Extensions.SolidCraft
             if (rows.Count > room) { rows = rows.Take(Math.Max(1, room - 1)).ToList(); rows.Add(new JArray("...", "", "", "", "")); }
             C("table", new JObject
             {
-                ["at"] = P(tx, top), ["rows"] = rows.Count, ["cols"] = 5, ["rowHeight"] = rh, ["colWidth"] = DrawingSheets.TitleWidth / 5,
+                ["at"] = P(tx, top), ["rows"] = rows.Count, ["cols"] = 5, ["rowHeight"] = rh, ["colWidth"] = DrawingSheets.TitleWidthOf(style) / 5,
                 ["header"] = new JArray("TAG", "DESCRIPTION", "E (m)", "N (m)", "SIZE E x N (m)"), ["cells"] = new JArray(rows)
             });
             C("layer.current", new JObject { ["name"] = "TEXT" });

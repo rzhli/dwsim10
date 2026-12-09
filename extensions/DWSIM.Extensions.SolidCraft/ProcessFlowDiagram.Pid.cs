@@ -247,7 +247,7 @@ namespace DWSIM.Extensions.SolidCraft
             double x0 = ml + 10, x1 = sheet.Width - mo - 10, top = sheet.Height - mo - 10;
             var cols = Math.Max(1, (int)((x1 - x0) / cellW));
             var col = 0; var y = top;
-            bool Free(double x, double yy) => !(x + cellW > sheet.Width - mo - DrawingSheets.TitleWidth - 2 && yy - cellH < mo + titleHeight + 4);
+            bool Free(double x, double yy) => !(x + cellW > sheet.Width - mo - DrawingSheets.TitleWidthOf(style) - 2 && yy - cellH < mo + titleHeight + 4);
             void Heading(string text)
             {
                 if (col > 0) { y -= cellH; col = 0; }

@@ -49,6 +49,25 @@ namespace DWSIM.Reports
         /// The sheets of a report: one per table, named after the heading above it. A wide table
         /// stays whole, because a sheet does not have a page width.
         /// </summary>
+        /// <summary>
+        /// The printed header and footer of the sheets when the report has a form: the owner, the title, the number and
+        /// the revision at the top, and the sheet at the bottom (N-381 writes it as "FOLHA 1 de 3").
+        /// </summary>
+        static string HeaderFooter(DocumentFormData form)
+        {
+            if (form == null || form.Kind == DocumentFormKind.None) return "";
+            var n381 = form.Kind == DocumentFormKind.N381;
+            // Excel takes an ampersand as a code, so a literal one is doubled; each section stays short
+            string T(string s, int n) => DocumentForms.Fit((s ?? "").Replace("&", "&&"), n);
+            var font = "&\"Arial,Regular\"&8 ";
+            var bold = "&\"Arial,Bold\"&9 ";
+            var number = (n381 ? "Nº: " : "") + T(form.Number, 40) + (n381 ? "   REV. " : "   Rev. ") + T(form.CurrentRevision(), 4);
+            var header = "&L" + bold + T(form.Owner, 40) + "&C" + bold + T(form.Title, 70) + "&R" + bold + number;
+            var footer = "&L" + font + T(n381 ? form.Confidentiality : form.Department, 40) + "&C" + font + T(form.Category, 40)
+                + "&R" + font + (n381 ? "FOLHA &P de &N" : "Sheet &P/&N");
+            return "<headerFooter><oddHeader>" + E(header) + "</oddHeader><oddFooter>" + E(footer) + "</oddFooter></headerFooter>";
+        }
+
         public static List<Sheet> Sheets(ReportDocument doc)
         {
             var sheets = new List<Sheet>();
@@ -75,10 +94,14 @@ namespace DWSIM.Reports
             return sheets;
         }
 
-        public static void Write(ReportDocument doc, string path) => Write(Sheets(doc), path, doc.Style);
+        public static void Write(ReportDocument doc, string path) => Write(Sheets(doc), path, doc.Style, doc.Form);
 
-        public static void Write(IList<Sheet> sheets, string path, ReportStyle look = null)
+        public static void Write(IList<Sheet> sheets, string path, ReportStyle look = null) => Write(sheets, path, look, null);
+
+        /// <summary>Writes the sheets with the printed header and footer of a form (N-381 or ISO 7200), when one is given.</summary>
+        public static void Write(IList<Sheet> sheets, string path, ReportStyle look, DocumentFormData form)
         {
+            var headerFooter = HeaderFooter(form);
             if (File.Exists(path)) File.Delete(path);
             // the styles: 0 default, then one per (fill, bold) pair that the cells use
             var fills = new List<string> { "none", "gray125" };
@@ -133,7 +156,7 @@ namespace DWSIM.Reports
                 }
                 sb.Append("</sheetData>");
                 if (sh.Rows.Count > 0) sb.Append("<autoFilter ref=\"A1:" + Column(Math.Max(0, sh.Header.Count - 1)) + (sh.Rows.Count + 1) + "\"/>");
-                sb.Append("<pageMargins left=\"0.4\" right=\"0.4\" top=\"0.5\" bottom=\"0.5\" header=\"0.3\" footer=\"0.3\"/><pageSetup orientation=\"landscape\" paperSize=\"9\" fitToWidth=\"1\" fitToHeight=\"0\"/></worksheet>");
+                sb.Append("<pageMargins left=\"0.4\" right=\"0.4\" top=\"0.5\" bottom=\"0.5\" header=\"0.3\" footer=\"0.3\"/><pageSetup orientation=\"landscape\" paperSize=\"9\" fitToWidth=\"1\" fitToHeight=\"0\"/>" + headerFooter + "</worksheet>");
                 sheetXml.Add(sb.ToString());
             }
 

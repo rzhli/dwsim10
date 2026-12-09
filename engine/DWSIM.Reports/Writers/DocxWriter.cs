@@ -35,36 +35,87 @@ namespace DWSIM.Reports
             public List<byte[]> Images = new List<byte[]>();
             public StringBuilder Body = new StringBuilder();
             public bool First = true;
-            public int TextW => PageW - 2 * Margin;
+            /// <summary>The form of the pages (N-381 or ISO 7200), its logo as PNG, and the section that is the first sheet of N-381.</summary>
+            public DocumentFormData Form;
+            public byte[] FormLogo;
+            public bool CoverSection;
+            /// <summary>The headers and footers of the form: relationship id, part name and content.</summary>
+            public List<(string Id, string Name, string Xml, bool Header)> Parts = new List<(string, string, string, bool)>();
+            /// <summary>Top, right, bottom and left margins, then the header and footer distances.</summary>
+            public int[] Mar => Form != null ? DocxForms.Margins(Form.Kind, Landscape, CoverSection) : new[] { Margin, Margin, Margin, Margin, 400, 400 };
+            public int TextW => PageW - Mar[1] - Mar[3];
 
             public void Orient(bool landscape)
             {
                 Landscape = landscape;
-                PageGeometry.Size(Doc.PageSize, landscape, out var w, out var h);
+                var size = Form != null ? PageSize.A4 : Doc.PageSize;
+                PageGeometry.Size(size, landscape, out var w, out var h);
                 PageW = (int)Math.Round(w * 20);
                 PageH = (int)Math.Round(h * 20);
                 // A4 in twentieths of a point is 11906 x 16838, which the rounding of 595 x 842 points misses
-                if (Doc.PageSize == PageSize.A4) { PageW = landscape ? 16838 : 11906; PageH = landscape ? 11906 : 16838; }
+                if (size == PageSize.A4) { PageW = landscape ? 16838 : 11906; PageH = landscape ? 11906 : 16838; }
+            }
+
+            /// <summary>The logo of the form as an inline picture of the given part, at most 26 x 20 mm.</summary>
+            public string LogoXml(int id) => FormLogo == null ? "" : Inline("rLogo", id, FormLogo, 0, 26 * 36000L, 20 * 36000L);
+
+            /// <summary>The relationship id of a header or footer part of the form, added the first time it is asked for.</summary>
+            public string Part(string key, bool header, Func<string> xml)
+            {
+                var id = "rF" + key;
+                if (Parts.All(p => p.Id != id))
+                {
+                    var tag = header ? "hdr" : "ftr";
+                    Parts.Add((id, (header ? "header" : "footer") + "_" + key + ".xml", X + "<w:" + tag + Namespaces + ">" + xml() + "<w:p><w:pPr>" + Tiny + "</w:pPr></w:p></w:" + tag + ">", header));
+                }
+                return id;
             }
         }
+
+        /// <summary>A paragraph property that makes a paragraph almost without height (after a table of a form).</summary>
+        const string Tiny = "<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"20\" w:lineRule=\"exact\"/><w:rPr><w:sz w:val=\"2\"/><w:szCs w:val=\"2\"/></w:rPr>";
 
         public static void Write(ReportDocument doc, string path)
         {
             if (File.Exists(path)) File.Delete(path);
-            var c = new Ctx { Doc = doc, Furniture = doc.WordHeaderAndFooter };
+            var form = doc.Form != null && doc.Form.Kind != DocumentFormKind.None ? doc.Form : null;
+            // a form takes the place of the cover, the header and the footer
+            var c = new Ctx { Doc = doc, Form = form, Furniture = form == null && doc.WordHeaderAndFooter, FormLogo = form == null ? null : DocxForms.LogoPng(form.Logo) };
             // without a cover and without contents, the title shares its page with the first section
-            var underTitle = doc.Cover == null && !doc.TableOfContents;
-            c.Orient(underTitle && doc.Blocks.Count > 0 && doc.Blocks[0] is SectionBreak first ? first.Landscape : doc.Landscape);
+            var underTitle = (doc.Cover == null || form != null) && !doc.TableOfContents;
+            var firstLandscape = underTitle && doc.Blocks.Count > 0 && doc.Blocks[0] is SectionBreak first ? first.Landscape : doc.Landscape;
             var body = c.Body;
 
-            if (doc.Cover != null) Cover(c, doc.Cover);
+            if (form != null && form.Kind == DocumentFormKind.N381)
+            {
+                // the first sheet of N-381 (Figure A.1) is a section of its own, in portrait
+                c.CoverSection = true;
+                c.Orient(false);
+                body.Append(DocxForms.N381Cover(form, c.LogoXml(9001)));
+                body.Append("<w:p><w:pPr>" + Tiny + SectPr(c) + "</w:pPr></w:p>");
+                c.CoverSection = false;
+                c.First = false;
+                c.Orient(doc.TableOfContents ? doc.Landscape : firstLandscape);
+            }
+            else if (form != null)
+            {
+                // ISO 7200: the whole block at the top of the first page, the strip in the header of the others
+                c.Orient(firstLandscape);
+                body.Append(DocxForms.IsoHeader(form, c.LogoXml(9001), true, (c.TextW / 20.0 * 25.4 / 72) - 180));
+                body.Append("<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"200\"/></w:pPr></w:p>");
+            }
             else
             {
-                body.Append(P(doc.Title, "Title"));
-                if (!string.IsNullOrEmpty(doc.Subtitle)) body.Append(P(doc.Subtitle, "Subtitle"));
+                c.Orient(firstLandscape);
+                if (doc.Cover != null) Cover(c, doc.Cover);
+                else
+                {
+                    body.Append(P(doc.Title, "Title"));
+                    if (!string.IsNullOrEmpty(doc.Subtitle)) body.Append(P(doc.Subtitle, "Subtitle"));
+                }
             }
             if (doc.TableOfContents) Contents(c);
-            var empty = doc.Cover != null || doc.TableOfContents || underTitle;
+            var empty = doc.Cover != null || doc.TableOfContents || underTitle || form != null;
             foreach (var b in doc.Blocks)
             {
                 if (b is SectionBreak s)
@@ -97,6 +148,7 @@ namespace DWSIM.Reports
             body.Append(SectPr(c));
 
             var logo = c.Furniture && doc.Logo != null && doc.Logo.Length > 0 && PngSize(doc.Logo, out _, out _);
+            var logoBytes = form != null ? c.FormLogo : logo ? doc.Logo : null;
             using (var fs = new FileStream(path, FileMode.Create))
             using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
             {
@@ -117,6 +169,7 @@ namespace DWSIM.Reports
                     + "<Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>"
                     + (c.Furniture ? "<Override PartName=\"/word/header1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml\"/>"
                         + "<Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/>" : "")
+                    + string.Concat(c.Parts.Select(p => "<Override PartName=\"/word/" + p.Name + "\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml." + (p.Header ? "header" : "footer") + "+xml\"/>"))
                     + "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/></Types>");
                 Put("_rels/.rels", X + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
                     + "<Relationship Id=\"rId1\" Type=\"" + R + "/officeDocument\" Target=\"word/document.xml\"/>"
@@ -126,9 +179,19 @@ namespace DWSIM.Reports
                 Put("word/_rels/document.xml.rels", X + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
                     + "<Relationship Id=\"rStyles\" Type=\"" + R + "/styles\" Target=\"styles.xml\"/>"
                     + (c.Furniture ? "<Relationship Id=\"rHeader\" Type=\"" + R + "/header\" Target=\"header1.xml\"/><Relationship Id=\"rFooter\" Type=\"" + R + "/footer\" Target=\"footer1.xml\"/>" : "")
+                    + string.Concat(c.Parts.Select(p => "<Relationship Id=\"" + p.Id + "\" Type=\"" + R + "/" + (p.Header ? "header" : "footer") + "\" Target=\"" + p.Name + "\"/>"))
+                    + (form != null && logoBytes != null ? "<Relationship Id=\"rLogo\" Type=\"" + R + "/image\" Target=\"media/logo.png\"/>" : "")
                     + string.Concat(c.Images.Select((img, i) => "<Relationship Id=\"rImg" + (i + 1) + "\" Type=\"" + R + "/image\" Target=\"media/image" + (i + 1) + ".png\"/>"))
                     + "</Relationships>");
-                Put("word/styles.xml", Styles(doc.Style));
+                Put("word/styles.xml", Styles(doc.Style, form != null && form.Kind == DocumentFormKind.N381 ? "Arial" : null));
+                foreach (var p in c.Parts)
+                {
+                    Put("word/" + p.Name, p.Xml);
+                    if (logoBytes != null)
+                        Put("word/_rels/" + p.Name + ".rels", X + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+                            + "<Relationship Id=\"rLogo\" Type=\"" + R + "/image\" Target=\"media/logo.png\"/></Relationships>");
+                }
+                if (form != null && logoBytes != null) PutBytes("word/media/logo.png", logoBytes);
                 Put("word/document.xml", X + "<w:document" + Namespaces + "><w:body>" + body + "</w:body></w:document>");
                 for (var i = 0; i < c.Images.Count; i++) PutBytes("word/media/image" + (i + 1) + ".png", c.Images[i]);
                 if (c.Furniture)
@@ -152,11 +215,45 @@ namespace DWSIM.Reports
 
         static string SectPr(Ctx c)
         {
+            if (c.Form != null) return FormSectPr(c);
             var refs = c.Furniture ? "<w:headerReference w:type=\"default\" r:id=\"rHeader\"/><w:footerReference w:type=\"default\" r:id=\"rFooter\"/>" : "";
             // the first page of the first section is the cover, which does not carry the header and the footer
             var title = c.Furniture && c.First && c.Doc.Cover != null ? "<w:titlePg/>" : "";
             return "<w:sectPr>" + refs + "<w:pgSz w:w=\"" + c.PageW + "\" w:h=\"" + c.PageH + "\"" + (c.Landscape ? " w:orient=\"landscape\"" : "") + "/><w:pgMar w:top=\"" + Margin + "\" w:right=\"" + Margin
                 + "\" w:bottom=\"" + Margin + "\" w:left=\"" + Margin + "\" w:header=\"400\" w:footer=\"400\" w:gutter=\"0\"/>" + title + "</w:sectPr>";
+        }
+
+        /// <summary>
+        /// The section properties of a page of a form: A4, the margins of the form, and the parts that carry it. N-381
+        /// puts the header of Figure A.2 on portrait pages and the legend of Figure A.3 in the footer of landscape pages;
+        /// its first sheet has neither. ISO 7200 puts its block in the body of the first page and the strip in the header
+        /// of the others.
+        /// </summary>
+        static string FormSectPr(Ctx c)
+        {
+            var f = c.Form;
+            var m = c.Mar;
+            var textMm = c.TextW / 20.0 * 25.4 / 72;
+            var emptyH = c.Part("EmptyH", true, () => "");
+            var emptyF = c.Part("EmptyF", false, () => "");
+            string header, footer, first = "";
+            if (f.Kind == DocumentFormKind.N381)
+            {
+                if (c.CoverSection) { header = emptyH; footer = emptyF; }
+                else if (c.Landscape) { header = emptyH; footer = c.Part("N381Legend", false, () => DocxForms.N381Strip(f, c.LogoXml(9003), true, textMm - 175)); }
+                else { header = c.Part("N381Header", true, () => DocxForms.N381Strip(f, c.LogoXml(9002), false, textMm - 180)); footer = emptyF; }
+            }
+            else
+            {
+                header = c.Landscape ? c.Part("IsoStripL", true, () => DocxForms.IsoHeader(f, "", false, textMm - 180))
+                    : c.Part("IsoStrip", true, () => DocxForms.IsoHeader(f, "", false, textMm - 180));
+                footer = emptyF;
+                if (c.First) first = "<w:headerReference w:type=\"first\" r:id=\"" + emptyH + "\"/><w:footerReference w:type=\"first\" r:id=\"" + emptyF + "\"/>";
+            }
+            return "<w:sectPr><w:headerReference w:type=\"default\" r:id=\"" + header + "\"/>" + first + "<w:footerReference w:type=\"default\" r:id=\"" + footer + "\"/>"
+                + "<w:pgSz w:w=\"" + c.PageW + "\" w:h=\"" + c.PageH + "\"" + (c.Landscape ? " w:orient=\"landscape\"" : "") + "/>"
+                + "<w:pgMar w:top=\"" + m[0] + "\" w:right=\"" + m[1] + "\" w:bottom=\"" + m[2] + "\" w:left=\"" + m[3] + "\" w:header=\"" + m[4] + "\" w:footer=\"" + m[5] + "\" w:gutter=\"0\"/>"
+                + (first.Length > 0 ? "<w:titlePg/>" : "") + "</w:sectPr>";
         }
 
         /// <summary>Runs of text, with line breaks for the line feeds of the text.</summary>
@@ -329,7 +426,7 @@ namespace DWSIM.Reports
             // EMU: 914400 per inch, 635 per twentieth of a point
             var cx = (long)(c.TextW * 635L * Math.Max(0.05, Math.Min(1.0, widthFraction)));
             // the room of a page less the heading above the picture and the caption below it, so that the three stay together
-            var maxH = (c.PageH - 2 * Margin - 2000) * 635L;
+            var maxH = (c.PageH - c.Mar[0] - c.Mar[2] - 2000) * 635L;
             var xml = "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr><w:r>" + Inline("rImg" + id, id, png, height, cx, maxH) + "</w:r></w:p>";
             if (!string.IsNullOrEmpty(caption)) xml += P(caption, "Caption");
             return xml;
@@ -345,7 +442,7 @@ namespace DWSIM.Reports
             return w > 0 && h > 0;
         }
 
-        static string Styles(ReportStyle look)
+        static string Styles(ReportStyle look, string fontOverride = null)
         {
             string Style(string id, string name, int halfPoints, bool bold, string color, int before, int after, bool keep = true, bool italic = false, int indent = 0) =>
                 "<w:style w:type=\"paragraph\" w:styleId=\"" + id + "\"><w:name w:val=\"" + name + "\"/><w:basedOn w:val=\"Normal\"/><w:next w:val=\"Normal\"/>"
@@ -354,7 +451,7 @@ namespace DWSIM.Reports
                 + (indent > 0 ? "<w:ind w:left=\"" + indent + "\"/>" : "")
                 + (id.StartsWith("Heading") ? "<w:outlineLvl w:val=\"" + (id[id.Length - 1] - '1') + "\"/>" : "") + "</w:pPr>"
                 + "<w:rPr>" + (bold ? "<w:b/>" : "") + (italic ? "<w:i/>" : "") + "<w:color w:val=\"" + color + "\"/><w:sz w:val=\"" + halfPoints + "\"/><w:szCs w:val=\"" + halfPoints + "\"/></w:rPr></w:style>";
-            var font = ReportStyle.CleanFont(look.FontFamily);
+            var font = fontOverride ?? ReportStyle.CleanFont(look.FontFamily);
             if (font.Length == 0) font = "Calibri";
             return X + "<w:styles xmlns:w=\"" + W + "\"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"" + font + "\" w:hAnsi=\"" + font + "\" w:cs=\"" + font + "\"/>"
                 + "<w:sz w:val=\"20\"/><w:szCs w:val=\"20\"/><w:lang w:val=\"en-US\"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after=\"100\" w:line=\"264\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults>"

@@ -116,7 +116,7 @@ La caméra reste sur des vues fixes, comme dans un dessin technique, si bien que
 
 Les objets et leurs connexions sont les mêmes dans le dessin 2D et dans la fenêtre 3D. Lorsque vous ajoutez, connectez, renommez ou supprimez un objet dans le dessin, l’installation 3D change un instant plus tard, et lorsque vous faites la même chose dans la fenêtre 3D, le dessin change aussi. Une sélection dans l’un sélectionne le même objet dans l’autre, et les nouveaux résultats mettent l’installation à jour après chaque calcul. Les positions sont indépendantes : lorsque vous déplacez une icône dans le dessin, l’équipement reste où il est en 3D, et inversement. Lorsqu’un objet n’a pas encore de place en 3D, DWSIM le place d’après le dessin, près des objets auxquels il est connecté.
 
-L’agencement des équipements est enregistré dans le fichier de simulation, et c’est le même agencement que celui qu’utilise Exporter le modèle 3D de l’installation, si bien que l’installation que vous agencez dans la fenêtre 3D est celle que SolidCraft construit.
+La disposition des équipements est enregistrée dans le fichier de simulation, et c’est la même disposition que celle qu’utilise Export 3D Plant Model, de sorte que l’unité que vous disposez dans la fenêtre 3D est celle que SolidCraft construit. Le site que vous construisez autour d’elle entre dans le plan de masse, et ses bâtiments, ses murs, ses routes et ses revêtements entrent dans le modèle SolidCraft sous forme de solides simples.
 
 #### Agencer les équipements et construire le schéma de procédé
 

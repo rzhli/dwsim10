@@ -597,6 +597,32 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>The document statuses offered for the title block (another can be typed).</summary>
         public static readonly string[] Statuses = { "PRELIMINARY", "FOR REVIEW", "FOR APPROVAL", "APPROVED", "FOR CONSTRUCTION", "AS BUILT" };
 
+        /// <summary>The forms of the reports, in the order the dialogs show them (the options keep these names).</summary>
+        public static readonly string[] ReportForms = { "None", "N381", "ISO7200" };
+
+        /// <summary>The forms of the reports as the dialogs show them.</summary>
+        public static string[] ReportFormTexts => new[] { L10n.T("None (the layout of DWSIM)"), "Petrobras N-381", "ISO 7200" };
+
+        /// <summary>The information classes of Petrobras offered for field 27 of N-381 (another can be typed).</summary>
+        public static readonly string[] Confidentialities = { "PÚBLICA", "INTERNA", "RESERVADA", "CONFIDENCIAL" };
+
+        /// <summary>Puts the fields of the document form into the options; the revisions are the rows of (rev, description, date, by, checked, approved).</summary>
+        public static void SetEarlierRevisions(ExportOptions o, System.Collections.Generic.IEnumerable<string[]> rows)
+        {
+            o.EarlierRevisions = rows.Where(r => r != null && r.Any(x => !string.IsNullOrWhiteSpace(x)))
+                .Select(r => new DWSIM.Reports.FormRevision
+                {
+                    Rev = Cell(r, 0), Description = Cell(r, 1), Date = Cell(r, 2), By = Cell(r, 3), Checked = Cell(r, 4), Approved = Cell(r, 5)
+                }).ToList();
+        }
+
+        static string Cell(string[] r, int i) => i < r.Length ? (r[i] ?? "").Trim() : "";
+
+        /// <summary>The earlier revisions of the options as rows of (rev, description, date, by, checked, approved).</summary>
+        public static System.Collections.Generic.List<string[]> EarlierRevisionRows(ExportOptions o)
+            => (o.EarlierRevisions ?? new System.Collections.Generic.List<DWSIM.Reports.FormRevision>()).Where(r => r != null)
+                .Select(r => new[] { r.Rev ?? "", r.Description ?? "", r.Date ?? "", r.By ?? "", r.Checked ?? "", r.Approved ?? "" }).ToList();
+
         static readonly string[] DrawingExtensions = { ".dxf", ".dwg", ".pdf", ".png" };
 
         /// <summary>

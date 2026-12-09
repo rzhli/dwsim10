@@ -116,7 +116,7 @@ A câmera se mantém em vistas fixas, como em um desenho técnico, para que a pl
 
 Os objetos e as suas conexões são os mesmos no desenho 2D e na janela 3D. Quando você adiciona, conecta, renomeia ou exclui um objeto no desenho, a planta 3D muda um instante depois, e, quando você faz o mesmo na janela 3D, o desenho também muda. Uma seleção em um deles seleciona o mesmo objeto no outro, e novos resultados atualizam a planta depois de cada cálculo. As posições são independentes: quando você move um ícone no desenho, o equipamento fica onde está em 3D, e vice-versa. Quando um objeto ainda não tem um lugar em 3D, o DWSIM o posiciona a partir do desenho, perto dos objetos aos quais ele está conectado.
 
-O arranjo dos equipamentos é salvo no arquivo da simulação, e é o mesmo arranjo que Exportar Modelo 3D da Planta (*Export 3D Plant Model*) usa, então a planta que você arranja na janela 3D é a planta que o SolidCraft constrói.
+O arranjo dos equipamentos é salvo no arquivo da simulação e é o mesmo arranjo que Export 3D Plant Model usa, de modo que a planta que você organiza na janela 3D é a planta que o SolidCraft constrói. O terreno que você constrói ao redor dela entra na planta de locação, e os seus prédios, muros, estradas e pavimentos entram no modelo do SolidCraft como sólidos simples.
 
 #### Arranjo dos equipamentos e construção do fluxograma
 

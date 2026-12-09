@@ -5032,9 +5032,13 @@ The designer’s Tools menu collects the analysis views. Besides *Flow Assurance
 
 - **Field Report**, **Gas Lift Allocation** and **Field Target** complete the production-analysis tools.
 
+- **Pipe Network Report...**: opens the report of the network in the report window of the flowsheet, with tables of the blocks by kind and continuous profiles along paths of several pipe segments (Section [Pipe Network Report](#sec:pn_report)).
+
 ##### Flare and Relief Networks {#sec:pn_flare}
 
 A flare network is a pipe network whose sources are pressure relief devices and whose only pressure boundary is the atmosphere behind the flare tip. The nodal solver then returns the built-up backpressure at every device implicitly. Four blocks and one flow model serve this service.
+
+Two different questions are asked of such a network, and each has its own command on the Tools menu of the network editor. When the network already exists and the question is whether it holds the relief loads, *Rate Existing Flare Network (Rating)* takes the pipe sizes and the orifices as they are, runs the scenarios and reports what passes and what fails; it doesn’t change any size. When the network is being designed and the question is which sizes it needs, *Size Flare Network* grows the pipes until every limit is met. Both read the same inputs: the relief devices, the pipes and the relief scenarios described below.
 
 ###### Relief device
 
@@ -5074,9 +5078,31 @@ with the API 521 transmissivity $\tau$ and fraction radiated $F$, the stack heig
 
 A scenario is one contingency: the devices that relieve together and their rates; a device the scenario does not name stays shut. *Relief Scenarios* on the Tools menu keeps the device-by-scenario table, runs every scenario in turn (each solve warm-starting from the last) and names the governing scenario per device (the largest margin over the allowable backpressure), per pipe (the highest Mach number) and overall; the network is left solved under the governing one, and the *Active Relief Scenario* property selects the scenario every later solve imposes. *Relief Load Cases* computes the rates from the flowsheet by the API 521 methods: fire on a wetted vessel ($Q = C F A^{0.82}$ on the wetted area within the fire zone, $W = Q/\lambda$ at the relieving pressure), fire on a gas-filled vessel (wall-temperature form), blocked outlet behind a pump (head curve) or a wide-open control valve (ISA gas, liquid and two-phase forms), control valve fail-open and gas blow-by, loss of cooling and abnormal heat input ($W = Q/\lambda$), thermal expansion of a blocked-in liquid ($W = \alpha_v Q/c_p$), exchanger tube rupture (twice the tube area: choked or subsonic gas, orifice liquid, omega two-phase) and composite cases that sum others. The protected flowsheet object supplies the geometry, duty, curve and pressures; a case written into a scenario is recomputed on every batch run. The *Flare Network Report* collects the device, pipe, equipment and radiation tables of all scenarios.
 
+###### Rating an existing network
+
+*Rate Existing Flare Network (Rating)* on the Tools menu answers whether a network that is already built holds its relief loads. The procedure is the following one.
+
+1.  Draw the network as it is built: one *Relief Device* per valve or disk, the tailpipes, laterals and headers as *Pipe* blocks with their real length and internal diameter, the knockout drum, the seal drum and the flare tip if the system has them, and a *Sink* with a pressure specification (the atmosphere) at the end.
+
+2.  On each relief device, select the associated material stream (the fluid it relieves), type the set pressure and the overpressure, choose the device type and select the *Installed Orifice* that is on its nameplate.
+
+3.  In *Settings*, select the *Nodal Newton* solver and the *Compressible gas* flow model.
+
+4.  Open *Rate Existing Flare Network (Rating)*, click *Relief Scenarios* and add one scenario per contingency (plant fire, power failure, blocked outlet), with the rate of each device that relieves in it. If the rates aren’t known, *Relief Load Cases* computes them from the flowsheet by the API 521 methods.
+
+5.  Read the *Input checklist* tab. Each row names a block, says what is missing and where to type it. The rows marked *Fix* stop the rating, the rows marked *Review* deserve a look, and the rows marked *Note* are for information. Click *Check Inputs* after each correction.
+
+6.  Click *Rate Network*.
+
+The rating then runs every scenario on the network as built. If the option *Also run each device alone at the rated capacity of its orifice* is checked, it adds one run per device at the capacity of its installed orifice, because API 520 Part II (Section 5.3)  checks the lateral and the tailpipe of a device at its rated capacity. The pipe sizes and the orifices are the same after the run as before it, and the diagram is left solved under the worst of the scenarios of the list.
+
+The results come in five tabs. *Findings* lists what fails as sentences: the device or pipe, the scenario, the value against its limit, and, for a device above its allowable backpressure, the pipe with the largest pressure drop on its path to the flare, which is the first candidate for a larger size. *Relief devices* has two verdicts per device. The capacity verdict compares the orifice area that the largest load needs at the backpressure of that scenario (API 520 Part I) with the installed area, as a percentage: above 100 % the installed orifice is too small for the load. The backpressure verdict compares the built-up backpressure of a conventional valve, or the total backpressure of the other types, with the allowable one. If the backpressure reaches the relieving pressure in a scenario, the device can’t discharge at all and the row says so. *Pipes* gives the highest Mach number of each pipe against its limit and whether it chokes, with the scenario that governs. *Drum, seal and tip* gives the vapour velocity of the knockout drum, the seal drum pressure drop and the tip exit Mach number against their limits. *Report* holds the same tables as one document, which *Copy Report* places on the clipboard. *Scenario Details* opens the Flare Network Report with the tables of every scenario, including the radiation ones.
+
+The network passes when every device, pipe and equipment item is within its limits in every run; the *Flare Rating Pass* property of the block then reads 1. If a scenario doesn’t converge, the rating says so in the findings and the figures of that scenario should be read as indicative.
+
 ###### Design
 
-*Size Flare Network* grows the pipes marked for sizing through the ASME B36.10 nominal sizes  (standard or extra-strong wall), running every scenario on each pass, plus one scenario per device alone at the rated capacity of its installed orifice, since API 520 Part II (Section 5.3)  sizes the laterals and tailpipes of a device on its rated capacity and the common headers on the required capacities, until no pipe exceeds its Mach limit or chokes and every device is within its allowable backpressure: a Mach violation jumps the bore by $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, a backpressure violation grows the largest-drop pipe on the device’s path to the flare. Devices in the Sizing mode receive the API 526 orifice their governing scenario needs. The drum, seal and tip findings stay in the report for the engineer.
+*Size Flare Network* is the design command: it changes the pipe sizes, so it isn’t the one to use on a network that is only being checked. It grows the pipes marked for sizing through the ASME B36.10 nominal sizes  (standard or extra-strong wall), running every scenario on each pass, plus one scenario per device alone at the rated capacity of its installed orifice, since API 520 Part II (Section 5.3)  sizes the laterals and tailpipes of a device on its rated capacity and the common headers on the required capacities, until no pipe exceeds its Mach limit or chokes and every device is within its allowable backpressure: a Mach violation jumps the bore by $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, a backpressure violation grows the largest-drop pipe on the device’s path to the flare. Devices in the Sizing mode receive the API 526 orifice their governing scenario needs. The drum, seal and tip findings stay in the report for the engineer.
 
 ###### Flare stack sizing tool
 
@@ -5351,6 +5377,28 @@ For each network object the solver reports:
 
 For each node, the solver also reports the dimensionless mass, pressure, and energy balance residuals ($r_m$, $r_P$, $r_E$) as convergence indicators. A converged network solution has all three residuals below the specified tolerance $\epsilon$.
 
+##### Pipe Network Report {#sec:pn_report}
+
+The item *Pipe Network Report...* at the top of the Tools menu of the designer opens the report window of the flowsheet on a report named *Pipe Network* followed by the tag of the block. If that report doesn’t exist yet, DWSIM creates it with the six sections of the pipe network, and if it exists, the window selects it, so that the changes made to it stay. The report works like the other reports of the flowsheet: the window shows a preview of the pages, and *Export...* writes it to PDF, Word (DOCX), Excel (XLSX), HTML, CSV or text. In the Excel file, every table and every chart gets a sheet of its own, so the data of the network can go straight into a spreadsheet. The six sections are also in the *Add...* list of every report of the flowsheet, so that a simulation report can show the pipe networks next to the rest of the plant. When the flowsheet has more than one network, the option *Pipe network* of each section picks one of them or all of them. The report needs an active Premium or Premium+ subscription.
+
+- **Pipe Network Summary:** the solver, the flow model, the status of the last solution, the residuals of the mass, pressure and energy balances, the number of blocks of each kind, and a table of the flows that cross the boundary of the network. That table groups the sources, sinks and the other boundary blocks by kind and ends with the total that enters and the total that leaves the network.
+
+- **Pipe Network Diagram:** the picture of the diagram, fitted to the page. If the picture becomes larger when it is turned 90 degrees to the left, the section turns it, and the option *Turn 90 degrees to the left* can force or prevent the turn. The option *Caption* writes a text under the picture.
+
+- **Pipe Network Blocks:** one table for each kind of block (sources, pipe segments, pumps, valves, relief devices and so on), with the blocks in columns and their properties in rows. The tab *Objects* picks the blocks, and the tab *Properties* lists the properties grouped by kind, so that each kind gets its own rows. If a kind doesn’t have a ticked property, its table shows the default ones, and the option *Every property of each block* shows all of them.
+
+- **Pipe Network Connections:** one row for each connection between a block and a node, with the mass, molar and volumetric flow, the pressure, the temperature, the vapor mass fraction and the density of the stream where the connection meets its node.
+
+- **Pipe Network Profiles:** one chart for each pipe segment and variable, along the length of the segment. The variables are the same as in the profile plots of the designer, including the elevation.
+
+- **Pipe Network Path Profiles:** continuous profiles along paths made of several pipe segments, with one curve for each path on the same chart, as in the multi-branch profile plots of well and pipeline simulators. The distance on the horizontal axis runs from the start of the first segment to the end of the last one.
+
+Because a network may have hundreds of pipe segments, the default simulation report of the flowsheet leaves the two profile sections off. They are on in the report that the designer opens, and they are also on when you add them to a report with *Add...*.
+
+###### Paths:
+
+There are two ways to give the paths of the section *Pipe Network Path Profiles*. When the option *Paths* is empty, the section takes the pipe segments ticked on the tab *Objects*, or all of them when none is ticked, and chains them in the direction of the flow. It follows the flow from each segment through the nodes and through the blocks that aren’t pipes, such as pumps, compressors, valves and chokes, until it reaches the next ticked segment, so the segments of a path don’t need to touch each other. A segment that doesn’t have a ticked segment upstream starts a path. The option *Paths* can also list the paths by hand: the tags of the segments go in the order of the flow, separated by commas, and a semicolon separates one path from the next, as in `FL-W1, SUCTION, EXPORT; FL-W2, SUCTION, EXPORT`. If a tag isn’t in the network, or a segment doesn’t have results yet, the report leaves it out and writes a warning. The section starts with a table of the paths, with their segments and total length, and then draws one chart for each ticked variable. The option *Table of the points under each chart* adds the values of each curve under its chart, and *Chart size* sets the size of the charts on the page.
+
 ##### Assumptions and Limitations
 
 1.  **Steady state, or quasi-steady**: the model does not resolve transient behaviour such as surge, water hammer, or slug initiation. All flows and pressures represent time-averaged steady-state conditions. In a dynamic simulation the network still solves in steady state at each step, against that instant’s boundary conditions ([Dynamic Mode](#sec:pn_dynamic)); what changes with time are the boundaries and the actuator positions, not the state of the fluid in the line.
@@ -5415,7 +5463,9 @@ For each node, the solver also reports the dimensionless mass, pressure, and ene
 
 8.  Inspect results by opening the network editor: each object displays its pressure, temperature, and flow results, and nodes show their balance residuals as convergence indicators.
 
-9.  To carry the converged network into a dynamic run, set the boundary streams to a flow specification, give the actuated blocks a time constant on their editors, review the **Dynamics** tab of the network editor, and drive it from the flowsheet’s Dynamics Manager ([Dynamic Mode](#sec:pn_dynamic)).
+9.  For a flare network, follow Section [Flare and Relief Networks](#sec:pn_flare): use *Rate Existing Flare Network (Rating)* to check a network that is already built, or *Size Flare Network* to find the sizes of a new one.
+
+10. To carry the converged network into a dynamic run, set the boundary streams to a flow specification, give the actuated blocks a time constant on their editors, review the **Dynamics** tab of the network editor, and drive it from the flowsheet’s Dynamics Manager ([Dynamic Mode](#sec:pn_dynamic)).
 
 #### Restriction Orifice {#sec:restriction_orifice}
 

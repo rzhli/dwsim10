@@ -48,6 +48,23 @@ namespace DWSIM.Reports
             if (index >= 0 && index < Definitions.Count) Current = Definitions[index];
         }
 
+        /// <summary>
+        /// Makes a report the current one. If the simulation already has a report with the name of
+        /// <paramref name="definition"/>, that report is selected as the user left it; if it doesn't,
+        /// the definition is added to the list. A tool opens its own report this way, and the changes
+        /// the user makes to it are kept the next time.
+        /// </summary>
+        public ReportDefinition Show(ReportDefinition definition)
+        {
+            if (definition == null) return Current;
+            var name = string.IsNullOrWhiteSpace(definition.Name) ? L10n.T("Report") : definition.Name.Trim();
+            var existing = Definitions.FirstOrDefault(d => string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (existing != null) return Current = existing;
+            definition.Name = name;
+            Definitions.Add(definition);
+            return Current = definition;
+        }
+
         /// <summary>A new report with every section that applies to the flowsheet.</summary>
         public ReportDefinition New(string name = null)
         {
@@ -151,6 +168,8 @@ namespace DWSIM.Reports
             if (section == null) return null;
             var entry = section.CreateDefaultEntry(Flowsheet) ?? new ReportSectionEntry();
             entry.Section = section.Id;
+            // a section that the default report leaves off is still on when the user adds it
+            entry.Enabled = true;
             Current.Sections.Add(entry);
             return entry;
         }

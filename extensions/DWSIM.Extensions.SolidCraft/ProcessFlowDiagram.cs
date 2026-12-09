@@ -167,7 +167,7 @@ namespace DWSIM.Extensions.SolidCraft
                 groups = Groups(table.Count > 0 ? table[0].Length - 1 : 0, perGroup);
                 var tableHeight = groups.Count * table.Count * RowHeight + (groups.Count - 1) * 4;
                 var widest = groups.Count == 0 ? 0 : LabelWidth + groups.Max(g => g.Length) * ColumnWidth;
-                var beside = ix0 + widest <= size.Width - other - DrawingSheets.TitleWidth - 8;
+                var beside = ix0 + widest <= size.Width - other - DrawingSheets.TitleWidthOf(style) - 8;
                 var bottom = beside ? Math.Max(titleHeight, tableHeight) : titleHeight + 6 + tableHeight;
                 tableTop = other + (beside ? Math.Max(titleHeight, tableHeight) : bottom);
                 areaX0 = left + 8; areaX1 = size.Width - other - 8;
@@ -189,7 +189,7 @@ namespace DWSIM.Extensions.SolidCraft
             // layers: line weights of ISO 128 for the process lines and the symbols
             C("linetype", new JObject { ["load"] = "*" });
             // ISO 3098 lettering (osifont), or CADCraft's own where it is not installed
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (name, lt, lw) in new[] { ("EQUIPMENT", "Continuous", 0.5), ("PROCESS", "Continuous", 0.5), ("UTILITY", "DASHED", 0.35),
                 ("INSTRUMENT", "Continuous", 0.25), ("SIGNAL", "DASHED", 0.25),
                 ("STREAMNUMBER", "Continuous", 0.25), ("TEXT", "Continuous", 0.25), ("TABLE", "Continuous", 0.25), ("BORDER", "Continuous", 0.7), ("TITLE", "Continuous", 0.35), ("VIEWPORT", "Continuous", 0.0) })

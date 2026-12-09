@@ -5032,9 +5032,13 @@ Das Menü Werkzeuge des Designers fasst die Analyseansichten zusammen. Neben *Fl
 
 - **Feldbericht**, **Gaslift-Zuteilung** und **Feldziel** vervollständigen die Werkzeuge der Produktionsanalyse.
 
+- **Rohrnetzbericht...** (*Pipe Network Report...*): öffnet den Bericht des Netzes im Berichtsfenster des Fließbilds, mit Tabellen der Blöcke nach Art und durchgehenden Profilen entlang von Pfaden aus mehreren Rohrsegmenten (Abschnitt [Rohrnetzbericht](#sec:pn_report)).
+
 ##### Fackel- und Entlastungsnetze {#sec:pn_flare}
 
 Ein Fackelnetz ist ein Rohrnetz, dessen Quellen Druckentlastungseinrichtungen sind und dessen einzige Druckrandbedingung die Atmosphäre hinter der Fackelspitze ist. Der nodale Löser liefert dann implizit den aufgebauten Gegendruck an jeder Einrichtung zurück. Für diese Aufgabe stehen vier Blöcke und ein Strömungsmodell zur Verfügung.
+
+An ein solches Netz werden zwei verschiedene Fragen gestellt, und jede hat ihren eigenen Befehl im Menü Werkzeuge des Netzeditors. Wenn das Netz bereits besteht und die Frage lautet, ob es die Entlastungslasten aufnimmt, übernimmt *Bestehendes Fackelnetz nachrechnen (Nachrechnung)* (*Rate Existing Flare Network (Rating)*) die Rohrgrößen und die Blenden unverändert, rechnet die Szenarien und berichtet, was die Prüfung besteht und was nicht; der Befehl ändert keine Größe. Wenn das Netz gerade ausgelegt wird und die Frage lautet, welche Größen es braucht, vergrößert *Fackelnetz dimensionieren* (*Size Flare Network*) die Rohre, bis jede Grenze eingehalten wird. Beide lesen dieselben Eingaben: die Entlastungseinrichtungen, die Rohre und die weiter unten beschriebenen Entlastungsszenarien.
 
 ###### Entlastungseinrichtung
 
@@ -5074,9 +5078,31 @@ mit der Transmissivität $\tau$ und dem Strahlungsanteil $F$ nach API 521, die K
 
 Ein Szenario ist ein Störfall: die Einrichtungen, die gemeinsam entlasten, und ihre Durchsätze; eine Einrichtung, die das Szenario nicht nennt, bleibt geschlossen. Die *Entlastungsszenarien* (*Relief Scenarios*) im Menü Werkzeuge führen die Tabelle aus Einrichtungen und Szenarien, rechnen jedes Szenario der Reihe nach (jede Lösung startet mit der vorherigen warm) und benennen das maßgebende Szenario je Einrichtung (die größte Reserve gegenüber dem zulässigen Gegendruck), je Rohr (die höchste Mach-Zahl) und insgesamt; das Netz bleibt unter dem maßgebenden Szenario gelöst, und die Eigenschaft *Active Relief Scenario* wählt das Szenario aus, das jede spätere Lösung vorgibt. Die *Entlastungslastfälle* (*Relief Load Cases*) berechnen die Durchsätze aus dem Fließbild nach den Methoden von API 521: Brand an einem benetzten Behälter ($Q = C F A^{0.82}$ auf der benetzten Fläche innerhalb der Brandzone, $W = Q/\lambda$ beim Entlastungsdruck), Brand an einem gasgefüllten Behälter (Form mit Wandtemperatur), blockierter Austritt hinter einer Pumpe (Förderhöhenkurve) oder ein weit geöffnetes Regelventil (ISA-Formen für Gas, Flüssigkeit und Zweiphasen), Ausfall eines Regelventils in Offen-Stellung und Gasdurchbruch, Kühlungsausfall und abnormale Wärmezufuhr ($W = Q/\lambda$), thermische Ausdehnung einer eingeschlossenen Flüssigkeit ($W = \alpha_v Q/c_p$), Rohrbruch im Wärmeübertrager (doppelte Rohrfläche: gedrosseltes oder Unterschall-Gas, Blende bei Flüssigkeit, Omega bei Zweiphasen) und zusammengesetzte Fälle, die andere summieren. Das geschützte Fließbildobjekt liefert Geometrie, Leistung, Kurve und Drücke; ein in ein Szenario geschriebener Fall wird bei jedem Stapellauf neu berechnet. Der *Bericht zum Fackelnetz* (*Flare Network Report*) fasst die Tabellen zu Einrichtungen, Rohren, Ausrüstung und Strahlung aller Szenarien zusammen.
 
+###### Nachrechnung eines bestehenden Netzes
+
+*Bestehendes Fackelnetz nachrechnen (Nachrechnung)* im Menü Werkzeuge beantwortet die Frage, ob ein bereits gebautes Netz seine Entlastungslasten aufnimmt. Das Vorgehen ist das folgende.
+
+1.  Zeichnen Sie das Netz so, wie es gebaut ist: eine *Entlastungseinrichtung* (*Relief Device*) je Ventil oder Berstscheibe, die Abblaseleitungen, Stichleitungen und Sammelleitungen als *Rohr*-Blöcke (*Pipe*) mit ihrer tatsächlichen Länge und ihrem Innendurchmesser, den Abscheidebehälter, den Tauchtopf und die Fackelspitze, wenn das System sie hat, und am Ende eine *Senke* (*Sink*) mit einer Druckvorgabe (die Atmosphäre).
+
+2.  Wählen Sie an jeder Entlastungseinrichtung den zugehörigen Stoffstrom aus (das Fluid, das sie entlastet), geben Sie den Ansprechdruck und die Drucküberschreitung ein, wählen Sie den Typ der Einrichtung und wählen Sie die *Installierte Blende* (*Installed Orifice*), die auf ihrem Typenschild steht.
+
+3.  Wählen Sie unter *Einstellungen* (*Settings*) den Löser *Nodales Newton-Verfahren* (*Nodal Newton*) und das Strömungsmodell *Kompressibles Gas* (*Compressible gas*).
+
+4.  Öffnen Sie *Bestehendes Fackelnetz nachrechnen (Nachrechnung)*, klicken Sie auf *Entlastungsszenarien* (*Relief Scenarios*) und fügen Sie je Störfall ein Szenario hinzu (Brand in der Anlage, Stromausfall, blockierter Austritt), mit der Rate jeder Einrichtung, die darin entlastet. Wenn die Raten nicht bekannt sind, berechnet *Entlastungslastfälle* (*Relief Load Cases*) sie aus dem Fließbild nach den Verfahren von API 521.
+
+5.  Lesen Sie die Registerkarte *Checkliste der Eingaben* (*Input checklist*). Jede Zeile nennt einen Block, sagt, was fehlt und wo es einzugeben ist. Die mit *Beheben* (*Fix*) markierten Zeilen stoppen die Nachrechnung, die mit *Überprüfen* (*Review*) markierten Zeilen sollten Sie ansehen, und die mit *Hinweis* (*Note*) markierten Zeilen dienen der Information. Klicken Sie nach jeder Korrektur auf *Eingaben prüfen* (*Check Inputs*).
+
+6.  Klicken Sie auf *Netz nachrechnen* (*Rate Network*).
+
+Danach rechnet die Nachrechnung jedes Szenario am Netz im gebauten Zustand. Wenn die Option *Auch jede Einrichtung einzeln mit der Nennkapazität ihrer Blende berechnen* angekreuzt ist, fügt sie je Einrichtung einen Lauf mit der Kapazität ihrer installierten Blende hinzu, weil API 520 Part II (Abschnitt 5.3)  die Stichleitung und die Abblaseleitung einer Einrichtung mit ihrer Nennkapazität prüft. Die Rohrgrößen und die Blenden sind nach dem Lauf dieselben wie vorher, und das Diagramm bleibt unter dem ungünstigsten der Szenarien der Liste gelöst.
+
+Die Ergebnisse stehen in fünf Registerkarten. *Befunde* (*Findings*) listet in Sätzen auf, was die Prüfung nicht besteht: die Einrichtung oder das Rohr, das Szenario, den Wert im Vergleich zu seiner Grenze und, bei einer Einrichtung über ihrem zulässigen Gegendruck, das Rohr mit dem größten Druckverlust auf seinem Weg zur Fackel, das der erste Kandidat für eine größere Nennweite ist. *Entlastungseinrichtungen* (*Relief devices*) enthält zwei Beurteilungen je Einrichtung. Die Kapazitätsbeurteilung vergleicht die Blendenfläche, die die größte Last beim Gegendruck dieses Szenarios braucht (API 520 Part I), mit der installierten Fläche, als Prozentwert: Über 100 % ist die installierte Blende für die Last zu klein. Die Gegendruckbeurteilung vergleicht den aufgebauten Gegendruck eines konventionellen Ventils oder den Gesamtgegendruck der anderen Typen mit dem zulässigen. Wenn der Gegendruck in einem Szenario den Entlastungsdruck erreicht, kann die Einrichtung überhaupt nicht abblasen, und die Zeile sagt das. *Rohre* (*Pipes*) gibt die höchste Mach-Zahl jedes Rohrs im Vergleich zu seiner Grenze an und sagt, ob es verstopft, mit dem Szenario, das maßgebend ist. *Behälter, Wasserverschluss und Fackelkopf* gibt die Dampfgeschwindigkeit des Abscheidebehälters, den Druckverlust des Tauchtopfs und die Mach-Zahl am Austritt der Fackelspitze im Vergleich zu ihren Grenzen an. *Bericht* (*Report*) enthält dieselben Tabellen als ein Dokument, das *Bericht kopieren* (*Copy Report*) in die Zwischenablage legt. *Szenariodetails* (*Scenario Details*) öffnet den Bericht zum Fackelnetz (*Flare Network Report*) mit den Tabellen jedes Szenarios, einschließlich der Strahlungsszenarien.
+
+Das Netz besteht die Prüfung, wenn in jedem Lauf jede Einrichtung, jedes Rohr und jedes Ausrüstungselement innerhalb seiner Grenzen liegt; die Eigenschaft *Flare Rating Pass* des Blocks hat dann den Wert 1. Wenn ein Szenario nicht konvergiert, sagt die Nachrechnung das in den Befunden, und die Zahlen dieses Szenarios sind nur als Richtwerte zu lesen.
+
 ###### Auslegung
 
-Mit *Fackelnetz auslegen* (*Size Flare Network*) werden die zur Dimensionierung markierten Rohre durch die Nennweiten nach ASME B36.10  (Standard- oder extrastarke Wanddicke) vergrößert, wobei in jedem Durchgang alle Szenarien gerechnet werden, dazu je ein Szenario für jede Einrichtung allein bei der Nennkapazität ihrer installierten Düse, da API 520 Teil II (Abschnitt 5.3)  die Nebenleitungen und Abströmleitungen einer Einrichtung nach ihrer Nennkapazität und die gemeinsamen Sammelleitungen nach den erforderlichen Kapazitäten auslegt. Das geschieht so lange, bis kein Rohr seine Mach-Grenze überschreitet oder drosselt und jede Einrichtung innerhalb ihres zulässigen Gegendrucks liegt: Eine Verletzung der Mach-Grenze lässt die Bohrung um $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$ springen, eine Verletzung des Gegendrucks vergrößert das Rohr mit dem größten Druckverlust auf dem Weg der Einrichtung zur Fackel. Einrichtungen im Modus *Dimensionierung* (*Sizing*) erhalten die Düse nach API 526, die ihr maßgebendes Szenario braucht. Die Befunde zu Behälter, Tauchung und Spitze bleiben für den Ingenieur im Bericht.
+*Fackelnetz dimensionieren* ist der Auslegungsbefehl: Er ändert die Rohrgrößen und ist deshalb nicht der richtige Befehl für ein Netz, das nur geprüft wird. Er vergrößert die zur Dimensionierung markierten Rohre durch die Nennweiten nach ASME B36.10  (Standard- oder extrastarke Wand), wobei er bei jedem Durchgang jedes Szenario rechnet, dazu je ein Szenario pro Einrichtung allein mit der Nennkapazität ihrer installierten Blende, da API 520 Part II (Abschnitt 5.3)  die Stichleitungen und Abblaseleitungen einer Einrichtung nach ihrer Nennkapazität und die gemeinsamen Sammelleitungen nach den erforderlichen Kapazitäten dimensioniert, bis kein Rohr seine Mach-Grenze überschreitet oder verstopft und jede Einrichtung innerhalb ihres zulässigen Gegendrucks liegt: Eine Verletzung der Mach-Grenze vergrößert die Bohrung um den Faktor $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, und eine Verletzung des Gegendrucks vergrößert das Rohr mit dem größten Druckverlust auf dem Weg der Einrichtung zur Fackel. Einrichtungen im Modus Dimensionierung erhalten die Blende nach API 526, die ihr maßgebendes Szenario braucht. Die Befunde zu Abscheidebehälter, Tauchtopf und Fackelspitze bleiben im Bericht für den Ingenieur.
 
 ###### Werkzeug zur Auslegung des Fackelkamins
 
@@ -5351,6 +5377,28 @@ Für jedes Netzobjekt gibt der Löser aus:
 
 Für jeden Knoten gibt der Löser außerdem die dimensionslosen Residuen der Massen-, Druck- und Energiebilanz ($r_m$, $r_P$, $r_E$) als Konvergenzindikatoren aus. Eine konvergierte Netzlösung liegt vor, wenn alle drei Residuen unter der vorgegebenen Toleranz $\epsilon$ liegen.
 
+##### Rohrnetzbericht {#sec:pn_report}
+
+Der Eintrag *Rohrnetzbericht...* (*Pipe Network Report...*) oben im Menü Werkzeuge (*Tools*) des Designers öffnet das Berichtsfenster des Fließbilds mit einem Bericht namens *Rohrnetz* (*Pipe Network*), gefolgt von der Kennung des Blocks. Wenn dieser Bericht noch nicht existiert, erstellt DWSIM ihn mit den sechs Abschnitten des Rohrnetzes, und wenn er existiert, wählt das Fenster ihn aus, damit die daran vorgenommenen Änderungen erhalten bleiben. Der Bericht funktioniert wie die anderen Berichte des Fließbilds: Das Fenster zeigt eine Vorschau der Seiten, und *Exportieren...* (*Export...*) schreibt ihn als PDF, Word (DOCX), Excel (XLSX), HTML, CSV oder Text. In der Excel-Datei erhält jede Tabelle und jedes Diagramm ein eigenes Tabellenblatt, sodass die Daten des Netzes direkt in eine Tabellenkalkulation übernommen werden können. Die sechs Abschnitte stehen auch in der Liste *Hinzufügen...* (*Add...*) jedes Berichts des Fließbilds, sodass ein Simulationsbericht die Rohrnetze neben dem Rest der Anlage zeigen kann. Wenn das Fließbild mehr als ein Netz enthält, wählt die Option *Rohrnetz* (*Pipe network*) jedes Abschnitts eines davon oder alle aus. Der Bericht erfordert ein aktives Premium- oder Premium+-Abonnement.
+
+- **Rohrnetz-Zusammenfassung** (*Pipe Network Summary*): der Löser, das Strömungsmodell, der Status der letzten Lösung, die Residuen der Massen-, Druck- und Energiebilanzen, die Anzahl der Blöcke jeder Art und eine Tabelle der Ströme, die die Grenze des Netzes überschreiten. Diese Tabelle gruppiert die Quellen, Senken und die anderen Randblöcke nach Art und endet mit der Summe, die in das Netz eintritt, und der Summe, die es verlässt.
+
+- **Rohrnetz-Diagramm** (*Pipe Network Diagram*): das Bild des Diagramms, an die Seite angepasst. Wenn das Bild größer dargestellt werden kann, sobald es um 90 Grad nach links gedreht wird, dreht der Abschnitt es, und die Option *Um 90 Grad nach links drehen* (*Turn 90 degrees to the left*) kann die Drehung erzwingen oder verhindern. Die Option *Bildunterschrift* (*Caption*) schreibt einen Text unter das Bild.
+
+- **Rohrnetz-Blöcke** (*Pipe Network Blocks*): eine Tabelle für jede Art von Block (Quellen, Rohrsegmente, Pumpen, Ventile, Sicherheitseinrichtungen usw.), mit den Blöcken in Spalten und ihren Eigenschaften in Zeilen. Die Registerkarte *Objekte* (*Objects*) wählt die Blöcke aus, und die Registerkarte *Eigenschaften* (*Properties*) listet die Eigenschaften nach Art gruppiert auf, sodass jede Art ihre eigenen Zeilen erhält. Wenn bei einer Art keine Eigenschaft angehakt ist, zeigt ihre Tabelle die Standardeigenschaften, und die Option *Alle Eigenschaften jedes Blocks* (*Every property of each block*) zeigt alle an.
+
+- **Rohrnetz-Verbindungen** (*Pipe Network Connections*): eine Zeile für jede Verbindung zwischen einem Block und einem Knoten, mit dem Massen-, Molen- und Volumenstrom, dem Druck, der Temperatur, dem Dampfmassenanteil und der Dichte des Stroms an der Stelle, an der die Verbindung auf ihren Knoten trifft.
+
+- **Rohrnetz-Profile** (*Pipe Network Profiles*): ein Diagramm für jedes Rohrsegment und jede Variable, entlang der Länge des Segments. Die Variablen sind dieselben wie in den Profildiagrammen des Designers, einschließlich der Höhe.
+
+- **Rohrnetz-Pfadprofile** (*Pipe Network Path Profiles*): durchgehende Profile entlang von Pfaden aus mehreren Rohrsegmenten, mit einer Kurve für jeden Pfad im selben Diagramm, wie in den Mehrzweig-Profildiagrammen von Bohrloch- und Pipeline-Simulatoren. Die Entfernung auf der horizontalen Achse reicht vom Anfang des ersten Segments bis zum Ende des letzten.
+
+Weil ein Netz Hunderte von Rohrsegmenten haben kann, lässt der Standard-Simulationsbericht des Fließbilds die beiden Profilabschnitte aus. Im Bericht, den der Designer öffnet, sind sie eingeschaltet, und sie sind auch eingeschaltet, wenn Sie sie einem Bericht mit *Hinzufügen...* hinzufügen.
+
+###### Pfade:
+
+Es gibt zwei Möglichkeiten, die Pfade des Abschnitts *Rohrnetz-Pfadprofile* anzugeben. Wenn die Option *Pfade* (*Paths*) leer ist, nimmt der Abschnitt die Rohrsegmente, die auf der Registerkarte *Objekte* angehakt sind, oder alle Rohrsegmente, wenn keines angehakt ist, und verkettet sie in Strömungsrichtung. Er folgt der Strömung von jedem Segment durch die Knoten und durch die Blöcke, die keine Rohre sind, wie Pumpen, Verdichter, Ventile und Drosseln, bis er das nächste angehakte Segment erreicht, sodass sich die Segmente eines Pfads nicht berühren müssen. Ein Segment, das kein angehaktes Segment stromaufwärts hat, beginnt einen Pfad. Die Option *Pfade* kann die Pfade auch von Hand auflisten: Die Kennungen der Segmente stehen in Strömungsrichtung, durch Kommas getrennt, und ein Semikolon trennt einen Pfad vom nächsten, wie in `FL-W1, SUCTION, EXPORT; FL-W2, SUCTION, EXPORT`. Wenn eine Kennung nicht im Netz vorhanden ist oder ein Segment noch keine Ergebnisse hat, lässt der Bericht es aus und schreibt eine Warnung. Der Abschnitt beginnt mit einer Tabelle der Pfade mit ihren Segmenten und ihrer Gesamtlänge und zeichnet dann ein Diagramm für jede angehakte Variable. Die Option *Tabelle der Punkte unter jedem Diagramm* (*Table of the points under each chart*) fügt die Werte jeder Kurve unter ihrem Diagramm hinzu, und *Diagrammgröße* (*Chart size*) legt die Größe der Diagramme auf der Seite fest.
+
 ##### Annahmen und Einschränkungen
 
 1.  **Stationärer oder quasistationärer Zustand**: Das Modell löst keine transienten Vorgänge wie Pumpen, Wasserschlag oder die Entstehung von Pfropfen auf. Alle Ströme und Drücke stellen zeitlich gemittelte stationäre Bedingungen dar. In einer dynamischen Simulation löst sich das Netz bei jedem Schritt weiterhin stationär, und zwar gegen die Randbedingungen dieses Zeitpunkts ([Dynamischer Modus](#sec:pn_dynamic)); mit der Zeit ändern sich die Randbedingungen und die Stellungen der Stellglieder, nicht aber der Zustand des Fluids in der Leitung.
@@ -5401,21 +5449,23 @@ Für jeden Knoten gibt der Löser außerdem die dimensionslosen Residuen der Mas
 
 1.  Öffnen Sie ein neues oder bestehendes DWSIM-Fließbild und fügen Sie den Block *Rohrnetz* (*Pipe Network*) aus der Palette der Grundoperationen hinzu.
 
-2.  Doppelklicken Sie auf den Block, um den Netz-Editor mit der Zeichenfläche zu öffnen.
+2.  Doppelklicken Sie auf den Block, um den Netzeditor mit der Zeichenfläche zu öffnen.
 
-3.  Ziehen Sie Objekte vom Typ *Quelle* (*Source*) und *Sink* auf die Zeichenfläche und legen Sie deren Randbedingungen fest (Druck, Durchsatz und Zusammensetzung). Die Stromzusammensetzung wird von den angeschlossenen Stoffströmen von DWSIM übernommen.
+3.  Ziehen Sie *Quelle*- (*Source*) und *Senke*-Objekte (*Sink*) auf die Zeichenfläche und legen Sie ihre Randbedingungen fest (Druck, Durchfluss und Zusammensetzung). Die Zusammensetzung der Ströme wird von den verbundenen DWSIM-Stoffströmen übernommen.
 
-4.  Fügen Sie nach Bedarf Objekte vom Typ *Rohr* (*Pipe*), *Knoten* (*Node*), *Pumpe* (*Pump*) und weitere hinzu, um die Netztopologie aufzubauen. Verbinden Sie die Objekte, indem Sie Verbindungen zwischen Eingangs- und Ausgangsanschlüssen ziehen.
+4.  Fügen Sie *Rohr* (*Pipe*), *Knoten* (*Node*), *Pumpe* (*Pump*) und weitere Objekte hinzu, wie sie für die Topologie des Netzes gebraucht werden. Verbinden Sie die Objekte, indem Sie Verbindungen zwischen Eintritts- und Austrittsanschlüssen ziehen.
 
-5.  Legen Sie für jedes Rohrsegment die Geometrie (Durchmesser, Länge, Rauheit, Winkel), die thermischen Bedingungen (Umgebungstemperatur, Gesamtwärmeübergangskoeffizient) und die bevorzugte Druckverlustkorrelation fest.
+5.  Legen Sie für jeden Rohrabschnitt die Geometrie (Durchmesser, Länge, Rauheit, Winkel), die thermischen Bedingungen (Umgebungstemperatur, Wärmedurchgangskoeffizient) und die bevorzugte Druckverlustkorrelation fest.
 
-6.  Wählen Sie auf der Registerkarte **Löser** (**Solver**) die Lösungsmethode und die Konvergenzeinstellungen.
+6.  Wählen Sie das Lösungsverfahren und die Konvergenzeinstellungen auf der Registerkarte **Löser** (*Solver*).
 
-7.  Kehren Sie zum Haupt-Fließbild zurück und führen Sie die Simulation aus. Der Löser iteriert, bis die Zielfunktion die Konvergenztoleranz unterschreitet oder die Iterationsgrenze erreicht ist.
+7.  Kehren Sie zum Hauptfließbild zurück und führen Sie die Simulation aus. Der Löser iteriert, bis die Zielfunktion unter die Konvergenztoleranz fällt oder die Iterationsgrenze erreicht ist.
 
-8.  Prüfen Sie die Ergebnisse im Netz-Editor: Jedes Objekt zeigt seine Ergebnisse für Druck, Temperatur und Durchsatz an, und die Knoten zeigen ihre Bilanzresiduen als Konvergenzindikatoren.
+8.  Prüfen Sie die Ergebnisse, indem Sie den Netzeditor öffnen: Jedes Objekt zeigt seine Ergebnisse für Druck, Temperatur und Durchfluss an, und die Knoten zeigen ihre Bilanzresiduen als Konvergenzindikatoren.
 
-9.  Um das konvergierte Netz in einen dynamischen Lauf zu übernehmen, setzen Sie die Randströme auf eine Durchsatzvorgabe, geben Sie den angesteuerten Blöcken in ihren Editoren eine Zeitkonstante, prüfen Sie die Registerkarte **Dynamik** (**Dynamics**) des Netz-Editors und steuern Sie das Netz über den Dynamik-Manager (*Dynamics Manager*) des Fließbilds ([Dynamischer Modus](#sec:pn_dynamic)).
+9.  Folgen Sie bei einem Fackelnetz Abschnitt [Fackel- und Entlastungsnetze](#sec:pn_flare): Verwenden Sie *Bestehendes Fackelnetz nachrechnen (Nachrechnung)* (*Rate Existing Flare Network (Rating)*), um ein bereits gebautes Netz zu prüfen, oder *Fackelnetz dimensionieren* (*Size Flare Network*), um die Größen eines neuen Netzes zu ermitteln.
+
+10. Um das konvergierte Netz in einen dynamischen Lauf zu übernehmen, setzen Sie die Randströme auf eine Durchflussvorgabe, geben Sie den angesteuerten Blöcken in ihren Editoren eine Zeitkonstante, prüfen Sie die Registerkarte **Dynamik** (*Dynamics*) des Netzeditors und steuern Sie es über den Dynamik-Manager (*Dynamics Manager*) des Fließbilds ([Dynamischer Modus](#sec:pn_dynamic)).
 
 #### Restriction Orifice {#sec:restriction_orifice}
 

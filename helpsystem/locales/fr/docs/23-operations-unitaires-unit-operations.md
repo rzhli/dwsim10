@@ -5032,9 +5032,13 @@ Le menu Outils du concepteur rassemble les vues d’analyse. Outre *Assurance d�
 
 - **Rapport du champ**, **Allocation du gas lift** et **Objectif du champ** complètent les outils d’analyse de production.
 
+- **Rapport du réseau de conduites...** (*Pipe Network Report...*) : ouvre le rapport du réseau dans la fenêtre de rapports du schéma de procédé, avec des tableaux des blocs par type et des profils continus le long de chemins de plusieurs segments de conduite (Section [Rapport du réseau de conduites](#sec:pn_report)).
+
 ##### Réseaux de torche et de décharge {#sec:pn_flare}
 
 Un réseau de torche est un réseau de conduites dont les sources sont des dispositifs de décharge de pression et dont la seule limite de pression est l’atmosphère derrière le bout de torche. Le solveur nodal renvoie alors implicitement la contre-pression accumulée à chaque dispositif. Quatre blocs et un modèle d’écoulement servent cette fonction.
+
+Deux questions différentes se posent à propos d’un tel réseau, et chacune a sa propre commande dans le menu Outils de l’éditeur de réseau. Lorsque le réseau existe déjà et que la question est de savoir s’il supporte les charges de décharge, *Vérifier le réseau de torche existant (vérification)* (*Rate Existing Flare Network (Rating)*) prend les tailles de conduites et les orifices tels qu’ils sont, exécute les scénarios et rapporte ce qui est conforme et ce qui ne l’est pas; elle ne modifie aucune taille. Lorsque le réseau est en cours de conception et que la question est de savoir quelles tailles il demande, *Dimensionner le réseau de torche* (*Size Flare Network*) agrandit les conduites jusqu’à ce que toutes les limites soient respectées. Les deux lisent les mêmes données d’entrée: les dispositifs de décharge, les conduites et les scénarios de décharge décrits ci-dessous.
 
 ###### Dispositif de décharge
 
@@ -5074,9 +5078,31 @@ avec la transmissivité API 521 $\tau$ et la fraction rayonnée $F$, la hauteur 
 
 Un scénario est une éventualité : les dispositifs qui déchargent ensemble et leurs débits ; un dispositif que le scénario ne nomme pas reste fermé. *Scénarios de décharge* (*Relief Scenarios*) dans le menu Outils conserve le tableau dispositif par scénario, exécute chaque scénario à tour de rôle (chaque résolution démarrant à chaud à partir de la précédente) et nomme le scénario déterminant par dispositif (la plus grande marge par rapport à la contre-pression admissible), par conduite (le nombre de Mach le plus élevé) et globalement ; le réseau est laissé résolu dans le scénario déterminant, et la propriété *Active Relief Scenario* sélectionne le scénario que chaque résolution ultérieure impose. *Cas de charge de décharge* (*Relief Load Cases*) calcule les débits à partir du schéma de procédé selon les méthodes de l’API 521 : feu sur un récipient mouillé ($Q = C F A^{0.82}$ sur la surface mouillée dans la zone d’incendie, $W = Q/\lambda$ à la pression de décharge), feu sur un récipient rempli de gaz (forme en température de paroi), sortie bloquée derrière une pompe (courbe de hauteur) ou une vanne de régulation grande ouverte (formes ISA pour le gaz, le liquide et le diphasique), défaillance en ouverture d’une vanne de régulation et passage de gaz, perte de refroidissement et apport de chaleur anormal ($W = Q/\lambda$), dilatation thermique d’un liquide bloqué ($W = \alpha_v Q/c_p$), rupture de tube d’échangeur (deux fois la section du tube : gaz amorcé ou subsonique, liquide à l’orifice, diphasique omega) et cas composites qui additionnent d’autres cas. L’objet protégé du schéma de procédé fournit la géométrie, la puissance, la courbe et les pressions ; un cas écrit dans un scénario est recalculé à chaque exécution par lots. Le *Rapport du réseau de torche* (*Flare Network Report*) rassemble les tableaux des dispositifs, des conduites, des équipements et du rayonnement de tous les scénarios.
 
+###### Vérification d’un réseau existant
+
+*Vérifier le réseau de torche existant (vérification)* dans le menu Outils indique si un réseau déjà construit supporte ses charges de décharge. La procédure est la suivante.
+
+1.  Dessinez le réseau tel qu’il est construit: un *Dispositif de décharge* par soupape ou disque, les piquages, les collecteurs secondaires et les collecteurs principaux comme blocs *Conduite* avec leur longueur réelle et leur diamètre intérieur, le ballon de torche, le pot de garde hydraulique et le bout de torche si le système en a, et un *Puits* avec une spécification de pression (l’atmosphère) à l’extrémité.
+
+2.  Sur chaque dispositif de décharge, sélectionnez le flux de matière associé (le fluide qu’il décharge), saisissez la pression de tarage et la surpression, choisissez le type de dispositif et sélectionnez l’*Orifice installé* qui figure sur sa plaque signalétique.
+
+3.  Dans *Paramètres*, sélectionnez le solveur *Newton nodal* et le modèle d’écoulement *Gaz compressible*.
+
+4.  Ouvrez *Vérifier le réseau de torche existant (vérification)*, cliquez sur *Scénarios de décharge* et ajoutez un scénario par éventualité (incendie de l’unité, perte d’alimentation électrique, sortie bloquée), avec le débit de chaque dispositif qui décharge dans ce scénario. Si les débits ne sont pas connus, *Cas de charge de décharge* les calcule à partir du flowsheet par les méthodes de l’API 521.
+
+5.  Lisez l’onglet *Liste de contrôle des entrées*. Chaque ligne nomme un bloc, indique ce qui manque et où le saisir. Les lignes marquées *Corriger* bloquent la vérification, les lignes marquées *Revoir* méritent un coup d’œil, et les lignes marquées *Remarque* sont données à titre d’information. Cliquez sur *Contrôler les entrées* après chaque correction.
+
+6.  Cliquez sur *Vérifier le réseau*.
+
+La vérification exécute ensuite chaque scénario sur le réseau tel qu’il est construit. Si l’option *Exécuter aussi chaque dispositif seul à la capacité nominale de son orifice* est cochée, elle ajoute une exécution par dispositif à la capacité de son orifice installé, parce que l’API 520 Partie II (Section 5.3)  vérifie le collecteur secondaire et le piquage d’un dispositif à sa capacité nominale. Les tailles de conduites et les orifices sont les mêmes après l’exécution qu’avant, et le diagramme est laissé résolu sous le pire des scénarios de la liste.
+
+Les résultats sont répartis en cinq onglets. *Constats* énumère ce qui n’est pas conforme sous forme de phrases: le dispositif ou la conduite, le scénario, la valeur comparée à sa limite, et, pour un dispositif au-dessus de sa contre-pression admissible, la conduite ayant la plus grande perte de charge sur son trajet vers la torche, qui est le premier candidat pour une taille supérieure. *Dispositifs de décharge* donne deux verdicts par dispositif. Le verdict de capacité compare la section d’orifice que la plus grande charge demande à la contre-pression de ce scénario (API 520 Partie I) avec la section installée, en pourcentage: au-dessus de 100 %, l’orifice installé est trop petit pour la charge. Le verdict de contre-pression compare la contre-pression accumulée d’une soupape conventionnelle, ou la contre-pression totale des autres types, avec la contre-pression admissible. Si la contre-pression atteint la pression de décharge dans un scénario, le dispositif ne peut pas du tout décharger et la ligne le signale. *Conduites* donne le nombre de Mach le plus élevé de chaque conduite comparé à sa limite et indique si elle est en écoulement bloqué, avec le scénario déterminant. *Ballon, pot de garde et bout de torche* donne la vitesse de vapeur du ballon de torche, la perte de charge du pot de garde et le nombre de Mach de sortie du bout de torche comparés à leurs limites. *Rapport* contient les mêmes tableaux sous la forme d’un seul document, que *Copier le rapport* place dans le presse-papiers. *Détails du scénario* ouvre le Rapport du réseau de torche avec les tableaux de chaque scénario, y compris ceux du rayonnement.
+
+Le réseau est conforme lorsque chaque dispositif, chaque conduite et chaque équipement respecte ses limites dans toutes les exécutions; la propriété *Flare Rating Pass* du bloc vaut alors 1. Si un scénario ne converge pas, la vérification l’indique dans les constats et les valeurs de ce scénario doivent être lues à titre indicatif.
+
 ###### Conception
 
-*Dimensionner le réseau de torche* (*Size Flare Network*) agrandit les conduites marquées pour le dimensionnement en parcourant les diamètres nominaux ASME B36.10  (paroi standard ou extra-forte), en exécutant chaque scénario à chaque passe, plus un scénario par dispositif seul à la capacité nominale de son orifice installé, puisque l’API 520 Partie II (Section 5.3)  dimensionne les branches latérales et les tuyauteries de queue d’un dispositif sur sa capacité nominale et les collecteurs communs sur les capacités requises, jusqu’à ce qu’aucune conduite ne dépasse sa limite de Mach ni ne s’amorce et que chaque dispositif soit dans sa contre-pression admissible : une violation de Mach fait passer l’alésage à $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, une violation de contre-pression agrandit la conduite à plus forte perte de charge sur le trajet du dispositif vers la torche. Les dispositifs en mode Dimensionnement reçoivent l’orifice API 526 dont leur scénario déterminant a besoin. Les constats concernant le ballon, le pot de garde et le bout restent dans le rapport pour l’ingénieur.
+*Dimensionner le réseau de torche* est la commande de conception: elle modifie les tailles de conduites, ce n’est donc pas celle à utiliser sur un réseau que l’on ne fait que vérifier. Elle agrandit les conduites marquées pour le dimensionnement en suivant les diamètres nominaux ASME B36.10  (paroi standard ou extra-forte), en exécutant chaque scénario à chaque passe, plus un scénario par dispositif seul à la capacité nominale de son orifice installé, puisque l’API 520 Partie II (Section 5.3)  dimensionne les collecteurs secondaires et les piquages d’un dispositif sur sa capacité nominale et les collecteurs principaux sur les capacités requises, jusqu’à ce qu’aucune conduite ne dépasse sa limite de Mach ni ne se bloque et que chaque dispositif respecte sa contre-pression admissible: une violation de Mach fait passer l’alésage à $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$ fois sa valeur, et une violation de contre-pression agrandit la conduite à la plus grande perte de charge sur le trajet du dispositif vers la torche. Les dispositifs en mode Dimensionnement reçoivent l’orifice API 526 que leur scénario déterminant demande. Les constats sur le ballon, le pot de garde et le bout de torche restent dans le rapport pour l’ingénieur.
 
 ###### Outil de dimensionnement de la cheminée de torche
 
@@ -5351,6 +5377,28 @@ Pour chaque objet du réseau, le solveur indique :
 
 Pour chaque nœud, le solveur fournit aussi les résidus adimensionnels des bilans de matière, de pression et d’énergie ($r_m$, $r_P$, $r_E$) comme indicateurs de convergence. Une solution convergée du réseau a ses trois résidus inférieurs à la tolérance spécifiée $\epsilon$.
 
+##### Rapport du réseau de conduites {#sec:pn_report}
+
+L’élément *Rapport du réseau de conduites...* (*Pipe Network Report...*) en haut du menu Outils (*Tools*) du concepteur ouvre la fenêtre de rapports du schéma de procédé sur un rapport nommé *Réseau de conduites* (*Pipe Network*) suivi de l’étiquette du bloc. Si ce rapport n’existe pas encore, DWSIM le crée avec les six sections du réseau de conduites, et s’il existe, la fenêtre le sélectionne, de sorte que les modifications qui y ont été apportées sont conservées. Le rapport fonctionne comme les autres rapports du schéma de procédé : la fenêtre affiche un aperçu des pages, et *Exporter...* (*Export...*) l’écrit en PDF, Word (DOCX), Excel (XLSX), HTML, CSV ou texte. Dans le fichier Excel, chaque tableau et chaque graphique reçoit sa propre feuille, de sorte que les données du réseau peuvent aller directement dans un tableur. Les six sections figurent aussi dans la liste *Ajouter...* (*Add...*) de chaque rapport du schéma de procédé, afin qu’un rapport de simulation puisse montrer les réseaux de conduites à côté du reste de l’installation. Lorsque le schéma de procédé contient plus d’un réseau, l’option *Réseau de conduites* (*Pipe network*) de chaque section choisit l’un d’eux ou tous. Le rapport nécessite un abonnement Premium ou Premium+ actif.
+
+- **Résumé du réseau de conduites** (*Pipe Network Summary*) : le solveur, le modèle d’écoulement, l’état de la dernière solution, les résidus des bilans de matière, de pression et d’énergie, le nombre de blocs de chaque type, et un tableau des débits qui traversent la frontière du réseau. Ce tableau regroupe les sources, les puits et les autres blocs de frontière par type et se termine par le total qui entre dans le réseau et le total qui en sort.
+
+- **Diagramme du réseau de conduites** (*Pipe Network Diagram*) : l’image du diagramme, ajustée à la page. Si l’image devient plus grande lorsqu’elle est tournée de 90 degrés vers la gauche, la section la tourne, et l’option *Tourner de 90 degrés vers la gauche* (*Turn 90 degrees to the left*) permet de forcer ou d’empêcher la rotation. L’option *Légende* (*Caption*) écrit un texte sous l’image.
+
+- **Blocs du réseau de conduites** (*Pipe Network Blocks*) : un tableau pour chaque type de bloc (sources, segments de conduite, pompes, vannes, dispositifs de décharge, etc.), avec les blocs en colonnes et leurs propriétés en lignes. L’onglet *Objets* (*Objects*) choisit les blocs, et l’onglet *Propriétés* (*Properties*) liste les propriétés regroupées par type, de sorte que chaque type a ses propres lignes. Si un type n’a aucune propriété cochée, son tableau affiche les propriétés par défaut, et l’option *Toutes les propriétés de chaque bloc* (*Every property of each block*) les affiche toutes.
+
+- **Connexions du réseau de conduites** (*Pipe Network Connections*) : une ligne pour chaque connexion entre un bloc et un nœud, avec le débit massique, molaire et volumique, la pression, la température, la fraction massique de vapeur et la masse volumique du courant à l’endroit où la connexion rejoint son nœud.
+
+- **Profils du réseau de conduites** (*Pipe Network Profiles*) : un graphique pour chaque segment de conduite et chaque variable, le long du segment. Les variables sont les mêmes que dans les tracés de profils du concepteur, y compris l’élévation.
+
+- **Profils de chemins du réseau de conduites** (*Pipe Network Path Profiles*) : des profils continus le long de chemins constitués de plusieurs segments de conduite, avec une courbe pour chaque chemin sur le même graphique, comme dans les tracés de profils multi-branches des simulateurs de puits et de conduites. La distance sur l’axe horizontal va du début du premier segment à la fin du dernier.
+
+Parce qu’un réseau peut comporter des centaines de segments de conduite, le rapport de simulation par défaut du schéma de procédé n’inclut pas les deux sections de profils. Elles sont incluses dans le rapport que le concepteur ouvre, et elles le sont aussi lorsque vous les ajoutez à un rapport avec *Ajouter...*.
+
+###### Chemins : {#chemins}
+
+Il existe deux façons d’indiquer les chemins de la section *Profils de chemins du réseau de conduites*. Lorsque l’option *Chemins* (*Paths*) est vide, la section prend les segments de conduite cochés dans l’onglet *Objets*, ou tous les segments si aucun n’est coché, et les enchaîne dans le sens de l’écoulement. Elle suit l’écoulement depuis chaque segment à travers les nœuds et à travers les blocs qui ne sont pas des conduites, comme les pompes, compresseurs, vannes et duses, jusqu’à atteindre le segment coché suivant, de sorte que les segments d’un chemin n’ont pas besoin de se toucher. Un segment qui n’a pas de segment coché en amont commence un chemin. L’option *Chemins* peut aussi énumérer les chemins à la main : les étiquettes des segments sont données dans l’ordre de l’écoulement, séparées par des virgules, et un point-virgule sépare un chemin du suivant, comme dans `FL-W1, SUCTION, EXPORT; FL-W2, SUCTION, EXPORT`. Si une étiquette n’existe pas dans le réseau, ou si un segment n’a pas encore de résultats, le rapport l’omet et écrit un avertissement. La section commence par un tableau des chemins, avec leurs segments et leur longueur totale, puis trace un graphique pour chaque variable cochée. L’option *Tableau des points sous chaque graphique* (*Table of the points under each chart*) ajoute les valeurs de chaque courbe sous son graphique, et *Taille du graphique* (*Chart size*) définit la taille des graphiques sur la page.
+
 ##### Hypothèses et limites
 
 1.  **Régime permanent ou quasi permanent**: le modèle ne résout pas les comportements transitoires tels que le pompage, le coup de bélier ou l’amorçage d’un bouchon. Tous les débits et toutes les pressions représentent des conditions moyennées dans le temps en régime permanent. Dans une simulation dynamique, le réseau est quand même résolu en régime permanent à chaque pas, avec les conditions aux limites de cet instant ([Mode dynamique](#sec:pn_dynamic)); ce qui change avec le temps, ce sont les limites et les positions des actionneurs, et non l’état du fluide dans la conduite.
@@ -5399,23 +5447,25 @@ Pour chaque nœud, le solveur fournit aussi les résidus adimensionnels des bila
 
 ##### Déroulement typique d’utilisation
 
-1.  Ouvrez une simulation DWSIM nouvelle ou existante et ajoutez le bloc *Réseau de conduites* (*Pipe Network*) depuis la palette des opérations unitaires.
+1.  Ouvrez un flowsheet DWSIM nouveau ou existant et ajoutez le bloc *Réseau de conduites* (*Pipe Network*) depuis la palette des opérations unitaires.
 
-2.  Double-cliquez sur le bloc pour ouvrir l’éditeur de réseau.
+2.  Double-cliquez sur le bloc pour ouvrir l’éditeur de canevas du réseau.
 
-3.  Faites glisser des objets *Source* et *Puits* (*Sink*) sur le canevas et spécifiez leurs conditions aux limites (pression, débit et composition). La composition des courants est reprise des courants de matière DWSIM connectés.
+3.  Faites glisser des objets *Source* et *Puits* sur le canevas et spécifiez leurs conditions aux limites (pression, débit et composition). La composition des flux est héritée des flux de matière DWSIM connectés.
 
-4.  Ajoutez des objets *Conduite* (*Pipe*), *Nœud* (*Node*), *Pompe* (*Pump*) et d’autres selon les besoins pour construire la topologie du réseau. Connectez les objets en traçant des liens entre les ports d’entrée et de sortie.
+4.  Ajoutez des objets *Conduite*, *Nœud*, *Pompe* et d’autres objets selon les besoins pour construire la topologie du réseau. Connectez les objets en traçant des liaisons entre les ports d’entrée et de sortie.
 
-5.  Pour chaque segment de conduite, spécifiez la géométrie (diamètre, longueur, rugosité, angle), les conditions thermiques (température ambiante, coefficient global de transfert) et la corrélation de perte de charge souhaitée.
+5.  Pour chaque tronçon de conduite, spécifiez la géométrie (diamètre, longueur, rugosité, angle), les conditions thermiques (température ambiante, coefficient global de transfert de chaleur) et la corrélation de perte de charge préférée.
 
-6.  Sélectionnez la méthode du solveur et les paramètres de convergence dans l’onglet **Solveur** (*Solver*).
+6.  Sélectionnez la méthode du solveur et les paramètres de convergence dans l’onglet **Solveur**.
 
-7.  Revenez au schéma de procédé principal et lancez la simulation. Le solveur itère jusqu’à ce que la fonction objectif passe sous la tolérance de convergence ou que la limite d’itérations soit atteinte.
+7.  Revenez au flowsheet principal et exécutez la simulation. Le solveur itère jusqu’à ce que la fonction objectif passe sous la tolérance de convergence ou que la limite d’itérations soit atteinte.
 
 8.  Examinez les résultats en ouvrant l’éditeur de réseau: chaque objet affiche ses résultats de pression, de température et de débit, et les nœuds montrent leurs résidus de bilan comme indicateurs de convergence.
 
-9.  Pour utiliser le réseau convergé dans une simulation dynamique, réglez les courants aux limites sur une spécification de débit, donnez une constante de temps aux blocs actionnés dans leurs éditeurs, vérifiez l’onglet **Dynamique** (*Dynamics*) de l’éditeur de réseau, puis pilotez-le depuis le Gestionnaire de dynamique (*Dynamics Manager*) du schéma de procédé ([Mode dynamique](#sec:pn_dynamic)).
+9.  Pour un réseau de torche, suivez la Section [Réseaux de torche et de décharge](#sec:pn_flare): utilisez *Vérifier le réseau de torche existant (vérification)* (*Rate Existing Flare Network (Rating)*) pour contrôler un réseau déjà construit, ou *Dimensionner le réseau de torche* pour trouver les tailles d’un nouveau réseau.
+
+10. Pour reprendre le réseau convergé dans une exécution dynamique, réglez les flux aux limites sur une spécification de débit, donnez aux blocs actionnés une constante de temps dans leurs éditeurs, passez en revue l’onglet **Dynamique** de l’éditeur de réseau, et pilotez-le depuis le Gestionnaire de dynamique du flowsheet ([Mode dynamique](#sec:pn_dynamic)).
 
 #### Diaphragme de restriction {#sec:restriction_orifice}
 

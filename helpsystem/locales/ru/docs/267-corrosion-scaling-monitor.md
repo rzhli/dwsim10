@@ -795,7 +795,7 @@ C_{\mathrm{chem}}
 </thead>
 <tbody>
 <tr>
-<td colspan="4" style="text-align: center;">Table <a href="#tab:params" data-reference-type="ref" data-reference="tab:params">84</a> (продолжение)</td>
+<td colspan="4" style="text-align: center;">Table <a href="#tab:params" data-reference-type="ref" data-reference="tab:params">85</a> (продолжение)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Параметр</td>

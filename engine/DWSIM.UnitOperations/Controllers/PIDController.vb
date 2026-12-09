@@ -58,6 +58,10 @@ Namespace SpecialOps
 
         Protected m_AdjustValue As Double = 1.0#
 
+        'the setpoint entered for the controller (editor, Fluent API, an event); a ratio or a cascade master writes the
+        'setpoint in use into m_AdjustValue without touching it. Nothing until a setpoint is first set or loaded.
+        Private m_EnteredSetPoint As Nullable(Of Double) = Nothing
+
         Protected m_IsReferenced As Boolean = False
         Protected m_IsSimultAdjustEnabled As Boolean = False
 
@@ -371,6 +375,148 @@ Namespace SpecialOps
             End Get
         End Property
 
+        Protected m_RatioObjectData As New SpecialOps.Helpers.SpecialOpObjectInfo
+
+        ''' <summary>
+        ''' Ratio control: the wild variable the setpoint follows (object, property and units). When it is set,
+        ''' the setpoint is <see cref="Ratio"/> times its value plus <see cref="RatioBias"/>, read at every step
+        ''' before the error is formed. Empty (default) for a fixed setpoint.
+        ''' </summary>
+        Public Property RatioObjectData() As SpecialOps.Helpers.SpecialOpObjectInfo
+            Get
+                Return m_RatioObjectData
+            End Get
+            Set(value As SpecialOps.Helpers.SpecialOpObjectInfo)
+                m_RatioObjectData = value
+            End Set
+        End Property
+
+        ''' <summary>
+        ''' Ratio of the setpoint to the wild variable, in the controlled variable's units per the wild variable's
+        ''' units (both as chosen on the controller). Default 1.
+        ''' </summary>
+        Public Property Ratio As Double = 1.0
+
+        ''' <summary>Added to <see cref="Ratio"/> times the wild variable, in the controlled variable's units. Default 0.</summary>
+        Public Property RatioBias As Double = 0.0
+
+        ''' <summary>Whether the setpoint follows the wild variable: an object and a property are set on <see cref="RatioObjectData"/>.</summary>
+        Public ReadOnly Property RatioActive As Boolean
+            Get
+                Return m_RatioObjectData IsNot Nothing AndAlso Not String.IsNullOrEmpty(m_RatioObjectData.ID) AndAlso
+                    Not String.IsNullOrEmpty(m_RatioObjectData.PropertyName)
+            End Get
+        End Property
+
+        ''' <summary>The log already says that a cascade master and a ratio both claim the setpoint.</summary>
+        Private RatioCascadeWarned As Boolean = False
+
+        ''' <summary>The log already says that the ratio variable's object is gone.</summary>
+        Private RatioMissingWarned As Boolean = False
+
+        ''' <summary>The log already says that the split range doesn't fit the output limits.</summary>
+        Private SplitLimitsWarned As Boolean = False
+
+        ''' <summary>The log already says that the on-off switch points are the wrong way round.</summary>
+        Private OnOffSwitchWarned As Boolean = False
+
+        Protected m_SplitRangeObjectData As New SpecialOps.Helpers.SpecialOpObjectInfo
+
+        ''' <summary>
+        ''' Split-range control: the second manipulated variable (object, property and units). When it is set, the
+        ''' absolute output <see cref="OutputAbs"/>, between <see cref="OutputMin"/> and <see cref="OutputMax"/>,
+        ''' is split at <see cref="SplitPoint"/>: the first manipulated variable acts below it, from
+        ''' <see cref="SplitFirstAtMinimum"/> to <see cref="SplitFirstAtSplit"/>, and this one above it, from
+        ''' <see cref="SplitSecondAtSplit"/> to <see cref="SplitSecondAtMaximum"/>; each holds its end value on the
+        ''' other side. Empty (default) for one manipulated variable.
+        ''' </summary>
+        Public Property SplitRangeObjectData() As SpecialOps.Helpers.SpecialOpObjectInfo
+            Get
+                Return m_SplitRangeObjectData
+            End Get
+            Set(value As SpecialOps.Helpers.SpecialOpObjectInfo)
+                m_SplitRangeObjectData = value
+            End Set
+        End Property
+
+        ''' <summary>The output at which the first manipulated variable hands over to the second, in the units of <see cref="OutputAbs"/>. Default 50.</summary>
+        Public Property SplitPoint As Double = 50.0
+
+        ''' <summary>The first manipulated variable at <see cref="OutputMin"/>, in its own units. Default 100 (a valve fully open).</summary>
+        Public Property SplitFirstAtMinimum As Double = 100.0
+
+        ''' <summary>The first manipulated variable at <see cref="SplitPoint"/> and above it, in its own units. Default 0 (shut).</summary>
+        Public Property SplitFirstAtSplit As Double = 0.0
+
+        ''' <summary>The second manipulated variable at <see cref="SplitPoint"/> and below it, in its own units. Default 0 (shut).</summary>
+        Public Property SplitSecondAtSplit As Double = 0.0
+
+        ''' <summary>The second manipulated variable at <see cref="OutputMax"/>, in its own units. Default 100 (fully open).</summary>
+        Public Property SplitSecondAtMaximum As Double = 100.0
+
+        ''' <summary>Whether the output is split between two manipulated variables: an object and a property are set on <see cref="SplitRangeObjectData"/>.</summary>
+        Public ReadOnly Property SplitRangeActive As Boolean
+            Get
+                Return m_SplitRangeObjectData IsNot Nothing AndAlso Not String.IsNullOrEmpty(m_SplitRangeObjectData.ID) AndAlso
+                    Not String.IsNullOrEmpty(m_SplitRangeObjectData.PropertyName)
+            End Get
+        End Property
+
+        ''' <summary>The first manipulated variable for an absolute output, in its own units (the split-range map).</summary>
+        Public Function SplitFirstValue(outputAbs As Double) As Double
+            If outputAbs >= SplitPoint Then Return SplitFirstAtSplit
+            Dim span = SplitPoint - OutputMin
+            If span <= 0.0 Then Return SplitFirstAtSplit
+            Return SplitFirstAtMinimum + (SplitFirstAtSplit - SplitFirstAtMinimum) * (Math.Max(outputAbs, OutputMin) - OutputMin) / span
+        End Function
+
+        ''' <summary>The second manipulated variable for an absolute output, in its own units (the split-range map).</summary>
+        Public Function SplitSecondValue(outputAbs As Double) As Double
+            If outputAbs <= SplitPoint Then Return SplitSecondAtSplit
+            Dim span = OutputMax - SplitPoint
+            If span <= 0.0 Then Return SplitSecondAtSplit
+            Return SplitSecondAtSplit + (SplitSecondAtMaximum - SplitSecondAtSplit) * (Math.Min(outputAbs, OutputMax) - SplitPoint) / span
+        End Function
+
+        ''' <summary>
+        ''' The absolute output that puts the two manipulated variables where they are now: read from the first
+        ''' while it is off its split-point value, from the second otherwise. Used to start from a stored state.
+        ''' </summary>
+        Private Function SplitInverse(first As Double, second As Double) As Double
+            If Math.Abs(first - SplitFirstAtSplit) > 1.0E-9 * Math.Max(1.0, Math.Abs(SplitFirstAtMinimum - SplitFirstAtSplit)) AndAlso
+                SplitFirstAtMinimum <> SplitFirstAtSplit Then
+                Return OutputMin + (SplitPoint - OutputMin) * (first - SplitFirstAtMinimum) / (SplitFirstAtSplit - SplitFirstAtMinimum)
+            End If
+            If SplitSecondAtMaximum <> SplitSecondAtSplit Then
+                Return SplitPoint + (OutputMax - SplitPoint) * (second - SplitSecondAtSplit) / (SplitSecondAtMaximum - SplitSecondAtSplit)
+            End If
+            Return SplitPoint
+        End Function
+
+        ''' <summary>
+        ''' On-off control: instead of the PID law the output switches to <see cref="OnOffOutputHigh"/> when the
+        ''' process variable reaches <see cref="OnOffSwitchHigh"/> and to <see cref="OnOffOutputLow"/> when it
+        ''' falls to <see cref="OnOffSwitchLow"/>, and keeps its last value between the two (the dead band). The
+        ''' outputs are absolute, in the manipulated variable's units, and go through the split-range map when
+        ''' there is one. Default off.
+        ''' </summary>
+        Public Property OnOffControl As Boolean = False
+
+        ''' <summary>The process variable, in the controlled variable's units, at or above which the output switches to <see cref="OnOffOutputHigh"/>.</summary>
+        Public Property OnOffSwitchHigh As Double = 1.0
+
+        ''' <summary>The process variable, in the controlled variable's units, at or below which the output switches to <see cref="OnOffOutputLow"/>.</summary>
+        Public Property OnOffSwitchLow As Double = 0.0
+
+        ''' <summary>The absolute output once the process variable has reached <see cref="OnOffSwitchHigh"/>. Default 100.</summary>
+        Public Property OnOffOutputHigh As Double = 100.0
+
+        ''' <summary>The absolute output once the process variable has fallen to <see cref="OnOffSwitchLow"/>. Default 0.</summary>
+        Public Property OnOffOutputLow As Double = 0.0
+
+        'the last switch of the on-off output: Nothing until the process variable first reaches a switch point
+        Private OnOffState As Nullable(Of Double) = Nothing
+
         ''' <summary>
         ''' Gets or sets the controller setpoint, in the controlled variable's units. Same value as <see
         ''' cref="AdjustValue"/>.
@@ -590,13 +736,33 @@ Namespace SpecialOps
             End Set
         End Property
 
+        ''' <summary>
+        ''' The setpoint in use, in the controlled variable's units. Setting it enters a setpoint (<see
+        ''' cref="EnteredSetPoint"/>); while a ratio or a cascade master acts, the controller writes the setpoint it
+        ''' computes here at every step, and <see cref="Reset"/> puts the entered one back.
+        ''' </summary>
         Public Property AdjustValue() As Double Implements Interfaces.IAdjust.AdjustValue
             Get
                 Return Me.m_AdjustValue
             End Get
             Set(ByVal value As Double)
                 Me.m_AdjustValue = value
+                Me.m_EnteredSetPoint = value
             End Set
+        End Property
+
+        ''' <summary>
+        ''' The setpoint entered for the controller - in the editor, through the Fluent API or by an event - as opposed
+        ''' to the one a ratio or a cascade master computes into <see cref="AdjustValue"/>; <c>Nothing</c> while none
+        ''' has been entered (a new controller, or a file saved before it). A ratio takes the base of its normalized
+        ''' error from it, so every run of the same flowsheet has the same scale whatever setpoint the last run ended
+        ''' on, and <see cref="Reset"/> puts it back as the setpoint in use. Saved with the controller, as its own
+        ''' element (SaveData): the serializer would write it only when it has a value, and read it never.
+        ''' </summary>
+        <Xml.Serialization.XmlIgnore> Public ReadOnly Property EnteredSetPoint As Nullable(Of Double)
+            Get
+                Return m_EnteredSetPoint
+            End Get
         End Property
 
         Public Property Referenced() As Boolean Implements Interfaces.IAdjust.Referenced
@@ -711,7 +877,47 @@ Namespace SpecialOps
                 End With
 
             End If
+
+            ' the wild variable of a ratio and the second manipulated variable of a split range (files saved
+            ' before them don't have either)
+            m_RatioObjectData = ReadObjectData(data, "RatioObjectData")
+            m_SplitRangeObjectData = ReadObjectData(data, "SplitRangeObjectData")
+
+            ' the entered setpoint: MyBase.LoadData went through the AdjustValue setter, which would take the saved
+            ' setpoint in use - perhaps the last one a ratio computed - as entered. Only the saved element says it.
+            m_EnteredSetPoint = Nothing
+            Dim entered = (From xel2 As XElement In data Select xel2 Where xel2.Name = "EnteredSetPoint").SingleOrDefault
+            If entered IsNot Nothing Then
+                Dim v As Double
+                If Double.TryParse(entered.Value, Globalization.NumberStyles.Float, ci, v) Then m_EnteredSetPoint = v
+            End If
+
             Return True
+        End Function
+
+        Private Shared Function ReadObjectData(data As List(Of XElement), name As String) As SpecialOps.Helpers.SpecialOpObjectInfo
+            Dim info As New SpecialOps.Helpers.SpecialOpObjectInfo
+            Dim xel = (From xel2 As XElement In data Select xel2 Where xel2.Name = name).SingleOrDefault
+            If xel Is Nothing Then Return info
+            With info
+                .ID = If(xel.@ID, "")
+                .Name = If(xel.@Name, "")
+                .PropertyName = If(xel.@Property, "")
+                .ObjectType = If(xel.@ObjectType, "")
+                .Units = If(xel.@PropertyUnits, "")
+                If xel.@PropertyUnitsType IsNot Nothing Then .UnitsType = [Enum].Parse(.UnitsType.GetType, xel.@PropertyUnitsType)
+            End With
+            Return info
+        End Function
+
+        Private Shared Function ObjectDataElement(name As String, info As SpecialOps.Helpers.SpecialOpObjectInfo) As XElement
+            If info Is Nothing Then info = New SpecialOps.Helpers.SpecialOpObjectInfo
+            Return New XElement(name, New XAttribute("ID", If(info.ID, "")),
+                                New XAttribute("Name", If(info.Name, "")),
+                                New XAttribute("Property", If(info.PropertyName, "")),
+                                New XAttribute("ObjectType", If(info.ObjectType, "")),
+                                New XAttribute("PropertyUnitsType", info.UnitsType),
+                                New XAttribute("PropertyUnits", If(info.Units, "")))
         End Function
 
         Public Overrides Function SaveData() As System.Collections.Generic.List(Of System.Xml.Linq.XElement)
@@ -754,6 +960,9 @@ Namespace SpecialOps
                                   New XAttribute("ObjectType", m_DisturbanceObjectData.ObjectType),
                                   New XAttribute("PropertyUnitsType", m_DisturbanceObjectData.UnitsType),
                                   New XAttribute("PropertyUnits", If(m_DisturbanceObjectData.Units, ""))))
+                .Add(ObjectDataElement("RatioObjectData", m_RatioObjectData))
+                .Add(ObjectDataElement("SplitRangeObjectData", m_SplitRangeObjectData))
+                If m_EnteredSetPoint.HasValue Then .Add(New XElement("EnteredSetPoint", m_EnteredSetPoint.Value.ToString("R", ci)))
             End With
 
             Return elements
@@ -799,6 +1008,18 @@ Namespace SpecialOps
                 Case "OutputAbs" : Return L10n.T("Manipulated Variable Value")
                 Case "Offset" : Return L10n.T("Manipulated Variable at Zero Output")
                 Case "ManipulatedVariableSpan" : Return L10n.T("Manipulated Variable Span")
+                Case "Ratio" : Return L10n.T("Ratio to the Wild Variable")
+                Case "RatioBias" : Return L10n.T("Ratio Bias")
+                Case "SplitPoint" : Return L10n.T("Split Point")
+                Case "SplitFirstAtMinimum" : Return L10n.T("First Manipulated Variable at Minimum Output")
+                Case "SplitFirstAtSplit" : Return L10n.T("First Manipulated Variable at the Split Point")
+                Case "SplitSecondAtSplit" : Return L10n.T("Second Manipulated Variable at the Split Point")
+                Case "SplitSecondAtMaximum" : Return L10n.T("Second Manipulated Variable at Maximum Output")
+                Case "OnOffControl" : Return L10n.T("On-Off Control")
+                Case "OnOffSwitchHigh" : Return L10n.T("On-Off High Switch Point")
+                Case "OnOffSwitchLow" : Return L10n.T("On-Off Low Switch Point")
+                Case "OnOffOutputHigh" : Return L10n.T("On-Off Output at the High Switch")
+                Case "OnOffOutputLow" : Return L10n.T("On-Off Output at the Low Switch")
                 Case Else : Return MyBase.GetPropertyDescription(prop)
             End Select
         End Function
@@ -840,6 +1061,30 @@ Namespace SpecialOps
                         Return Offset
                     Case "ManipulatedVariableSpan"
                         Return ManipulatedVariableSpan
+                    Case "Ratio"
+                        Return Ratio
+                    Case "RatioBias"
+                        Return RatioBias
+                    Case "SplitPoint"
+                        Return SplitPoint
+                    Case "SplitFirstAtMinimum"
+                        Return SplitFirstAtMinimum
+                    Case "SplitFirstAtSplit"
+                        Return SplitFirstAtSplit
+                    Case "SplitSecondAtSplit"
+                        Return SplitSecondAtSplit
+                    Case "SplitSecondAtMaximum"
+                        Return SplitSecondAtMaximum
+                    Case "OnOffControl"
+                        Return OnOffControl
+                    Case "OnOffSwitchHigh"
+                        Return OnOffSwitchHigh
+                    Case "OnOffSwitchLow"
+                        Return OnOffSwitchLow
+                    Case "OnOffOutputHigh"
+                        Return OnOffOutputHigh
+                    Case "OnOffOutputLow"
+                        Return OnOffOutputLow
                     Case Else
                         Return Nothing
                 End Select
@@ -866,6 +1111,18 @@ Namespace SpecialOps
             proplist.Add("OutputAbs")
             proplist.Add("Offset")
             proplist.Add("ManipulatedVariableSpan")
+            proplist.Add("Ratio")
+            proplist.Add("RatioBias")
+            proplist.Add("SplitPoint")
+            proplist.Add("SplitFirstAtMinimum")
+            proplist.Add("SplitFirstAtSplit")
+            proplist.Add("SplitSecondAtSplit")
+            proplist.Add("SplitSecondAtMaximum")
+            proplist.Add("OnOffControl")
+            proplist.Add("OnOffSwitchHigh")
+            proplist.Add("OnOffSwitchLow")
+            proplist.Add("OnOffOutputHigh")
+            proplist.Add("OnOffOutputLow")
             Return proplist.ToArray(GetType(System.String))
             proplist = Nothing
         End Function
@@ -880,7 +1137,10 @@ Namespace SpecialOps
                 Case "Active"
                     Active = propval
                 Case "SetPointAbs"
-                    AdjustValue = propval
+                    'when another controller drives the setpoint (a cascade master, or a controller that manipulates
+                    'it), every write is the setpoint in use, since that controller replaces it at the next step;
+                    'otherwise a write from an event or a script enters a setpoint
+                    If SetPointDrivenByAController() Then m_AdjustValue = propval Else AdjustValue = propval
                 Case "OutputMin"
                     OutputMin = propval
                 Case "OutputMax"
@@ -895,6 +1155,30 @@ Namespace SpecialOps
                     Offset = propval
                 Case "ManipulatedVariableSpan"
                     ManipulatedVariableSpan = propval
+                Case "Ratio"
+                    Ratio = Convert.ToDouble(propval)
+                Case "RatioBias"
+                    RatioBias = Convert.ToDouble(propval)
+                Case "SplitPoint"
+                    SplitPoint = Convert.ToDouble(propval)
+                Case "SplitFirstAtMinimum"
+                    SplitFirstAtMinimum = Convert.ToDouble(propval)
+                Case "SplitFirstAtSplit"
+                    SplitFirstAtSplit = Convert.ToDouble(propval)
+                Case "SplitSecondAtSplit"
+                    SplitSecondAtSplit = Convert.ToDouble(propval)
+                Case "SplitSecondAtMaximum"
+                    SplitSecondAtMaximum = Convert.ToDouble(propval)
+                Case "OnOffControl"
+                    OnOffControl = Convert.ToBoolean(propval)
+                Case "OnOffSwitchHigh"
+                    OnOffSwitchHigh = Convert.ToDouble(propval)
+                Case "OnOffSwitchLow"
+                    OnOffSwitchLow = Convert.ToDouble(propval)
+                Case "OnOffOutputHigh"
+                    OnOffOutputHigh = Convert.ToDouble(propval)
+                Case "OnOffOutputLow"
+                    OnOffOutputLow = Convert.ToDouble(propval)
                 Case "OutputAbs"
                     'the output in the manipulated variable's own units: in manual it is what the controller
                     'holds and writes to the manipulated object at every step
@@ -961,6 +1245,31 @@ Namespace SpecialOps
         End Sub
 
         ''' <summary>
+        ''' True when another controller drives this controller's setpoint: the cascade master chosen for it, or an
+        ''' active PID, Python or MPC controller whose manipulated variable is this controller's SetPointAbs. A write
+        ''' to the setpoint is then the setpoint in use, and <see cref="EnteredSetPoint"/> is left alone.
+        ''' </summary>
+        Private Function SetPointDrivenByAController() As Boolean
+            If CascadeMasterID <> "" Then Return True
+            Dim fs = FlowSheet
+            If fs Is Nothing Then Return False
+            Dim drives = Function(data As Interfaces.ISpecialOpObjectInfo)
+                             Return data IsNot Nothing AndAlso data.ID = Name AndAlso data.PropertyName = "SetPointAbs"
+                         End Function
+            For Each obj In fs.SimulationObjects.Values
+                If obj Is Me Then Continue For
+                Dim pid = TryCast(obj, PIDController)
+                If pid IsNot Nothing AndAlso pid.Active AndAlso drives(pid.ManipulatedObjectData) Then Return True
+                Dim py = TryCast(obj, PythonController)
+                If py IsNot Nothing AndAlso py.Active AndAlso drives(py.ManipulatedObjectData) Then Return True
+                Dim mpc = TryCast(obj, MPCController)
+                If mpc IsNot Nothing AndAlso mpc.Active AndAlso
+                    mpc.ManipulatedVariables.Any(Function(v) v.ObjectID = Name AndAlso v.PropertyName = "SetPointAbs") Then Return True
+            Next
+            Return False
+        End Function
+
+        ''' <summary>
         ''' Clears the controller state: the P, I and D terms, the errors, the output, the derivative filter,
         ''' the histories and <see cref="BaseSP"/>. Tuning, limits and the setpoint are kept.
         ''' </summary>
@@ -987,11 +1296,20 @@ Namespace SpecialOps
             FeedforwardInitialized = False
             FeedforwardWarned = False
 
+            OnOffState = Nothing
+            RatioCascadeWarned = False
+            RatioMissingWarned = False
+            SplitLimitsWarned = False
+            OnOffSwitchWarned = False
+
             PVHistory.Clear()
             MVHistory.Clear()
             SPHistory.Clear()
 
             BaseSP = Nothing
+
+            'a ratio or a cascade master left the last setpoint it computed: the next run starts from the entered one
+            If m_EnteredSetPoint.HasValue Then m_AdjustValue = m_EnteredSetPoint.Value
 
         End Sub
 
@@ -1100,6 +1418,20 @@ Namespace SpecialOps
             ' MVValue is in SI, as the manipulated object reports it and as Calculate writes it back.
             If Not ManualOverride Then MVValue = CDbl(manipulated.GetPropertyValue(ManipulatedObjectData.PropertyName))
 
+            ' With a split range the first manipulated variable alone doesn't say where the output is: MVValue holds the
+            ' output that puts both where they are, which is what the manual branch of Calculate starts from (the
+            ' drawing calls this on every redraw, and an operator ticking Manual otherwise sent the first valve's
+            ' opening through the map as if it were the output - DanWBR/dwsim11#175).
+            If Not ManualOverride Then
+                Dim second = SecondManipulatedObject()
+                If second IsNot Nothing Then
+                    Dim first = SharedClasses.SystemsOfUnits.Converter.ConvertFromSI(ManipulatedObjectData.Units, MVValue)
+                    Dim other = SharedClasses.SystemsOfUnits.Converter.ConvertFromSI(m_SplitRangeObjectData.Units,
+                        Convert.ToDouble(second.GetPropertyValue(m_SplitRangeObjectData.PropertyName)))
+                    MVValue = SharedClasses.SystemsOfUnits.Converter.ConvertToSI(ManipulatedObjectData.Units, SplitInverse(first, other))
+                End If
+            End If
+
         End Sub
 
 
@@ -1124,24 +1456,68 @@ Namespace SpecialOps
                     Dim master = DirectCast(FlowSheet.SimulationObjects.Values.Where(
                         Function(x) x.Name = CascadeMasterID).SingleOrDefault(), PIDController)
                     If master IsNot Nothing Then
-                        AdjustValue = master.OutputAbs
+                        m_AdjustValue = master.OutputAbs
                     End If
                 Catch
                 End Try
             End If
 
-            If BaseSP Is Nothing Then BaseSP = Math.Abs(AdjustValue)
+            'ratio control: the setpoint follows the wild variable, read in this step, so the loop sees a change
+            'of the wild variable in the same step; a cascade master, when there is one, keeps the setpoint
+            If RatioActive Then
+                If CascadeMasterID <> "" Then
+                    If Not RatioCascadeWarned Then
+                        RatioCascadeWarned = True
+                        FlowSheet?.ShowMessage(L10n.T("{0}: the controller has both a cascade master and a ratio variable; the cascade master sets the setpoint and the ratio is not used.", GraphicObject?.Tag),
+                            Interfaces.IFlowsheet.MessageType.Warning)
+                    End If
+                Else
+                    Dim wild = FlowSheet.SimulationObjects.Values.Where(Function(x) x.Name = m_RatioObjectData.ID).SingleOrDefault()
+                    If wild IsNot Nothing Then
+                        Dim wildValue = SystemsOfUnits.Converter.ConvertFromSI(m_RatioObjectData.Units,
+                            wild.GetPropertyValue(m_RatioObjectData.PropertyName))
+                        m_AdjustValue = Ratio * wildValue + RatioBias
+                    ElseIf Not RatioMissingWarned Then
+                        RatioMissingWarned = True
+                        FlowSheet?.ShowMessage(L10n.T("{0}: the ratio variable's object is no longer in the flowsheet; the setpoint stays at {1}.", GraphicObject?.Tag, AdjustValue.ToString(Globalization.CultureInfo.InvariantCulture)),
+                            Interfaces.IFlowsheet.MessageType.Warning)
+                    End If
+                End If
+            End If
 
-            SPHistory.Add(AdjustValue / BaseSP)
+            SPValue = AdjustValue
 
-            PVHistory.Add(PVValue / BaseSP)
+            'the error is normalized by the first setpoint. A ratio takes the setpoint entered for the controller
+            'instead, when one was entered: the scale its tuning was made for, the same in every run whatever the wild
+            'variable is when the run starts. When neither gives a scale (a ratio whose first setpoint is 0 and nothing
+            'entered, or a fixed setpoint of 0) the scale is 1, and the first setpoint away from zero becomes the base,
+            'the integral, the error and the histories carried over to it - with a span the output doesn't move;
+            'without one the output is (1 -/+ normalized output) times the base, and it moves to the new base
+            If BaseSP Is Nothing AndAlso RatioActive AndAlso CascadeMasterID = "" AndAlso
+                m_EnteredSetPoint.GetValueOrDefault() <> 0.0 Then
+                BaseSP = Math.Abs(m_EnteredSetPoint.Value)
+            ElseIf BaseSP Is Nothing OrElse (BaseSP.Value = 0.0 AndAlso AdjustValue <> 0.0) Then
+                Dim newBase = Math.Abs(AdjustValue)
+                If BaseSP.HasValue AndAlso newBase > 0.0 Then
+                    ITerm /= newBase
+                    CurrentError /= newBase
+                    LastPV /= newBase
+                    FilteredDerivative /= newBase
+                End If
+                BaseSP = newBase
+            End If
+            Dim scale = ErrorScale()
+
+            SPHistory.Add(AdjustValue / scale)
+
+            PVHistory.Add(PVValue / scale)
 
             Dim prevPV = LastPV
-            LastPV = PVValue / BaseSP
+            LastPV = PVValue / scale
 
             LastError = CurrentError
 
-            CurrentError = (PVValue - AdjustValue) / BaseSP
+            CurrentError = (PVValue - AdjustValue) / scale
 
             CumulativeError += Math.Abs(CurrentError)
 
@@ -1169,7 +1545,7 @@ Namespace SpecialOps
                 'derivative setpoint weight gamma: the derivative acts on (PV - gamma SP) / BaseSP, which is the
                 'error plus (1 - gamma) SP / BaseSP, so its change adds (1 - gamma) times the setpoint change
                 If SetpointWeightD <> 1.0 AndAlso LastSetPoint.HasValue Then
-                    delta_error += (1.0 - SetpointWeightD) * (AdjustValue - LastSetPoint.Value) / BaseSP
+                    delta_error += (1.0 - SetpointWeightD) * (AdjustValue - LastSetPoint.Value) / scale
                 End If
                 If Math.Abs(LastError) > 0.0 Then rawDerivative = delta_error / timestep
             End If
@@ -1199,12 +1575,17 @@ Namespace SpecialOps
                 If Not ManualOverride AndAlso ManipulatedObject IsNot Nothing Then
                     Dim mvNow = SystemsOfUnits.Converter.ConvertFromSI(ManipulatedObjectData.Units,
                         ManipulatedObject.GetPropertyValue(ManipulatedObjectData.PropertyName))
+                    Dim second = SecondManipulatedObject()
+                    If second IsNot Nothing Then
+                        mvNow = SplitInverse(mvNow, SystemsOfUnits.Converter.ConvertFromSI(m_SplitRangeObjectData.Units,
+                            second.GetPropertyValue(m_SplitRangeObjectData.PropertyName)))
+                    End If
                     If ManipulatedVariableSpan > 0.0 Then
                         Output = If(ReverseActing, (mvNow - Offset) / ManipulatedVariableSpan, (Offset - mvNow) / ManipulatedVariableSpan)
                     ElseIf ReverseActing Then
-                        Output = mvNow / BaseSP - 1.0
+                        Output = mvNow / scale - 1.0
                     Else
-                        Output = 1.0 - mvNow / BaseSP
+                        Output = 1.0 - mvNow / scale
                     End If
                     WasManualOverride = True
                 End If
@@ -1216,90 +1597,122 @@ Namespace SpecialOps
                     Dim manualOutput = Output
                     Dim pContrib = PTerm
                     Dim dContrib = Kd * DTerm
-                    Dim handoverBias = If(ManipulatedVariableSpan > 0.0, 0.0, Offset / BaseSP)
+                    Dim handoverBias = If(ManipulatedVariableSpan > 0.0, 0.0, Offset / scale)
                     ITerm = (manualOutput - handoverBias - pContrib - dContrib) / Math.Max(Ki, 1.0E-20)
                     If ITerm < -WindupGuard Then ITerm = -WindupGuard
                     If ITerm > WindupGuard Then ITerm = WindupGuard
                     WasManualOverride = False
                 End If
 
-                ' with a span, the bias is applied on the manipulated variable's own scale further down,
-                ' so it must not be folded into the dimensionless controller output here
-                Dim bias As Double = If(ManipulatedVariableSpan > 0.0, 0.0, Offset / BaseSP)
+                If Not OnOffControl Then
 
-                'with Ti = Kp / Ki and Td = Kd / Kp, the ISA form Kp (beta e + ITerm / Ti + Td DTerm) is
-                'PTerm + Ki ITerm + Kd DTerm, which stays finite at Kp = 0; the series form differs only by the
-                'interaction factor already in PTerm
-                Output = PTerm + Ki * ITerm + Kd * DTerm + bias
+                    ' with a span, the bias is applied on the manipulated variable's own scale further down,
+                    ' so it must not be folded into the dimensionless controller output here
+                    Dim bias As Double = If(ManipulatedVariableSpan > 0.0, 0.0, Offset / scale)
 
-                Dim ffOutput As Double = 0.0
+                    'with Ti = Kp / Ki and Td = Kd / Kp, the ISA form Kp (beta e + ITerm / Ti + Td DTerm) is
+                    'PTerm + Ki ITerm + Kd DTerm, which stays finite at Kp = 0; the series form differs only by the
+                    'interaction factor already in PTerm
+                    Output = PTerm + Ki * ITerm + Kd * DTerm + bias
 
-                If FeedforwardGain <> 0 AndAlso Not FeedforwardActive AndAlso Not FeedforwardWarned Then
-                    FeedforwardWarned = True
-                    FlowSheet?.ShowMessage(L10n.T("{0}: the feedforward gain is {1}, but the controller doesn't have a measured disturbance, so the feedforward doesn't act. Choose the disturbance in the controller's editor.", GraphicObject?.Tag, FeedforwardGain.ToString(Globalization.CultureInfo.InvariantCulture)),
-                        Interfaces.IFlowsheet.MessageType.Warning)
-                End If
+                    Dim ffOutput As Double = 0.0
 
-                If FeedforwardActive Then
-                    Try
-                        Dim dvObj = FlowSheet.SimulationObjects.Values.Where(
-                            Function(x) x.Name = m_DisturbanceObjectData.ID).SingleOrDefault()
-                        If dvObj IsNot Nothing Then
-                            Dim dvVal = SystemsOfUnits.Converter.ConvertFromSI(
-                                m_DisturbanceObjectData.Units,
-                                dvObj.GetPropertyValue(m_DisturbanceObjectData.PropertyName))
-
-                            'the first reading is the reference, so the feedforward starts at zero; it then holds
-                            'gain times the deviation from it, as the PID output is positional
-                            If Not FeedforwardInitialized Then
-                                FeedforwardReference = dvVal
-                                FeedforwardInitialized = True
-                            End If
-                            Dim dvDeviation = dvVal - FeedforwardReference
-
-                            If FeedforwardLagTime > 0 Then
-                                Dim alphaFF = Math.Exp(-timestep / FeedforwardLagTime)
-                                FeedforwardFilterState = alphaFF * FeedforwardFilterState + (1.0 - alphaFF) * dvDeviation
-                                If FeedforwardLeadTime > 0 Then
-                                    'lead-lag (Tlead s + 1)/(Tlag s + 1) = Tlead/Tlag + (1 - Tlead/Tlag)/(Tlag s + 1):
-                                    'a direct share of the input plus the rest through the same lag
-                                    Dim leadRatio = FeedforwardLeadTime / FeedforwardLagTime
-                                    ffOutput = FeedforwardGain * (leadRatio * dvDeviation + (1.0 - leadRatio) * FeedforwardFilterState)
-                                Else
-                                    ffOutput = FeedforwardGain * FeedforwardFilterState
-                                End If
-                            ElseIf FeedforwardLeadTime > 0 Then
-                                'lead without a lag, Tlead s + 1, with a backward difference
-                                ffOutput = FeedforwardGain * (dvDeviation + FeedforwardLeadTime * (dvDeviation - LastFeedforwardInput) / timestep)
-                            Else
-                                ffOutput = FeedforwardGain * dvDeviation
-                            End If
-                            LastFeedforwardInput = dvDeviation
-                        End If
-                    Catch
-                    End Try
-                End If
-
-                If ManipulatedVariableSpan > 0.0 Then
-                    If Not ReverseActing Then
-                        OutputAbs = Offset - Output * ManipulatedVariableSpan + ffOutput
-                    Else
-                        OutputAbs = Offset + Output * ManipulatedVariableSpan + ffOutput
+                    If FeedforwardGain <> 0 AndAlso Not FeedforwardActive AndAlso Not FeedforwardWarned Then
+                        FeedforwardWarned = True
+                        FlowSheet?.ShowMessage(L10n.T("{0}: the feedforward gain is {1}, but the controller doesn't have a measured disturbance, so the feedforward doesn't act. Choose the disturbance in the controller's editor.", GraphicObject?.Tag, FeedforwardGain.ToString(Globalization.CultureInfo.InvariantCulture)),
+                            Interfaces.IFlowsheet.MessageType.Warning)
                     End If
-                ElseIf Not ReverseActing Then
-                    OutputAbs = (1.0 - Output) * BaseSP + ffOutput
+
+                    If FeedforwardActive Then
+                        Try
+                            Dim dvObj = FlowSheet.SimulationObjects.Values.Where(
+                                Function(x) x.Name = m_DisturbanceObjectData.ID).SingleOrDefault()
+                            If dvObj IsNot Nothing Then
+                                Dim dvVal = SystemsOfUnits.Converter.ConvertFromSI(
+                                    m_DisturbanceObjectData.Units,
+                                    dvObj.GetPropertyValue(m_DisturbanceObjectData.PropertyName))
+
+                                'the first reading is the reference, so the feedforward starts at zero; it then holds
+                                'gain times the deviation from it, as the PID output is positional
+                                If Not FeedforwardInitialized Then
+                                    FeedforwardReference = dvVal
+                                    FeedforwardInitialized = True
+                                End If
+                                Dim dvDeviation = dvVal - FeedforwardReference
+
+                                If FeedforwardLagTime > 0 Then
+                                    Dim alphaFF = Math.Exp(-timestep / FeedforwardLagTime)
+                                    FeedforwardFilterState = alphaFF * FeedforwardFilterState + (1.0 - alphaFF) * dvDeviation
+                                    If FeedforwardLeadTime > 0 Then
+                                        'lead-lag (Tlead s + 1)/(Tlag s + 1) = Tlead/Tlag + (1 - Tlead/Tlag)/(Tlag s + 1):
+                                        'a direct share of the input plus the rest through the same lag
+                                        Dim leadRatio = FeedforwardLeadTime / FeedforwardLagTime
+                                        ffOutput = FeedforwardGain * (leadRatio * dvDeviation + (1.0 - leadRatio) * FeedforwardFilterState)
+                                    Else
+                                        ffOutput = FeedforwardGain * FeedforwardFilterState
+                                    End If
+                                ElseIf FeedforwardLeadTime > 0 Then
+                                    'lead without a lag, Tlead s + 1, with a backward difference
+                                    ffOutput = FeedforwardGain * (dvDeviation + FeedforwardLeadTime * (dvDeviation - LastFeedforwardInput) / timestep)
+                                Else
+                                    ffOutput = FeedforwardGain * dvDeviation
+                                End If
+                                LastFeedforwardInput = dvDeviation
+                            End If
+                        Catch
+                        End Try
+                    End If
+
+                    If ManipulatedVariableSpan > 0.0 Then
+                        If Not ReverseActing Then
+                            OutputAbs = Offset - Output * ManipulatedVariableSpan + ffOutput
+                        Else
+                            OutputAbs = Offset + Output * ManipulatedVariableSpan + ffOutput
+                        End If
+                    ElseIf Not ReverseActing Then
+                        OutputAbs = (1.0 - Output) * scale + ffOutput
+                    Else
+                        OutputAbs = (1.0 + Output) * scale + ffOutput
+                    End If
+
+                    'no integration while the output sits beyond a limit: the integral would wind up through a long
+                    'saturation (a pressure controller waiting for a column to pressurise) and hold the output at the
+                    'limit long after the error reversed
+                    If OutputAbs > OutputMax OrElse OutputAbs < OutputMin Then ITerm = ITermBefore
+
+                    If OutputAbs > OutputMax Then OutputAbs = OutputMax
+
+                    If OutputAbs < OutputMin Then OutputAbs = OutputMin
+
                 Else
-                    OutputAbs = (1.0 + Output) * BaseSP + ffOutput
+
+                    'on-off: the output switches at the two switch points and keeps its value between them; before the
+                    'process variable first reaches one, the manipulated variables stay where they are
+                    If OnOffSwitchHigh <= OnOffSwitchLow Then
+                        'switch points the wrong way round: the output holds until they are corrected
+                        If Not OnOffSwitchWarned Then
+                            OnOffSwitchWarned = True
+                            FlowSheet?.ShowMessage(L10n.T("{0}: the on-off high switch point ({1}) is not above the low switch point ({2}); the output holds its value until they are corrected.", GraphicObject?.Tag, OnOffSwitchHigh.ToString(Globalization.CultureInfo.InvariantCulture), OnOffSwitchLow.ToString(Globalization.CultureInfo.InvariantCulture)),
+                                Interfaces.IFlowsheet.MessageType.Warning)
+                        End If
+                    ElseIf PVValue >= OnOffSwitchHigh Then
+                        OnOffState = OnOffOutputHigh
+                    ElseIf PVValue <= OnOffSwitchLow Then
+                        OnOffState = OnOffOutputLow
+                    End If
+                    If OnOffState.HasValue Then
+                        OutputAbs = Math.Max(OutputMin, Math.Min(OutputMax, OnOffState.Value))
+                    Else
+                        'MVValue is the output that puts the manipulated variables where they are (UpdateVars)
+                        OutputAbs = SystemsOfUnits.Converter.ConvertFromSI(ManipulatedObjectData.Units, MVValue)
+                    End If
+                    Output = NormalizedOutput(OutputAbs)
+                    'the PID law is not acting: its integral stays where it was, and when on-off is switched off the PID
+                    'takes over from this output, as it does from manual
+                    ITerm = ITermBefore
+                    WasManualOverride = True
+
                 End If
-
-                'no integration while the output sits beyond a limit: the integral would wind up through a long
-                'saturation (a pressure controller waiting for a column to pressurise) and hold the output at the
-                'limit long after the error reversed
-                If OutputAbs > OutputMax OrElse OutputAbs < OutputMin Then ITerm = ITermBefore
-
-                If OutputAbs > OutputMax Then OutputAbs = OutputMax
-
-                If OutputAbs < OutputMin Then OutputAbs = OutputMin
 
                 MVValue = SystemsOfUnits.Converter.ConvertToSI(ManipulatedObjectData.Units, OutputAbs)
 
@@ -1309,25 +1722,52 @@ Namespace SpecialOps
 
                 OutputAbs = SystemsOfUnits.Converter.ConvertFromSI(ManipulatedObjectData.Units, MVValue)
 
-                If ManipulatedVariableSpan > 0.0 Then
-                    If Not ReverseActing Then
-                        Output = (Offset - OutputAbs) / ManipulatedVariableSpan
-                    Else
-                        Output = (OutputAbs - Offset) / ManipulatedVariableSpan
-                    End If
-                ElseIf Not ReverseActing Then
-                    Output = 1.0 - OutputAbs / BaseSP
-                Else
-                    Output = OutputAbs / BaseSP - 1.0
-                End If
+                Output = NormalizedOutput(OutputAbs)
 
             End If
 
             MVHistory.Add(Output)
 
-            ManipulatedObject.SetPropertyValue(ManipulatedObjectData.PropertyName, MVValue)
+            'split range: the output is mapped onto the two manipulated variables, each in its own units
+            Dim firstSI = MVValue
+            Dim secondObject = SecondManipulatedObject()
+            If secondObject IsNot Nothing AndAlso Not SplitLimitsWarned AndAlso
+                ((OutputMin <= -1000.0 AndAlso OutputMax >= 1000.0) OrElse SplitPoint <= OutputMin OrElse SplitPoint >= OutputMax) Then
+                SplitLimitsWarned = True
+                FlowSheet?.ShowMessage(L10n.T("{0}: the split range is spread over the output limits {1} to {2}, with the split point at {3}; set the minimum and maximum output to the range the split is meant for (0 and 100 for valve openings).", GraphicObject?.Tag, OutputMin.ToString(Globalization.CultureInfo.InvariantCulture), OutputMax.ToString(Globalization.CultureInfo.InvariantCulture), SplitPoint.ToString(Globalization.CultureInfo.InvariantCulture)),
+                    Interfaces.IFlowsheet.MessageType.Warning)
+            End If
+            If secondObject IsNot Nothing Then
+                firstSI = SystemsOfUnits.Converter.ConvertToSI(ManipulatedObjectData.Units, SplitFirstValue(OutputAbs))
+                secondObject.SetPropertyValue(m_SplitRangeObjectData.PropertyName,
+                    SystemsOfUnits.Converter.ConvertToSI(m_SplitRangeObjectData.Units, SplitSecondValue(OutputAbs)))
+            End If
+
+            ManipulatedObject.SetPropertyValue(ManipulatedObjectData.PropertyName, firstSI)
 
         End Sub
+
+        ''' <summary>The normalized controller output that gives an absolute output, by the action and the span.</summary>
+        Private Function NormalizedOutput(outputAbs As Double) As Double
+            If ManipulatedVariableSpan > 0.0 Then
+                Return If(ReverseActing, (outputAbs - Offset) / ManipulatedVariableSpan, (Offset - outputAbs) / ManipulatedVariableSpan)
+            ElseIf Not ReverseActing Then
+                Return 1.0 - outputAbs / ErrorScale()
+            Else
+                Return outputAbs / ErrorScale() - 1.0
+            End If
+        End Function
+
+        ''' <summary>What the error is divided by: <see cref="BaseSP"/>, or 1 while it is zero or not set yet.</summary>
+        Private Function ErrorScale() As Double
+            Return If(BaseSP.GetValueOrDefault() > 0.0, BaseSP.Value, 1.0)
+        End Function
+
+        ''' <summary>The second manipulated object of a split range, or Nothing without one.</summary>
+        Private Function SecondManipulatedObject() As Interfaces.ISimulationObject
+            If Not SplitRangeActive Then Return Nothing
+            Return FlowSheet.SimulationObjects.Values.Where(Function(x) x.Name = m_SplitRangeObjectData.ID).SingleOrDefault()
+        End Function
 
         ''' <summary>
         ''' Builds the history chart with the normalized setpoint, process variable and controller output per

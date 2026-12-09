@@ -316,7 +316,7 @@ nav:
     - Notas y limitaciones: 251-notas-y-limitaciones.md
   - Seguridad de procesos:
     - Descripción general: 252-seguridad-de-procesos.md
-    - Análisis preliminar de peligros (PHA): 253-analisis-preliminar-de-peligros-pha.md
+    - Análisis preliminar de peligros (PrHA): 253-analisis-preliminar-de-peligros-prha.md
     - Estudio HAZOP: 254-estudio-hazop.md
     - Estudio LOPA: 255-estudio-lopa.md
     - Gestión del cambio: 256-gestion-del-cambio.md

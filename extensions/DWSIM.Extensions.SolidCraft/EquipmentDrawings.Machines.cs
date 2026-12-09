@@ -105,7 +105,7 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var size in SheetSize.For(style).Take(3))
             {
                 sheet = size;
-                areaX0 = ml + 30; areaX1 = size.Width - mo - DrawingSheets.TitleWidth - 15;
+                areaX0 = ml + 30; areaX1 = size.Width - mo - DrawingSheets.TitleWidthOf(style) - 15;
                 areaY0 = mo + 25; areaY1 = size.Height - mo - 15;
                 var fit = Scales.FirstOrDefault(s => Math.Max(fw, pw) / s + 60 <= areaX1 - areaX0 && (fh + ph) / s + 70 <= areaY1 - areaY0);
                 if (fit > 0) scale = fit;
@@ -155,7 +155,7 @@ namespace DWSIM.Extensions.SolidCraft
             JArray P(double x, double y) => new JArray(Math.Round(x, 1), Math.Round(y, 1));
 
             C("linetype", new JObject { ["load"] = "*" });
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (n, lt, lw) in new[] { ("EQUIPMENT", "Continuous", 0.5), ("HIDDEN", "DASHED", 0.25), ("CENTER", "CENTER", 0.18), ("DIMENSION", "Continuous", 0.18),
                 ("TEXT", "Continuous", 0.25), ("TABLE", "Continuous", 0.25), ("BORDER", "Continuous", 0.7), ("TITLE", "Continuous", 0.35), ("VIEWPORT", "Continuous", 0.0) })
                 C("layer.new", new JObject { ["name"] = n, ["color"] = "white", ["linetype"] = lt, ["lineweight"] = lw });

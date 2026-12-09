@@ -15,16 +15,16 @@ msgid "The flowsheet bridge this process had on port 5002 stopped answering; sta
 msgstr ""
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
 msgid "Starting the DWSIM Assistant..."
 msgstr ""
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
 #, csharp-format
 msgid "The assistant could not reach the simulation: {0}"
-msgstr ""
-
-#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
-msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
 msgstr ""
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
@@ -320,6 +320,10 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Sparse"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "None (the layout of DWSIM)"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
@@ -1005,7 +1009,7 @@ msgstr ""
 msgid "The folder that holds {0}"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
 msgid "Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)"
 msgstr ""
 
@@ -1013,7 +1017,7 @@ msgstr ""
 msgid "The line clearance is not a number."
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.cs
 #, csharp-format
 msgid "The logo was not found: {0}"
 msgstr ""
@@ -1118,7 +1122,11 @@ msgstr ""
 msgid "Defaults"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Document form..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.cs
 msgid "The logo for the title block"
 msgstr ""
 
@@ -1245,6 +1253,42 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DexpiPidExportPrompt.cs
 msgid "Export DEXPI P&ID Model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
+msgid "Remove this revision"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Project"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Revision and people"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contractor (field 18 of N-381)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Earlier revisions"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Footer of N-381"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Document form"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The drawings of the CAD tools and the reports of the Process Safety tools fill their forms from these fields. The reports can use the forms of Petrobras N-381 (Annex A) or the document header of ISO 7200; the drawings take the form of the standard chosen in the CAD tool."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
+msgid "Add a revision"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
@@ -1528,7 +1572,7 @@ msgstr ""
 msgid "Asking the AI Assistant which model it reads with..."
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Program"
 msgstr ""
 
@@ -1576,15 +1620,15 @@ msgstr ""
 msgid "Drawing set (one PDF with a drawing list)"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Project number"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Department"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Prepared by"
 msgstr ""
 
@@ -1592,15 +1636,15 @@ msgstr ""
 msgid "Area / unit"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Checked by"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Revision"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Approved by"
 msgstr ""
 
@@ -1719,6 +1763,86 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
 msgid "Where"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Form of the reports"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Petrobras N-381"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "ISO 7200"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Company"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Client"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Change request"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Confidentiality"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Free field"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Logo"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Description of the revision"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contract"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Technical responsible"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Registration"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contractor's number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The revisions before the current one, oldest first. The forms show them in the revision index (N-381 Figure A.1) and in the revision table of the drawings."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Rev."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "By"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Checked"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Approved"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The footer of the first sheet and of the legend of N-381 (4.3.3). When it is empty, the forms take the text of the standard."
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs

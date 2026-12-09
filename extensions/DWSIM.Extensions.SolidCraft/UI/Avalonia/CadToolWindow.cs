@@ -70,10 +70,10 @@ namespace DWSIM.Extensions.SolidCraft
             UpdatePreview();
         }
 
-        static TextBlock Label(string text) => new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+        internal static TextBlock Label(string text) => new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
 
         /// <summary>A titled section: the title over a rule, the content below it.</summary>
-        static StackPanel Group(string header, Control content)
+        internal static StackPanel Group(string header, Control content)
             => new StackPanel
             {
                 Margin = new Thickness(0, 6, 0, 4),
@@ -106,7 +106,7 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>Label and field pairs two to a row; a pair whose field is wide takes the whole row.</summary>
-        static Grid Pairs(params (string Label, Control Field, bool Wide)[] pairs)
+        internal static Grid Pairs(params (string Label, Control Field, bool Wide)[] pairs)
         {
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,*"), RowSpacing = 6 };
             int row = -1, col = 2;
@@ -126,7 +126,7 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>A path field with its Browse button.</summary>
-        static Grid PathRow(TextBox box, Func<Task> browse)
+        internal static Grid PathRow(TextBox box, Func<Task> browse)
         {
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             var button = new Button { Content = "Browse...", Margin = new Thickness(6, 0, 0, 0) };
@@ -309,14 +309,32 @@ namespace DWSIM.Extensions.SolidCraft
                 ShowOptions(new ExportOptions { CADCraftPath = Request.Options.CADCraftPath });
                 if (!string.IsNullOrEmpty(Request.DefaultOutput)) output.Text = Request.DefaultOutput;
             };
-            root.Children.Add(new StackPanel
+            var buttons = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Spacing = 8,
                 Margin = new Thickness(0, 10, 0, 0),
-                Children = { defaults, cancel, run }
-            });
+            };
+            if (r.IsDrawing)
+            {
+                // the fields of the document forms: what the dialog holds goes into the options first, and comes back from them after
+                var documentForm = new Button { Content = "Document form...", MinWidth = 90 };
+                documentForm.Classes.Add("dialog");
+                documentForm.Click += async (_, _) =>
+                {
+                    var why = Collect();
+                    if (why != null) { ShowProblem(why); return; }
+                    if (!await new DocumentFormWindow(Request.Options).ShowDialog<bool>(this)) return;
+                    CadExport.Options = Request.Options;
+                    ShowOptions(Request.Options);
+                };
+                buttons.Children.Add(documentForm);
+            }
+            buttons.Children.Add(defaults);
+            buttons.Children.Add(cancel);
+            buttons.Children.Add(run);
+            root.Children.Add(buttons);
             // a tall dialog (many items, the title block) scrolls on a small screen
             return new ScrollViewer { Content = root, MaxHeight = 900, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         }

@@ -5032,9 +5032,13 @@ O menu Ferramentas (*Tools*) do editor da rede reúne as janelas de análise. Al
 
 - **Relatório do Campo** (*Field Report*), **Alocação de Gas Lift** (*Gas Lift Allocation*) e **Meta do Campo** (*Field Target*) completam as ferramentas de análise de produção.
 
+- **Relatório da Rede de Tubulações...** (*Pipe Network Report...*): abre o relatório da rede na janela de relatórios do fluxograma, com tabelas dos blocos por tipo e perfis contínuos ao longo de caminhos de vários segmentos de tubulação (Seção [Relatório da Rede de Tubulações](#sec:pn_report)).
+
 ##### Redes de flare e de alívio {#sec:pn_flare}
 
 Uma rede de flare é uma rede de tubulações cujas fontes são dispositivos de alívio de pressão e cuja única condição de contorno de pressão é a atmosfera depois da ponta do flare. O solver nodal então retorna implicitamente a contrapressão desenvolvida em cada dispositivo. Quatro blocos e um modelo de escoamento atendem a esse serviço.
+
+Duas perguntas diferentes são feitas a uma rede como essa, e cada uma tem o seu próprio comando no menu Ferramentas do editor da rede. Quando a rede já existe e a pergunta é se ela suporta as cargas de alívio, *Avaliar Rede de Flare Existente (Avaliação)* (*Rate Existing Flare Network (Rating)*) usa os diâmetros das tubulações e os orifícios como estão, executa os cenários e relata o que passa e o que falha; ele não altera nenhum diâmetro. Quando a rede está sendo projetada e a pergunta é quais diâmetros ela precisa, *Dimensionar a Rede de Flare* aumenta as tubulações até que todos os limites sejam atendidos. Os dois comandos leem as mesmas entradas: os dispositivos de alívio, as tubulações e os cenários de alívio descritos a seguir.
 
 ###### Dispositivo de alívio
 
@@ -5074,9 +5078,31 @@ com a transmissividade $\tau$ e a fração irradiada $F$ da API 521, a altura da
 
 Um cenário é uma contingência: os dispositivos que aliviam juntos e as suas vazões; se o cenário não citar um dispositivo, esse dispositivo permanece fechado. *Cenários de Alívio* (*Relief Scenarios*) no menu Ferramentas mantém a tabela de dispositivos por cenário, executa cada cenário por vez (cada solução com partida a quente a partir da anterior) e indica o cenário governante por dispositivo (a maior margem sobre a contrapressão admissível), por tubulação (o maior número de Mach) e no geral; a rede é deixada resolvida sob o cenário governante, e a propriedade *Active Relief Scenario* seleciona o cenário que todas as soluções seguintes impõem. *Casos de Carga de Alívio* (*Relief Load Cases*) calcula as vazões a partir do fluxograma pelos métodos da API 521: fogo em um vaso com superfície molhada ($Q = C F A^{0.82}$ na área molhada dentro da zona de fogo, $W = Q/\lambda$ na pressão de alívio), fogo em um vaso cheio de gás (forma com a temperatura da parede), saída bloqueada depois de uma bomba (curva de carga) ou de uma válvula de controle totalmente aberta (formas ISA para gás, líquido e bifásico), falha aberta de válvula de controle e blow-by de gás, perda de resfriamento e entrada anormal de calor ($W = Q/\lambda$), expansão térmica de um líquido bloqueado ($W = \alpha_v Q/c_p$), ruptura de tubo de trocador (o dobro da área do tubo: gás bloqueado ou subsônico, líquido por orifício, bifásico pelo método ômega) e casos compostos que somam outros. O objeto protegido do fluxograma fornece a geometria, a carga térmica, a curva e as pressões; um caso escrito em um cenário é recalculado a cada execução em lote. O *Relatório da Rede de Flare* (*Flare Network Report*) reúne as tabelas de dispositivos, tubulações, equipamentos e radiação de todos os cenários.
 
+###### Avaliação de uma rede existente
+
+*Avaliar Rede de Flare Existente (Avaliação)* no menu Ferramentas responde se uma rede que já está construída suporta as suas cargas de alívio. O procedimento é o seguinte.
+
+1.  Desenhe a rede como ela está construída: um *Dispositivo de Alívio* por válvula ou disco, as tubulações de descarga, os ramais e os coletores como blocos *Tubo* com o seu comprimento real e o seu diâmetro interno, o vaso de knockout, o selo hidráulico e o queimador da tocha, se o sistema os tiver, e um *Sumidouro* com uma especificação de pressão (a atmosfera) no final.
+
+2.  Em cada dispositivo de alívio, selecione a corrente de matéria associada (o fluido que ele alivia), digite a pressão de ajuste e a sobrepressão, escolha o tipo de dispositivo e selecione o *Orifício Instalado* que consta na sua placa de identificação.
+
+3.  Em *Configurações*, selecione o solucionador *Newton Nodal* e o modelo de escoamento *Gás compressível*.
+
+4.  Abra *Avaliar Rede de Flare Existente (Avaliação)*, clique em *Cenários de Alívio* e adicione um cenário por contingência (incêndio na planta, falta de energia, saída bloqueada), com a vazão de cada dispositivo que alivia nele. Se as vazões não forem conhecidas, *Casos de Carga de Alívio* as calcula a partir do fluxograma pelos métodos da API 521.
+
+5.  Leia a aba *Lista de verificação das entradas*. Cada linha indica um bloco, diz o que está faltando e onde digitar. As linhas marcadas com *Corrigir* impedem a avaliação, as linhas marcadas com *Revisar* merecem uma olhada, e as linhas marcadas com *Nota* são para informação. Clique em *Verificar Entradas* após cada correção.
+
+6.  Clique em *Avaliar Rede*.
+
+Em seguida, a avaliação executa todos os cenários na rede como ela está construída. Se a opção *Executar também cada dispositivo isoladamente na capacidade nominal do seu orifício* estiver marcada, ela acrescenta uma execução por dispositivo na capacidade do seu orifício instalado, porque a API 520 Parte II (Seção 5.3)  verifica o ramal e a tubulação de descarga de um dispositivo na sua capacidade nominal. Os diâmetros das tubulações e os orifícios são os mesmos depois da execução e antes dela, e o diagrama é deixado resolvido sob o pior dos cenários da lista.
+
+Os resultados vêm em cinco abas. *Constatações* lista o que falha como frases: o dispositivo ou a tubulação, o cenário, o valor contra o seu limite e, para um dispositivo acima da sua contrapressão admissível, a tubulação com a maior perda de carga no seu caminho até a tocha, que é a primeira candidata a um diâmetro maior. *Dispositivos de alívio* tem dois veredictos por dispositivo. O veredicto de capacidade compara a área de orifício que a maior carga exige na contrapressão daquele cenário (API 520 Parte I) com a área instalada, em porcentagem: acima de 100 %, o orifício instalado é pequeno demais para a carga. O veredicto de contrapressão compara a contrapressão acumulada de uma válvula convencional, ou a contrapressão total dos outros tipos, com a admissível. Se a contrapressão chega à pressão de alívio em um cenário, o dispositivo não consegue descarregar e a linha informa isso. *Tubulações* apresenta o maior número de Mach de cada tubulação contra o seu limite e se há bloqueio sônico, com o cenário que governa. *Vaso, selo e ponta* apresenta a velocidade do vapor no vaso de knockout, a perda de carga do selo hidráulico e o número de Mach na saída do queimador contra os seus limites. *Relatório* reúne as mesmas tabelas em um documento, que *Copiar Relatório* coloca na área de transferência. *Detalhes do Cenário* abre o Relatório da Rede de Flare com as tabelas de cada cenário, incluindo as de radiação.
+
+A rede passa quando todo dispositivo, tubulação e item de equipamento está dentro dos seus limites em todas as execuções; a propriedade *Flare Rating Pass* do bloco então vale 1. Se um cenário não converge, a avaliação informa isso nas constatações, e os valores desse cenário devem ser lidos como indicativos.
+
 ###### Projeto
 
-*Dimensionar a Rede de Flare* (*Size Flare Network*) aumenta as tubulações marcadas para dimensionamento ao longo dos diâmetros nominais da ASME B36.10  (parede standard ou extra-forte) e executa todos os cenários em cada passada, mais um cenário para cada dispositivo sozinho na capacidade nominal do seu orifício instalado, porque a API 520 Parte II (Seção 5.3)  dimensiona os ramais e os tubos de descarga de um dispositivo pela sua capacidade nominal e os coletores comuns pelas capacidades requeridas. O processo continua até que todas as tubulações fiquem dentro do seu limite de Mach sem bloqueio e todos os dispositivos estejam dentro da contrapressão admissível: uma violação de Mach multiplica o diâmetro interno por $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, e uma violação de contrapressão aumenta a tubulação de maior queda de pressão no caminho do dispositivo até o flare. Os dispositivos no modo de dimensionamento recebem o orifício da API 526 de que o seu cenário governante precisa. As verificações do vaso, da selagem e da ponta ficam no relatório para o engenheiro.
+*Dimensionar a Rede de Flare* é o comando de projeto: ele altera os diâmetros das tubulações, portanto não é o comando a usar em uma rede que está apenas sendo verificada. Ele aumenta as tubulações marcadas para dimensionamento pelos diâmetros nominais da ASME B36.10  (parede padrão ou extrapesada), executando todos os cenários em cada passo, mais um cenário por dispositivo isolado na capacidade nominal do seu orifício instalado, já que a API 520 Parte II (Seção 5.3)  dimensiona os ramais e as tubulações de descarga de um dispositivo pela sua capacidade nominal e os coletores comuns pelas capacidades requeridas, até que nenhuma tubulação exceda o seu limite de Mach ou tenha bloqueio sônico e todo dispositivo esteja dentro da sua contrapressão admissível: uma violação de Mach aumenta o diâmetro interno por um fator de $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, e uma violação de contrapressão aumenta a tubulação de maior perda de carga no caminho do dispositivo até a tocha. Os dispositivos no modo *Sizing* recebem o orifício da API 526 que o cenário que os governa exige. As constatações do vaso, do selo e do queimador permanecem no relatório para o engenheiro.
 
 ###### Ferramenta de dimensionamento da chaminé do flare
 
@@ -5351,6 +5377,28 @@ Para cada objeto da rede, o solver informa:
 
 Para cada nó, o solver também informa os resíduos adimensionais dos balanços de massa, de pressão e de energia ($r_m$, $r_P$, $r_E$) como indicadores de convergência. Em uma solução convergida da rede, os três resíduos ficam abaixo da tolerância especificada $\epsilon$.
 
+##### Relatório da Rede de Tubulações {#sec:pn_report}
+
+O item *Relatório da Rede de Tubulações...* (*Pipe Network Report...*) no topo do menu Ferramentas (*Tools*) do editor da rede abre a janela de relatórios do fluxograma em um relatório chamado *Rede de Tubulações* (*Pipe Network*) seguido da tag do bloco. Se esse relatório ainda não existir, o DWSIM o cria com as seis seções da rede de tubulações e, se ele existir, a janela o seleciona, para que as alterações feitas nele sejam mantidas. O relatório funciona como os outros relatórios do fluxograma: a janela mostra uma prévia das páginas, e *Exportar...* (*Export...*) o grava em PDF, Word (DOCX), Excel (XLSX), HTML, CSV ou texto. No arquivo do Excel, cada tabela e cada gráfico recebe uma aba própria, de modo que os dados da rede podem ir diretamente para uma planilha. As seis seções também estão na lista *Adicionar...* (*Add...*) de todos os relatórios do fluxograma, para que um relatório da simulação possa mostrar as redes de tubulações ao lado do restante da planta. Quando o fluxograma tem mais de uma rede, a opção *Rede de tubulações* (*Pipe network*) de cada seção escolhe uma delas ou todas. O relatório requer uma assinatura Premium ou Premium+ ativa.
+
+- **Resumo da Rede de Tubulações** (*Pipe Network Summary*): o solver, o modelo de escoamento, o status da última solução, os resíduos dos balanços de massa, pressão e energia, o número de blocos de cada tipo e uma tabela das vazões que atravessam a fronteira da rede. Essa tabela agrupa as fontes, os sumidouros e os outros blocos de fronteira por tipo e termina com o total que entra e o total que sai da rede.
+
+- **Diagrama da Rede de Tubulações** (*Pipe Network Diagram*): a imagem do diagrama, ajustada à página. Se a imagem ficar maior quando for girada 90 graus para a esquerda, a seção a gira, e a opção *Girar 90 graus para a esquerda* (*Turn 90 degrees to the left*) pode forçar ou impedir o giro. A opção *Legenda* (*Caption*) escreve um texto abaixo da imagem.
+
+- **Blocos da Rede de Tubulações** (*Pipe Network Blocks*): uma tabela para cada tipo de bloco (fontes, segmentos de tubulação, bombas, válvulas, dispositivos de alívio etc.), com os blocos nas colunas e as suas propriedades nas linhas. A aba *Objetos* (*Objects*) escolhe os blocos, e a aba *Propriedades* (*Properties*) lista as propriedades agrupadas por tipo, para que cada tipo tenha as suas próprias linhas. Se um tipo não tiver uma propriedade marcada, a sua tabela mostra as propriedades padrão, e a opção *Todas as propriedades de cada bloco* (*Every property of each block*) mostra todas elas.
+
+- **Conexões da Rede de Tubulações** (*Pipe Network Connections*): uma linha para cada conexão entre um bloco e um nó, com a vazão mássica, molar e volumétrica, a pressão, a temperatura, a fração mássica de vapor e a densidade da corrente no ponto em que a conexão encontra o seu nó.
+
+- **Perfis da Rede de Tubulações** (*Pipe Network Profiles*): um gráfico para cada segmento de tubulação e variável, ao longo do comprimento do segmento. As variáveis são as mesmas dos gráficos de perfil do editor da rede, incluindo a elevação.
+
+- **Perfis de Caminhos da Rede de Tubulações** (*Pipe Network Path Profiles*): perfis contínuos ao longo de caminhos formados por vários segmentos de tubulação, com uma curva para cada caminho no mesmo gráfico, como nos gráficos de perfil com vários ramos dos simuladores de poços e de dutos. A distância no eixo horizontal vai do início do primeiro segmento ao fim do último.
+
+Como uma rede pode ter centenas de segmentos de tubulação, o relatório padrão da simulação do fluxograma deixa as duas seções de perfis desligadas. Elas ficam ligadas no relatório que o editor da rede abre, e também ficam ligadas quando você as adiciona a um relatório com *Adicionar...*.
+
+###### Caminhos:
+
+Há duas maneiras de informar os caminhos da seção *Perfis de Caminhos da Rede de Tubulações*. Quando a opção *Caminhos* (*Paths*) está vazia, a seção usa os segmentos de tubulação marcados na aba *Objetos*, ou todos eles quando nenhum está marcado, e os encadeia no sentido do escoamento. Ela segue o escoamento de cada segmento pelos nós e pelos blocos que não são tubulações, como bombas, compressores, válvulas e chokes, até chegar ao próximo segmento marcado, de modo que os segmentos de um caminho não precisam se tocar. Um segmento que não tem um segmento marcado a montante inicia um caminho. A opção *Caminhos* também pode listar os caminhos manualmente: as tags dos segmentos vêm na ordem do escoamento, separadas por vírgulas, e um ponto e vírgula separa um caminho do seguinte, como em `FL-W1, SUCTION, EXPORT; FL-W2, SUCTION, EXPORT`. Se uma tag não estiver na rede, ou se um segmento ainda não tiver resultados, o relatório o deixa de fora e escreve um aviso. A seção começa com uma tabela dos caminhos, com os seus segmentos e o comprimento total, e depois desenha um gráfico para cada variável marcada. A opção *Tabela dos pontos abaixo de cada gráfico* (*Table of the points under each chart*) adiciona os valores de cada curva abaixo do seu gráfico, e *Tamanho do gráfico* (*Chart size*) define o tamanho dos gráficos na página.
+
 ##### Hipóteses e limitações
 
 1.  **Estado estacionário ou quase estacionário**: o modelo não resolve o comportamento transiente, como ondas de pressão, golpe de aríete ou formação de golfadas. Todas as vazões e pressões representam condições de estado estacionário médias no tempo. Em uma simulação dinâmica, a rede ainda é resolvida em estado estacionário a cada passo, com as condições de contorno daquele instante ([Modo dinâmico](#sec:pn_dynamic)); o que muda com o tempo são os contornos e as posições dos atuadores, e não o estado do fluido na linha.
@@ -5399,23 +5447,25 @@ Para cada nó, o solver também informa os resíduos adimensionais dos balanços
 
 ##### Fluxo de trabalho típico
 
-1.  Abra um fluxograma novo ou existente do DWSIM e adicione o bloco *Rede de Tubulações* (*Pipe Network*) a partir da paleta de operações unitárias.
+1.  Abra um fluxograma do DWSIM novo ou existente e adicione o bloco *Rede de Tubulações* (*Pipe Network*) da paleta de operações unitárias.
 
-2.  Clique duas vezes no bloco para abrir o editor gráfico da rede.
+2.  Clique duas vezes no bloco para abrir o editor de canvas da rede.
 
-3.  Arraste objetos *Fonte* (*Source*) e *Sink* para a área de desenho e especifique as suas condições de contorno (pressão, vazão e composição). A composição da corrente é herdada das correntes de matéria do DWSIM conectadas.
+3.  Arraste objetos *Fonte* (*Source*) e *Sumidouro* para o canvas e especifique as suas condições de contorno (pressão, vazão e composição). A composição das correntes é herdada das correntes de matéria do DWSIM conectadas.
 
-4.  Adicione objetos *Tubo* (*Pipe*), *Nó* (*Node*), *Bomba* (*Pump*) e outros conforme necessário para montar a topologia da rede. Conecte os objetos desenhando ligações entre as portas de entrada e de saída.
+4.  Adicione *Tubo* (*Pipe*), *Nó* (*Node*), *Bomba* (*Pump*) e outros objetos conforme necessário para montar a topologia da rede. Conecte os objetos desenhando ligações entre as portas de entrada e de saída.
 
-5.  Para cada segmento de tubulação, especifique a geometria (diâmetro, comprimento, rugosidade, ângulo), as condições térmicas (temperatura ambiente, CTC global) e a correlação de queda de pressão preferida.
+5.  Para cada segmento de tubulação, especifique a geometria (diâmetro, comprimento, rugosidade, ângulo), as condições térmicas (temperatura ambiente, coeficiente global de transferência de calor) e a correlação de perda de carga preferida.
 
-6.  Selecione o método do solver e as configurações de convergência na aba **Solver**.
+6.  Selecione o método do solucionador e as configurações de convergência na aba **Solver**.
 
-7.  Volte ao fluxograma principal e execute a simulação. O solver itera até que a função objetivo fique abaixo da tolerância de convergência ou até que o limite de iterações seja atingido.
+7.  Volte ao fluxograma principal e execute a simulação. O solucionador itera até que a função objetivo fique abaixo da tolerância de convergência ou que o limite de iterações seja atingido.
 
-8.  Examine os resultados abrindo o editor da rede: cada objeto mostra os seus resultados de pressão, temperatura e vazão, e os nós mostram os seus resíduos de balanço como indicadores de convergência.
+8.  Inspecione os resultados abrindo o editor da rede: cada objeto exibe os seus resultados de pressão, temperatura e vazão, e os nós mostram os seus resíduos de balanço como indicadores de convergência.
 
-9.  Para levar a rede convergida para uma execução dinâmica, defina as correntes de contorno com uma especificação de vazão, dê aos blocos atuados uma constante de tempo nos seus editores, revise a aba **Dinâmica** (*Dynamics*) do editor da rede e comande a execução pelo Gerenciador de Dinâmica (*Dynamics Manager*) do fluxograma ([Modo dinâmico](#sec:pn_dynamic)).
+9.  Para uma rede de flare, siga a Seção [Redes de flare e de alívio](#sec:pn_flare): use *Avaliar Rede de Flare Existente (Avaliação)* (*Rate Existing Flare Network (Rating)*) para verificar uma rede que já está construída, ou *Dimensionar a Rede de Flare* para encontrar os diâmetros de uma rede nova.
+
+10. Para levar a rede convergida a uma execução dinâmica, defina as correntes de contorno com uma especificação de vazão, dê aos blocos atuados uma constante de tempo nos seus editores, revise a aba **Dynamics** do editor da rede e conduza-a pelo Gerenciador de Dinâmica (*Dynamics Manager*) do fluxograma ([Modo dinâmico](#sec:pn_dynamic)).
 
 #### Orifício de restrição {#sec:restriction_orifice}
 

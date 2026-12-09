@@ -751,6 +751,29 @@ public partial class FlowsheetView : UserControl
     {
         if (_flowsheet == null) return;
 
+        // The palette and the Add New Object menu name an object of the engine's list by its type,
+        // because its display name is translated and the name lookups below only know the English
+        // names. When the user interface runs in another language, a lookup by name missed every
+        // object whose name was translated, so dragging it from the palette did not add anything.
+        var paletteType = PaletteObjectType(name);
+        if (paletteType != null)
+        {
+            try
+            {
+                if (AddPaletteObjectOfType(paletteType, x, y))
+                {
+                    Canvas.Refresh();
+                    UpdateResultsPanel();
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLog(L10n.T("Could not add '{0}': {1}", name, ex.Message));
+                return;
+            }
+        }
+
         // The engine's string-based AddObject resolves both built-in objects and registered external
         // unit operations (bioreactors, anaerobic digester, etc.), keyed by name or display name. Try
         // it and only fall back to the static ObjectType map when it produces no object.
@@ -772,6 +795,93 @@ public partial class FlowsheetView : UserControl
         Canvas.Refresh();
         UpdateResultsPanel();
     }
+
+    /// <summary>Prefix of a palette key that names an object of the engine's list by its type.</summary>
+    private const string PaletteTypeKeyPrefix = "type:";
+
+    /// <summary>
+    /// Finds the type of the engine's object that a palette key names: a "type:" key built by the
+    /// palette, a key of the engine's object list, or the display name of one of its objects.
+    /// Returns null when the name is not one of them (a static name of the fallback palette).
+    /// </summary>
+    private Type? PaletteObjectType(string name)
+    {
+        var list = _flowsheet?.AvailableSimulationObjects;
+        if (list == null || list.Count == 0 || string.IsNullOrEmpty(name)) return null;
+        if (name.StartsWith(PaletteTypeKeyPrefix, StringComparison.Ordinal))
+        {
+            var fullName = name.Substring(PaletteTypeKeyPrefix.Length);
+            return list.Values.FirstOrDefault(o => o.GetType().FullName == fullName)?.GetType();
+        }
+        if (list.TryGetValue(name, out var byKey)) return byKey.GetType();
+        foreach (var o in list.Values)
+        {
+            try { if (o.GetDisplayName() == name) return o.GetType(); } catch { }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Adds an object of the given type: an external unit operation through the External path, and
+    /// a built-in object through its ObjectType, as the classic palette does. Returns false when the
+    /// type has no ObjectType of its own.
+    /// </summary>
+    private bool AddPaletteObjectOfType(Type t, int x, int y)
+    {
+        if (_flowsheet == null) return false;
+        if (typeof(Interfaces.IExternalUnitOperation).IsAssignableFrom(t))
+        {
+            var uo = (Interfaces.IExternalUnitOperation)Activator.CreateInstance(t)!;
+            _flowsheet.AddObjectToSurface(ObjectType.External, x, y, "", "", uo);
+            return true;
+        }
+        var ot = TypeToObjectType(t);
+        if (ot == null) return false;
+        _flowsheet.AddObjectToSurface(ot.Value, x, y);
+        return true;
+    }
+
+    /// <summary>Maps a built-in simulation object class to its ObjectType. Most classes carry the
+    /// name of their ObjectType; the others are listed here.</summary>
+    private static ObjectType? TypeToObjectType(Type t)
+    {
+        switch (t.Name)
+        {
+            case "Adjust": return ObjectType.OT_Adjust;
+            case "Spec": return ObjectType.OT_Spec;
+            case "Recycle": return ObjectType.OT_Recycle;
+            case "EnergyRecycle": return ObjectType.OT_EnergyRecycle;
+            case "InformationCarrier": return ObjectType.OT_InformationCarrier;
+            case "Mixer": return ObjectType.NodeIn;
+            case "Splitter": return ObjectType.NodeOut;
+            case "Reactor_Conversion": return ObjectType.RCT_Conversion;
+            case "Reactor_Equilibrium": return ObjectType.RCT_Equilibrium;
+            case "Reactor_Gibbs": return ObjectType.RCT_Gibbs;
+            case "Reactor_CSTR": return ObjectType.RCT_CSTR;
+            case "Reactor_PFR": return ObjectType.RCT_PFR;
+            case "Reactor_Polymerization": return ObjectType.RCT_Polymerization;
+            case "Reactor_ReaktoroGibbs": return ObjectType.RCT_GibbsReaktoro;
+            case "SolidsSeparator": return ObjectType.SolidSeparator;
+            case "Flowsheet": return ObjectType.FlowsheetUO;
+            case "PIDController": return ObjectType.Controller_PID;
+            case "PythonController": return ObjectType.Controller_Python;
+            case "MPCController": return ObjectType.Controller_MPC;
+            case "PEMFC_Amphlett": return ObjectType.PEMFuelCell;
+        }
+        return Enum.TryParse<ObjectType>(t.Name, false, out var ot) && SurfaceObjectTypes.Contains(ot) ? ot : null;
+    }
+
+    /// <summary>The object types that FlowsheetBase.AddObjectToSurface builds by name of class.</summary>
+    private static readonly HashSet<ObjectType> SurfaceObjectTypes = new()
+    {
+        ObjectType.Switch, ObjectType.Input, ObjectType.LevelGauge, ObjectType.DigitalGauge, ObjectType.AnalogGauge,
+        ObjectType.Pump, ObjectType.Tank, ObjectType.Vessel, ObjectType.MaterialStream, ObjectType.EnergyStream,
+        ObjectType.Compressor, ObjectType.Expander, ObjectType.Cooler, ObjectType.Heater, ObjectType.Pipe,
+        ObjectType.Valve, ObjectType.HeatExchanger, ObjectType.ShortcutColumn, ObjectType.DistillationColumn,
+        ObjectType.AbsorptionColumn, ObjectType.ComponentSeparator, ObjectType.Filter, ObjectType.OrificePlate,
+        ObjectType.CustomUO, ObjectType.ExcelUO, ObjectType.CapeOpenUO, ObjectType.WindTurbine,
+        ObjectType.HydroelectricTurbine, ObjectType.SolarPanel, ObjectType.WaterElectrolyzer,
+    };
 
     /// <summary>
     /// Opens (or brings to front) the editor for the given object.
@@ -925,6 +1035,7 @@ public partial class FlowsheetView : UserControl
 
             _flowsheet = fs;
             _watchPanel.SetFlowsheet(fs);
+            RegisterReportWindow(fs);
             // Without this, Save silently degrades to Save As for every opened file.
             _flowsheet.FilePath = path;
             if (_flowsheet.Options != null) _flowsheet.Options.FilePath = path;
@@ -1079,6 +1190,7 @@ public partial class FlowsheetView : UserControl
 
         _flowsheet = fs;
         _watchPanel.SetFlowsheet(fs);
+        RegisterReportWindow(fs);
         _surface = (GraphicsSurface)fs.GetSurface();
         _surface.Flowsheet = _flowsheet;
 
@@ -2426,7 +2538,7 @@ public partial class FlowsheetView : UserControl
         MenuResultsReport.Click += (_, _) =>
         {
             if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
-            new ReportWindow(_flowsheet, SimulationName + " - Report").Show(HostWindow);
+            ShowReportWindow(null);
         };
         MenuMarkdownReport.Click += (_, _) =>
         {
@@ -3237,7 +3349,7 @@ public partial class FlowsheetView : UserControl
 
     /// <summary>One object of the palette: its name, icon and description, the Patreon access level
     /// it needs (0 for one that anyone can use) and the industries it belongs to (none for a general one).</summary>
-    private sealed record PaletteItem(string name, byte[]? icon, string? tip, int level = 0, string[]? industries = null);
+    private sealed record PaletteItem(string name, byte[]? icon, string? tip, int level = 0, string[]? industries = null, Type? type = null);
 
     /// <summary>A collapsible section of the palette, with its cells, for the search and the industry filter.</summary>
     private sealed class PaletteSection
@@ -3370,7 +3482,7 @@ public partial class FlowsheetView : UserControl
 
                 if (!_paletteCategories.ContainsKey(category))
                     _paletteCategories[category] = new List<PaletteItem>();
-                _paletteCategories[category].Add(new PaletteItem(displayName, iconBytes, tip, level, industries));
+                _paletteCategories[category].Add(new PaletteItem(displayName, iconBytes, tip, level, industries, obj.GetType()));
             }
         }
 
@@ -3446,6 +3558,8 @@ public partial class FlowsheetView : UserControl
             foreach (var pit in items)
             {
                 var name = pit.name;
+                // the key that adds the object: its type, since the name is translated
+                var key = pit.type != null ? PaletteTypeKeyPrefix + pit.type.FullName : name;
                 var iconBytes = pit.icon;
                 var tip = pit.tip;
                 var cell = new StackPanel
@@ -3517,12 +3631,12 @@ public partial class FlowsheetView : UserControl
                 {
                     if (_flowsheet == null) return;
                     var (cx, cy) = ViewCenter();
-                    AddPaletteObject(name, cx, cy);
-                    AppendLog(L10n.T("Added '{0}'.", name));
+                    AddPaletteObject(key, cx, cy);
+                    AppendLog(L10n.T("Added '{0}'.", L10n.T(name)));
                 };
 
                 // Wire drag-drop from each cell
-                WirePaletteCellDrag(cell, name);
+                WirePaletteCellDrag(cell, key);
 
                 itemsPanel.Children.Add(cell);
                 section.Cells.Add((cell, pit));
@@ -4193,6 +4307,29 @@ public partial class FlowsheetView : UserControl
             window.Show(HostWindow);
         }
         catch (Exception ex) { AppendLog(L10n.T("Utility error: {0}", ex.Message)); }
+    }
+
+    private ReportWindow? _reportWindow;
+
+    /// <summary>Lets the tools of the flowsheet (the pipe network designer) open the report window on a report of their own.</summary>
+    private void RegisterReportWindow(AvaloniaFlowsheet fs)
+    {
+        DWSIM.Reports.ReportWindows.Register(fs, show => Dispatcher.UIThread.Post(() => ShowReportWindow(show)));
+    }
+
+    /// <summary>Opens the report window, or brings it to the front, on a report of a tool when <paramref name="show"/> is not null.</summary>
+    private void ShowReportWindow(DWSIM.Reports.ReportDefinition? show)
+    {
+        if (_flowsheet == null) return;
+        if (_reportWindow != null && _reportWindow.IsVisible)
+        {
+            if (show != null) _reportWindow.ShowReport(show);
+            _reportWindow.Activate();
+            return;
+        }
+        _reportWindow = new ReportWindow(_flowsheet, SimulationName + " - Report", show);
+        _reportWindow.Closed += (_, _) => _reportWindow = null;
+        _reportWindow.Show(HostWindow);
     }
 
     private void OpenMarkdownReportViewer()

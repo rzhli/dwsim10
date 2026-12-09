@@ -102,7 +102,8 @@ Public Class AIAssistantExtender
 
         ReportExportHelper.EnsureApiServerRunning(fs)
         If Not ReportExportHelper.EnsurePythonServerRunning() Then
-            Throw New InvalidOperationException("the DWSIM Assistant server didn't start; check that AIAssistantFiles sits next to the extension")
+            'the 3D window puts its own period after the reason
+            Throw New InvalidOperationException(L10n.T("The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension.").TrimEnd("."c))
         End If
 
         Dim token = ReportExportHelper.AssistantToken

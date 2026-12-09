@@ -316,7 +316,7 @@ nav:
     - 說明與侷限性: 251.md
   - 過程安全:
     - 概述: 252.md
-    - 預先危險性分析 (PHA): 253-pha.md
+    - 預先危險性分析 (PrHA): 253-prha.md
     - HAZOP 研究: 254-hazop.md
     - LOPA 研究: 255-lopa.md
     - 變更管理: 256.md

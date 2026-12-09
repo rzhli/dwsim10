@@ -795,7 +795,7 @@ Todos los parámetros configurables y sus valores por defecto se listan en la Ta
 </thead>
 <tbody>
 <tr>
-<td colspan="4" style="text-align: center;">Table <a href="#tab:params" data-reference-type="ref" data-reference="tab:params">84</a> (continuación)</td>
+<td colspan="4" style="text-align: center;">Table <a href="#tab:params" data-reference-type="ref" data-reference="tab:params">85</a> (continuación)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Parámetro</td>

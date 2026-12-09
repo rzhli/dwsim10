@@ -5032,9 +5032,13 @@ Menu Tools pada desainer menghimpun tampilan analisis. Selain *Flow Assurance* d
 
 - **Laporan Lapangan** (*Field Report*), **Alokasi Gas Lift** (*Gas Lift Allocation*) dan **Target Lapangan** (*Field Target*) melengkapi alat analisis produksi.
 
+- **Laporan Jaringan Pipa...** (*Pipe Network Report...*): membuka laporan jaringan di jendela laporan diagram alir, dengan tabel blok menurut jenisnya dan profil kontinu di sepanjang jalur yang terdiri atas beberapa segmen pipa (Bagian [Laporan Jaringan Pipa](#sec:pn_report)).
+
 ##### Jaringan Flare dan Relief {#sec:pn_flare}
 
 Jaringan flare adalah jaringan pipa yang sumbernya adalah perangkat pelepas tekanan dan satu-satunya batas tekanannya adalah atmosfer di belakang ujung flare. Solver nodal kemudian mengembalikan backpressure terbangun pada setiap perangkat secara implisit. Empat blok dan satu model aliran melayani keperluan ini.
+
+Dua pertanyaan yang berbeda diajukan pada jaringan semacam ini, dan masing-masing memiliki perintahnya sendiri pada menu Tools di editor jaringan. Jika jaringan sudah ada dan pertanyaannya adalah apakah jaringan itu mampu menahan beban pelepasan, *Evaluasi Jaringan Flare yang Ada (Rating)* (*Rate Existing Flare Network (Rating)*) mengambil ukuran pipa dan orifis apa adanya, menjalankan skenario, dan melaporkan apa yang lolos dan apa yang gagal; perintah ini tidak mengubah ukuran apa pun. Jika jaringan sedang didesain dan pertanyaannya adalah ukuran apa yang diperlukan, *Tentukan Ukuran Jaringan Flare* memperbesar pipa hingga setiap batas terpenuhi. Keduanya membaca masukan yang sama: perangkat pelepas tekanan, pipa, dan skenario pelepasan yang dijelaskan di bawah.
 
 ###### Perangkat relief
 
@@ -5074,9 +5078,31 @@ dengan transmisivitas API 521 $\tau$ dan fraksi teradiasi $F$, tinggi stack yang
 
 Skenario adalah satu kontingensi: perangkat yang melakukan relief bersama dan lajunya; perangkat yang tidak disebut skenario tetap tertutup. *Relief Scenarios* pada menu Tools menyimpan tabel perangkat-menurut-skenario, menjalankan setiap skenario secara berurutan (setiap penyelesaian dimulai dari yang terakhir) dan menyebutkan skenario penentu per perangkat (margin terbesar atas backpressure yang diizinkan), per pipa (bilangan Mach tertinggi) dan keseluruhan; jaringan ditinggalkan dalam keadaan terselesaikan pada skenario penentu, dan properti *Active Relief Scenario* memilih skenario yang diberlakukan setiap penyelesaian berikutnya. *Relief Load Cases* menghitung laju dari diagram alir dengan metode API 521: api pada bejana basah ($Q = C F A^{0.82}$ pada luas basah dalam zona api, $W = Q/\lambda$ pada tekanan relieving), api pada bejana berisi gas (bentuk temperatur dinding), keluaran terblokir di belakang pompa (kurva head) atau katup kendali terbuka lebar (bentuk ISA gas, cairan dan dua fasa), katup kendali gagal-terbuka dan gas blow-by, kehilangan pendinginan dan masukan panas abnormal ($W = Q/\lambda$), ekspansi termal cairan yang terkurung ($W = \alpha_v Q/c_p$), pecahnya tabung penukar panas (dua kali luas tabung: gas tercekik atau subsonik, cairan orifis, dua fasa omega) dan kasus komposit yang menjumlahkan kasus lain. Objek diagram alir yang dilindungi menyediakan geometri, beban, kurva dan tekanan; kasus yang dituliskan ke dalam skenario dihitung ulang pada setiap proses batch. *Flare Network Report* menghimpun tabel perangkat, pipa, peralatan dan radiasi dari semua skenario.
 
+###### Mengevaluasi jaringan yang ada
+
+*Evaluasi Jaringan Flare yang Ada (Rating)* pada menu Tools menjawab apakah jaringan yang sudah dibangun mampu menahan beban pelepasannya. Prosedurnya adalah sebagai berikut.
+
+1.  Gambar jaringan sebagaimana dibangun: satu *Perangkat Pelepas Tekanan* untuk setiap katup atau cakram, tailpipe, lateral, dan header sebagai blok *Pipa* dengan panjang nyata dan diameter dalamnya, knockout drum, seal drum, dan ujung flare jika sistem memilikinya, dan sebuah *Sink* dengan spesifikasi tekanan (atmosfer) di ujungnya.
+
+2.  Pada setiap perangkat pelepas tekanan, pilih aliran material terkait (fluida yang dilepaskannya), masukkan tekanan setel dan overpressure, pilih tipe perangkat, dan pilih *Orifis Terpasang* yang tercantum pada pelat namanya.
+
+3.  Pada *Pengaturan*, pilih solver *Newton Nodal* dan model aliran *Gas kompresibel*.
+
+4.  Buka *Evaluasi Jaringan Flare yang Ada (Rating)*, klik *Skenario Pelepasan* dan tambahkan satu skenario untuk setiap kontingensi (kebakaran pabrik, kegagalan daya, outlet tersumbat), dengan laju setiap perangkat yang melepas tekanan di dalamnya. Jika laju tersebut tidak diketahui, *Kasus Beban Pelepasan* menghitungnya dari diagram alir dengan metode API 521.
+
+5.  Baca tab *Daftar periksa masukan*. Setiap baris menyebutkan sebuah blok, menyatakan apa yang hilang dan di mana mengisinya. Baris yang ditandai *Perbaiki* menghentikan evaluasi, baris yang ditandai *Tinjau* layak diperiksa, dan baris yang ditandai *Catatan* bersifat informasi. Klik *Periksa Masukan* setelah setiap perbaikan.
+
+6.  Klik *Evaluasi Jaringan*.
+
+Evaluasi kemudian menjalankan setiap skenario pada jaringan sebagaimana dibangun. Jika opsi *Jalankan juga setiap perangkat secara tunggal pada kapasitas terukur orifisnya* dicentang, evaluasi menambahkan satu proses per perangkat pada kapasitas orifis terpasangnya, karena API 520 Part II (Section 5.3)  memeriksa lateral dan tailpipe sebuah perangkat pada kapasitas ratingnya. Ukuran pipa dan orifis sama setelah proses selesai seperti sebelumnya, dan diagram dibiarkan terselesaikan pada skenario terburuk dalam daftar.
+
+Hasilnya muncul dalam lima tab. *Temuan* mencantumkan apa yang gagal sebagai kalimat: perangkat atau pipa, skenario, nilai terhadap batasnya, dan, untuk perangkat di atas tekanan balik yang diizinkan, pipa dengan penurunan tekanan terbesar pada jalurnya menuju flare, yang menjadi kandidat pertama untuk ukuran yang lebih besar. *Perangkat pelepas tekanan* memiliki dua penilaian untuk setiap perangkat. Penilaian kapasitas membandingkan luas orifis yang diperlukan beban terbesar pada tekanan balik skenario itu (API 520 Part I) dengan luas terpasang, sebagai persentase: di atas 100 % orifis terpasang terlalu kecil untuk beban tersebut. Penilaian tekanan balik membandingkan tekanan balik yang terbentuk pada katup konvensional, atau tekanan balik total pada tipe lainnya, dengan nilai yang diizinkan. Jika tekanan balik mencapai tekanan pelepasan dalam suatu skenario, perangkat sama sekali tidak dapat melepaskan fluida dan baris itu menyatakannya. *Pipa* memberikan bilangan Mach tertinggi setiap pipa terhadap batasnya dan apakah pipa tersebut tercekik (choke), beserta skenario yang menentukan. *Drum, seal, dan ujung flare* memberikan kecepatan uap knockout drum, penurunan tekanan seal drum dan bilangan Mach keluaran ujung flare terhadap batasnya. *Laporan* berisi tabel yang sama sebagai satu dokumen, yang disalin oleh *Salin Laporan* ke clipboard. *Detail Skenario* membuka Laporan Jaringan Flare dengan tabel setiap skenario, termasuk tabel radiasi.
+
+Jaringan dinyatakan lolos jika setiap perangkat, pipa, dan item peralatan berada dalam batasnya pada setiap proses; properti *Flare Rating Pass* dari blok itu kemudian bernilai 1. Jika suatu skenario tidak konvergen, evaluasi menyatakannya dalam temuan dan angka skenario tersebut harus dibaca sebagai indikatif.
+
 ###### Desain
 
-*Size Flare Network* menumbuhkan pipa yang ditandai untuk penentuan ukuran melalui ukuran nominal ASME B36.10  (dinding standar atau extra-strong), dengan menjalankan setiap skenario pada setiap lintasan, ditambah satu skenario per perangkat sendiri pada kapasitas terperingkat orifis terpasangnya, karena API 520 Bagian II (Bagian 5.3)  menentukan ukuran lateral dan tailpipe suatu perangkat berdasarkan kapasitas terperingkatnya dan header bersama berdasarkan kapasitas yang dibutuhkan, hingga tidak ada pipa yang melebihi batas Mach atau tercekik dan setiap perangkat berada dalam backpressure yang diizinkan: pelanggaran Mach menaikkan bore sebesar $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, pelanggaran backpressure menumbuhkan pipa dengan penurunan terbesar pada jalur perangkat ke flare. Perangkat pada mode Sizing menerima orifis API 526 yang dibutuhkan skenario penentunya. Temuan drum, seal dan ujung tetap berada dalam laporan untuk insinyur.
+*Tentukan Ukuran Jaringan Flare* adalah perintah desain: perintah ini mengubah ukuran pipa, sehingga bukan perintah yang digunakan pada jaringan yang hanya diperiksa. Perintah ini memperbesar pipa yang ditandai untuk penentuan ukuran melalui ukuran nominal ASME B36.10  (dinding standar atau extra-strong), menjalankan setiap skenario pada setiap putaran, ditambah satu skenario per perangkat sendiri pada kapasitas rating orifis terpasangnya, karena API 520 Part II (Section 5.3)  menentukan ukuran lateral dan tailpipe perangkat berdasarkan kapasitas ratingnya dan header bersama berdasarkan kapasitas yang diperlukan, hingga tidak ada pipa yang melebihi batas Mach-nya atau tercekik dan setiap perangkat berada dalam tekanan balik yang diizinkan: pelanggaran Mach melompatkan diameter dalam sebesar $\sqrt{\mathrm{Ma}/\mathrm{Ma}_{\max}}$, dan pelanggaran tekanan balik memperbesar pipa dengan penurunan terbesar pada jalur perangkat menuju flare. Perangkat dalam mode Sizing menerima orifis API 526 yang dibutuhkan skenario yang menentukannya. Temuan drum, seal, dan ujung flare tetap berada dalam laporan untuk insinyur.
 
 ###### Alat penentuan ukuran flare stack
 
@@ -5351,6 +5377,28 @@ Untuk setiap objek jaringan, solver melaporkan:
 
 Untuk setiap simpul, solver juga melaporkan residu neraca massa, tekanan, dan energi tanpa dimensi ($r_m$, $r_P$, $r_E$) sebagai indikator konvergensi. Solusi jaringan yang konvergen memiliki ketiga residu di bawah toleransi yang ditentukan $\epsilon$.
 
+##### Laporan Jaringan Pipa {#sec:pn_report}
+
+Item *Laporan Jaringan Pipa...* (*Pipe Network Report...*) di bagian atas menu Alat (*Tools*) pada desainer membuka jendela laporan diagram alir pada laporan bernama *Jaringan Pipa* (*Pipe Network*) yang diikuti oleh tag blok. Jika laporan itu belum ada, DWSIM membuatnya dengan enam bagian jaringan pipa, dan jika laporan itu sudah ada, jendela memilihnya, sehingga perubahan yang dibuat padanya tetap tersimpan. Laporan ini bekerja seperti laporan lain pada diagram alir: jendela menampilkan pratinjau halaman, dan *Ekspor...* (*Export...*) menuliskannya ke PDF, Word (DOCX), Excel (XLSX), HTML, CSV atau teks. Di dalam berkas Excel, setiap tabel dan setiap grafik mendapat lembar sendiri, sehingga data jaringan dapat langsung dimasukkan ke spreadsheet. Keenam bagian tersebut juga ada dalam daftar *Tambah...* (*Add...*) pada setiap laporan diagram alir, agar laporan simulasi dapat menampilkan jaringan pipa di samping bagian lain pabrik. Ketika diagram alir memiliki lebih dari satu jaringan, opsi *Jaringan pipa* (*Pipe network*) pada setiap bagian memilih salah satunya atau semuanya. Laporan ini memerlukan langganan Premium atau Premium+ yang aktif.
+
+- **Ringkasan Jaringan Pipa** (*Pipe Network Summary*): solver, model aliran, status solusi terakhir, residual neraca massa, tekanan dan energi, jumlah blok setiap jenis, dan tabel aliran yang melintasi batas jaringan. Tabel itu mengelompokkan sumber, sink, dan blok batas lainnya menurut jenisnya dan diakhiri dengan total yang masuk dan total yang keluar dari jaringan.
+
+- **Diagram Jaringan Pipa** (*Pipe Network Diagram*): gambar diagram, yang disesuaikan dengan halaman. Jika gambar menjadi lebih besar ketika diputar 90 derajat ke kiri, bagian ini memutarnya, dan opsi *Putar 90 derajat ke kiri* (*Turn 90 degrees to the left*) dapat memaksa atau mencegah pemutaran itu. Opsi *Keterangan* (*Caption*) menuliskan teks di bawah gambar.
+
+- **Blok Jaringan Pipa** (*Pipe Network Blocks*): satu tabel untuk setiap jenis blok (sumber, segmen pipa, pompa, katup, perangkat pelepas tekanan, dan seterusnya), dengan blok dalam kolom dan propertinya dalam baris. Tab *Objek* (*Objects*) memilih blok, dan tab *Properti* (*Properties*) mencantumkan properti yang dikelompokkan menurut jenis, sehingga setiap jenis mendapat barisnya sendiri. Jika suatu jenis tidak memiliki properti yang dicentang, tabelnya menampilkan properti bawaan, dan opsi *Semua properti setiap blok* (*Every property of each block*) menampilkan semuanya.
+
+- **Sambungan Jaringan Pipa** (*Pipe Network Connections*): satu baris untuk setiap sambungan antara blok dan simpul, dengan laju alir massa, molar, dan volumetrik, tekanan, temperatur, fraksi massa uap, dan densitas aliran di titik tempat sambungan bertemu dengan simpulnya.
+
+- **Profil Jaringan Pipa** (*Pipe Network Profiles*): satu grafik untuk setiap segmen pipa dan variabel, di sepanjang segmen. Variabelnya sama dengan variabel pada plot profil di desainer, termasuk elevasi.
+
+- **Profil Jalur Jaringan Pipa** (*Pipe Network Path Profiles*): profil kontinu di sepanjang jalur yang terdiri atas beberapa segmen pipa, dengan satu kurva untuk setiap jalur pada grafik yang sama, seperti pada plot profil multicabang di simulator sumur dan pipeline. Jarak pada sumbu horizontal berjalan dari awal segmen pertama hingga akhir segmen terakhir.
+
+Karena sebuah jaringan dapat memiliki ratusan segmen pipa, laporan simulasi bawaan diagram alir tidak menyertakan kedua bagian profil. Kedua bagian itu aktif dalam laporan yang dibuka oleh desainer, dan juga aktif ketika Anda menambahkannya ke laporan dengan *Tambah...* (*Add...*).
+
+###### Jalur:
+
+Ada dua cara untuk menentukan jalur pada bagian *Profil Jalur Jaringan Pipa* (*Pipe Network Path Profiles*). Ketika opsi *Jalur* (*Paths*) kosong, bagian ini mengambil segmen pipa yang dicentang pada tab *Objek* (*Objects*), atau semuanya jika tidak ada yang dicentang, lalu merangkainya menurut arah aliran. Bagian ini mengikuti aliran dari setiap segmen melalui simpul dan melalui blok yang bukan pipa, seperti pompa, kompresor, katup, dan choke, hingga mencapai segmen tercentang berikutnya, sehingga segmen-segmen dalam satu jalur tidak perlu saling bersentuhan. Segmen yang tidak memiliki segmen tercentang di hulunya memulai sebuah jalur. Opsi *Jalur* juga dapat mencantumkan jalur secara manual: tag segmen ditulis menurut urutan aliran, dipisahkan dengan koma, dan titik koma memisahkan satu jalur dari jalur berikutnya, seperti pada `FL-W1, SUCTION, EXPORT; FL-W2, SUCTION, EXPORT`. Jika suatu tag tidak ada di dalam jaringan, atau suatu segmen belum memiliki hasil, laporan akan melewatinya dan menuliskan peringatan. Bagian ini diawali dengan tabel jalur, beserta segmen dan panjang totalnya, lalu menggambar satu grafik untuk setiap variabel yang dicentang. Opsi *Tabel titik di bawah setiap grafik* (*Table of the points under each chart*) menambahkan nilai setiap kurva di bawah grafiknya, dan *Ukuran grafik* (*Chart size*) mengatur ukuran grafik pada halaman.
+
 ##### Asumsi dan Keterbatasan
 
 1.  **Keadaan tunak, atau kuasi-tunak**: model ini tidak menyelesaikan perilaku transien seperti surge, water hammer, atau awal terbentuknya slug. Semua laju alir dan tekanan menyatakan kondisi keadaan tunak rata-rata waktu. Dalam simulasi dinamis, jaringan tetap diselesaikan dalam keadaan tunak pada setiap langkah, terhadap kondisi batas pada saat itu ([Mode Dinamis](#sec:pn_dynamic)); yang berubah terhadap waktu adalah kondisi batas dan posisi aktuator, bukan keadaan fluida di dalam pipa.
@@ -5399,23 +5447,25 @@ Untuk setiap simpul, solver juga melaporkan residu neraca massa, tekanan, dan en
 
 ##### Alur Kerja Penggunaan Tipikal
 
-1.  Buka flowsheet DWSIM yang baru atau yang sudah ada, lalu tambahkan blok *Jaringan Pipa* (*Pipe Network*) dari palet operasi unit.
+1.  Buka diagram alir DWSIM yang baru atau yang sudah ada dan tambahkan blok *Jaringan Pipa* (*Pipe Network*) dari palet operasi unit.
 
 2.  Klik dua kali blok tersebut untuk membuka editor kanvas jaringan.
 
-3.  Seret objek *Sumber* (*Source*) dan *Sink* ke kanvas, lalu tentukan kondisi batasnya (tekanan, laju alir, dan komposisi). Komposisi aliran diwarisi dari aliran material DWSIM yang terhubung.
+3.  Seret objek *Sumber* (*Source*) dan *Sink* ke kanvas dan tentukan kondisi batasnya (tekanan, laju alir, dan komposisi). Komposisi aliran diwarisi dari aliran material DWSIM yang terhubung.
 
-4.  Tambahkan objek *Pipa* (*Pipe*), *Node*, *Pompa* (*Pump*), dan objek lain sesuai kebutuhan untuk membangun topologi jaringan. Hubungkan objek dengan menarik tautan antara port masukan dan port keluaran.
+4.  Tambahkan *Pipa* (*Pipe*), *Node*, *Pompa* (*Pump*), dan objek lain sesuai kebutuhan untuk membangun topologi jaringan. Hubungkan objek dengan menggambar tautan antara port masuk dan port keluaran.
 
-5.  Untuk setiap segmen pipa, tentukan geometri (diameter, panjang, kekasaran, sudut), kondisi termal (temperatur sekitar, koefisien perpindahan panas keseluruhan), dan korelasi penurunan tekanan yang dipilih.
+5.  Untuk setiap segmen pipa, tentukan geometri (diameter, panjang, kekasaran, sudut), kondisi termal (suhu lingkungan, HTC keseluruhan), dan korelasi penurunan tekanan yang dipilih.
 
 6.  Pilih metode solver dan pengaturan konvergensi pada tab **Solver**.
 
-7.  Kembali ke flowsheet utama dan jalankan simulasi. Solver melakukan iterasi sampai fungsi objektif turun di bawah toleransi konvergensi atau batas iterasi tercapai.
+7.  Kembali ke diagram alir utama dan jalankan simulasi. Solver melakukan iterasi hingga fungsi objektif turun di bawah toleransi konvergensi atau batas iterasi tercapai.
 
-8.  Periksa hasil dengan membuka editor jaringan: setiap objek menampilkan hasil tekanan, temperatur, dan laju alirnya, dan simpul menampilkan residu neracanya sebagai indikator konvergensi.
+8.  Periksa hasil dengan membuka editor jaringan: setiap objek menampilkan hasil tekanan, suhu, dan laju alirnya, dan node menampilkan residu neracanya sebagai indikator konvergensi.
 
-9.  Untuk membawa jaringan yang telah konvergen ke dalam proses dinamis, atur aliran batas ke spesifikasi laju alir, beri blok yang diaktuasi sebuah konstanta waktu pada editornya, tinjau tab **Dinamika** (*Dynamics*) pada editor jaringan, lalu jalankan dari Manajer Dinamika (*Dynamics Manager*) pada flowsheet ([Mode Dinamis](#sec:pn_dynamic)).
+9.  Untuk jaringan flare, ikuti Bagian [Jaringan Flare dan Relief](#sec:pn_flare): gunakan *Evaluasi Jaringan Flare yang Ada (Rating)* (*Rate Existing Flare Network (Rating)*) untuk memeriksa jaringan yang sudah dibangun, atau *Tentukan Ukuran Jaringan Flare* untuk menentukan ukuran jaringan baru.
+
+10. Untuk membawa jaringan yang telah konvergen ke proses dinamis, atur aliran batas ke spesifikasi laju alir, beri blok yang digerakkan konstanta waktu pada editornya, tinjau tab **Dinamika** (*Dynamics*) pada editor jaringan, dan jalankan dari Manajer Dinamika (*Dynamics Manager*) diagram alir ([Mode Dinamis](#sec:pn_dynamic)).
 
 #### Restriction Orifice {#sec:restriction_orifice}
 

@@ -56,6 +56,9 @@ namespace DWSIM.Reports
         {
             public float W, H;
             public bool Plain;
+            /// <summary>The form of the page and the margins of its text, points.</summary>
+            public FormSheet Form;
+            public float ML, MR, MT, MB;
             public SKPictureRecorder Recorder;
             public SKCanvas Canvas;
             public SKPicture Body;
@@ -78,9 +81,12 @@ namespace DWSIM.Reports
             public List<TocEntry> Toc = new List<TocEntry>();
             public SKTypeface Regular, Bold, Italic;
 
-            public float Top => Margin + (Doc.HasHeader ? HeaderHeight : 0f);
-            public float TextW => PageW - 2 * Margin;
-            public float BodyH => PageH - Top - Margin - Foot;
+            /// <summary>The margins of the text of the current page: left, right, top and bottom (with the footer), points.</summary>
+            public float ML = Margin, MR = Margin, MT = Margin, MB = Margin + Foot;
+            public bool Formed => Doc.Form != null && Doc.Form.Kind != DocumentFormKind.None;
+            public float Top => MT;
+            public float TextW => PageW - ML - MR;
+            public float BodyH => PageH - MT - MB;
 
             public void Dispose()
             {
@@ -106,9 +112,27 @@ namespace DWSIM.Reports
 
         public static List<ReportPage> Render(ReportDocument doc)
         {
-            using (var st = new State { Doc = doc, Landscape = doc.Landscape, Regular = Face(SKFontStyle.Normal, doc.Style?.FontFamily), Bold = Face(SKFontStyle.Bold, doc.Style?.FontFamily), Italic = Face(SKFontStyle.Italic, doc.Style?.FontFamily) })
+            // N-381 (3.3.2) asks for a font of the helvetica family, Arial
+            var family = doc.Form != null && doc.Form.Kind == DocumentFormKind.N381 ? "Arial" : doc.Style?.FontFamily;
+            using (var st = new State { Doc = doc, Landscape = doc.Landscape, Regular = Face(SKFontStyle.Normal, family), Bold = Face(SKFontStyle.Bold, family), Italic = Face(SKFontStyle.Italic, family) })
             {
-                if (doc.Cover != null)
+                if (st.Formed && doc.Form.Kind == DocumentFormKind.N381)
+                {
+                    // the first sheet of N-381 (Figure A.1) is the form with the revision index, and the text starts on the second
+                    st.Landscape = false;
+                    NewPage(st, true);
+                    st.Blank = false;
+                    if (!doc.TableOfContents && doc.Blocks.Count > 0 && doc.Blocks[0] is SectionBreak first) st.Landscape = first.Landscape;
+                    else st.Landscape = doc.Landscape;
+                    NewPage(st);
+                }
+                else if (st.Formed)
+                {
+                    // the title and the subtitle are in the header of ISO 7200
+                    if (!doc.TableOfContents && doc.Blocks.Count > 0 && doc.Blocks[0] is SectionBreak first) st.Landscape = first.Landscape;
+                    NewPage(st);
+                }
+                else if (doc.Cover != null)
                 {
                     NewPage(st, true);
                     Cover(st, doc.Cover);
@@ -133,7 +157,7 @@ namespace DWSIM.Reports
                     if (doc.Cover != null) NewPage(st);
                     tocStart = st.Y;
                     tocSlots.Add(st.Current);
-                    var room = (int)Math.Max(1, (st.PageH - Margin - Foot - tocStart - tocHead) / tocLine);
+                    var room = (int)Math.Max(1, (st.PageH - st.MB - tocStart - tocHead) / tocLine);
                     var perPage = (int)Math.Max(1, st.BodyH / tocLine);
                     for (var left = entries - room; left > 0; left -= perPage)
                     {
@@ -146,7 +170,7 @@ namespace DWSIM.Reports
                 }
 
                 // without a cover and without contents, the first section starts under the title
-                var underTitle = doc.Cover == null && !doc.TableOfContents;
+                var underTitle = (doc.Cover == null || st.Formed) && !doc.TableOfContents;
                 for (var index = 0; index < doc.Blocks.Count; index++)
                 {
                     var b = doc.Blocks[index];
@@ -157,13 +181,13 @@ namespace DWSIM.Reports
                         // a heading stays with the chart that follows it
                         if (index + 1 < doc.Blocks.Count && doc.Blocks[index + 1] is VectorPicture next)
                         {
-                            var body = st.PageH - 2 * Margin - Foot;
+                            var body = st.BodyH;
                             var height = st.TextW * (float)Math.Max(0.05, Math.Min(1.0, next.WidthFraction)) * (float)Math.Max(0.01, next.Aspect);
                             need = Math.Max(need, size * 2 + 24 + Math.Min(height, 0.4f * body));
                         }
                         if (Remaining(st) < need) NewPage(st);
                         if (!st.Blank) st.Y += h.Level <= 1 ? 10 : 6;
-                        else if (doc.Cover == null && !doc.TableOfContents) st.Y += h.Level <= 1 ? 10 : 6;
+                        else if ((doc.Cover == null || st.Formed) && !doc.TableOfContents) st.Y += h.Level <= 1 ? 10 : 6;
                         if (h.Level <= 2) st.Toc.Add(new TocEntry { Text = h.Text, Level = h.Level, Page = st.Pages.Count });
                         Text(st, h.Text, st.Bold, size, SKColor.Parse(h.Level <= 1 ? st.Doc.Style.Title : st.Doc.Style.Heading), 4);
                     }
@@ -197,7 +221,8 @@ namespace DWSIM.Reports
                     {
                         var canvas = recorder.BeginRecording(new SKRect(0, 0, slot.W, slot.H));
                         if (slot.Body != null) canvas.DrawPicture(slot.Body);
-                        if (!slot.Plain) HeaderAndFooter(st, canvas, slot, i + 1, st.Pages.Count);
+                        if (slot.Form != null) PaintForm(st, canvas, slot, i + 1, st.Pages.Count);
+                        else if (!slot.Plain) HeaderAndFooter(st, canvas, slot, i + 1, st.Pages.Count);
                         pages.Add(new ReportPage { Width = slot.W, Height = slot.H, Number = i + 1, Content = recorder.EndRecording() });
                     }
                     slot.Body?.Dispose();
@@ -217,18 +242,38 @@ namespace DWSIM.Reports
             return p.MeasureText(text ?? "");
         }
 
-        static float Remaining(State st) => st.PageH - Margin - Foot - st.Y;
+        static float Remaining(State st) => st.PageH - st.MB - st.Y;
 
         static void NewPage(State st, bool plain = false)
         {
             Close(st.Current);
-            PageGeometry.Size(st.Doc.PageSize, st.Landscape, out st.PageW, out st.PageH);
+            // the forms are of the A series (N-381 3.1.1, ISO 5457)
+            PageGeometry.Size(st.Formed ? PageSize.A4 : st.Doc.PageSize, st.Landscape, out st.PageW, out st.PageH);
             var slot = new Slot { W = st.PageW, H = st.PageH, Plain = plain, Recorder = new SKPictureRecorder() };
+            if (st.Formed)
+            {
+                var form = st.Doc.Form;
+                var first = st.Pages.Count == 0;
+                slot.Form = form.Kind == DocumentFormKind.N381
+                    ? (first && plain ? DocumentForms.N381Cover(form) : DocumentForms.N381Following(st.Landscape))
+                    : DocumentForms.IsoHeader(first, st.Landscape, form.Logo != null && form.Logo.Length > 0);
+                const float k = FormPainter.Mm;
+                var f = slot.Form;
+                st.ML = (float)(f.BodyX0 * k) + 4; st.MR = (float)((f.Width - f.BodyX1) * k) + 4;
+                st.MT = (float)((f.Height - f.BodyY1) * k) + 6; st.MB = (float)(f.BodyY0 * k) + 6;
+            }
+            else
+            {
+                st.ML = st.MR = Margin;
+                st.MT = Margin + (st.Doc.HasHeader ? HeaderHeight : 0f);
+                st.MB = Margin + Foot;
+            }
+            slot.ML = st.ML; slot.MR = st.MR; slot.MT = st.MT; slot.MB = st.MB;
             slot.Canvas = slot.Recorder.BeginRecording(new SKRect(0, 0, slot.W, slot.H));
             st.Pages.Add(slot);
             st.Current = slot;
             st.Canvas = slot.Canvas;
-            st.Y = plain ? Margin : st.Top;
+            st.Y = plain && !st.Formed ? Margin : st.Top;
             st.Blank = true;
         }
 
@@ -258,6 +303,14 @@ namespace DWSIM.Reports
             st.Pages.Remove(slot);
             st.Current = null;
             st.Canvas = null;
+        }
+
+        /// <summary>The form of a page with the values of its fields, over the content.</summary>
+        static void PaintForm(State st, SKCanvas canvas, Slot slot, int page, int total)
+        {
+            var form = st.Doc.Form;
+            var values = DocumentForms.Values(form, page, total, DocumentForms.CoverFooterChars);
+            FormPainter.Draw(canvas, slot.Form, values, form.Logo, slot.H / FormPainter.Mm);
         }
 
         static void HeaderAndFooter(State st, SKCanvas canvas, Slot slot, int page, int total)
@@ -375,23 +428,23 @@ namespace DWSIM.Reports
                 var slot = slots[index];
                 var canvas = slot.Canvas;
                 var y = start + 10 + 16;
-                canvas.DrawText(doc.TableOfContentsTitle ?? "", Margin, y, head, title);
+                canvas.DrawText(doc.TableOfContentsTitle ?? "", slot.ML, y, head, title);
                 y += 34f - 26f;
                 foreach (var e in st.Toc)
                 {
-                    if (y + lineHeight > slot.H - Margin - Foot)
+                    if (y + lineHeight > slot.H - slot.MB)
                     {
                         if (index + 1 >= slots.Count) break;
                         slot = slots[++index];
                         canvas = slot.Canvas;
-                        y = st.Top;
+                        y = slot.MT;
                     }
                     y += lineHeight;
                     var font = e.Level <= 1 ? bold : regular;
-                    var x = Margin + (e.Level <= 1 ? 0 : 14);
+                    var x = slot.ML + (e.Level <= 1 ? 0 : 14);
                     var number = e.Page.ToString();
                     var numberW = Measure(regular, number);
-                    var room = slot.W - Margin - numberW - 12 - x;
+                    var room = slot.W - slot.MR - numberW - 12 - x;
                     var text = e.Text ?? "";
                     if (Measure(font, text) > room)
                     {
@@ -399,9 +452,9 @@ namespace DWSIM.Reports
                         text += "...";
                     }
                     canvas.DrawText(text, x, y, font, ink);
-                    canvas.DrawText(number, slot.W - Margin - numberW, y, regular, ink);
+                    canvas.DrawText(number, slot.W - slot.MR - numberW, y, regular, ink);
                     var from = x + Measure(font, text) + 4;
-                    var to = slot.W - Margin - numberW - 4;
+                    var to = slot.W - slot.MR - numberW - 4;
                     for (var d = from; d < to; d += 4) canvas.DrawText(".", d, y, regular, dots);
                 }
             }
@@ -445,7 +498,7 @@ namespace DWSIM.Reports
                     if (Remaining(st) < lh) NewPage(st);
                     st.Blank = false;
                     st.Y += size;
-                    st.Canvas.DrawText(line, Margin, st.Y, font, paint);
+                    st.Canvas.DrawText(line, st.ML, st.Y, font, paint);
                     st.Y += lh - size;
                 }
                 st.Y += after;
@@ -457,17 +510,17 @@ namespace DWSIM.Reports
         {
             var w = st.TextW * (float)Math.Max(0.05, Math.Min(1.0, widthFraction));
             var h = w * (float)aspect;
-            var maxH = st.PageH - 2 * Margin - Foot - 24 - (st.Top - Margin);
+            var maxH = st.BodyH - 24;
             if (h > maxH) { w = w * maxH / h; h = maxH; }
             var need = caption ? 18f : 4f;
             if (Remaining(st) < h + need)
             {
                 var room = Remaining(st) - need;
-                if (room >= 0.4f * (st.PageH - 2 * Margin - Foot)) { w = w * room / h; h = room; }
+                if (room >= 0.4f * st.BodyH) { w = w * room / h; h = room; }
                 else NewPage(st);
             }
             st.Blank = false;
-            var x = Margin + (st.TextW - w) / 2;
+            var x = st.ML + (st.TextW - w) / 2;
             return new SKRect(x, st.Y, x + w, st.Y + h);
         }
 
@@ -554,11 +607,11 @@ namespace DWSIM.Reports
                     if (Table.IsGroup(row))
                     {
                         var g = row[0];
-                        DrawCell(new Cell(g.Text, g.Fill ?? st.Doc.Style.GroupFill, true), new SKRect(Margin, st.Y, Margin + tableW, st.Y + height), lines[0], bold, g.Align ?? CellAlign.Left);
+                        DrawCell(new Cell(g.Text, g.Fill ?? st.Doc.Style.GroupFill, true), new SKRect(st.ML, st.Y, st.ML + tableW, st.Y + height), lines[0], bold, g.Align ?? CellAlign.Left);
                         st.Y += height;
                         return;
                     }
-                    var x = Margin;
+                    var x = st.ML;
                     for (var i = 0; i < widths.Count; i++)
                     {
                         var c = i < row.Count && row[i] != null ? row[i] : new Cell("");

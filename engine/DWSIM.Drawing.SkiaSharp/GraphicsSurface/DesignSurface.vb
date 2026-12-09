@@ -1017,7 +1017,9 @@ Public Class GraphicsSurface
         Dim savedOverlays = DrawAdditionalItems
         Dim savedLight = ForceLightCanvas
 
-        canvas.Save()
+        ' the objects that are turned or flipped save the canvas without restoring it, so the canvas goes
+        ' back to this level at the end, or the clip and the offset of the picture stay on the page
+        Dim level = canvas.Save()
         Try
             _SelectedObject = Nothing
             SelectedObjects.Clear()
@@ -1032,7 +1034,7 @@ Public Class GraphicsSurface
             canvas.Translate(-bounds.Left * z, -bounds.Top * z)
             UpdateCanvas(canvas)
         Finally
-            canvas.Restore()
+            canvas.RestoreToCount(level)
             _SelectedObject = savedSelected
             For Each kvp In savedSelection
                 SelectedObjects(kvp.Key) = kvp.Value

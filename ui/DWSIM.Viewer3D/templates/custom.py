@@ -3,8 +3,10 @@
 # The window draws a 3D scene with GDScript, Label3D text, particles, synthesized and Ogg sounds
 # and imported glTF scenes. It also reads glTF and FBX models at run time (the plant model import
 # and the user's own site objects), walks the plant with physics bodies and ray casts (field mode),
-# draws smoke and fire with noise (hazards) and can encrypt its link with TLS (mbedtls). It uses
-# no navigation, XR, networking beyond a local TCP socket, video, or runtime texture compression.
+# draws smoke and fire with noise (hazards) and can encrypt its link with TLS (mbedtls). The chat
+# with the DWSIM Assistant talks to the assistant over a WebSocket and formats its answers with
+# regular expressions (assistant_chat.gd), so the websocket and regex modules stay in. It uses no
+# navigation, XR, other networking, video, or runtime texture compression.
 # So those parts are left out, and the binary is optimized for size with full link-time
 # optimization. With deprecated = "no" the deprecated API is gone too, so the scripts use only the
 # current names (Image.create_empty, not Image.create).
@@ -55,7 +57,6 @@ module_navigation_3d_enabled = "no"
 module_objectdb_profiler_enabled = "no"
 module_openxr_enabled = "no"
 module_raycast_enabled = "no"
-module_regex_enabled = "no"
 module_text_server_fb_enabled = "no"
 module_tga_enabled = "no"
 module_theora_enabled = "no"
@@ -64,7 +65,6 @@ module_upnp_enabled = "no"
 module_vhacd_enabled = "no"
 module_visual_shader_enabled = "no"
 module_webrtc_enabled = "no"
-module_websocket_enabled = "no"
 module_webxr_enabled = "no"
 module_xatlas_unwrap_enabled = "no"
 module_zip_enabled = "no"

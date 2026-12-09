@@ -17,6 +17,10 @@ msgid "The flowsheet bridge this process had on port 5002 stopped answering; sta
 msgstr "Jembatan diagram alir milik proses ini pada port 5002 berhenti merespons; menjalankannya kembali."
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
+msgstr "Server Asisten DWSIM tidak berjalan. Pastikan AIAssistantFiles berada di samping ekstensi."
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
 msgid "Starting the DWSIM Assistant..."
 msgstr "Memulai Asisten DWSIM..."
 
@@ -24,10 +28,6 @@ msgstr "Memulai Asisten DWSIM..."
 #, csharp-format
 msgid "The assistant could not reach the simulation: {0}"
 msgstr "Asisten tidak dapat menjangkau simulasi: {0}"
-
-#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
-msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
-msgstr "Server Asisten DWSIM tidak berjalan. Pastikan AIAssistantFiles berada di samping ekstensi."
 
 #: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
 msgid "AI Assistant for DWSIM"
@@ -323,6 +323,10 @@ msgstr "Sedang"
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 msgid "Sparse"
 msgstr "Renggang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "None (the layout of DWSIM)"
+msgstr "Tidak ada (tata letak DWSIM)"
 
 #: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
 #, csharp-format
@@ -1004,7 +1008,7 @@ msgstr "Waktu render: {0}, lebih lama pada kartu yang lebih lambat."
 msgid "The folder that holds {0}"
 msgstr "Folder yang berisi {0}"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
 msgid "Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)"
 msgstr "Gambar dan citra (DXF, DWG, PNG, JPEG, BMP)"
 
@@ -1012,7 +1016,7 @@ msgstr "Gambar dan citra (DXF, DWG, PNG, JPEG, BMP)"
 msgid "The line clearance is not a number."
 msgstr "Jarak bebas jalur bukan angka."
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.cs
 #, csharp-format
 msgid "The logo was not found: {0}"
 msgstr "Logo tidak ditemukan: {0}"
@@ -1117,7 +1121,11 @@ msgstr "Pratinjau tampilan (model 3D yang terakhir disimpan)"
 msgid "Defaults"
 msgstr "Bawaan"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Document form..."
+msgstr "Formulir dokumen..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.cs
 msgid "The logo for the title block"
 msgstr "Logo untuk blok judul"
 
@@ -1245,6 +1253,42 @@ msgstr "Ekspor DEXPI P&ID tidak dapat dibuka: {0}"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DexpiPidExportPrompt.cs
 msgid "Export DEXPI P&ID Model"
 msgstr "Ekspor Model P&ID DEXPI"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
+msgid "Remove this revision"
+msgstr "Hapus revisi ini"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Project"
+msgstr "Proyek"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Revision and people"
+msgstr "Revisi dan penanggung jawab"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contractor (field 18 of N-381)"
+msgstr "Kontraktor (kolom 18 N-381)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Earlier revisions"
+msgstr "Revisi sebelumnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Footer of N-381"
+msgstr "Catatan kaki N-381"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Document form"
+msgstr "Formulir dokumen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The drawings of the CAD tools and the reports of the Process Safety tools fill their forms from these fields. The reports can use the forms of Petrobras N-381 (Annex A) or the document header of ISO 7200; the drawings take the form of the standard chosen in the CAD tool."
+msgstr "Gambar dari alat CAD dan laporan dari alat Keselamatan Proses mengisi formulirnya dari kolom-kolom ini. Laporan dapat memakai formulir Petrobras N-381 (Lampiran A) atau kepala dokumen ISO 7200; gambar memakai formulir standar yang dipilih di alat CAD."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
+msgid "Add a revision"
+msgstr "Tambahkan revisi"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
 msgid "Nothing is added to the simulation until the flowsheet is built on the last step."
@@ -1529,7 +1573,7 @@ msgstr "Model Asisten AI tidak dapat dibaca: {0}"
 msgid "Asking the AI Assistant which model it reads with..."
 msgstr "Menanyakan kepada Asisten AI model apa yang digunakan untuk membaca..."
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Program"
 msgstr "Program"
 
@@ -1577,15 +1621,15 @@ msgstr "Simpan juga (DXF selalu)"
 msgid "Drawing set (one PDF with a drawing list)"
 msgstr "Set gambar (satu PDF dengan daftar gambar)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Project number"
 msgstr "Nomor proyek"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Department"
 msgstr "Departemen"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Prepared by"
 msgstr "Disiapkan oleh"
 
@@ -1593,15 +1637,15 @@ msgstr "Disiapkan oleh"
 msgid "Area / unit"
 msgstr "Area / unit"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Checked by"
 msgstr "Diperiksa oleh"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Revision"
 msgstr "Revisi"
 
-#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
 msgid "Approved by"
 msgstr "Disetujui oleh"
 
@@ -1721,6 +1765,86 @@ msgstr "Dari lembar"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
 msgid "Where"
 msgstr "Lokasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Form of the reports"
+msgstr "Formulir laporan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Petrobras N-381"
+msgstr "Petrobras N-381"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "ISO 7200"
+msgstr "ISO 7200"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Company"
+msgstr "Perusahaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Client"
+msgstr "Klien"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Change request"
+msgstr "Permintaan perubahan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Confidentiality"
+msgstr "Kerahasiaan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Free field"
+msgstr "Kolom bebas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Logo"
+msgstr "Logo"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Description of the revision"
+msgstr "Deskripsi revisi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contract"
+msgstr "Kontrak"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Technical responsible"
+msgstr "Penanggung jawab teknis"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Registration"
+msgstr "Nomor registrasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contractor's number"
+msgstr "Nomor kontraktor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The revisions before the current one, oldest first. The forms show them in the revision index (N-381 Figure A.1) and in the revision table of the drawings."
+msgstr "Revisi sebelum revisi saat ini, yang terlama lebih dulu. Formulir menampilkannya di indeks revisi (N-381 Gambar A.1) dan di tabel revisi gambar."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Rev."
+msgstr "Rev."
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "By"
+msgstr "Oleh"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Checked"
+msgstr "Diperiksa"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Approved"
+msgstr "Disetujui"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The footer of the first sheet and of the legend of N-381 (4.3.3). When it is empty, the forms take the text of the standard."
+msgstr "Catatan kaki lembar pertama dan legenda N-381 (4.3.3). Jika kosong, formulir memakai teks standar."
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
 msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."

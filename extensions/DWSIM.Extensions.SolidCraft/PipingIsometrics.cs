@@ -164,7 +164,7 @@ namespace DWSIM.Extensions.SolidCraft
                 "   OPERATING CONDITIONS (ASME B31.3 AND B16.5).",
                 "4. WELDS: W SHOP, FW FIELD. SPOOLS (SP) OF UP TO 12 M OF PIPE, SPLIT AT THE FIELD WELDS.",
             };
-            double ax0 = ml + 12, ax1 = sheet.Width - mo - DrawingSheets.TitleWidth - 12;
+            double ax0 = ml + 12, ax1 = sheet.Width - mo - DrawingSheets.TitleWidthOf(style) - 12;
             double ay0 = mo + 12 + notes.Length * 4.2, ay1 = sheet.Height - mo - 12;
 
             // each leg drawn along its isometric axis, its length compressed so short legs stay
@@ -223,7 +223,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
 
             C("linetype", new JObject { ["load"] = "*" });
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (ln, lt, lw) in new[] { ("PIPE", "Continuous", 0.7), ("CONNECTION", "DASHED", 0.25), ("SYMBOL", "Continuous", 0.35), ("DIMENSION", "Continuous", 0.18),
                 ("TEXT", "Continuous", 0.25), ("TABLE", "Continuous", 0.25), ("BORDER", "Continuous", 0.7), ("TITLE", "Continuous", 0.35), ("VIEWPORT", "Continuous", 0.0) })
                 C("layer.new", new JObject { ["name"] = ln, ["color"] = "white", ["linetype"] = lt, ["lineweight"] = lw });
@@ -472,7 +472,7 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var cs in new[] { "Header", "Data" })
                 C("tablestyle.cellstyle", new JObject { ["style"] = "ISO", ["name"] = cs, ["textStyle"] = DrawingSheets.TextStyle, ["textHeight"] = TextHeight });
             C("layer.current", new JObject { ["name"] = "TABLE" });
-            var tx = sheet.Width - mo - DrawingSheets.TitleWidth;
+            var tx = sheet.Width - mo - DrawingSheets.TitleWidthOf(style);
             var top = sheet.Height - mo - 5;
             var design = DesignBasis.For(run);
             var fromText = fromItem == null ? EndName(run.From) : fromItem.Tag + Nz(EquipmentDrawings.NozzleMark(model, fromItem, run, true));
@@ -481,7 +481,7 @@ namespace DWSIM.Extensions.SolidCraft
             data.Add(new KeyValuePair<string, string>("Spools (12 m max.)", spoolStarts.Count.ToString(CultureInfo.InvariantCulture)));
             C("table", new JObject
             {
-                ["at"] = new JArray(tx, top), ["rows"] = data.Count, ["cols"] = 2, ["rowHeight"] = 5.5, ["colWidth"] = DrawingSheets.TitleWidth / 2,
+                ["at"] = new JArray(tx, top), ["rows"] = data.Count, ["cols"] = 2, ["rowHeight"] = 5.5, ["colWidth"] = DrawingSheets.TitleWidthOf(style) / 2,
                 ["header"] = new JArray("LINE", number), ["cells"] = new JArray(data.Select(kv => new JArray(kv.Key, kv.Value)))
             });
             top -= (data.Count + 1) * 5.5 + 5;
@@ -491,7 +491,7 @@ namespace DWSIM.Extensions.SolidCraft
             if (fields > 0) bom.Add(new KeyValuePair<string, string>("Butt welds, field " + run.Size, fields.ToString(CultureInfo.InvariantCulture)));
             C("table", new JObject
             {
-                ["at"] = new JArray(tx, top), ["rows"] = bom.Count, ["cols"] = 2, ["rowHeight"] = 5.5, ["colWidth"] = DrawingSheets.TitleWidth / 2,
+                ["at"] = new JArray(tx, top), ["rows"] = bom.Count, ["cols"] = 2, ["rowHeight"] = 5.5, ["colWidth"] = DrawingSheets.TitleWidthOf(style) / 2,
                 ["header"] = new JArray("BILL OF MATERIALS", "QUANTITY"), ["cells"] = new JArray(bom.Select(kv => new JArray(kv.Key, kv.Value)))
             });
 

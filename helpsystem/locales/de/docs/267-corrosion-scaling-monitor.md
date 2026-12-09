@@ -795,7 +795,7 @@ Alle konfigurierbaren Parameter und ihre Standardwerte sind in Tabelle [9](#tab
 </thead>
 <tbody>
 <tr>
-<td colspan="4" style="text-align: center;">Table <a href="#tab:params" data-reference-type="ref" data-reference="tab:params">84</a> (Fortsetzung)</td>
+<td colspan="4" style="text-align: center;">Table <a href="#tab:params" data-reference-type="ref" data-reference="tab:params">85</a> (Fortsetzung)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Parameter</td>

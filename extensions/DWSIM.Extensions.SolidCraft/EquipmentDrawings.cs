@@ -156,7 +156,7 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var size in SheetSize.For(style).Take(3))
             {
                 sheet = size;
-                areaX0 = ml + 30; areaX1 = size.Width - mo - DrawingSheets.TitleWidth - 15;
+                areaX0 = ml + 30; areaX1 = size.Width - mo - DrawingSheets.TitleWidthOf(style) - 15;
                 areaY0 = mo + 25; areaY1 = size.Height - mo - 15;
                 var fit = Scales.FirstOrDefault(s =>
                     (vertical ? (fw + pw) / s + 40 : Math.Max(fw, pw) / s + 30) <= areaX1 - areaX0 &&
@@ -229,7 +229,7 @@ namespace DWSIM.Extensions.SolidCraft
             JArray P(double x, double y) => new JArray(Math.Round(x, 1), Math.Round(y, 1));
 
             C("linetype", new JObject { ["load"] = "*" });
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (n, lt, lw) in new[] { ("EQUIPMENT", "Continuous", 0.5), ("HIDDEN", "DASHED", 0.25), ("CENTER", "CENTER", 0.18), ("DIMENSION", "Continuous", 0.18),
                 ("TEXT", "Continuous", 0.25), ("TABLE", "Continuous", 0.25), ("BORDER", "Continuous", 0.7), ("TITLE", "Continuous", 0.35), ("VIEWPORT", "Continuous", 0.0) })
                 C("layer.new", new JObject { ["name"] = n, ["color"] = "white", ["linetype"] = lt, ["lineweight"] = lw });
@@ -351,18 +351,18 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var cs in new[] { "Header", "Data" })
                 C("tablestyle.cellstyle", new JObject { ["style"] = "GA", ["name"] = cs, ["textStyle"] = DrawingSheets.TextStyle, ["textHeight"] = TextHeight });
             C("layer.current", new JObject { ["name"] = "TABLE" });
-            var tx = sheet.Width - mo - DrawingSheets.TitleWidth;
+            var tx = sheet.Width - mo - DrawingSheets.TitleWidthOf(style);
             var top = sheet.Height - mo - 5;
             C("table", new JObject
             {
-                ["at"] = P(tx, top), ["rows"] = data.Count, ["cols"] = 2, ["rowHeight"] = 6, ["colWidth"] = DrawingSheets.TitleWidth / 2,
+                ["at"] = P(tx, top), ["rows"] = data.Count, ["cols"] = 2, ["rowHeight"] = 6, ["colWidth"] = DrawingSheets.TitleWidthOf(style) / 2,
                 ["header"] = new JArray("ITEM", item.Tag), ["cells"] = new JArray(data.Select(kv => new JArray(kv.Key, kv.Value)))
             });
             top -= (data.Count + 1) * 6 + 6;
             if (rows.Count > 0)
                 C("table", new JObject
                 {
-                    ["at"] = P(tx, top), ["rows"] = rows.Count, ["cols"] = 6, ["rowHeight"] = 6, ["colWidth"] = DrawingSheets.TitleWidth / 6,
+                    ["at"] = P(tx, top), ["rows"] = rows.Count, ["cols"] = 6, ["rowHeight"] = 6, ["colWidth"] = DrawingSheets.TitleWidthOf(style) / 6,
                     ["header"] = new JArray("MARK", "SIZE", "SERVICE", "ELEV.", "ORIENT.", "PROJ."), ["cells"] = new JArray(rows)
                 });
 

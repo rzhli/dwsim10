@@ -34,6 +34,30 @@ Setiap gambar disimpan sebagai file DXF; DWG, PDF, dan PNG di sampingnya masing-
 
 
 
+#### Formulir dokumen<span id="sec:document_forms" label="sec:document_forms"></span>
+
+Tombol Formulir dokumen... (*Document form...*) pada dialog membuka kolom-kolom yang dipakai bersama oleh formulir dokumen. Tombol yang sama ada di jendela studi HAZOP dan LOPA, Manajemen Perubahan, dan Analisis Bahaya Pendahuluan, sehingga gambar dan laporan dari alat Keselamatan Proses memakai data yang sama. DWSIM menyimpan kolom-kolom itu bersama pengaturan alat CAD.
+
+- **Proyek** (*Project*): perusahaan pemilik dokumen, nomor proyek, klien, program, area, departemen, permintaan perubahan, kerahasiaan, kolom bebas, dan logo. Daftar kerahasiaan memuat empat tingkat N-381 (PÚBLICA, INTERNA, RESERVADA, dan CONFIDENCIAL), dan Anda dapat mengetik tingkat lain.
+
+- **Revisi dan penanggung jawab** (*Revision and people*): huruf atau nomor revisi saat ini, statusnya dan deskripsinya, serta siapa yang menyiapkan, memeriksa, dan menyetujuinya.
+
+- **Kontraktor:** perusahaan, kontrak, penanggung jawab teknis, nomor registrasi, dan nomor dokumen di kontraktor, yang mengisi kolom 18 N-381.
+
+- **Revisi sebelumnya** (*Earlier revisions*): revisi sebelum revisi saat ini, yang terlama lebih dulu. Lembar pertama N-381 mencantumkannya di indeks revisi, dan gambar mencantumkannya di tabel revisi.
+
+- **Catatan kaki N-381** (*Footer of N-381*): teks di kaki lembar pertama dan legenda (butir 4.3.3 standar). Jika Anda membiarkannya kosong, formulir memakai teks standar.
+
+Formulir laporan (*Form of the reports*) memilih formulir berkas Word, PDF, dan Excel yang ditulis oleh alat Keselamatan Proses:
+
+- **Tidak Ada** (*None*): tata letak DWSIM, yang dipakai laporan sebelumnya.
+
+- **Petrobras N-381:** berkas Word dan PDF dimulai dengan lembar pertama Lampiran A (Gambar A.1), dengan indeks revisi. Halaman berikutnya memuat kepala Gambar A.2 jika halaman tegak dan legenda Gambar A.3 jika halaman mendatar. Label formulir berbahasa Portugis, sebagaimana standar menuliskannya, dan teksnya memakai Arial.
+
+- **ISO 7200:** halaman pertama dimulai dengan kepala dokumen ISO 7200, dan halaman berikutnya memuat jalur dengan pemilik, judul, nomor, revisi, dan halaman. Labelnya berbahasa Inggris.
+
+Jika sebuah formulir dipilih, buku kerja Excel memuat pemilik, judul, nomor, dan revisi di kepala halaman, dan nomor halaman di kaki halaman. Poster peta risiko NR-5 memuat legenda N-381 atau kepala ISO 7200 di sudut kanan bawahnya. Revisi sebuah studi menjadi revisi laporannya: yang pertama adalah terbitan asli (0), dan berikutnya A, B, C pada N-381 atau 1, 2, 3 pada ISO 7200. Logo masuk ke kolom 1 N-381 dan ke kolom di samping pemilik pada ISO 7200. DWSIM tidak menggambar merek Petrobras, sehingga perusahaan menaruh logonya sendiri di sana, dan DWSIM membiarkan kolom 31 (kode QR) kosong.
+
 #### Diagram alir proses
 
 Setiap operasi unit digambar sebagai simbol peralatannya di tempat ikonnya pada flowsheet, dan setiap aliran sepanjang rute segmen horizontal dan vertikal yang menjaga jarak dari item dan dari jalur lain (jarak jalur pada dialog, dalam mm pada lembar). Aliran diberi nomor, dan tabel aliran menyajikan kondisi, laju alir, dan laju alir senyawa setiap aliran dalam satuan flowsheet.
@@ -101,7 +125,7 @@ Ada lembar data untuk setiap peralatan (kondisi operasinya aliran demi aliran, d
 
 #### Denah tata letak
 
-Denah tata letak menampilkan setiap item pada denah di tempat model 3D menempatkannya, dengan tag dan koordinatnya, rak pipa beserta bentangnya, jalan akses di sekeliling pabrik dan batas baterai, grid koordinat, dimensi keseluruhan, panah utara, dan tabel lokasi peralatan, pada skala standar.
+Denah tata letak menampilkan setiap item dalam tampak atas di tempat model 3D menempatkannya, dengan tag dan koordinatnya, rak pipa beserta bay-nya, batas baterai, kisi koordinat, dimensi keseluruhan, panah utara, dan tabel lokasi peralatan, pada skala standar. Denah ini juga menggambar tapak yang Anda bangun di DWSIM 3D: bangunan dengan namanya dan sebuah tag (B-1, B-2, dan seterusnya) yang tercantum dalam tabel lokasi, jalan dengan garis tengahnya, area perkerasan, pagar dan dinding, pohon, serta kontur tanah jika Anda membentuknya. Selama jendela 3D masih menggambar tapaknya sendiri di sekitar pabrik, denah tata letak juga menggambar jalan akses di sekitar pabrik; setelah Anda mengambil alih tapak sebagai objek, denah tata letak hanya menggambar jalan Anda.
 
 
 
@@ -128,6 +152,8 @@ Gambar peralatan, isometrik, dan lembar data mencantumkan item, jalur, atau lemb
 #### Isometrik, denah tata letak, dan model 3D
 
 Isometrik dan denah tata letak menempatkan item di tempat model 3D memilikinya, dari posisi yang disimpan bersama simulasi. Jika desain disimpan di SolidCraft setelah DWSIM terakhir membacanya, item mungkin sudah berpindah di sana: dialog menyatakannya dengan warna oranye dan menawarkan untuk membaca posisinya terlebih dahulu, yang membutuhkan SolidCraft dan memakan waktu beberapa detik. Mengekspor model 3D juga membacanya.
+
+Jika Anda memindahkan atau mengubah ukuran item di DWSIM 3D, atau mengubah tapak, setelah model 3D diekspor, desain di SolidCraft masih memiliki posisi yang lama. Gambar selalu menggunakan posisi yang dimiliki DWSIM, sehingga gambar itu mutakhir, dan dialog menyatakan bahwa model SolidCraft akan menampilkan perubahan setelah ekspor berikutnya. Update 3D Plant Model Data juga memberi peringatan tentang hal ini, karena pembaruan data tidak memindahkan apa pun.
 
 #### Ekspor Semua Gambar dan set gambar
 

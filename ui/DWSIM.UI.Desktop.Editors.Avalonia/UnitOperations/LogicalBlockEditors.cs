@@ -61,7 +61,7 @@ namespace DWSIM.UI.Desktop.Editors
             InfoTarget1,
             InfoTarget2,
             InfoTarget3,
-            /// <summary>A variable the block only reads, without marking the object (the PID's feedforward disturbance).</summary>
+            /// <summary>A variable the block reads or writes without marking the object (the PID's feedforward disturbance, ratio variable and second manipulated variable).</summary>
             Disturbance
         }
 

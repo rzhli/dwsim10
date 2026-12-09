@@ -116,7 +116,7 @@ Kamera mengikuti tampilan tetap, seperti pada gambar teknik, sehingga pabrik sel
 
 Objek dan sambungannya sama pada gambar 2D dan pada jendela 3D. Jika Anda menambah, menghubungkan, mengganti nama, atau menghapus sebuah objek pada gambar, pabrik 3D berubah sesaat kemudian, dan jika Anda melakukan hal yang sama di jendela 3D, gambar juga berubah. Pilihan pada salah satunya memilih objek yang sama pada yang lain, dan hasil baru memperbarui pabrik setelah setiap perhitungan. Posisinya terpisah: jika Anda memindahkan ikon pada gambar, peralatan tetap di tempatnya pada 3D, dan sebaliknya. Jika sebuah objek belum memiliki tempat di 3D, DWSIM menempatkannya dari gambar, di dekat objek yang terhubung dengannya.
 
-Susunan peralatan disimpan dalam file simulasi, dan susunan yang sama dipakai oleh Ekspor Model 3D Pabrik, sehingga pabrik yang Anda susun di jendela 3D adalah pabrik yang dibangun SolidCraft.
+Susunan peralatan disimpan dalam berkas simulasi, dan susunan itu sama dengan yang digunakan Export 3D Plant Model, sehingga pabrik yang Anda susun di jendela 3D adalah pabrik yang dibangun oleh SolidCraft. Tapak yang Anda bangun di sekitarnya masuk ke dalam denah tata letak, dan bangunan, dinding, jalan, serta perkerasannya masuk ke dalam model SolidCraft sebagai benda padat sederhana.
 
 #### Menata peralatan dan membangun flowsheet
 

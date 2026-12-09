@@ -43,6 +43,12 @@ namespace DWSIM.Reports
         public string FooterLeft;
         public string FooterRight = "{title}, page {page}";
 
+        /// <summary>
+        /// The form of the pages (N-381 or ISO 7200), with its data. When it is set, it takes the place of the cover,
+        /// the header and the footer, and the pages are A4.
+        /// </summary>
+        public DocumentFormData Form;
+
         /// <summary>When true, the Word file also carries the header and the footer.</summary>
         public bool WordHeaderAndFooter;
 
