@@ -427,6 +427,56 @@ Uma sala de controle trabalha com pessoas no campo. Quando uma válvula trava, a
 
 **O exemplo:** o cenário 8 da planta de separação em dois estágios treina as duas estações. A LV-100 trava em 01:00 e a alimentação sobe em 01:30. O painel passa a LIC-100 para manual e chama o campo, e o operador de campo caminha até a LV-100, abre o bypass, lê o manômetro local PI-150 e fica fora da área de ruído da PV-100, porque está sem protetor auricular. O site Tutorials descreve o exercício completo, com o diário de uma execução.
 
+#### A sala de controle no DWSIM 3D
+
+Enquanto uma sessão de treinamento está em andamento, as mesas da sala de controle do DWSIM 3D se tornam estações de operação. A seção sobre o DWSIM 3D descreve a sala em si (suas mesas, suas áreas e seu arranjo). Aqui, os monitores mostram as telas da sessão, as mesas têm seu sinalizador de alarme e seus botões, e os treinandos em outros computadores podem se sentar nas mesas como consoles.
+
+**Os monitores:** uma mesa de quatro monitores mostra a tela de operação da sua área (a tela cujos widgets citam a maioria das unidades da mesa), a tela inicial do Painel do Operador (*Operator Panel*), o resumo de alarmes da sua área e o desenho da área. Um clique em um widget navega ou abre a sua faceplate ao lado do monitor, com seus campos, botões e lâmpadas. Todo comando vai para o diário com o nome da mesa, como na placa (`Console 1` ou a sua unidade), e o diário marca um comando dado a um objeto fora da área da mesa.
+
+
+
+
+![Uma mesa durante uma sessão: as telas de operação, o resumo de alarmes da área, o sinalizador e o rádio.](images/screens_ots/room_desk.jpg)
+
+*Uma mesa durante uma sessão: as telas de operação, o resumo de alarmes da área, o sinalizador e o rádio.*
+
+
+
+
+
+
+![Uma faceplate aberta a partir de um monitor, vista de perto.](images/screens_ots/room_faceplate.png)
+
+*Uma faceplate aberta a partir de um monitor, vista de perto.*
+
+
+
+**Alarmes e botões:** cada alarme pertence à área do objeto que o seu medidor lê. O sinalizador de uma mesa pisca em vermelho para um alarme alto da sua área que não foi reconhecido, pisca em âmbar para um alarme baixo, e fica em âmbar fixo enquanto houver alarmes reconhecidos ainda ativos, e a buzina soa na sala enquanto um alarme estiver esperando. O botão amarelo da mesa reconhece os alarmes da sua área. O botão vermelho sob a sua tampa transparente exige dois cliques, pois o primeiro levanta a tampa, e ele dispara os intertravamentos que têm a opção O botão de emergência da sala de controle o dispara marcada na janela Intertravamentos.
+
+**Áreas e pontuações:** a coluna Mesa dos objetivos na Estação do Instrutor (*Instructor Station*) informa a mesa a que um objetivo se refere, como a sua placa a mostra. O relatório do exercício dá a pontuação de cada mesa ao lado do total.
+
+**Consoles:** os treinandos em outros computadores se sentam nas mesas como consoles. No computador do instrutor, inicie os consoles em Consoles, no painel Configurações da janela 3D (porta 4853, uma senha e TLS quando desejado). Cada treinando inicia a janela com `DWSIM3D.exe -- --console` e digita o endereço, a porta, o nome e a senha, ou então se conecta pela linha de comando, como em `DWSIM3D.exe -- --console --connect=192.168.0.10:4853 --password=room-12 --station-name=Ana --desk=3`. Um console ocupa a mesa que pediu ou a primeira mesa livre, e dois consoles nunca dividem uma mesa. Ele opera apenas os monitores, as faceplates e os botões da sua própria mesa, e o diário o identifica como a mesa com o nome do treinando, como em `Console 3 (Ana)`. Todas as janelas mostram os treinandos nas suas mesas com os seus nomes sobre as cabeças, e Remover, ao lado de cada nome na linha Consoles, remove um console. Quando várias janelas veem a mesma tela no mesmo tamanho, o DWSIM a desenha uma só vez.
+
+
+
+
+![As linhas Estação de campo, Telas e Consoles do painel Configurações, com dois consoles conectados.](images/screens_ots/room_stations.png)
+
+*As linhas Estação de campo, Telas e Consoles do painel Configurações, com dois consoles conectados.*
+
+
+
+**O campo e o rádio:** quando uma estação de campo está conectada, o operador de campo caminha na planta de todas as outras janelas, com o nome sobre a cabeça, de modo que as janelas e as câmeras de segurança mostram onde o operador está. O painel Rádio de uma mesa guarda as mensagens entre a sala de controle e o campo. A tecla T, uma mensagem digitada ou uma frase pronta fala com o campo, e o diário guarda a mensagem com o nome da mesa, como faz o rádio da sala de controle. Quando o campo chama, a câmera mais próxima do operador de campo se vira para ele por um minuto, na primeira tela da parede.
+
+
+
+
+![O operador de campo visto na planta a partir da janela do instrutor.](images/screens_ots/room_field.jpg)
+
+*O operador de campo visto na planta a partir da janela do instrutor.*
+
+
+
 #### Condução de um curso de treinamento
 
 Tudo o que foi descrito acima é equipamento. Um curso é uma sequência de sessões de 45 a 60 minutos cada: cerca de dez minutos de briefing, vinte e cinco de exercício a duas a cinco vezes o tempo real e quinze de debriefing sobre o diário e o relatório. Comece com uma ou duas sessões sem nenhuma falha, para que o treinando aprenda como é o normal: um treinando que não viu a planta se comportar normalmente não consegue reconhecer quando ela se comporta de forma anormal. Depois, use uma falha por sessão, em ordem de dificuldade (uma válvula que trava, um instrumento que mente, uma perturbação na alimentação, um trip), e, por fim, uma avaliação sem aviso prévio e com pontuação.

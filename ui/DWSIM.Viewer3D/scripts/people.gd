@@ -45,7 +45,8 @@ const ROLE_CLOTH := {
 ## The Kenney animation names the scripts use, and the animation of the library that plays them.
 const REAL_ANIM := {
 	"idle": "Idle", "walk": "Walk", "run": "Jog_Fwd", "crouch": "Fixing_Kneeling",
-	"holding-right": "Idle_Torch", "attack-melee-right": "Sword_Attack", "interact-right": "Interact"}
+	"holding-right": "Idle_Torch", "attack-melee-right": "Sword_Attack", "interact-right": "Interact",
+	"sit": "Sitting_Idle"}
 ## How fast the library's own pace is, in metres per second of a person of HEIGHT, and the pace
 ## the scripts mean by a speed of 1 (the rounds walk at 1.3 m/s, the field operator at 1.4 m/s).
 const REAL_WALK_PACE := 0.93
@@ -66,10 +67,11 @@ static var _anims: AnimationLibrary
 static var _shader: Shader
 
 
-## A person for a role (operator, engineer or mechanic) in the style of the window. In the
-## stylized style the model is the Kenney one the caller names.
-static func make(model: String, rng: RandomNumberGenerator, role := "operator") -> Node3D:
-	if realistic:
+## A person for a role (operator, engineer or mechanic) in the style of the window, or realistic
+## whatever the style when `real` is set. In the stylized style the model is the Kenney one the
+## caller names (also when a realistic one is asked for and its files are missing).
+static func make(model: String, rng: RandomNumberGenerator, role := "operator", real := false) -> Node3D:
+	if realistic or real:
 		var r := _make_real(role, rng)
 		if r != null:
 			return r

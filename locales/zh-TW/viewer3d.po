@@ -108,7 +108,7 @@ msgstr "在 DWSIM 中開啟"
 msgid "Opens the assistant's page in the DWSIM window with a question about the selection, for a long answer, a report or a file."
 msgstr "在 DWSIM 視窗中開啟助手頁面，並附帶一個關於所選內容的問題，適用於較長的回答、報告或檔案。"
 
-#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd
+#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd scripts/room_screens.gd
 msgid "Close"
 msgstr "關閉"
 
@@ -128,7 +128,7 @@ msgstr "不儲存"
 msgid "Ask about the plant, then Enter (Esc leaves the box)"
 msgstr "詢問有關工廠的問題，然後按 Enter（Esc 離開輸入框）"
 
-#: scripts/assistant_chat.gd scripts/twin3d.gd
+#: scripts/assistant_chat.gd scripts/room_field.gd scripts/twin3d.gd
 msgid "Send"
 msgstr "傳送"
 
@@ -268,7 +268,7 @@ msgstr "請先勾選該物件從現場取值的量。"
 msgid "Closes the comparison."
 msgstr "關閉比較。"
 
-#: scripts/cloud_bridge.gd scripts/cloud_tools.gd
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd scripts/room.gd
 msgid "Apply"
 msgstr "應用"
 
@@ -892,9 +892,21 @@ msgstr "模擬模式：佈局已鎖定。按 F3 進行編輯。"
 msgid "Search commands, equipment and tags"
 msgstr "搜尋命令、設備和位號"
 
+#: scripts/control_room.gd scripts/room.gd
+msgid "Console %d"
+msgstr "控制台 %d"
+
+#: scripts/control_room.gd
+msgid "EXIT"
+msgstr "出口"
+
 #: scripts/control_room.gd
 msgid "CONTROL ROOM"
 msgstr "控制室"
+
+#: scripts/control_room.gd
+msgid "WC"
+msgstr "洗手間"
 
 #: scripts/crew.gd
 msgid "Engineer %d"
@@ -1075,6 +1087,22 @@ msgstr "因空間不足而隱藏的標籤"
 #: scripts/dock.gd scripts/main.gd
 msgid "Walk the plant (field operator)"
 msgstr "在工廠中行走（現場操作員）"
+
+#: scripts/dock.gd
+msgid "Control room"
+msgstr "控制室"
+
+#: scripts/dock.gd
+msgid "Go into the control room"
+msgstr "進入控制室"
+
+#: scripts/dock.gd
+msgid "Sit at your desk"
+msgstr "坐到你的操作台"
+
+#: scripts/dock.gd scripts/room.gd
+msgid "Arrangement of the control room"
+msgstr "控制室配置"
 
 #: scripts/dock.gd
 msgid "Flyby of the plant"
@@ -1347,12 +1375,16 @@ msgid "Password"
 msgstr "密碼"
 
 #: scripts/field_connect.gd
-msgid "Control room screen"
-msgstr "控制室螢幕"
+msgid "Control room console"
+msgstr "控制室操作台"
 
 #: scripts/field_connect.gd scripts/field_station.gd
 msgid "Field station"
 msgstr "現場站"
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation the instructor runs in DWSIM, to sit at a desk of the control room. The instructor's 3D window shows the address and the password under Consoles."
+msgstr "連線到講師在 DWSIM 中執行的模擬，坐到控制室的一個操作台前。講師的 3D 視窗在「操作台」下顯示位址和密碼。"
 
 #: scripts/field_connect.gd
 msgid "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens."
@@ -1391,8 +1423,20 @@ msgid "Connecting..."
 msgstr "正在連接..."
 
 #: scripts/field_mode.gd
+msgid "W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder"
+msgstr "W：向上爬，S：向下爬；E：在平台或梯子底部離開梯子"
+
+#: scripts/field_mode.gd
+msgid "E: take the ladder"
+msgstr "E：上梯子"
+
+#: scripts/field_mode.gd
 msgid "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
 msgstr "W A S D 行走，Shift 奔跑，E：閥門或錶盤，T：對講，P：門口防護裝備，滑鼠右鍵環視，滾輪縮放，Esc 退出"
+
+#: scripts/field_mode.gd
+msgid "W A S D walk, Shift runs, E: sit at your desk, right mouse looks, wheel zooms, Esc leaves"
+msgstr "W A S D 行走，Shift 奔跑，E：坐到你的操作台，滑鼠右鍵環顧，滾輪縮放，Esc 離開"
 
 #: scripts/field_ops.gd
 msgid "%s bypass"
@@ -1538,13 +1582,29 @@ msgstr "已讀數。"
 msgid "I see a leak."
 msgstr "我看到洩漏。"
 
-#: scripts/field_radio.gd
+#: scripts/field_radio.gd scripts/room_field.gd
 msgid "Say again, please."
 msgstr "請再說一遍。"
 
-#: scripts/field_radio.gd
+#: scripts/field_radio.gd scripts/room_field.gd
 msgid "Copy."
 msgstr "收到。"
+
+#: scripts/field_station.gd
+msgid "Consoles connect at %s; %d of %d connected."
+msgstr "操作台連線位址 %s；已連線 %d/%d。"
+
+#: scripts/field_station.gd
+msgid "TLS certificate %s, fingerprint %s."
+msgstr "TLS 證書 %s，指紋 %s。"
+
+#: scripts/field_station.gd
+msgid "%s, standing, %s kB/s"
+msgstr "%s，站立，%s kB/s"
+
+#: scripts/field_station.gd
+msgid "%s at %s, %s kB/s"
+msgstr "%s 在 %s，%s kB/s"
 
 #: scripts/field_station.gd
 msgid "Screens connect at %s: %s watching."
@@ -1553,10 +1613,6 @@ msgstr "螢幕在 %s 連接：%s 正在觀看。"
 #: scripts/field_station.gd
 msgid "Screens connect at %s; none yet."
 msgstr "螢幕在 %s 連接；暫無已連接的螢幕。"
-
-#: scripts/field_station.gd
-msgid "TLS certificate %s, fingerprint %s."
-msgstr "TLS 證書 %s，指紋 %s。"
 
 #: scripts/field_station.gd
 msgid "%s is in the field (connect at %s)."
@@ -1569,6 +1625,10 @@ msgstr "現場操作員"
 #: scripts/field_station.gd
 msgid "Waiting for the field operator at %s."
 msgstr "正在 %s 等待現場操作員。"
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start the consoles."
+msgstr "請從 DWSIM 開啟 3D 視窗以啟動操作台。"
 
 #: scripts/field_station.gd
 msgid "Open the 3D window from DWSIM to start the screens."
@@ -1621,6 +1681,30 @@ msgstr "使用 DWSIM 自帶的證書加密與螢幕的連接。"
 #: scripts/field_station.gd
 msgid "Lets read-only 3D windows on other computers (the screens of a control room) watch this simulation."
 msgstr "允許其他計算機上的只讀 3D 視窗（控制室的螢幕）觀看此模擬。"
+
+#: scripts/field_station.gd
+msgid "Consoles"
+msgstr "操作台"
+
+#: scripts/field_station.gd
+msgid "The port the consoles of the control room connect to."
+msgstr "控制室操作台連線的連接埠。"
+
+#: scripts/field_station.gd
+msgid "The password the trainees type (4 characters or more)."
+msgstr "學員輸入的密碼（4 個字元或以上）。"
+
+#: scripts/field_station.gd
+msgid "Encrypts the link to the consoles with DWSIM's own certificate."
+msgstr "使用 DWSIM 自己的憑證加密與操作台的連線。"
+
+#: scripts/field_station.gd
+msgid "Lets trainees on other computers sit at the desks of the control room, each with a 3D window, and work the monitors and the buttons of their desks."
+msgstr "讓其他電腦上的學員各用一個 3D 視窗坐到控制室的操作台前，操作本台的顯示器和按鈕。"
+
+#: scripts/field_station.gd
+msgid "Send away"
+msgstr "移出"
 
 #: scripts/flyby.gd
 msgid "Unit %d of %d, in process order"
@@ -1831,6 +1915,10 @@ msgid "Control room: %s  (%s)%s"
 msgstr "控制室：%s  (%s)%s"
 
 #: scripts/main.gd
+msgid "Console: %s  (%s)%s"
+msgstr "操作台：%s  (%s)%s"
+
+#: scripts/main.gd
 msgid "%d items, %d lines"
 msgstr "%d 個項目，%d 條線路"
 
@@ -1883,8 +1971,8 @@ msgid "This line belongs to its item; open the item's editor."
 msgstr "此線路屬於它所在的項目，請開啟該項目的編輯器。"
 
 #: scripts/main.gd
-msgid "A field station or a screen of the control room does not edit the plant."
-msgstr "現場站或控制室的螢幕不會編輯裝置。"
+msgid "A field station, a screen or a console of the control room does not edit the plant."
+msgstr "現場站、控制室螢幕或操作台不會編輯裝置。"
 
 #: scripts/main.gd
 msgid "The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there."
@@ -2585,6 +2673,106 @@ msgstr "分類"
 #: scripts/point_cloud.gd
 msgid "Deviation"
 msgstr "偏差"
+
+#: scripts/room.gd
+msgid "Click opens a faceplate or another screen, drag pans, wheel zooms; Esc: back to the desk"
+msgstr "按一下開啟面板或其他畫面，拖曳平移，滾輪縮放；Esc：回到操作台"
+
+#: scripts/room.gd
+msgid "Click selects, double click opens the editor, drag pans, wheel zooms, Home fits; Esc: back to the desk"
+msgstr "按一下選取，按兩下開啟編輯器，拖曳平移，滾輪縮放，Home 適配；Esc：返回操作台"
+
+#: scripts/room.gd
+msgid "Click a monitor to look at it closely, the yellow button to acknowledge the alarms of the area, or the red button twice for the emergency stop; E or Esc: stand up"
+msgstr "按一下顯示器可近看，按一下黃色按鈕確認本區域的警報，或按兩下紅色按鈕進行緊急停機；E 或 Esc：起身"
+
+#: scripts/room.gd
+msgid "Click a monitor to look at it closely; E or Esc: stand up; right mouse: look around"
+msgstr "按一下顯示器近看；E 或 Esc：起身；滑鼠右鍵：環顧四周"
+
+#: scripts/room.gd
+msgid "E: sit at %s"
+msgstr "E：坐到 %s"
+
+#: scripts/room.gd
+msgid "The plant has no control room."
+msgstr "此工廠沒有控制室。"
+
+#: scripts/room.gd
+msgid "Operator desks"
+msgstr "操作員操作台"
+
+#: scripts/room.gd
+msgid "Camera screens on the wall"
+msgstr "牆上的攝影機螢幕"
+
+#: scripts/room.gd
+msgid "Unit of each desk and its monitors"
+msgstr "各操作台負責的裝置及其顯示器"
+
+#: scripts/room.gd
+msgid "Builds the control room again with this arrangement and keeps it in the flowsheet."
+msgstr "按此配置重建控制室，並將配置儲存到流程圖中。"
+
+#: scripts/room.gd
+msgid "Monitors on the desk"
+msgstr "操作台上的顯示器"
+
+#: scripts/room_cctv.gd
+msgid "Area %d"
+msgstr "區域 %d"
+
+#: scripts/room_cctv.gd
+msgid "Field: %s"
+msgstr "現場：%s"
+
+#: scripts/room_cctv.gd
+msgid "%d cameras"
+msgstr "%d 台攝影機"
+
+#: scripts/room_field.gd
+msgid "Ready phrases"
+msgstr "常用語"
+
+#: scripts/room_field.gd
+msgid "Go to the area and report."
+msgstr "前往該區域並彙報。"
+
+#: scripts/room_field.gd
+msgid "Open the bypass slowly."
+msgstr "緩慢開啟旁路。"
+
+#: scripts/room_field.gd
+msgid "Close the valve."
+msgstr "關閉閥門。"
+
+#: scripts/room_field.gd
+msgid "Read the gauge and report."
+msgstr "讀取儀表並彙報。"
+
+#: scripts/room_field.gd
+msgid "Hold your position."
+msgstr "原地待命。"
+
+#: scripts/room_field.gd
+msgid "Report when done."
+msgstr "完成後彙報。"
+
+#: scripts/room_field.gd
+msgid "Radio"
+msgstr "對講機"
+
+#: scripts/room_field.gd
+msgid "The field hasn't called yet."
+msgstr "現場還沒有呼叫。"
+
+#: scripts/room_field.gd
+msgid "Message to the field"
+msgstr "發給現場的訊息"
+
+#: scripts/room_screens.gd
+msgid "Set"
+msgstr "設定"
 
 #: scripts/site_builder.gd
 msgid "Site: %s"
@@ -3586,6 +3774,10 @@ msgid "Windsock"
 msgstr "風向袋"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Security Camera"
+msgstr "監視攝影機"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
 msgid "Traffic Cone"
 msgstr "交通錐"
 
@@ -4020,3 +4212,12 @@ msgstr "已關閉"
 #: scripts/layout_editor.gd
 msgid "Width"
 msgstr "寬度"
+
+#~ msgid "Control room screen"
+#~ msgstr "控制室螢幕"
+
+#~ msgid "A field station or a screen of the control room does not edit the plant."
+#~ msgstr "現場站或控制室的螢幕不會編輯裝置。"
+
+#~ msgid "E or Esc: stand up; right mouse: look around"
+#~ msgstr "E 或 Esc：起身；滑鼠右鍵：環顧四周"

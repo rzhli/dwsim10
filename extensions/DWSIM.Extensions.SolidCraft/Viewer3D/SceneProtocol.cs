@@ -169,6 +169,32 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string FieldTouch = "field.touch";
 
         /// <summary>
+        /// {room}: the arrangement of the inside of the control room changed in the window (see
+        /// <see cref="ControlRoomLayout.FromJson"/>); DWSIM keeps it, and the scene carries it back as "room".
+        /// </summary>
+        public const string RoomEdit = "room.edit";
+
+        /// <summary>
+        /// {screens: [{id, src, w, h, fps, fresh}]}: the monitors of the control room the window sees now, with
+        /// what each shows ("flowsheet", "area:n" for the area of desk n, "trend:n" for its trends), its
+        /// size in pixels and how many frames a second it wants; "fresh" asks for a whole frame (see <see cref="ScreenHost"/>).
+        /// </summary>
+        public const string ScreenSubscribe = "screen.subscribe";
+
+        /// <summary>{id, kind, x, y, button, delta, key}: the mouse or a key on a monitor the window looks at closely.</summary>
+        public const string ScreenInput = "screen.input";
+
+        /// <summary>
+        /// {action, desk, ...}: a button of a desk of the control room (an extension answers it, see
+        /// <see cref="ControlRoomHooks.Request"/>), or a faceplate over a monitor: "faceplate.row"
+        /// {id, row, value} and "faceplate.close" {id}.
+        /// </summary>
+        public const string RoomRequest = "room.request";
+
+        /// <summary>DWSIM → window: the answer to a room.request (what the hook of an extension returned).</summary>
+        public const string RoomReply = "room.reply";
+
+        /// <summary>
         /// {doors: [[x, y, z], ...]}: the doors of the control rooms of the window's site (its own
         /// or the surroundings it makes), mm in the plant's frame. DWSIM keeps them for the
         /// estimates of the walking times (a HAZOP's manual isolation, for example).
@@ -246,6 +272,48 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// the SHA-256 of the TLS certificate, for the screens to check, and "screens" their names.
         /// </summary>
         public const string ViewStatus = "view.status";
+
+        /// <summary>
+        /// {port, password, tls, max}: the window of this computer starts the consoles of the control room, where
+        /// trainees on other computers connect with a 3D window each and sit at a desk of the room.
+        /// </summary>
+        public const string ConsoleStart = "console.start";
+
+        /// <summary>The window of this computer stops the consoles; every trainee connected leaves.</summary>
+        public const string ConsoleStop = "console.stop";
+
+        /// <summary>
+        /// {running, port, addresses, tls, fingerprint, max, consoles: [{name, desk, desk_name, kbps}]}: the
+        /// state of the consoles, for the window of this computer.
+        /// </summary>
+        public const string ConsoleStatus = "console.status";
+
+        /// <summary>{desk}: a console asks for a desk (-1: the first free one); DWSIM answers console.desk or an error.</summary>
+        public const string ConsoleClaim = "console.claim";
+
+        /// <summary>DWSIM → console: {desk, desk_name}: the desk the console sits at now (-1: none, it stands).</summary>
+        public const string ConsoleDesk = "console.desk";
+
+        /// <summary>{name}: the window of this computer sends a console away.</summary>
+        public const string ConsoleKick = "console.kick";
+
+        /// <summary>{name, desk}: the window of this computer moves a console to another desk.</summary>
+        public const string ConsoleMove = "console.move";
+
+        /// <summary>DWSIM → every window: {desks: [{desk, name}]}: the desks the consoles sit at.</summary>
+        public const string RoomOccupants = "room.occupants";
+
+        /// <summary>
+        /// DWSIM → the windows of the room: {x, y, z, who}: where the field operator stands (mm, DWSIM's frame), as
+        /// the field station tells it; the windows show the operator in the plant and on the security cameras.
+        /// </summary>
+        public const string RoomField = "room.field";
+
+        /// <summary>
+        /// DWSIM → the windows of the room: {text, who, from}: a radio message between the board and the field,
+        /// "from" being "field" or "board"; the desks show it on their radio.
+        /// </summary>
+        public const string RoomRadio = "room.radio";
 
         /// <summary>{path}: the window on another computer asks for a file the scene names (the plant model, a prop); DWSIM answers {path, size, sha}.</summary>
         public const string FileInfo = "file.info";
@@ -358,6 +426,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string CaptureResult = "capture.result";
 
         // DWSIM to the window, and both ways
+
+        /// <summary>{id, seq, w, h, full | tiles: [{x, y, w, h, png}]}: a new frame of a monitor, whole or the tiles that changed (PNG in base64).</summary>
+        public const string ScreenFrame = "screen.frame";
+
+        /// <summary>
+        /// {id, title, rows: [{kind, caption, text, tone, enabled, lamps}], alarmed} or {id, closed}: the
+        /// faceplate of an object over a monitor, while it is open (see <see cref="ScreenHost.OpenFaceplate"/>).
+        /// </summary>
+        public const string ScreenFaceplate = "screen.faceplate";
+
+        /// <summary>{alarms: [{id, tag, text, priority, state, desk}], clock, ...}: the state of the room from an extension (see <see cref="ControlRoomHooks.State"/>).</summary>
+        public const string RoomState = "room.state";
 
         /// <summary>{version, name, palette, site}: the window was let in; "site" is the catalog of <see cref="SiteCatalog"/>.</summary>
         public const string Welcome = "welcome";

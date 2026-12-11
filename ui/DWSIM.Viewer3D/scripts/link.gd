@@ -91,6 +91,16 @@ func is_view() -> bool:
 	return role == "view"
 
 
+## A trainee at a desk of the control room, on another computer (see the consoles of DWSIM).
+func is_console() -> bool:
+	return role == "console"
+
+
+## A window on another computer: a field station, a screen or a console; it doesn't edit the plant.
+func is_remote() -> bool:
+	return role == "field" or role == "view" or role == "console"
+
+
 ## Whether the link is encrypted, and whether DWSIM's certificate was checked.
 func tls_text() -> String:
 	if not use_tls:

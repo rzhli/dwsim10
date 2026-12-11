@@ -107,7 +107,7 @@ msgstr ""
 msgid "Opens the assistant's page in the DWSIM window with a question about the selection, for a long answer, a report or a file."
 msgstr ""
 
-#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd
+#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd scripts/room_screens.gd
 msgid "Close"
 msgstr ""
 
@@ -127,7 +127,7 @@ msgstr ""
 msgid "Ask about the plant, then Enter (Esc leaves the box)"
 msgstr ""
 
-#: scripts/assistant_chat.gd scripts/twin3d.gd
+#: scripts/assistant_chat.gd scripts/room_field.gd scripts/twin3d.gd
 msgid "Send"
 msgstr ""
 
@@ -267,7 +267,7 @@ msgstr ""
 msgid "Closes the comparison."
 msgstr ""
 
-#: scripts/cloud_bridge.gd scripts/cloud_tools.gd
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd scripts/room.gd
 msgid "Apply"
 msgstr ""
 
@@ -891,8 +891,20 @@ msgstr ""
 msgid "Search commands, equipment and tags"
 msgstr ""
 
+#: scripts/control_room.gd scripts/room.gd
+msgid "Console %d"
+msgstr ""
+
+#: scripts/control_room.gd
+msgid "EXIT"
+msgstr ""
+
 #: scripts/control_room.gd
 msgid "CONTROL ROOM"
+msgstr ""
+
+#: scripts/control_room.gd
+msgid "WC"
 msgstr ""
 
 #: scripts/crew.gd
@@ -1073,6 +1085,22 @@ msgstr ""
 
 #: scripts/dock.gd scripts/main.gd
 msgid "Walk the plant (field operator)"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Control room"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Go into the control room"
+msgstr ""
+
+#: scripts/dock.gd
+msgid "Sit at your desk"
+msgstr ""
+
+#: scripts/dock.gd scripts/room.gd
+msgid "Arrangement of the control room"
 msgstr ""
 
 #: scripts/dock.gd
@@ -1346,11 +1374,15 @@ msgid "Password"
 msgstr ""
 
 #: scripts/field_connect.gd
-msgid "Control room screen"
+msgid "Control room console"
 msgstr ""
 
 #: scripts/field_connect.gd scripts/field_station.gd
 msgid "Field station"
+msgstr ""
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation the instructor runs in DWSIM, to sit at a desk of the control room. The instructor's 3D window shows the address and the password under Consoles."
 msgstr ""
 
 #: scripts/field_connect.gd
@@ -1390,7 +1422,19 @@ msgid "Connecting..."
 msgstr ""
 
 #: scripts/field_mode.gd
+msgid "W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder"
+msgstr ""
+
+#: scripts/field_mode.gd
+msgid "E: take the ladder"
+msgstr ""
+
+#: scripts/field_mode.gd
 msgid "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
+msgstr ""
+
+#: scripts/field_mode.gd
+msgid "W A S D walk, Shift runs, E: sit at your desk, right mouse looks, wheel zooms, Esc leaves"
 msgstr ""
 
 #: scripts/field_ops.gd
@@ -1537,12 +1581,28 @@ msgstr ""
 msgid "I see a leak."
 msgstr ""
 
-#: scripts/field_radio.gd
+#: scripts/field_radio.gd scripts/room_field.gd
 msgid "Say again, please."
 msgstr ""
 
-#: scripts/field_radio.gd
+#: scripts/field_radio.gd scripts/room_field.gd
 msgid "Copy."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Consoles connect at %s; %d of %d connected."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "TLS certificate %s, fingerprint %s."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "%s, standing, %s kB/s"
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "%s at %s, %s kB/s"
 msgstr ""
 
 #: scripts/field_station.gd
@@ -1551,10 +1611,6 @@ msgstr ""
 
 #: scripts/field_station.gd
 msgid "Screens connect at %s; none yet."
-msgstr ""
-
-#: scripts/field_station.gd
-msgid "TLS certificate %s, fingerprint %s."
 msgstr ""
 
 #: scripts/field_station.gd
@@ -1567,6 +1623,10 @@ msgstr ""
 
 #: scripts/field_station.gd
 msgid "Waiting for the field operator at %s."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start the consoles."
 msgstr ""
 
 #: scripts/field_station.gd
@@ -1619,6 +1679,30 @@ msgstr ""
 
 #: scripts/field_station.gd
 msgid "Lets read-only 3D windows on other computers (the screens of a control room) watch this simulation."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Consoles"
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "The port the consoles of the control room connect to."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "The password the trainees type (4 characters or more)."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Encrypts the link to the consoles with DWSIM's own certificate."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Lets trainees on other computers sit at the desks of the control room, each with a 3D window, and work the monitors and the buttons of their desks."
+msgstr ""
+
+#: scripts/field_station.gd
+msgid "Send away"
 msgstr ""
 
 #: scripts/flyby.gd
@@ -1830,6 +1914,10 @@ msgid "Control room: %s  (%s)%s"
 msgstr ""
 
 #: scripts/main.gd
+msgid "Console: %s  (%s)%s"
+msgstr ""
+
+#: scripts/main.gd
 msgid "%d items, %d lines"
 msgstr ""
 
@@ -1882,7 +1970,7 @@ msgid "This line belongs to its item; open the item's editor."
 msgstr ""
 
 #: scripts/main.gd
-msgid "A field station or a screen of the control room does not edit the plant."
+msgid "A field station, a screen or a console of the control room does not edit the plant."
 msgstr ""
 
 #: scripts/main.gd
@@ -2581,6 +2669,106 @@ msgstr ""
 
 #: scripts/point_cloud.gd
 msgid "Deviation"
+msgstr ""
+
+#: scripts/room.gd
+msgid "Click opens a faceplate or another screen, drag pans, wheel zooms; Esc: back to the desk"
+msgstr ""
+
+#: scripts/room.gd
+msgid "Click selects, double click opens the editor, drag pans, wheel zooms, Home fits; Esc: back to the desk"
+msgstr ""
+
+#: scripts/room.gd
+msgid "Click a monitor to look at it closely, the yellow button to acknowledge the alarms of the area, or the red button twice for the emergency stop; E or Esc: stand up"
+msgstr ""
+
+#: scripts/room.gd
+msgid "Click a monitor to look at it closely; E or Esc: stand up; right mouse: look around"
+msgstr ""
+
+#: scripts/room.gd
+msgid "E: sit at %s"
+msgstr ""
+
+#: scripts/room.gd
+msgid "The plant has no control room."
+msgstr ""
+
+#: scripts/room.gd
+msgid "Operator desks"
+msgstr ""
+
+#: scripts/room.gd
+msgid "Camera screens on the wall"
+msgstr ""
+
+#: scripts/room.gd
+msgid "Unit of each desk and its monitors"
+msgstr ""
+
+#: scripts/room.gd
+msgid "Builds the control room again with this arrangement and keeps it in the flowsheet."
+msgstr ""
+
+#: scripts/room.gd
+msgid "Monitors on the desk"
+msgstr ""
+
+#: scripts/room_cctv.gd
+msgid "Area %d"
+msgstr ""
+
+#: scripts/room_cctv.gd
+msgid "Field: %s"
+msgstr ""
+
+#: scripts/room_cctv.gd
+msgid "%d cameras"
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Ready phrases"
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Go to the area and report."
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Open the bypass slowly."
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Close the valve."
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Read the gauge and report."
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Hold your position."
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Report when done."
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Radio"
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "The field hasn't called yet."
+msgstr ""
+
+#: scripts/room_field.gd
+msgid "Message to the field"
+msgstr ""
+
+#: scripts/room_screens.gd
+msgid "Set"
 msgstr ""
 
 #: scripts/site_builder.gd
@@ -3578,6 +3766,10 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
 msgid "Windsock"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Security Camera"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs

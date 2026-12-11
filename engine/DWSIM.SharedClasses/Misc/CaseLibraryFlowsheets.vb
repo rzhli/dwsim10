@@ -332,8 +332,16 @@ Public Class CaseLibraryFlowsheets
         Dim ext = Path.GetExtension(downloadUrl)
         If String.IsNullOrEmpty(ext) Then ext = ".dwxmz"
 
-        Dim fpath As String = Path.Combine(Path.GetTempPath(),
-                                           "DWSIM_CaseLibrary_" & Guid.NewGuid().ToString("N") & ext)
+        ' the file keeps its name from the library, so the loading message and the window title show it;
+        ' a folder of its own keeps two downloads of the same case apart
+        Dim fname As String = Uri.UnescapeDataString(Path.GetFileName(target.AbsolutePath))
+        If String.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(fname)) OrElse fname.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 Then
+            fname = "Case Library" & ext
+        End If
+        If String.IsNullOrEmpty(Path.GetExtension(fname)) Then fname &= ext
+        Dim folder As String = Path.Combine(Path.GetTempPath(), "DWSIM_CaseLibrary_" & Guid.NewGuid().ToString("N"))
+        Directory.CreateDirectory(folder)
+        Dim fpath As String = Path.Combine(folder, fname)
 
         Dim request = DirectCast(WebRequest.Create(target), HttpWebRequest)
         request.Method = "GET"

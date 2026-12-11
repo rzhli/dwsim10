@@ -427,6 +427,56 @@ Una sala de control trabaja con personas en el campo. Cuando una válvula se ata
 
 **El ejemplo:** el escenario 8 de la planta de separación en dos etapas entrena a ambas estaciones. LV-100 se atasca a las 01:00 y la alimentación aumenta a las 01:30. La consola pasa LIC-100 a manual y llama al campo, y el operador de campo camina hasta LV-100, abre su bypass, lee el manómetro local PI-150 y se mantiene fuera del área de ruido de PV-100, ya que no tiene protección auditiva. El sitio de tutoriales describe el ejercicio completo, con el registro de una corrida.
 
+#### La sala de control en DWSIM 3D
+
+Mientras se ejecuta una sesión de entrenamiento, los puestos de la sala de control de DWSIM 3D se convierten en estaciones de operador. La sección sobre DWSIM 3D describe la sala en sí (sus puestos, sus áreas y su disposición); aquí, los monitores muestran las pantallas de la sesión, los puestos tienen su baliza de alarma y sus botones, y los aprendices que están en otras computadoras pueden sentarse en los puestos como consolas.
+
+**Los monitores:** un puesto de cuatro monitores muestra la pantalla de operador de su área (la pantalla cuyos widgets nombran la mayoría de las unidades del puesto), la pantalla de inicio del Panel del operador (*Operator Panel*), el resumen de alarmas de su área y el dibujo del área. Un clic en un widget navega o abre su faceplate junto al monitor, con sus campos, botones y lámparas. Cada comando va al registro con el nombre del puesto, como en la placa (`Console 1` o su unidad), y el registro marca un comando sobre un objeto que está fuera del área del puesto.
+
+
+
+
+![Un puesto durante una sesión: las pantallas de operador, el resumen de alarmas del área, la baliza y la radio.](images/screens_ots/room_desk.jpg)
+
+*Un puesto durante una sesión: las pantallas de operador, el resumen de alarmas del área, la baliza y la radio.*
+
+
+
+
+
+
+![Un faceplate abierto desde un monitor, visto de cerca.](images/screens_ots/room_faceplate.png)
+
+*Un faceplate abierto desde un monitor, visto de cerca.*
+
+
+
+**Alarmas y botones:** cada alarma pertenece al área del objeto que lee su indicador. La baliza de un puesto parpadea en rojo cuando hay una alarma alta de su área sin reconocer, parpadea en ámbar cuando es una alarma baja, y queda fija en ámbar mientras haya alarmas reconocidas que siguen activas, y la bocina suena en la sala mientras una alarma espera. El botón amarillo del puesto reconoce las alarmas de su área. El botón rojo bajo su cubierta transparente requiere dos clics, porque el primero levanta la cubierta, y dispara los enclavamientos que tienen marcada la opción El botón de emergencia de la sala de control lo dispara en la ventana Enclavamientos.
+
+**Áreas y puntajes:** la columna Mesa de los objetivos en la Estación del instructor (*Instructor Station*) nombra el puesto al que se refiere un objetivo, tal como lo muestra su placa. El informe del ejercicio da el puntaje de cada puesto junto al total.
+
+**Consolas:** los aprendices que están en otras computadoras se sientan en los puestos como consolas. En la computadora del instructor, inicie las consolas en Consolas (*Consoles*), en el panel Configuración de la ventana 3D (puerto 4853, una contraseña, TLS cuando se desee). Cada aprendiz inicia la ventana con `DWSIM3D.exe -- --console` y escribe la dirección, el puerto, el nombre y la contraseña, o se conecta desde la línea de comandos, como en `DWSIM3D.exe -- --console --connect=192.168.0.10:4853 --password=room-12 --station-name=Ana --desk=3`. Una consola ocupa el puesto que pide, o el primero libre, y dos consolas nunca comparten un puesto. Maneja solamente los monitores, los faceplates y los botones de su propio puesto, y el registro la nombra como el puesto con el nombre del aprendiz, como en `Console 3 (Ana)`. Cada ventana muestra a los aprendices en sus puestos con sus nombres sobre la cabeza, y Expulsar, junto a cada nombre en la fila Consolas, expulsa a una consola. Cuando varias ventanas ven la misma pantalla con el mismo tamaño, DWSIM la dibuja una sola vez.
+
+
+
+
+![Las filas Estación de campo, Pantallas y Consolas del panel Configuración, con dos consolas conectadas.](images/screens_ots/room_stations.png)
+
+*Las filas Estación de campo, Pantallas y Consolas del panel Configuración, con dos consolas conectadas.*
+
+
+
+**El campo y la radio:** cuando hay una estación de campo conectada, el operador de campo camina en la planta de todas las demás ventanas, con el nombre sobre la cabeza, para que las ventanas y las cámaras de seguridad muestren dónde está el operador. El panel Radio de un puesto guarda los mensajes entre el tablero y el campo. T, un mensaje escrito o una frase lista habla con el campo, y el registro guarda el mensaje con el nombre del puesto, igual que la radio del tablero. Cuando el campo llama, la cámara más cercana al operador de campo gira hacia él durante un minuto, en la primera pantalla de la pared.
+
+
+
+
+![El operador de campo visto en la planta desde la ventana del instructor.](images/screens_ots/room_field.jpg)
+
+*El operador de campo visto en la planta desde la ventana del instructor.*
+
+
+
 #### Conducción de un curso de entrenamiento
 
 Todo lo anterior es equipamiento. Un curso es una secuencia de sesiones de 45 a 60 minutos cada una: unos diez minutos de instrucción previa, veinticinco de ejercicio a entre dos y cinco veces el tiempo real y quince de análisis posterior sobre el registro y el informe. Comience con una o dos sesiones sin ninguna falla, para que el alumno aprenda cómo se ve la normalidad: si un alumno no ha visto la planta comportarse normalmente, no puede reconocer cuándo se comporta de forma anormal. Luego, use una falla por sesión, ordenadas por dificultad (una válvula que se atasca, un instrumento que miente, una perturbación de la alimentación, un disparo), y por último una evaluación calificada y sin previo aviso.

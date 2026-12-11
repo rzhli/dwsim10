@@ -570,7 +570,7 @@ to the simulation, as MP4 (H.264, about 6 Mbit/s) when ffmpeg is on the PATH, el
 
 The equipment keeps the sizes and colours the simulation gives it, with surface detail on top
 (scratched paint, bare metal grain, ribbed cladding on insulation; off at Low quality), concrete
-foundations under it and caged ladders up tall columns and vessels. Around the plant stand a
+foundations under it and the platforms and caged ladders of tall columns and vessels (see below). Around the plant stand a
 chain-link fence with a gate and an access road, parked vehicles and a fire truck, a front loader,
 a storage corner, fire hydrants round the pad, extinguishers by pumps and compressors, lamp posts,
 and woods on the grass outside. O shows or hides the site. `--capture-zoom=<k>` takes k times more
@@ -675,6 +675,34 @@ the woods kept clear of the buildings. When DWSIM sends the adopted site back, t
 IsoSE.png in the folder, writes bake.txt (ok, or what went wrong) and quits. A flowsheet whose site
 was already adopted keeps it.
 
+## Platforms, ladders and stairways
+
+The plant model (PlantAccess.cs in SolidCraft) gives the access people climb to, and the scene carries
+it in "access" (decks, ladders, stairs and the points worked by hand, mm, Z up):
+
+- **Rings:** a tall vertical vessel has a ring platform every 6 m and near its top, with a handrail,
+  and a ladder from grade with rungs every 300 mm and a cage from 2.2 m up when it climbs higher than
+  3 m (ISO 14122-4).
+- **Decks at valves:** a manual valve whose handwheel stands higher than 1.83 m above grade (ABS
+  Guide for Ergonomic Notations 4/10) and that no deck reaches gets a deck of 1.5 x 1.5 m beside its
+  line, on the side its solids clash least, at the height that puts the handwheel in ABS category 1
+  (1 m above the deck, or 1.35 m for a handwheel on a horizontal stem). Handwheels within a deck's
+  width and half a metre of height share a deck. The deck has toe boards and a handrail with a knee
+  rail, open where its way up arrives.
+- **Stairway or ladder:** a valve that throttles (a globe or an angle valve) is worked often and gets
+  a stairway at 42 degrees (ISO 14122-3); the others get a ladder, caged when it climbs higher than 3 m.
+
+In the walking mode (scripts/field_access.gd), E at the foot of a ladder or at one of its platforms
+takes it: W climbs at 0.45 m/s, S climbs down, the climb stops at each platform it passes, and E
+steps off there or at the foot. People walk up and down a stairway, walk round a ring and across a
+deck, and the handrail keeps them on it except where a stairway leaves it. A vessel with rings stands
+in the way by its shell only, and people walk under a deck. A valve or a dial is within reach from
+0.6 m below the feet to 2.4 m above them, so a handwheel overhead takes the deck under it.
+
+`--selftest-item=climb` (with `--dwsim-scene=`) takes the ladder of the first column with rings,
+climbs to its first ring and steps off, walks round the ring and against its handrail, climbs down,
+and then walks up the first stairway to its deck; the checks go to selftest_climb.json.
+
 ## The control room and the rounds
 
 The palette has a Site group with a Control Room. When you place one, it becomes a building of the
@@ -682,6 +710,154 @@ site: it moves, turns, goes with Del and undoes like any item, and the flowsheet
 extra properties (key `Plant3DSite`), apart from the equipment layout. It has no editor and does
 not take part in the simulation. If the flowsheet doesn't have a control room, the window draws one
 by the road on its own.
+
+### Inside the control room
+
+The main room has a band of high windows (2.3 to 2.95 m) along its two outer walls, over the
+plates of the desks, so that the sky and the plant show from inside and the monitors don't catch a
+glare; at night the windows glow from outside (scripts/control_room.gd). The building's entrance
+opens on a corridor along
+the front, and the corridor leads to the main room, the equipment room, the kitchen and the two
+restrooms. In the main room the operator desks stand along three walls, at most four on each, and
+the centre stays free; the fourth wall holds the door and the grid of security-camera screens, with
+a clock over the door. Each desk has a plate with the unit it controls, two to four monitors, a
+keyboard, a phone and a high-back chair on castors, with a lumbar pad, a headrest and arms set wide
+of the body. The people sit with the hips at the back of the seat and the lower back on the lumbar
+pad (room.gd seat_offset, from the scale of each model). The equipment room has a row of server racks with blinking
+lights and a row of controller (PLC) cabinets behind glass, with the cooling unit at the back. The
+kitchen has a counter with the sink, the coffee machine and the microwave, a fridge, and a table
+with four chairs.
+
+The arrangement comes from DWSIM in the scene ("room") and the flowsheet keeps it in its extra
+properties (key `Plant3DControlRoom`): the number of desks (1 to 12, eight when the flowsheet
+doesn't have an arrangement yet), the unit and the monitors of each desk, and the grid of camera
+screens (1 to 3 by 1 to 3). The Control room menu of the bottom bar has "Arrangement of the
+control room", whose panel sends `room.edit` to DWSIM; the building grows with the number of desks.
+
+While the field operator walks (F2), the inside shows only to someone in the building or near its
+door (scripts/room.gd). When the camera is inside, the inside (render layer 11) is in the building's
+own light: the sun, the moon and the lamps of the site don't light it, and the sky and the plant show
+through the windows. The site drawn on its own doesn't put anything inside the building, and the
+people of the rounds and of the maintenance jobs don't show while their path crosses it. The entrance door swings open in front of whoever comes to it. The other desks have
+operators sitting at them, and someone stands at the coffee machine. Inside the building everyone
+is realistic, whatever the style of the window: the field operator becomes realistic at the
+entrance and takes the style of the window again on the way out. At the free desk, E sits the
+field operator down and the view becomes the operator's eyes on the monitors; the right mouse
+button turns the head, and E or Esc stands up. The menu also has "Go into the control room" and
+"Sit at your desk". The air conditioning hums in the main room and the servers whirr in the
+equipment room, with the sound of the window.
+
+Each desk answers for an area of the plant: DWSIM cuts the unit operations, in the order the
+material goes through them, into as many runs as there are desks, and the scene carries them in
+"room"."areas" (name, ids and the rectangle of the flowsheet drawing they take); desks beyond the
+units watch the whole flowsheet. The monitors show what DWSIM draws for them (scripts/room_screens.gd
+and ScreenHost on DWSIM's side): on a desk of four, the area of the desk twice (each with its own
+pan and zoom), the whole flowsheet and the trends of the area; on a desk of two, the area and its
+trends. The window subscribes the monitors the camera sees (`screen.subscribe`), at the width each
+one takes on the screen (192 to 3840 px), at one frame a second; DWSIM sends the 64 px tiles that
+changed as PNG (`screen.frame`), the PNGs are read on a worker thread and at most one frame goes on
+the monitors each frame of the window. Sitting at a desk, a click on a monitor brings it up close
+and asks for it at the width of the window and ten frames a second: then a click selects the object
+under the pointer (in DWSIM and in the window), a double click opens its editor in DWSIM, a drag
+pans, the wheel zooms, Home frames it again, and Esc goes back to the desk (`screen.input`). The
+clock over the door shows the time of the simulation while DWSIM sends it.
+
+When a training session of the operator training extension runs, that extension puts its own screens
+on the monitors through ControlRoomHooks (on DWSIM's side): the operator screen of the area (the
+screen whose widgets name most of the units of the desk), the home screen and the alarm summary of
+the area, while the second monitor keeps the drawing of the area as DWSIM draws it ("area2"). A click
+on a widget navigates or opens its faceplate, which comes to the window as `screen.faceplate` (the
+rows with their text, tone and state) and shows beside the monitor; its fields and buttons go back
+as `room.request` "faceplate.row", run as the desk ("Console 1" or the unit of its plate), and the
+journal of the session names the desk and marks the commands on objects outside its area. Esc closes
+the faceplate first. The session sends `room.state` when it changes: the alarms with the desk of
+their area, the clock and the speed. Each desk has a beacon (red blinking for an unacknowledged high
+alarm of its area, amber for a low one, amber steady while acknowledged alarms stay active), and the
+horn sounds in the room while an alarm waits. The yellow button of the desk acknowledges the alarms
+of its area, and the red button under its clear cover (two clicks: the cover, then the button) trips
+the interlocks marked "Emergency button of the control room trips it"; both go as `room.request`
+("ack", "esd") and the answers come back as `room.reply`. A change of the flowsheet keeps the
+building, with whoever sits in it, as long as the desks don't change and its automatic place moves
+less than 2 m.
+
+The screens on the front wall show the security cameras of the plant (scripts/room_cctv.gd): the
+Security Camera objects of the site (a camera on a 6 m pole), or, when the site has none, one on a
+pole beside each area, looking at it. Each camera draws the plant into a picture of 512 x 288 px,
+one camera every 1/20 s in turn, while someone in the main room can see the wall; the labels of the
+window and the inside of the buildings stay out of the pictures. When there are more cameras than
+screens, the last screen shows four of them at once. The name of each camera and the time go over
+its picture.
+
+`--selftest-item=screens` needs DWSIM on the other side: the operator sits at the free desk, the
+monitors fill, a click brings the first one up close, the wheel zooms it, a click selects what is
+under the middle, Esc twice stands up, the monitors of the other desks fill, and the camera screens
+draw; the checks and the frame times go to selftest_screens.json.
+
+Trainees on other computers sit at the desks as consoles of the room. The window of DWSIM's
+computer starts them under Consoles, in the environment panel (port 4853 by default, a password,
+TLS when wanted), like the field station and the screens; DWSIM serves them with ConsoleHost, one
+link with the role "console" for each, up to ten. A trainee starts the window with `--console`
+(and `--connect=host:port --password=... --station-name=...`, or the connect panel), and
+`--desk=n` to ask for a desk; without it the console takes the first free desk (`console.claim`, and
+DWSIM answers `console.desk`). Two consoles never share a desk, and the instructor can send a console
+away from the Consoles row. A console works only the monitors, the faceplates and the buttons of its
+own desk, and the journal names it as the desk with the trainee's name ("Console 1 (Ana)"); it can't
+edit the flowsheet or the room, select in DWSIM or open its editors. Every window hears where the
+consoles sit (`room.occupants`): the trainees take the place of the operators at those desks, with
+their names over their heads, and the window of DWSIM's computer keeps the first desk none of them
+takes. A screen two windows see at the same size and view is drawn once: the frames of the flowsheet
+and of the training session's screens go through SharedFrames, and each window only gets the tiles
+that changed for it.
+
+The room sees the field (scripts/room_field.gd). When a field station tells DWSIM where its operator
+stands, DWSIM passes it to every other window of the room (`room.field`), and the field operator walks
+there in the plant, with the name over the head, so that the windows and the security cameras show
+the operator. The radio between the board and the field reaches the desks too (`room.radio`, from
+"field" or "board"): sitting at a desk, the operator reads the last messages in the Radio panel and
+speaks to the field from it (T, a typed message or a ready phrase). The message goes as
+`room.request` "radio" and the field hears it with the name of the desk. With a training session,
+its journal keeps it like the board's radio. When the field calls, the camera of the wall nearest
+to the field operator turns to the operator for a minute, and its picture goes on the first screen
+of the wall with the operator's name. Each desk has a radio on its charger.
+
+The sizes follow ergonomic reference values: the main room has at least 9 m2 for each desk (ISO
+11064-3 puts a working position at 9 to 15 m2), so it grows alike in both directions when the desks
+along the walls alone would leave less, and the centre stays free. With 8 desks the main room is
+8.2 x 8.9 m and the building 19.7 x 11.4 m. The desks are 0.74 m high, and the monitors stand about
+0.88 m from the eyes of someone sitting. In a stack of 2 x 2 the upper row leans towards the eyes,
+and its upper edge is about 19 degrees above the line of sight; a desk of two or three monitors keeps
+them all below it. The supervisor of the shift walks behind the desks and stops at one now and then.
+At night the lights of the rooms come down to 65 % (ISO 11064-6 asks for lighting that can be
+dimmed). The sealed tiles of the raised floor shine a little, and a reflection probe of the main room,
+taken once, gives the floor and the desks the room to reflect.
+
+`--selftest-item=budget` (with DWSIM on the other side) measures the frame time without waiting for
+the screen, the GPU time, the render time on the CPU and the draw calls outside by the entrance, at
+the back of the main room with every desk in view, in front of the camera screens and sitting at a
+desk, by day and at night; the numbers go to selftest_budget.json.
+
+`--selftest-item=fieldroom` needs a field station on DWSIM's side that walks and calls: the operator
+sits at the free desk, waits for the field operator and the call, checks that a camera follows,
+answers with a ready phrase, and takes pictures of the desk, the camera screens and the field
+operator; the checks go to selftest_fieldroom.json.
+
+`--selftest-item=console` runs in a console (it waits for its desk, sits, checks the monitors of its
+desk, presses the acknowledge button and looks at the room) and in the window of DWSIM's computer (it
+waits for two consoles and checks the Consoles row and the names over their heads); the checks go to
+selftest_console.json.
+
+`--selftest-item=ots` needs DWSIM with a training session on the other side: the operator sits at
+the free desk, the beacon and the horn show the alarm of its area, clicks over the home screen open
+faceplates until one has a button, which is pressed, Esc closes the faceplate and leaves the monitor,
+and then the acknowledge button and the emergency button (cover and button) are pressed; the checks
+go to selftest_ots.json, and the journal on DWSIM's side shows the commands with the desk.
+
+`--selftest-item=room` (with `--dwsim-scene=`) takes pictures of the building from outside (and of
+the side with the windows, by day and at night), walks
+the operator in through the entrance, checks that the door opened, that the feet stand on the floor
+of the building and that the plant shows through the windows, sits at the free desk, looks at the
+monitors and stands up, takes a picture of each room, changes the arrangement to ten desks from its
+panel and leaves. It writes the checks and the frame times inside and outside to selftest_room.json.
 
 Every 20 to 45 s an operator or an engineer comes out of the control room door, walks round the
 equipment to two to four units (the ones in alarm first), stops by each one with a clipboard and
@@ -788,11 +964,18 @@ For the normal file, use the remeshed character of about 10 000 triangles. The o
 million triangles goes through `tools/simplify.gd` first (see the `-hi` files below).
 
 The realistic vehicles come from Meshy with 2 to 4 million triangles. `tools/simplify.gd` brings a
-model down to about 20 000 triangles with the LOD generator of Godot, and `tools/pack_model.py`
-turns it to face +z, puts it on the ground and scales it to its real length, width and height:
+model down with the LOD generator of Godot, which halves the triangles at each level, and
+`tools/pack_model.py` turns it to face +z, puts it on the ground and scales it to its real length,
+width and height. The `-hi` file is the level of about 100 000 triangles, and the normal file the
+next one, about 50 000 (40 000 for the pickup). The levels below it tear the panels and the wheels
+of a vehicle, because the generator moves the vertices along the seams of the texture. The normal
+file keeps the textures of its folder, whose brand marks were painted out, since every level has the
+UVs of the original:
 
-    godot --headless --path . -s tools/simplify.gd -- model.glb model.bin 20000
-    python -I tools/pack_model.py model.glb model.bin assets/models/realistic/vehicles/<name>.glb --front -x --length 9 --width 2.9 --height 3.5
+    godot --headless --path . -s tools/simplify.gd -- model.glb model.bin 50000
+    python -I tools/pack_model.py model.glb model.bin <scratch folder>/<name>.glb --front=-x --length 9 --width 2.9 --height 3.5
+
+and only the new `<name>.glb` goes into assets/models/realistic/vehicles.
 
 `--selftest-item=vehicles` saves a picture close to each kind of vehicle of the site, one of the
 whole site from high up and one of the edge of the woods.

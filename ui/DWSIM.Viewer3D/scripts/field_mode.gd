@@ -9,6 +9,7 @@ extends Node3D
 const _FieldOps = preload("res://scripts/field_ops.gd")
 const _FieldRadio = preload("res://scripts/field_radio.gd")
 const _FieldPpe = preload("res://scripts/field_ppe.gd")
+const _FieldAccess = preload("res://scripts/field_access.gd")
 ## A bump into the same equipment tells DWSIM again after this long, s.
 const TOUCH_AGAIN := 10.0
 
@@ -46,6 +47,22 @@ var positions_sent := 0
 var _last_sent_at := Vector3.INF
 var _position_clock := 0.0
 var active := false
+## The platforms, ladders and stairways of the plant (field_access.gd), and the height of the feet.
+var access = _FieldAccess.new()
+var feet_y := 0.0
+## The ladder the person climbs ({} when none), the height of the feet on it, and whether the climb
+## stopped at a landing until the key is pressed again.
+var climbing: Dictionary = {}
+var climb_y := 0.0
+var _landed := false
+var _climb_hint: Label
+## The height the person reached and the metres climbed, for the checks and the exercises.
+var climbed_m := 0.0
+var highest_m := 0.0
+## A jump of the feet larger than this was a move to another place, not a step, m.
+const STEP_TELEPORT := 0.6
+## Whether the operator is drawn realistic whatever the style of the window (inside a control room).
+var person_real := false
 var body: CharacterBody3D
 var person: Node3D
 var cam: Camera3D
@@ -92,6 +109,14 @@ func _ready() -> void:
 
 
 func build_hint(parent: Node) -> void:
+	_climb_hint = Label.new()
+	_climb_hint.add_theme_font_size_override("font_size", 15)
+	_climb_hint.add_theme_color_override("font_color", Color(1, 1, 1))
+	_climb_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_climb_hint.add_theme_constant_override("outline_size", 5)
+	main.as_hint(_climb_hint)
+	_climb_hint.visible = false
+	parent.add_child(_climb_hint)
 	_hint = Label.new()
 	_hint.text = "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
 	_hint.add_theme_font_size_override("font_size", 13)
@@ -106,10 +131,15 @@ func build_hint(parent: Node) -> void:
 	ppe.build_ui(parent)
 
 
-func enter() -> void:
+## Starts walking; kit says whether the protective equipment opens at the door the first time (not
+## for someone who goes straight into the control room to sit at a desk).
+func enter(kit := true) -> void:
 	if active:
 		return
 	active = true
+	if _hint != null and main.link != null and main.link.is_console():
+		# a trainee at a console walks the room; the valves, the radio and the protective equipment are the field's
+		_hint.text = "W A S D walk, Shift runs, E: sit at your desk, right mouse looks, wheel zooms, Esc leaves"
 	build_colliders()
 	ops.rebuild()
 	ppe.rebuild()
@@ -117,7 +147,8 @@ func enter() -> void:
 		_make_body()
 		_place_at_door()
 		# the first time out: the protective equipment at the door
-		ppe.open_kit()
+		if kit:
+			ppe.open_kit()
 	cam.make_current()
 	_follow()
 	if _hint != null:
@@ -127,6 +158,11 @@ func enter() -> void:
 func leave() -> void:
 	if not active:
 		return
+	if main.room != null:
+		main.room.stand_up()
+	climbing = {}
+	if _climb_hint != null:
+		_climb_hint.visible = false
 	ops.leave()
 	radio.close()
 	if ppe.is_open():
@@ -158,10 +194,13 @@ func _make_body() -> void:
 
 ## The person in the body, in the style of the window (a capsule when the model is missing).
 func _make_person() -> void:
-	person = PlantPeople.make("character-worker", RandomNumberGenerator.new(), "operator")
+	person = PlantPeople.make("character-worker", RandomNumberGenerator.new(), "operator", person_real)
 	if person != null:
 		body.add_child(person)
 		PlantPeople.dress(person, "operator")
+		# the operator shows inside the control room as well, where the camera sees only the inside
+		for m in person.find_children("*", "VisualInstance3D", true, false):
+			(m as VisualInstance3D).layers |= ControlRoomModel.INTERIOR_LAYER
 	else:
 		var mi := MeshInstance3D.new()
 		var cm := CapsuleMesh.new()
@@ -199,6 +238,8 @@ func stand_at(at: Vector3) -> void:
 	if body == null:
 		return
 	at.y = SiteObjects.ground_at(at.x, at.z)
+	climbing = {}
+	feet_y = at.y
 	body.global_position = at
 	_start_walk(at)
 	_follow()
@@ -279,9 +320,21 @@ func build_colliders() -> void:
 		if kind == "gate":
 			# a gate stands open for the people of the plant
 			continue
+		if kind == "controlroom":
+			# the building has its own walls and furniture to bump into (control_room.gd), and a door
+			continue
+		if bool(data.get("access", false)):
+			# a deck at a valve: people walk under it, between its posts, and up its stairway
+			continue
 		var box := _bounds(node)
 		if box.size == Vector3.ZERO:
 			continue
+		if access.shells.has(id):
+			# a vessel with rings: only its shell stands in the way, so people walk round it on the rings
+			var sh: Dictionary = access.shells[id]
+			var c: Vector3 = sh["c"]
+			var r := float(sh["r"])
+			box = AABB(Vector3(c.x - r, box.position.y, c.z - r), Vector3(2.0 * r, box.size.y, 2.0 * r))
 		var ground := SiteObjects.ground_at(box.get_center().x, box.get_center().z)
 		if box.position.y > ground + OVERHEAD:
 			continue
@@ -411,17 +464,22 @@ static func _bounds(node: Node3D) -> AABB:
 func _signature() -> String:
 	var pm = main.plant_model
 	var model := "" if pm == null else "%s:%s:%s:%s" % [pm.glb, pm.has_model(), pm.show_model, pm.show_equipment]
-	return "%d:%d:%s" % [main.entries.size(), main.scenes_loaded, model]
+	return "%d:%d:%s:%d" % [main.entries.size(), main.scenes_loaded, model, access._key.hash()]
 
 
 ## The window's input while the mode is on: walking, looking and leaving.
 func handle(event: InputEvent) -> bool:
 	if not active:
 		return false
+	# a desk of the control room first: a monitor looked at closely takes the keys and the mouse
+	if main.room != null and main.room.handle(event):
+		return true
 	if event is InputEventKey:
 		var k := event as InputEventKey
 		if k.keycode == KEY_ESCAPE and k.pressed:
-			if ppe.is_open():
+			if main.room != null and main.room.seated():
+				main.room.stand_up()
+			elif ppe.is_open():
 				ppe.go()
 			elif ops.busy():
 				ops.cancel()
@@ -430,7 +488,15 @@ func handle(event: InputEvent) -> bool:
 			return true
 		if k.keycode == KEY_E:
 			if k.pressed and not k.echo:
-				ops.use()
+				# a ladder being climbed first, then a desk of the control room, a valve or a dial, a ladder
+				if not climbing.is_empty():
+					_step_off()
+				elif main.room != null and not ops.busy() and main.room.use():
+					pass
+				elif not ops.busy() and ops.near.is_empty() and not access.ladder_near(position_now(), feet_y).is_empty():
+					_start_climb(access.ladder_near(position_now(), feet_y))
+				else:
+					ops.use()
 			return true
 		if k.keycode == KEY_P:
 			if k.pressed and not k.echo and not ops.busy() and not radio.is_open() and not ppe.is_open():
@@ -483,6 +549,17 @@ func _physics_process(delta: float) -> void:
 	var f := (1.0 if _down([KEY_W, KEY_UP]) else 0.0) - (1.0 if _down([KEY_S, KEY_DOWN]) else 0.0)
 	var s := (1.0 if _down([KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if _down([KEY_A, KEY_LEFT]) else 0.0)
 	var move := forward * f + right * s
+	if main.room != null and main.room.seated():
+		# sitting at a desk: the feet stay under it, the eyes on the monitors
+		body.velocity = Vector3.ZERO
+		_follow()
+		return
+	if not climbing.is_empty():
+		_climb(delta, f)
+		return
+	if absf(body.global_position.y - feet_y) > STEP_TELEPORT:
+		# the person was put somewhere else (the door of the control room, a desk, a check)
+		feet_y = body.global_position.y
 	if ops.busy() or radio.is_open() or ppe.is_open() or main.assistant_chat != null and main.assistant_chat.typing():
 		# the hands are on a valve, the eyes on a dial, the radio or the chat: the feet stay
 		move = Vector3.ZERO
@@ -494,12 +571,21 @@ func _physics_process(delta: float) -> void:
 		_play("walk", 1.9 if running else 1.0)
 	elif not ops.busy():
 		_play("idle")
+	var before := body.global_position
 	body.velocity = move
 	body.move_and_slide()
 	_report_touches(delta)
 	var p := body.global_position
-	p.y = SiteObjects.ground_at(p.x, p.z)
+	# the floor: the ground (or the floor of a building), a deck or a stairway; on a deck the handrail
+	# keeps the person on it
+	if not access.may_step(before, p, feet_y):
+		p = Vector3(before.x, p.y, before.z)
+	var ground: float = main.room.floor_at(p) if main.room != null else SiteObjects.ground_at(p.x, p.z)
+	p.y = access.floor_for(p, feet_y, ground)
+	feet_y = p.y
+	highest_m = maxf(highest_m, feet_y - SiteObjects.ground_at(p.x, p.z))
 	body.global_position = p
+	_climb_prompt(p)
 	_count_walk(p)
 	_follow()
 	_tell_position(delta)
@@ -542,8 +628,14 @@ func _report_touches(delta: float) -> void:
 			continue
 		_touched[id] = _clock + TOUCH_AGAIN
 		touches.append(id)
-		if main.link != null:
+		if _tells_dwsim():
 			main.link.send({"type": "field.touch", "id": id})
+
+
+## Whether DWSIM hears where the operator walks and what it touches: not from a console or a screen
+## of the control room, which aren't in the field.
+func _tells_dwsim() -> bool:
+	return main.link != null and not main.link.is_console() and not main.link.is_view()
 
 
 ## Tells DWSIM where the operator stands, once a second when the operator has moved half a metre
@@ -558,7 +650,7 @@ func _tell_position(delta: float) -> void:
 		return
 	_last_sent_at = p
 	positions_sent += 1
-	if main.link != null:
+	if _tells_dwsim():
 		main.link.send({"type": "field.position", "x": roundf(p.x * 1000.0), "y": roundf(-p.z * 1000.0), "z": roundf(p.y * 1000.0)})
 
 
@@ -582,6 +674,9 @@ func _process(_delta: float) -> void:
 ## The camera behind the operator's head, turned and tilted, at its distance.
 func _follow() -> void:
 	if body == null:
+		return
+	if main.room != null and main.room.seated():
+		main.room.place_camera(cam)
 		return
 	if ops != null and ops.inspect(cam):
 		if person != null:
@@ -611,6 +706,80 @@ func _play(anim: String, speed := 1.0) -> void:
 		return
 	_anim = anim + str(speed)
 	PlantPeople.play(person, anim, speed)
+
+
+# --- ladders ---------------------------------------------------------------------------------------
+
+func _start_climb(l: Dictionary) -> void:
+	climbing = l
+	climb_y = feet_y
+	_landed = true
+	body.global_position = access.climber_at(l, climb_y)
+	if person != null:
+		var out: Vector3 = l["out"]
+		person.rotation.y = atan2(-out.x, -out.z)
+	_play("interact-right", 0.0)
+
+
+## W climbs, S climbs down; a landing stops the climb until the key is pressed again.
+func _climb(delta: float, f: float) -> void:
+	var l := climbing
+	if f == 0.0:
+		_landed = false
+		_play("interact-right", 0.0)
+	elif not _landed:
+		var y0 := climb_y
+		var y1 := clampf(climb_y + f * access.CLIMB * delta, (l["foot"] as Vector3).y, float(l["top"]))
+		var stop: float = access.landing_between(l, y0, y1)
+		# a landing the climb leaves isn't crossed (landing_between wants it strictly between)
+		if not is_nan(stop):
+			y1 = stop
+			_landed = true
+		elif y1 == (l["foot"] as Vector3).y or y1 == float(l["top"]):
+			_landed = true
+		climbed_m += absf(y1 - y0)
+		climb_y = y1
+		_play("interact-right", 1.4)
+	body.global_position = access.climber_at(l, climb_y)
+	feet_y = climb_y
+	highest_m = maxf(highest_m, climb_y - (l["foot"] as Vector3).y)
+	_follow()
+	_climb_prompt(body.global_position)
+	_tell_position(delta)
+
+
+## E on a ladder: off onto the deck of a landing, or onto the ground at its foot; between them the
+## climber stays on the ladder.
+func _step_off() -> void:
+	var l := climbing
+	var at_foot := absf(climb_y - (l["foot"] as Vector3).y) < 0.05
+	var at_landing := false
+	for h in l["landings"]:
+		if absf(climb_y - float(h)) < 0.05:
+			at_landing = true
+	if not at_foot and not at_landing:
+		return
+	var p: Vector3 = access.step_off(l, climb_y)
+	climbing = {}
+	feet_y = p.y
+	body.global_position = p
+	_play("idle")
+
+
+func _climb_prompt(p: Vector3) -> void:
+	if _climb_hint == null:
+		return
+	var text := ""
+	if not climbing.is_empty():
+		text = TranslationServer.translate("W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder")
+	elif ops.near.is_empty() and not access.ladder_near(p, feet_y).is_empty():
+		text = TranslationServer.translate("E: take the ladder")
+	_climb_hint.visible = text != ""
+	if text != "":
+		_climb_hint.text = text
+		var size: Vector2 = get_viewport().get_visible_rect().size
+		_climb_hint.reset_size()
+		_climb_hint.position = Vector2(roundf((size.x - _climb_hint.size.x) / 2.0), roundf(size.y * 0.78))
 
 
 ## Where the operator stands (world).

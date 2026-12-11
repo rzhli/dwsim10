@@ -959,7 +959,7 @@ namespace DWSIM.FluentAPI.Tests
                 // the screen checks the certificate it was told about, by its fingerprint
                 var ssl = new System.Net.Security.SslStream(s, false, (o, cert, chain, errors) =>
                     LinkTls.Fingerprint(new System.Security.Cryptography.X509Certificates.X509Certificate2(cert)) == fingerprint);
-                ssl.AuthenticateAsClient("DWSIM 3D link");
+                ssl.AuthenticateAsClient("localhost");  // a valid host name: macOS checks it before the callback, which pins the fingerprint
                 s = ssl;
             }
             var w = new TestWindow

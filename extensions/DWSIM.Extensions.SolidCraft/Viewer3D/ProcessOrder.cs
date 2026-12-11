@@ -34,7 +34,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public static List<string> Of(IFlowsheet fs, ICollection<string> only = null)
         {
             var units = fs.SimulationObjects.Values
-                .Where(o => o.GraphicObject != null && IsUnit(o.GraphicObject.ObjectType) && (only == null || only.Contains(o.Name)))
+                // instruments drawn as external unit operations (the transmitters of a training session) aren't units
+                .Where(o => o.GraphicObject != null && IsUnit(o.GraphicObject.ObjectType) && !(o is IIndicator) && (only == null || only.Contains(o.Name)))
                 .ToDictionary(o => o.Name, o => o.GraphicObject);
             var down = units.Keys.ToDictionary(k => k, k => new List<string>());
             var fedByUnit = new HashSet<string>();

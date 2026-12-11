@@ -1,0 +1,547 @@
+//    Copyright 2026 Daniel Wagner O. de Medeiros
+//
+//    This file is part of DWSIM.
+//
+//    DWSIM is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    DWSIM is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with DWSIM.  If not, see <http://www.gnu.org/licenses/>.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+
+namespace DWSIM.Extensions.SolidCraft
+{
+    /// <summary>A surface people walk on above grade: the ring round a vertical vessel, or a deck at a valve.</summary>
+    public class AccessDeck
+    {
+        public string Id, Item;
+        /// <summary>"ring" (between <see cref="Inner"/> and <see cref="Outer"/> round <see cref="Center"/>) or "rect" (<see cref="SizeX"/> by <see cref="SizeY"/>).</summary>
+        public string Kind;
+        /// <summary>The centre of the deck at its top, world mm (Z up).</summary>
+        public Vec3 Center;
+        public double Inner, Outer, SizeX, SizeY;
+        public double Top => Center.Z;
+    }
+
+    /// <summary>A vertical ladder from its foot to its top, with the side the climber's back is on.</summary>
+    public class AccessLadder
+    {
+        public string Id;
+        /// <summary>The middle of the ladder at its foot, world mm.</summary>
+        public Vec3 Foot;
+        public double Top;
+        /// <summary>Horizontal unit vector from the ladder to the climber.</summary>
+        public Vec3 Out;
+        /// <summary>A safety cage round the climber from <see cref="PlantAccess.CageFromMm"/> up.</summary>
+        public bool Cage;
+        /// <summary>The decks the ladder lands on, lowest first.</summary>
+        public List<string> Decks = new List<string>();
+    }
+
+    /// <summary>A stairway from its foot on grade to its head at a deck.</summary>
+    public class AccessStair
+    {
+        public string Id, Deck;
+        /// <summary>The middle of the first step at grade and of the landing edge at the deck, world mm.</summary>
+        public Vec3 Foot, Head;
+        public double Width;
+    }
+
+    /// <summary>Something an operator works by hand above grade (a valve's handwheel or lever) and where it is reached from.</summary>
+    public class AccessPoint
+    {
+        public string Id, Item, Name, Kind;
+        public Vec3 At;
+        /// <summary>Worked often (a globe or angle valve: throttling), else now and then (isolation, maintenance).</summary>
+        public bool Frequent;
+        /// <summary>The deck it is reached from; null when it is reached from grade.</summary>
+        public string Deck;
+    }
+
+    /// <summary>
+    /// The access of the plant model: the platforms, the ladders and the stairways that let the operators
+    /// reach what they work by hand above grade. The rings of the vertical vessels come from their
+    /// templates; a manual valve whose handwheel stands higher than an operator reaches from grade
+    /// (<see cref="OverheadMm"/>, ABS Guide for Ergonomic Notations 4/10) and that no deck reaches gets a
+    /// deck of its own, with a stairway when it is worked often (ISO 14122-3) and a ladder otherwise,
+    /// caged from <see cref="CageFromMm"/> when it climbs higher than <see cref="CageAboveMm"/> (ISO 14122-4).
+    /// </summary>
+    public class PlantAccess
+    {
+        /// <summary>A handwheel higher than this above where the operator stands is out of reach (6 ft), mm.</summary>
+        public const double OverheadMm = 1830;
+        /// <summary>The handwheel of a vertical stem stands this high above a deck made for it, mm (ABS category 1: 838 to 1067).</summary>
+        public const double WheelAboveDeckMm = 1000;
+        /// <summary>The handwheel of a horizontal stem stands this high above a deck made for it, mm (ABS category 1: 1067 to 1753).</summary>
+        public const double SideWheelAboveDeckMm = 1350;
+        /// <summary>How far past the edge of a deck an operator reaches, mm.</summary>
+        public const double ReachMm = 600;
+        /// <summary>A ladder that climbs higher than this has a cage, mm.</summary>
+        public const double CageAboveMm = 3000;
+        /// <summary>The cage starts this high above the foot of the ladder, mm.</summary>
+        public const double CageFromMm = 2200;
+        /// <summary>The deck at a valve, mm, and the height of its handrail.</summary>
+        public const double DeckMm = 1500, RailMm = 1100;
+        /// <summary>The stairway: its width, the rise of a step and its slope.</summary>
+        public const double StairWidthMm = 800, RiseMm = 200;
+        public static readonly double StairSlope = 42 * Math.PI / 180;
+
+        public List<AccessDeck> Decks = new List<AccessDeck>();
+        public List<AccessLadder> Ladders = new List<AccessLadder>();
+        public List<AccessStair> Stairs = new List<AccessStair>();
+        public List<AccessPoint> Points = new List<AccessPoint>();
+
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+        /// <summary>
+        /// Reads the rings and the ladders of the items and adds a deck, with a stairway or a ladder, for each
+        /// group of handwheels that is out of reach. The new decks become items of the model (named "access-n").
+        /// </summary>
+        public static PlantAccess Build(PlantModel model)
+        {
+            var a = new PlantAccess();
+            if (model == null) return a;
+            foreach (var item in model.Equipment.ToList())
+                if (item != null && item.Visible) a.ReadItem(item);
+            var high = a.Handwheels(model);
+            a.Points.AddRange(high);
+            var orphans = new List<AccessPoint>();
+            foreach (var p in high)
+            {
+                if (p.At.Z <= OverheadMm) continue;
+                var deck = a.DeckReaching(p.At);
+                if (deck != null) p.Deck = deck.Id;
+                else orphans.Add(p);
+            }
+            var n = 0;
+            foreach (var group in Cluster(orphans))
+            {
+                n++;
+                a.AddValveDeck(model, group, n);
+            }
+            return a;
+        }
+
+        /// <summary>The rings ("platform k") and the ladder ("ladder rail A/B") an item's template drew.</summary>
+        void ReadItem(EquipmentItem item)
+        {
+            var rings = new List<AccessDeck>();
+            foreach (var p in item.Parts)
+            {
+                if (p.Kind != PrimitiveKind.Cylinder || !(p.Name ?? "").StartsWith("platform ")) continue;
+                var c = item.Origin + p.Point;
+                var d = new AccessDeck
+                {
+                    Id = item.Name + "/" + p.Name.Replace(' ', '-'),
+                    Item = item.Name,
+                    Kind = "ring",
+                    Center = new Vec3(c.X, c.Y, c.Z + p.Height),
+                    Outer = p.Diameter / 2,
+                    Inner = Math.Max(0, p.Diameter / 2 - 1000)
+                };
+                rings.Add(d);
+            }
+            Decks.AddRange(rings);
+            var railA = item.Parts.FirstOrDefault(p => p.Name == "ladder rail A");
+            var railB = item.Parts.FirstOrDefault(p => p.Name == "ladder rail B");
+            if (railA == null || railB == null) return;
+            var mid = item.Origin + (railA.Point + railB.Point) * 0.5;
+            var top = item.Origin.Z + Math.Max(railA.Point.Z + railA.SizeZ / 2, railB.Point.Z + railB.SizeZ / 2);
+            var centre = item.Origin;
+            var outward = new Vec3(mid.X - centre.X, mid.Y - centre.Y, 0).Normalized();
+            var ladder = new AccessLadder
+            {
+                Id = item.Name + "/ladder",
+                Foot = new Vec3(mid.X, mid.Y, item.Origin.Z),
+                Top = top,
+                Out = outward,
+                Cage = top - item.Origin.Z > CageAboveMm
+            };
+            ladder.Decks.AddRange(rings.OrderBy(r => r.Top).Select(r => r.Id));
+            Ladders.Add(ladder);
+        }
+
+        /// <summary>The handwheels and levers of the manual valves of the model, world mm.</summary>
+        List<AccessPoint> Handwheels(PlantModel model)
+        {
+            var list = new List<AccessPoint>();
+            foreach (var e in model.Equipment)
+            {
+                if (e == null || !e.Visible || (e.Name ?? "").StartsWith("access-")) continue;
+                var k = 0;
+                foreach (var p in e.Parts)
+                {
+                    var name = p.Name ?? "";
+                    var wheel = name == "handwheel" || name.EndsWith(" handwheel");
+                    var lever = name.EndsWith(" lever");
+                    if (!wheel && !lever) continue;
+                    k++;
+                    var fitting = name.Contains(' ') ? name.Substring(0, name.LastIndexOf(' ')) : (e.Tag ?? e.Name);
+                    var kind = fitting.ToLowerInvariant();
+                    list.Add(new AccessPoint
+                    {
+                        Id = e.Name + "#" + k.ToString(Inv),
+                        Item = e.Name,
+                        Name = (e.Tag ?? e.Name) + (fitting == (e.Tag ?? e.Name) ? "" : " " + fitting),
+                        Kind = lever ? "lever" : (p.Kind == PrimitiveKind.Torus ? "handwheel" : "sidewheel"),
+                        At = e.Origin + Centre(p),
+                        // a globe or an angle valve throttles: the operators work it often
+                        Frequent = kind.Contains("globe") || kind.Contains("angle")
+                    });
+                }
+            }
+            return list;
+        }
+
+        static Vec3 Centre(Primitive p)
+        {
+            switch (p.Kind)
+            {
+                case PrimitiveKind.Cylinder:
+                    var axis = p.AxisVector ?? (p.Axis == "X" ? Vec3.PlusX : p.Axis == "Y" ? new Vec3(0, 1, 0) : Vec3.PlusZ);
+                    return p.Point + axis * (p.Height / 2);
+                default:
+                    return p.Point;
+            }
+        }
+
+        /// <summary>The highest deck below a point from which an operator reaches it, or null.</summary>
+        public AccessDeck DeckReaching(Vec3 at)
+        {
+            AccessDeck best = null;
+            foreach (var d in Decks)
+            {
+                var above = at.Z - d.Top;
+                if (above < 300 || above > OverheadMm) continue;
+                if (Outside(d, at) > ReachMm) continue;
+                if (best == null || d.Top > best.Top) best = d;
+            }
+            return best;
+        }
+
+        /// <summary>How far a point is outside a deck, horizontally, mm (0 when it is over it).</summary>
+        public static double Outside(AccessDeck d, Vec3 at)
+        {
+            var dx = at.X - d.Center.X;
+            var dy = at.Y - d.Center.Y;
+            if (d.Kind == "ring")
+            {
+                var r = Math.Sqrt(dx * dx + dy * dy);
+                return Math.Max(0, r - d.Outer);
+            }
+            var ox = Math.Max(0, Math.Abs(dx) - d.SizeX / 2);
+            var oy = Math.Max(0, Math.Abs(dy) - d.SizeY / 2);
+            return Math.Sqrt(ox * ox + oy * oy);
+        }
+
+        /// <summary>The handwheels that share a deck: within a deck's width and half a metre of height of each other.</summary>
+        static List<List<AccessPoint>> Cluster(List<AccessPoint> points)
+        {
+            var groups = new List<List<AccessPoint>>();
+            foreach (var p in points.OrderBy(q => q.At.Z))
+            {
+                var g = groups.FirstOrDefault(gr => gr.All(q => Math.Abs(q.At.X - p.At.X) < DeckMm && Math.Abs(q.At.Y - p.At.Y) < DeckMm && Math.Abs(q.At.Z - p.At.Z) < 500));
+                if (g == null) groups.Add(g = new List<AccessPoint>());
+                g.Add(p);
+            }
+            return groups;
+        }
+
+        /// <summary>
+        /// A deck under a group of handwheels, beside them on the side that clashes least, at the height that
+        /// puts the handwheels in ABS category 1, with its handrail open where its stairway or ladder arrives.
+        /// </summary>
+        void AddValveDeck(PlantModel model, List<AccessPoint> group, int n)
+        {
+            var cx = group.Average(p => p.At.X);
+            var cy = group.Average(p => p.At.Y);
+            var low = group.Min(p => p.At.Z - (p.Kind == "sidewheel" ? SideWheelAboveDeckMm : WheelAboveDeckMm));
+            var top = Math.Max(500, low);
+            var frequent = group.Any(p => p.Frequent);
+            // the deck beside the valves (the operator stands next to the line, not on it), on the freest side
+            var sides = new[] { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, -1, 0) };
+            var offset = 0.5 * DeckMm + 200;
+            Vec3 bestSide = sides[0];
+            var bestClash = double.MaxValue;
+            foreach (var s in sides)
+            {
+                var c = new Vec3(cx, cy, top) + s * offset;
+                var clash = Clash(model, c, DeckMm, DeckMm, top - 300, top + 2000);
+                if (clash < bestClash) { bestClash = clash; bestSide = s; }
+            }
+            var deck = new AccessDeck
+            {
+                Id = "access-" + n.ToString(Inv),
+                Item = "access-" + n.ToString(Inv),
+                Kind = "rect",
+                Center = new Vec3(cx, cy, top) + bestSide * offset,
+                SizeX = DeckMm,
+                SizeY = DeckMm
+            };
+            Decks.Add(deck);
+            foreach (var p in group) p.Deck = deck.Id;
+
+            // the way up leaves the deck on the side away from the valves, or on the freest of the other two
+            var away = bestSide;
+            var run = top / Math.Tan(StairSlope);
+            var item = new EquipmentItem
+            {
+                Name = deck.Id,
+                Tag = "PF-" + n.ToString(Inv),
+                Description = frequent ? "Valve access platform with a stairway" : "Valve access platform with a ladder",
+                Origin = new Vec3(deck.Center.X, deck.Center.Y, 0),
+                Envelope = new Envelope()
+            };
+            item.Properties["Height of the deck (m)"] = (top / 1000).ToString("0.0#", Inv);
+            item.Properties["Valves"] = string.Join(", ", group.Select(p => p.Name));
+            var openSide = away;
+            if (frequent && top > RiseMm)
+            {
+                var candidates = new[] { away, new Vec3(-away.Y, away.X, 0), new Vec3(away.Y, -away.X, 0) };
+                var best = candidates[0];
+                var less = double.MaxValue;
+                foreach (var s in candidates)
+                {
+                    var mid = deck.Center + s * (DeckMm / 2 + run / 2);
+                    var clash = Clash(model, new Vec3(mid.X, mid.Y, top / 2), Math.Abs(s.X) > 0.5 ? run : StairWidthMm, Math.Abs(s.X) > 0.5 ? StairWidthMm : run, 0, top);
+                    if (clash < less) { less = clash; best = s; }
+                }
+                openSide = best;
+                var head = deck.Center + best * (DeckMm / 2);
+                var foot = new Vec3(head.X, head.Y, 0) + best * run;
+                Stairs.Add(new AccessStair { Id = deck.Id + "/stair", Deck = deck.Id, Foot = foot, Head = new Vec3(head.X, head.Y, top), Width = StairWidthMm });
+                AddStairParts(item, head - item.Origin, best, top, run);
+            }
+            else
+            {
+                var footAt = deck.Center + away * (DeckMm / 2 + 150);
+                var ladder = new AccessLadder
+                {
+                    Id = deck.Id + "/ladder",
+                    Foot = new Vec3(footAt.X, footAt.Y, 0),
+                    Top = top,
+                    Out = away,
+                    Cage = top > CageAboveMm
+                };
+                ladder.Decks.Add(deck.Id);
+                Ladders.Add(ladder);
+                AddLadderParts(item, ladder.Foot - item.Origin, away, top + RailMm, ladder.Cage);
+            }
+            AddDeckParts(item, top, openSide);
+            item.FootprintX = DeckMm / 2;
+            item.FootprintY = DeckMm / 2;
+            model.Equipment.Add(item);
+        }
+
+        /// <summary>
+        /// How much of a box (centre, sizes, from z0 to z1) the solids of the other items take: the volume of
+        /// their bounding boxes inside it, mm³ (the platforms and rails of the items don't count).
+        /// </summary>
+        static double Clash(PlantModel model, Vec3 c, double sx, double sy, double z0, double z1)
+        {
+            double sum = 0;
+            foreach (var e in model.Equipment)
+            {
+                if (e == null || !e.Visible || (e.Name ?? "").StartsWith("access-")) continue;
+                foreach (var p in e.Parts)
+                {
+                    if (p.NoClash) continue;
+                    Vec3 lo, hi;
+                    Bounds(p, out lo, out hi);
+                    lo = lo + e.Origin;
+                    hi = hi + e.Origin;
+                    var ox = Math.Min(c.X + sx / 2, hi.X) - Math.Max(c.X - sx / 2, lo.X);
+                    var oy = Math.Min(c.Y + sy / 2, hi.Y) - Math.Max(c.Y - sy / 2, lo.Y);
+                    var oz = Math.Min(z1, hi.Z) - Math.Max(z0, lo.Z);
+                    if (ox > 0 && oy > 0 && oz > 0) sum += ox * oy * oz;
+                }
+            }
+            // the lines that run through the box count too, at their own height
+            foreach (var r in model.Pipes)
+                for (var i = 1; i < r.Path.Count; i++)
+                {
+                    var m = (r.Path[i - 1] + r.Path[i]) * 0.5;
+                    if (m.Z < z0 || m.Z > z1) continue;
+                    if (Math.Abs(m.X - c.X) < sx / 2 && Math.Abs(m.Y - c.Y) < sy / 2) sum += 250000;
+                }
+            return sum;
+        }
+
+        /// <summary>The bounding box of a solid in its item's frame, mm.</summary>
+        static void Bounds(Primitive p, out Vec3 lo, out Vec3 hi)
+        {
+            switch (p.Kind)
+            {
+                case PrimitiveKind.Box:
+                    lo = p.Point - new Vec3(p.SizeX / 2, p.SizeY / 2, p.SizeZ / 2);
+                    hi = p.Point + new Vec3(p.SizeX / 2, p.SizeY / 2, p.SizeZ / 2);
+                    return;
+                case PrimitiveKind.Torus:
+                    var t = p.Major + p.Minor;
+                    lo = p.Point - new Vec3(t, t, p.Minor);
+                    hi = p.Point + new Vec3(t, t, p.Minor);
+                    return;
+                case PrimitiveKind.Cylinder:
+                    var axis = p.AxisVector ?? (p.Axis == "X" ? Vec3.PlusX : p.Axis == "Y" ? new Vec3(0, 1, 0) : Vec3.PlusZ);
+                    var end = p.Point + axis * p.Height;
+                    var r = p.Diameter / 2;
+                    lo = new Vec3(Math.Min(p.Point.X, end.X) - r, Math.Min(p.Point.Y, end.Y) - r, Math.Min(p.Point.Z, end.Z) - r);
+                    hi = new Vec3(Math.Max(p.Point.X, end.X) + r, Math.Max(p.Point.Y, end.Y) + r, Math.Max(p.Point.Z, end.Z) + r);
+                    return;
+                default:
+                    var h = Math.Max(p.Diameter, Math.Max(p.SizeX, Math.Max(p.SizeY, p.SizeZ))) / 2;
+                    lo = p.Point - new Vec3(h, h, h);
+                    hi = p.Point + new Vec3(h, h, h);
+                    return;
+            }
+        }
+
+        // --- the solids ---------------------------------------------------------------------------------------
+
+        static Primitive Bar(string name, Vec3 from, Vec3 to, double d, string color)
+        {
+            var dir = to - from;
+            var len = dir.Length;
+            var c = Primitive.Cylinder(name, from, "Z", d, len, color, true);
+            c.AxisVector = dir.Normalized();
+            c.NoClash = true;
+            return c;
+        }
+
+        static Primitive Plate(string name, Vec3 centre, double sx, double sy, double sz, string color)
+        {
+            var b = Primitive.Box(name, centre, sx, sy, sz, color, true);
+            b.NoClash = true;
+            return b;
+        }
+
+        /// <summary>The grating, its toe boards and its handrail (top and knee rails on posts), open on one side.</summary>
+        static void AddDeckParts(EquipmentItem item, double top, Vec3 open)
+        {
+            var h = DeckMm / 2;
+            item.Parts.Add(Plate("platform deck", new Vec3(0, 0, top - 25), DeckMm, DeckMm, 50, EquipmentTemplates.Grating));
+            item.Parts.Add(Plate("platform beam", new Vec3(0, 0, top - 125), DeckMm, 100, 150, EquipmentTemplates.SafetyYellow));
+            // the posts that hold it up from grade, at its corners
+            foreach (var sx in new[] { -1.0, 1.0 })
+                foreach (var sy in new[] { -1.0, 1.0 })
+                    item.Parts.Add(Plate("platform post", new Vec3(sx * (h - 50), sy * (h - 50), (top - 50) / 2), 100, 100, top - 50, EquipmentTemplates.SafetyYellow));
+            var sides = new[] { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, -1, 0) };
+            foreach (var s in sides)
+            {
+                var along = new Vec3(-s.Y, s.X, 0);
+                var edge = s * h;
+                var isOpen = Vec3.Dot(s, open) > 0.9;
+                // an open side keeps its rail on both ends of the opening for the hands
+                var spans = isOpen ? new[] { Tuple.Create(-h, -StairWidthMm / 2), Tuple.Create(StairWidthMm / 2, h) } : new[] { Tuple.Create(-h, h) };
+                foreach (var span in spans)
+                {
+                    var a = edge + along * span.Item1;
+                    var b = edge + along * span.Item2;
+                    foreach (var z in new[] { RailMm, RailMm / 2 })
+                        item.Parts.Add(Bar("handrail", new Vec3(a.X, a.Y, top + z), new Vec3(b.X, b.Y, top + z), 45, EquipmentTemplates.SafetyYellow));
+                    item.Parts.Add(Plate("toe board", new Vec3((a.X + b.X) / 2, (a.Y + b.Y) / 2, top + 50), Math.Abs(s.X) > 0.5 ? 10 : Math.Abs(b.X - a.X), Math.Abs(s.X) > 0.5 ? Math.Abs(b.Y - a.Y) : 10, 100, EquipmentTemplates.SafetyYellow));
+                    foreach (var end in new[] { a, b })
+                        item.Parts.Add(Bar("handrail post", new Vec3(end.X, end.Y, top), new Vec3(end.X, end.Y, top + RailMm), 45, EquipmentTemplates.SafetyYellow));
+                }
+            }
+        }
+
+        /// <summary>A stairway from the deck's edge down to grade along a direction: stringers, treads and handrails.</summary>
+        static void AddStairParts(EquipmentItem item, Vec3 head, Vec3 dir, double top, double run)
+        {
+            var side = new Vec3(-dir.Y, dir.X, 0);
+            var steps = Math.Max(1, (int)Math.Round(top / RiseMm));
+            var rise = top / steps;
+            var going = run / steps;
+            foreach (var s in new[] { -1.0, 1.0 })
+            {
+                var o = side * (s * StairWidthMm / 2);
+                var a = new Vec3(head.X, head.Y, top) + o;
+                var b = new Vec3(head.X, head.Y, 0) + dir * run + o;
+                item.Parts.Add(Bar("stair stringer", a - new Vec3(0, 0, 150), b, 120, EquipmentTemplates.SafetyYellow));
+                item.Parts.Add(Bar("stair handrail", a + new Vec3(0, 0, 900), b + new Vec3(0, 0, 900), 45, EquipmentTemplates.SafetyYellow));
+                item.Parts.Add(Bar("stair handrail post", b, b + new Vec3(0, 0, 900), 45, EquipmentTemplates.SafetyYellow));
+            }
+            for (var i = 1; i < steps; i++)
+            {
+                var at = new Vec3(head.X, head.Y, top - i * rise) + dir * (i * going);
+                item.Parts.Add(Plate("stair tread", at, Math.Abs(dir.X) > 0.5 ? going : StairWidthMm, Math.Abs(dir.X) > 0.5 ? StairWidthMm : going, 30, EquipmentTemplates.Grating));
+            }
+        }
+
+        /// <summary>A ladder at a point up to a height: rails, rungs every 300 mm and, when caged, hoops and straps.</summary>
+        public static void AddLadderParts(EquipmentItem item, Vec3 foot, Vec3 outward, double top, bool cage)
+        {
+            var side = new Vec3(-outward.Y, outward.X, 0);
+            foreach (var s in new[] { -1.0, 1.0 })
+            {
+                var o = foot + side * (s * 225);
+                item.Parts.Add(Bar("ladder rail", new Vec3(o.X, o.Y, 0), new Vec3(o.X, o.Y, top), 60, EquipmentTemplates.SafetyYellow));
+            }
+            for (var z = 300.0; z < top - 100; z += 300)
+                item.Parts.Add(Bar("ladder rung", new Vec3(foot.X, foot.Y, z) - side * 225, new Vec3(foot.X, foot.Y, z) + side * 225, 25, EquipmentTemplates.SafetyYellow));
+            if (cage) AddCageParts(item, foot, outward, CageFromMm, top);
+        }
+
+        /// <summary>The cage of a ladder: hoops every 900 mm and five straps, from a height to the top.</summary>
+        public static void AddCageParts(EquipmentItem item, Vec3 foot, Vec3 outward, double from, double top)
+        {
+            if (top <= from) return;
+            var centre = foot + outward * 350;
+            for (var z = from; z <= top; z += 900)
+                item.Parts.Add(Primitive.Torus("ladder cage hoop", new Vec3(centre.X, centre.Y, z), 350, 15, EquipmentTemplates.SafetyYellow));
+            for (var k = 0; k < 5; k++)
+            {
+                var ang = Math.PI * (0.15 + 0.175 * k) - Math.PI / 2;
+                var dir = outward * Math.Sin(ang + Math.PI / 2) + new Vec3(-outward.Y, outward.X, 0) * Math.Cos(ang + Math.PI / 2);
+                var at = centre + dir * 350;
+                item.Parts.Add(Bar("ladder cage strap", new Vec3(at.X, at.Y, from), new Vec3(at.X, at.Y, top), 20, EquipmentTemplates.SafetyYellow));
+            }
+        }
+
+        // --- for the 3D window ------------------------------------------------------------------------------
+
+        static JArray V(Vec3 v) => new JArray(Math.Round(v.X), Math.Round(v.Y), Math.Round(v.Z));
+
+        /// <summary>
+        /// The access as the scene carries it ("access"), mm, DWSIM's frame (Z up): decks (ring or rect),
+        /// ladders (foot, top, out, cage, decks), stairs (foot, head, width) and the points worked by hand.
+        /// </summary>
+        public JObject ToJson()
+        {
+            return new JObject
+            {
+                ["decks"] = new JArray(Decks.Select(d => new JObject
+                {
+                    ["id"] = d.Id, ["item"] = d.Item, ["kind"] = d.Kind, ["c"] = V(d.Center),
+                    ["inner"] = Math.Round(d.Inner), ["outer"] = Math.Round(d.Outer), ["sx"] = Math.Round(d.SizeX), ["sy"] = Math.Round(d.SizeY)
+                })),
+                ["ladders"] = new JArray(Ladders.Select(l => new JObject
+                {
+                    ["id"] = l.Id, ["foot"] = V(l.Foot), ["top"] = Math.Round(l.Top), ["out"] = new JArray(Math.Round(l.Out.X, 3), Math.Round(l.Out.Y, 3)),
+                    ["cage"] = l.Cage, ["decks"] = new JArray(l.Decks)
+                })),
+                ["stairs"] = new JArray(Stairs.Select(s => new JObject
+                {
+                    ["id"] = s.Id, ["deck"] = s.Deck, ["foot"] = V(s.Foot), ["head"] = V(s.Head), ["width"] = Math.Round(s.Width)
+                })),
+                ["points"] = new JArray(Points.Where(p => p.At.Z > PlantAccess.OverheadMm || p.Deck != null).Select(p => new JObject
+                {
+                    ["id"] = p.Id, ["item"] = p.Item, ["name"] = p.Name, ["kind"] = p.Kind, ["at"] = V(p.At), ["frequent"] = p.Frequent, ["deck"] = p.Deck
+                }))
+            };
+        }
+    }
+}

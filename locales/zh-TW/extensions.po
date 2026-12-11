@@ -2014,6 +2014,11 @@ msgstr "高差 (m)"
 msgid "OD / ID (in)"
 msgstr "外徑 / 內徑 (in)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ControlRoomHooks.cs
+#, csharp-format
+msgid "Console {0}"
+msgstr "操作台 {0}"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
 msgid "an opening must lie between 0 and 100 %"
 msgstr "開度必須在 0 到 100 % 之間"
@@ -2080,6 +2085,10 @@ msgstr "培訓會話未接受該訊息：{0}"
 #, csharp-format
 msgid "{0} is hot ({1} C): keep your hands off without gloves"
 msgstr "{0} 很燙（{1} C）：未戴手套請勿觸控"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Board"
+msgstr "控制台"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the window did not say hello with the right token"
@@ -2639,6 +2648,19 @@ msgid "the DWSIM Assistant can't be reached from this window"
 msgstr "無法從此視窗訪問 DWSIM 助手"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer runs the consoles"
+msgstr "只有 DWSIM 所在電腦的 3D 視窗才能執行操作台"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only a console of the control room sits at a desk"
+msgstr "只有控制室的操作台才能入座"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a console of the control room works the monitors and the buttons of its desk; it cannot {0}"
+msgstr "控制室操作台只能操作本台的顯示器和按鈕；不能 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
 msgid "a screen of the control room looks, selects and shows trends; it cannot {0}"
 msgstr "控制室畫面可以檢視、選擇和顯示趨勢；它不能{0}"
@@ -2659,6 +2681,14 @@ msgstr "讀數不是數字"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the position is not a number"
 msgstr "位置不是數字"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Field operator"
+msgstr "現場操作員"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the arrangement of the control room has no positions"
+msgstr "控制室配置中沒有操作台"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
@@ -2927,6 +2957,33 @@ msgstr "畫面的密碼必須至少有 4 個字元"
 #, csharp-format
 msgid "the screens could not start: {0}"
 msgstr "畫面無法啟動：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the port of the consoles must be a whole number from 1024 to 65535"
+msgstr "操作台連接埠必須是 1024 到 65535 之間的整數"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the consoles must have at least 4 characters"
+msgstr "操作台密碼至少需要 4 個字元"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the consoles could not start: {0}"
+msgstr "操作台無法啟動：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there isn't a console called '{0}'"
+msgstr "沒有名為「{0}」的操作台"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the console '{0}' can't go to that desk: the desk is taken or doesn't exist"
+msgstr "操作台「{0}」無法換到該座位：座位已被佔用或不存在"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the desk is taken, or every desk of the room is"
+msgstr "該座位已被佔用，或控制室所有座位都已佔用"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
@@ -3574,6 +3631,24 @@ msgstr "去往 {0} 的能流"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Energy stream"
 msgstr "能流"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+#, csharp-format
+msgid "Area {0}"
+msgstr "區域 {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+#, csharp-format
+msgid "Trends: {0}"
+msgstr "趨勢：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+msgid "whole plant"
+msgstr "整個工廠"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+msgid "The trends start when the plant sends its values."
+msgstr "工廠傳送數值後開始顯示趨勢。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"

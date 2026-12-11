@@ -187,7 +187,7 @@ func commands() -> Array:
 			out.append(e)
 	# the objects of the palette: a click puts one in the hand, as its tile does
 	var tools = main.tools
-	if tools != null and main.link != null and not (main.link.is_field() or main.link.is_view()):
+	if tools != null and main.link != null and not main.link.is_remote():
 		for p in tools._entries:
 			var type: String = p["type"]
 			var pname: String = p["name"]

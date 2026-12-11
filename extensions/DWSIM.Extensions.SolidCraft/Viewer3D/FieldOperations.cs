@@ -123,6 +123,29 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
     /// </summary>
     public static class FieldOperations
     {
+        /// <summary>
+        /// Something the windows of the control room hear about the field: where the field operator stands
+        /// (<see cref="SceneProtocol.RoomField"/>) or a radio message (<see cref="SceneProtocol.RoomRadio"/>),
+        /// with the link it came from (null from DWSIM), which doesn't hear it back.
+        /// </summary>
+        public static event Action<IFlowsheet, JObject, object> Heard;
+
+        /// <summary>Tells the windows of the control room about the field (see <see cref="Heard"/>).</summary>
+        public static void Tell(IFlowsheet fs, JObject message, object source)
+        {
+            try { Heard?.Invoke(fs, message, source); } catch (Exception) { }
+        }
+
+        /// <summary>A radio message for the windows of the control room: from the field or from the board.</summary>
+        public static JObject RadioMessage(string text, string who, string from)
+        {
+            var m = SceneProtocol.Message(SceneProtocol.RoomRadio);
+            m["text"] = text ?? "";
+            m["who"] = who ?? "";
+            m["from"] = from;
+            return m;
+        }
+
         public const string Key = "Plant3DField";
         public const string Valve = "valve", Bypass = "bypass", Field = "field", Reading = "read", Talk = "radio", Where = "position";
         /// <summary>How far around the field operator the objects are listed with their distance, m.</summary>

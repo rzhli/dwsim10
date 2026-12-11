@@ -173,6 +173,56 @@ Sie können einen Leitstand aus der Kategorie Gebäude (*Buildings*) des Menüs 
 
 Die Personen haben jede Hautfarbe, und sie tragen die Schutzausrüstung, die ihre Arbeit verlangt: Alle tragen einen Schutzhelm (weiß bei den Ingenieuren), eine Schutzbrille, Handschuhe und eine Warnweste, der Schweißer trägt zusätzlich eine Schweißermaske und eine Lederschürze, wer schleift, trägt zusätzlich einen Gesichtsschutz, und wer schleift oder hämmert, trägt zusätzlich einen Gehörschutz.
 
+#### Im Inneren der Leitwarte
+
+Die Leitwarte der Anlage hat ein Inneres, das Sie betreten und von dem aus Sie arbeiten können. Ihr Gebäude hat den Hauptraum, einen Technikraum mit den Serverschränken und den SPS-Schränken, eine Teeküche, zwei Toiletten und einen Flur, der sie verbindet. Der Hauptraum hat die Pulte der Bediener an drei Wänden und lässt seine Mitte frei, wie es bei den Leitwarten von Anlagen mit mehreren Einheiten üblich ist. Die vierte Wand trägt die Tür, die Uhr und die Bildschirme der Überwachungskameras, und ein Band hoher Fenster blickt über den Pulten auf die Anlage hinaus.
+
+
+
+
+![Die Leitwarte der Anlage mit der Anlage daneben.](images/screens_3d/room_building.jpg)
+
+*Die Leitwarte der Anlage mit der Anlage daneben.*
+
+
+
+**Hineingehen und Hinsetzen:** Die Einträge In die Leitwarte gehen (*Go into the control room*) und An Ihren Arbeitsplatz setzen (*Sit at your desk*) im Menü Leitwarte (*Control room*) der unteren Leiste bringen die Person des Gehmodus zum Eingang des Gebäudes oder zum freien Pult. Wenn Sie hineingehen, öffnet sich die Tür, die Kamera sieht nur das Innere, und der Raum hat sein eigenes Licht. Am freien Pult setzt E Sie hin, und die Ansicht geht zu den Augen des Bedieners. Die rechte Maustaste dreht den Kopf, und E oder Esc steht wieder auf.
+
+**Die Monitore:** Jedes Pult ist für einen Bereich der Anlage zuständig. DWSIM teilt die Grundoperationen in der Reihenfolge, in der der Stoff sie durchläuft, in so viele Bereiche auf, wie es Pulte gibt, und die Pulte, die über die Einheiten hinausgehen, überwachen das ganze Fließbild. An einem Pult mit vier Monitoren zeigen zwei den Bereich des Pults, einer das ganze Fließbild und einer die Trends des Bereichs, so wie DWSIM sie zeichnet. Ein Klick auf einen Monitor holt ihn in die Nahansicht: Dann wählt ein Klick das Objekt unter dem Zeiger aus, ein Doppelklick öffnet seinen Editor in DWSIM, ein Ziehen verschiebt die Ansicht, das Rad zoomt, Pos1 stellt den Bildschirm wieder ein, und Esc geht zurück zum Pult. Das Fenster fragt DWSIM nur nach den Monitoren, die die Kamera sieht, und zwar in der Größe, die sie auf dem Bildschirm einnehmen.
+
+
+
+
+![Der Hauptraum der Leitwarte mit den Bedienern an ihren Pulten und dem Schichtleiter.](images/screens_3d/room_main.jpg)
+
+*Der Hauptraum der Leitwarte mit den Bedienern an ihren Pulten und dem Schichtleiter.*
+
+
+
+**Die Überwachungskameras:** Die Bildschirme an der Vorderwand zeigen die Objekte Überwachungskamera (*Security Camera*) der Anlage (eine Kamera auf einem 6 m hohen Mast, in der Kategorie Sicherheit des Menüs Gelände). Wenn die Anlage keine hat, stellt das Fenster neben jeden Bereich der Pulte eine Kamera, die auf ihn blickt. Wenn es mehr Kameras als Bildschirme gibt, zeigt der letzte Bildschirm vier von ihnen gleichzeitig, und der Name jeder Kamera und die Uhrzeit liegen über ihrem Bild.
+
+
+
+
+![Die Bildschirme der Überwachungskameras an der Vorderwand des Hauptraums.](images/screens_3d/room_cameras.jpg)
+
+*Die Bildschirme der Überwachungskameras an der Vorderwand des Hauptraums.*
+
+
+
+**Die Anordnung:** Anordnung der Leitwarte (*Arrangement of the control room*) im Menü Leitwarte legt die Anzahl der Pulte (1 bis 12), die Einheit auf dem Schild jedes Pults, die Anzahl der Monitore jedes Pults (2 bis 4) und das Raster der Kamerabildschirme fest. Anwenden speichert die Anordnung im Fließbild, und das Gebäude passt seine Größe daran an.
+
+
+
+
+![Die Anordnung der Leitwarte aus dem Menü Leitwarte.](images/screens_3d/room_arrangement.jpg)
+
+*Die Anordnung der Leitwarte aus dem Menü Leitwarte.*
+
+
+
+**Größen und Personen:** Die Größen folgen ergonomischen Richtwerten. Der Hauptraum hat mindestens 9 m² für jedes Pult, die Pulte sind 0.74 m hoch, und die Monitore stehen etwa 0.88 m von den Augen einer sitzenden Person entfernt. In einem Stapel von 2 x 2 neigt sich die obere Reihe zu den Augen, und ein Pult mit zwei oder drei Monitoren hält sie alle unterhalb der Sichtlinie. Die Bediener sitzen an den Pulten, jemand steht an der Kaffeemaschine, und der Schichtleiter geht hinter den Pulten entlang. Im Inneren der Leitwarte sind die Personen immer die realistischen, unabhängig vom Stil des Fensters. Nachts wird das Licht der Räume etwas heruntergeregelt.
+
 #### Durch die Anlage gehen
 
 F2 oder der Läufer der unteren Leiste setzt eine Person in die Anlage, von hinten gesehen: W, A, S und D (oder die Pfeiltasten) gehen, Umschalt rennt, die rechte Maustaste dreht die Ansicht, das Rad bringt die Kamera näher, und Esc beendet den Modus. Die Ausrüstung, die Objekte des Geländes auf Bodenhöhe und die Zäune stehen im Weg, während die Rohrleitungen auf der Brücke darüber hinweggehen. Die Person tritt aus der Tür des Leitstands, und wenn hinter ihr eine Wand steht, rückt die Kamera dicht heran.

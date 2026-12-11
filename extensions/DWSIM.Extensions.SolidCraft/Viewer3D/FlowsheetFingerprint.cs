@@ -116,6 +116,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 var text = terrain.ToString();
                 sb.Append("terrain:").Append(text.Length).Append(':').Append(text.GetHashCode());
             }
+            object room;
+            if (props != null && props.TryGetValue(ControlRoomLayout.Key, out room) && room != null) sb.Append("room:").Append(room);
             var model = ModelImport.ModelStore.Text(fs);
             if (model != null) sb.Append("model:").Append(model);
             var clouds = PointCloud.CloudStore.Text(fs);

@@ -427,6 +427,56 @@ Ruang kendali bekerja dengan orang-orang di lapangan. Ketika katup macet, seseor
 
 **Contoh:** skenario 8 dari pabrik pemisahan dua tahap melatih kedua stasiun. LV-100 macet pada 01:00 dan umpan naik pada 01:30. Panel membawa LIC-100 ke manual dan memanggil lapangan, dan operator lapangan berjalan ke LV-100, membuka bypass-nya, membaca pengukur lokal PI-150, dan menjauhi area bising PV-100 tanpa pelindung telinga. Situs Tutorial menjelaskan seluruh latihan, dengan jurnal dari sebuah eksekusi.
 
+#### Ruang Kendali di DWSIM 3D
+
+Selama sesi pelatihan berjalan, meja-meja ruang kendali DWSIM 3D menjadi stasiun operator. Bagian tentang DWSIM 3D menjelaskan ruangannya sendiri (meja, area, dan tata letaknya); di sini, monitor menampilkan layar sesi, meja memiliki lampu suar alarm dan tombol-tombolnya, dan peserta pelatihan di komputer lain dapat duduk di meja sebagai konsol.
+
+**Monitor:** sebuah meja dengan empat monitor menampilkan layar operator dari areanya (layar yang widget-nya menyebutkan sebagian besar unit pada meja tersebut), layar utama Panel Operator (*Operator Panel*), ringkasan alarm areanya, dan gambar area tersebut. Klik pada sebuah widget akan menavigasi atau membuka faceplate-nya di samping monitor, lengkap dengan kolom isian, tombol, dan lampunya. Setiap perintah masuk ke jurnal dengan nama meja, seperti pada pelatnya (`Console 1` atau unitnya), dan jurnal menandai perintah pada objek di luar area meja tersebut.
+
+
+
+
+![Sebuah meja selama sesi: layar operator, ringkasan alarm area, lampu suar, dan radio.](images/screens_ots/room_desk.jpg)
+
+*Sebuah meja selama sesi: layar operator, ringkasan alarm area, lampu suar, dan radio.*
+
+
+
+
+
+
+![Sebuah faceplate yang dibuka dari monitor dan ditampilkan dari dekat.](images/screens_ots/room_faceplate.png)
+
+*Sebuah faceplate yang dibuka dari monitor dan ditampilkan dari dekat.*
+
+
+
+**Alarm dan tombol:** setiap alarm termasuk dalam area objek yang dibaca oleh pengukurnya. Lampu suar sebuah meja berkedip merah untuk alarm tinggi di areanya yang belum dikonfirmasi, berkedip kuning untuk alarm rendah, dan tetap menyala kuning selama alarm yang sudah dikonfirmasi masih aktif, dan klakson berbunyi di ruangan selama ada alarm yang menunggu. Tombol kuning pada meja mengonfirmasi alarm di areanya. Tombol merah di bawah penutup bening memerlukan dua klik, klik pertama mengangkat penutup, dan tombol itu memicu interlock yang mencentang Tombol darurat ruang kontrol memicunya di jendela Interlock.
+
+**Area dan skor:** kolom Meja pada sasaran di Stasiun Instruktur (*Instructor Station*) menyebutkan meja yang menjadi sasaran tersebut, seperti yang ditampilkan pada platnya. Laporan latihan memberikan skor setiap meja di samping skor total.
+
+**Konsol:** peserta pelatihan di komputer lain duduk di meja sebagai konsol (*Consoles*). Di komputer instruktur, mulai konsol di bawah Konsol pada panel Pengaturan jendela 3D (port 4853, sebuah kata sandi, TLS jika diinginkan). Setiap peserta memulai jendela dengan `DWSIM3D.exe -- --console` lalu mengetikkan alamat, port, nama, dan kata sandi, atau terhubung dari baris perintah, seperti pada `DWSIM3D.exe -- --console --connect=192.168.0.10:4853 --password=room-12 --station-name=Ana --desk=3`. Sebuah konsol menempati meja yang diminta, atau meja kosong pertama, dan dua konsol tidak pernah berbagi satu meja. Konsol hanya mengoperasikan monitor, faceplate, dan tombol mejanya sendiri, dan jurnal menyebutnya sebagai meja dengan nama peserta, seperti pada `Console 3 (Ana)`. Setiap jendela menampilkan peserta di meja mereka dengan nama di atas kepala, dan Keluarkan, di samping setiap nama pada baris Konsol, mengeluarkan sebuah konsol. Jika beberapa jendela melihat layar yang sama dengan ukuran yang sama, DWSIM menggambarnya satu kali.
+
+
+
+
+![Baris Stasiun lapangan, Layar, dan Konsol pada panel Pengaturan, dengan dua konsol terhubung.](images/screens_ots/room_stations.png)
+
+*Baris Stasiun lapangan, Layar, dan Konsol pada panel Pengaturan, dengan dua konsol terhubung.*
+
+
+
+**Lapangan dan radio:** jika sebuah stasiun lapangan terhubung, operator lapangan berjalan di pabrik pada setiap jendela lain, dengan nama di atas kepala, sehingga jendela dan kamera keamanan menunjukkan di mana operator berada. Panel Radio pada sebuah meja menyimpan pesan antara papan kendali dan lapangan. T, sebuah pesan yang diketik atau frasa siap pakai berbicara ke lapangan, dan jurnal menyimpan pesan tersebut dengan nama meja, seperti pada radio papan kendali. Ketika lapangan memanggil, kamera yang paling dekat dengan operator lapangan berputar ke arah operator selama satu menit, pada layar pertama dinding.
+
+
+
+
+![Operator lapangan terlihat di pabrik dari jendela instruktur.](images/screens_ots/room_field.jpg)
+
+*Operator lapangan terlihat di pabrik dari jendela instruktur.*
+
+
+
 #### Menjalankan kursus pelatihan
 
 Semua yang disebutkan di atas adalah peralatan. Sebuah kursus adalah rangkaian sesi yang masing-masing berlangsung 45 sampai 60 menit: sekitar sepuluh menit untuk pengarahan, dua puluh lima menit untuk latihan pada kecepatan dua sampai lima kali waktu nyata, dan lima belas menit untuk tinjauan akhir berdasarkan jurnal dan laporan. Mulailah dengan satu atau dua sesi tanpa gangguan apa pun, agar peserta latihan mempelajari seperti apa kondisi normal: peserta yang belum pernah melihat pabrik berjalan normal tidak akan bisa mengenali pabrik yang berjalan tidak normal. Setelah itu berikan satu gangguan per sesi, diurutkan menurut tingkat kesulitan (katup yang macet, instrumen yang menunjukkan nilai salah, gangguan umpan, trip), dan terakhir berikan penilaian bernilai yang tidak diumumkan sebelumnya.

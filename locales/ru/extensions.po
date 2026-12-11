@@ -2020,6 +2020,11 @@ msgstr "Перепад высот (m)"
 msgid "OD / ID (in)"
 msgstr "Нар. / вн. диам. (in)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ControlRoomHooks.cs
+#, csharp-format
+msgid "Console {0}"
+msgstr "Пульт {0}"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
 msgid "an opening must lie between 0 and 100 %"
 msgstr "открытие должно быть в пределах от 0 до 100 %"
@@ -2086,6 +2091,10 @@ msgstr "учебный сеанс не принял сообщение: {0}"
 #, csharp-format
 msgid "{0} is hot ({1} C): keep your hands off without gloves"
 msgstr "{0} горячий ({1} C): не трогайте его без перчаток"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Board"
+msgstr "Пульт"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the window did not say hello with the right token"
@@ -2645,6 +2654,19 @@ msgid "the DWSIM Assistant can't be reached from this window"
 msgstr "ассистент DWSIM недоступен из этого окна"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer runs the consoles"
+msgstr "только окно 3D на компьютере DWSIM управляет пультами"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only a console of the control room sits at a desk"
+msgstr "только пульт операторной садится за стол"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a console of the control room works the monitors and the buttons of its desk; it cannot {0}"
+msgstr "пульт операторной работает с мониторами и кнопками своего стола; он не может {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
 msgid "a screen of the control room looks, selects and shows trends; it cannot {0}"
 msgstr "экран операторной наблюдает, выбирает и показывает тренды; он не может выполнить {0}"
@@ -2665,6 +2687,14 @@ msgstr "показание не является числом"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the position is not a number"
 msgstr "положение не является числом"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Field operator"
+msgstr "Полевой оператор"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the arrangement of the control room has no positions"
+msgstr "в расстановке операторной нет рабочих мест"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
@@ -2933,6 +2963,33 @@ msgstr "пароль экранов должен содержать не мен�
 #, csharp-format
 msgid "the screens could not start: {0}"
 msgstr "не удалось запустить экраны: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the port of the consoles must be a whole number from 1024 to 65535"
+msgstr "порт пультов должен быть целым числом от 1024 до 65535"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the consoles must have at least 4 characters"
+msgstr "пароль пультов должен содержать не менее 4 символов"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the consoles could not start: {0}"
+msgstr "не удалось запустить пульты: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there isn't a console called '{0}'"
+msgstr "нет пульта с именем '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the console '{0}' can't go to that desk: the desk is taken or doesn't exist"
+msgstr "пульт '{0}' не может перейти за этот стол: стол занят или не существует"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the desk is taken, or every desk of the room is"
+msgstr "стол занят, или заняты все столы операторной"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
@@ -3626,6 +3683,24 @@ msgstr "Энергетический поток к {0}"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Energy stream"
 msgstr "Энергетический поток"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+#, csharp-format
+msgid "Area {0}"
+msgstr "Участок {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+#, csharp-format
+msgid "Trends: {0}"
+msgstr "Тренды: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+msgid "whole plant"
+msgstr "вся установка"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+msgid "The trends start when the plant sends its values."
+msgstr "Тренды начнутся, когда установка пришлёт свои значения."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"

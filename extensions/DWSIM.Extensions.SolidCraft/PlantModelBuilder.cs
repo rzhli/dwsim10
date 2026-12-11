@@ -164,6 +164,11 @@ namespace DWSIM.Extensions.SolidCraft
                 try { Instruments.Add(model, fs); }
             catch (Exception ex) { model.Warnings.Add("instruments left out (" + ex.Message + ")."); }
 
+            // platforms and their ladders or stairways for the valves worked above the reach from grade
+            if (model.Options.Platforms)
+                try { model.Access = PlantAccess.Build(model); }
+                catch (Exception ex) { model.Warnings.Add("access platforms left out (" + ex.Message + ")."); }
+
             return model;
         }
 

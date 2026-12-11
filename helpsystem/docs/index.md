@@ -2,7 +2,7 @@
 
 **User Guide**
 
-**Version 11.0.0**
+**Version 11.0.1**
 
-November 2026
+December 2026
 

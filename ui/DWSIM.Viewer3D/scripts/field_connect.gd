@@ -12,23 +12,31 @@ var _tls: CheckBox
 var _message: Label
 ## A screen of the control room ("--view") rather than a field station.
 var _view := false
+## A console of the control room ("--console"): a trainee at a desk.
+var _console := false
 
 
 func build(owner_main: Node, style: StyleBox) -> void:
 	main = owner_main
 	_view = OS.get_cmdline_user_args().has("--view")
+	_console = OS.get_cmdline_user_args().has("--console")
 	add_theme_stylebox_override("panel", style)
 	name = "field_connect"
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(340, 0)
 	add_child(v)
 	var title := Label.new()
-	title.text = "Control room screen" if _view else "Field station"
+	title.text = "Control room console" if _console else "Control room screen" if _view else "Field station"
 	title.add_theme_font_size_override("font_size", 16)
 	title.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
 	v.add_child(title)
 	var note := Label.new()
-	note.text = "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens." if _view else "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
+	if _console:
+		note.text = "Connect to the simulation the instructor runs in DWSIM, to sit at a desk of the control room. The instructor's 3D window shows the address and the password under Consoles."
+	elif _view:
+		note.text = "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens."
+	else:
+		note.text = "Connect to the simulation the board operator runs in DWSIM. The board's 3D window shows the address and the password under Field station."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(320, 0)
 	note.add_theme_font_size_override("font_size", 12)
@@ -45,9 +53,9 @@ func build(owner_main: Node, style: StyleBox) -> void:
 	_port = SpinBox.new()
 	_port.min_value = 1024
 	_port.max_value = 65535
-	_port.value = main.link.port if main.link.port > 0 else (4852 if _view else 4851)
+	_port.value = main.link.port if main.link.port > 0 else (4853 if _console else 4852 if _view else 4851)
 	g.add_child(_port)
-	_name = _field(g, "Screen name" if _view else "Your name", main.link.station_name)
+	_name = _field(g, "Screen name" if _view and not _console else "Your name", main.link.station_name)
 	_password = _field(g, "Password", "")
 	_password.secret = true
 	_password.text_submitted.connect(func(_t): _connect())
@@ -81,7 +89,7 @@ func _field(g: GridContainer, label: String, value: String) -> LineEdit:
 func _connect() -> void:
 	var host := _host.text.strip_edges()
 	if host == "" or _password.text == "" or _name.text.strip_edges() == "":
-		_message.text = "Type the computer, the screen's name and the password." if _view else "Type the computer, your name and the password."
+		_message.text = "Type the computer, the screen's name and the password." if _view and not _console else "Type the computer, your name and the password."
 		return
 	_message.text = "Connecting..."
 	main.link.connect_to(host, int(_port.value), _password.text, _name.text.strip_edges(), _tls.button_pressed)

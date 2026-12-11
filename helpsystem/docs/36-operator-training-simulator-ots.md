@@ -427,6 +427,56 @@ A control room works with people in the field. When a valve sticks, someone walk
 
 **The example:** scenario 8 of the two-stage separation plant trains both stations. LV-100 sticks at 01:00 and the feed rises at 01:30. The board takes LIC-100 to manual and calls the field, and the field operator walks to LV-100, opens its bypass, reads the local gauge PI-150 and keeps out of the noise area of PV-100 without ear protection. The Tutorials site describes the whole exercise, with the journal of a run.
 
+#### The control room in DWSIM 3D
+
+While a training session runs, the desks of the control room of DWSIM 3D become operator stations. The section on DWSIM 3D describes the room itself (its desks, its areas and its arrangement); here, the monitors show the screens of the session, the desks have their alarm beacon and their buttons, and trainees on other computers can sit at the desks as consoles.
+
+**The monitors:** a desk of four monitors shows the operator screen of its area (the screen whose widgets name most of the units of the desk), the home screen of the Operator Panel, the alarm summary of its area and the drawing of the area. A click on a widget navigates or opens its faceplate beside the monitor, with its fields, buttons and lamps. Every command goes to the journal with the name of the desk, as on the plate (`Console 1` or its unit), and the journal marks a command on an object outside the area of the desk.
+
+
+
+
+![A desk during a session: the operator screens, the alarm summary of the area, the beacon and the radio.](images/screens_ots/room_desk.jpg)
+
+*A desk during a session: the operator screens, the alarm summary of the area, the beacon and the radio.*
+
+
+
+
+
+
+![A faceplate opened from a monitor brought up close.](images/screens_ots/room_faceplate.png)
+
+*A faceplate opened from a monitor brought up close.*
+
+
+
+**Alarms and buttons:** each alarm belongs to the area of the object its gauge reads. The beacon of a desk blinks red for an unacknowledged high alarm of its area, blinks amber for a low one, and stays amber while acknowledged alarms are still active, and the horn sounds in the room while an alarm waits. The yellow button of the desk acknowledges the alarms of its area. The red button under its clear cover takes two clicks, the first one lifts the cover, and it trips the interlocks that have Emergency button of the control room trips it ticked in the Interlocks window.
+
+**Areas and scores:** the Desk column of the objectives in the Instructor Station names the desk an objective is about, as its plate shows it. The report of the exercise gives the score of each desk next to the total.
+
+**Consoles:** trainees on other computers sit at the desks as consoles. On the instructor’s computer, start the consoles under Consoles in the Settings panel of the 3D window (port 4853, a password, TLS when wanted). Each trainee starts the window with `DWSIM3D.exe -- --console` and types the address, the port, the name and the password, or connects from the command line, as in `DWSIM3D.exe -- --console --connect=192.168.0.10:4853 --password=room-12 --station-name=Ana --desk=3`. A console takes the desk it asks for, or the first free one, and two consoles never share a desk. It works the monitors, the faceplates and the buttons of its own desk only, and the journal names it as the desk with the trainee’s name, as in `Console 3 (Ana)`. Every window shows the trainees at their desks with their names over their heads, and Send away, beside each name in the Consoles row, sends a console away. When several windows see the same screen at the same size, DWSIM draws it once.
+
+
+
+
+![The Field station, Screens and Consoles rows of the Settings panel, with two consoles connected.](images/screens_ots/room_stations.png)
+
+*The Field station, Screens and Consoles rows of the Settings panel, with two consoles connected.*
+
+
+
+**The field and the radio:** when a field station is connected, the field operator walks in the plant of every other window, with the name over the head, so that the windows and the security cameras show where the operator is. The Radio panel of a desk keeps the messages between the board and the field. T, a typed message or a ready phrase speaks to the field, and the journal keeps the message with the name of the desk, as the board’s radio does. When the field calls, the camera nearest to the field operator turns to the operator for a minute, on the first screen of the wall.
+
+
+
+
+![The field operator seen in the plant from the window of the instructor.](images/screens_ots/room_field.jpg)
+
+*The field operator seen in the plant from the window of the instructor.*
+
+
+
 #### Running a training course
 
 Everything above is equipment. A course is a sequence of sessions of 45 to 60 minutes each: about ten minutes of briefing, twenty-five of exercise at two to five times real time, and fifteen of debriefing over the journal and the report. Start with one or two sessions without any fault, so the trainee learns what normal looks like: a trainee who has not seen the plant behave normally cannot recognise it behaving abnormally. Then one fault per session, ordered by difficulty (a sticking valve, a lying instrument, a feed upset, a trip), and finally an unannounced, scored assessment.

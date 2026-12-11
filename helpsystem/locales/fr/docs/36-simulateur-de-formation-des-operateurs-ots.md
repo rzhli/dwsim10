@@ -427,6 +427,56 @@ Une salle de commande travaille avec des personnes sur le terrain. Lorsqu’une 
 
 **L’exemple :** le scénario 8 de l’installation de séparation à deux étages forme les deux postes. LV-100 se bloque à 01:00 et l’alimentation augmente à 01:30. La salle passe LIC-100 en manuel et appelle le terrain, et l’opérateur de terrain se rend à LV-100, ouvre son contournement, lit l’indicateur local PI-150 et reste à l’écart de la zone de bruit de PV-100 sans protection auditive. Le site Tutorials décrit l’exercice complet, avec le journal d’une exécution.
 
+#### La salle de contrôle dans DWSIM 3D
+
+Pendant une session de formation, les pupitres de la salle de contrôle de DWSIM 3D deviennent des postes d’opérateur. La section sur DWSIM 3D décrit la salle elle-même (ses pupitres, ses zones et sa disposition) ; ici, les moniteurs affichent les écrans de la session, les pupitres ont leur balise lumineuse d’alarme et leurs boutons, et les stagiaires d’autres ordinateurs peuvent s’asseoir aux pupitres comme consoles.
+
+**Les moniteurs :** un pupitre de quatre moniteurs affiche l’écran opérateur de sa zone (l’écran dont les widgets nomment la plupart des unités du pupitre), l’écran d’accueil du Panneau opérateur (*Operator Panel*), la synthèse des alarmes de sa zone et le dessin de la zone. Un clic sur un widget navigue ou ouvre sa face avant à côté du moniteur, avec ses champs, ses boutons et ses voyants. Chaque commande va dans le journal avec le nom du pupitre, tel que l’indique la plaque (`Console 1` ou son unité), et le journal signale une commande sur un objet situé en dehors de la zone du pupitre.
+
+
+
+
+![Un pupitre pendant une session : les écrans opérateur, la synthèse des alarmes de la zone, la balise lumineuse et la radio.](images/screens_ots/room_desk.jpg)
+
+*Un pupitre pendant une session : les écrans opérateur, la synthèse des alarmes de la zone, la balise lumineuse et la radio.*
+
+
+
+
+
+
+![Une face avant ouverte depuis un moniteur, vue de près.](images/screens_ots/room_faceplate.png)
+
+*Une face avant ouverte depuis un moniteur, vue de près.*
+
+
+
+**Alarmes et boutons :** chaque alarme appartient à la zone de l’objet que lit sa jauge. La balise lumineuse d’un pupitre clignote en rouge pour une alarme haute non acquittée de sa zone, clignote en orange pour une alarme basse, et reste orange fixe tant que des alarmes acquittées sont encore actives, et le klaxon retentit dans la salle tant qu’une alarme attend. Le bouton jaune du pupitre acquitte les alarmes de sa zone. Le bouton rouge sous son capot transparent demande deux clics, le premier soulève le capot, et il déclenche les verrouillages pour lesquels l’option Le bouton d’arrêt d’urgence de la salle de contrôle le déclenche (*Emergency button of the control room trips it*) est cochée dans la fenêtre Verrouillages (*Interlocks*).
+
+**Zones et scores :** la colonne Pupitre (*Desk*) des objectifs du Poste instructeur (*Instructor Station*) nomme le pupitre concerné par un objectif, tel que l’indique sa plaque. Le rapport de l’exercice donne le score de chaque pupitre à côté du total.
+
+**Consoles :** les stagiaires d’autres ordinateurs s’asseyent aux pupitres comme consoles. Sur l’ordinateur de l’instructeur, démarrez les consoles sous Consoles dans le panneau Paramètres (*Settings*) de la fenêtre 3D (port 4853, un mot de passe, TLS si vous le souhaitez). Chaque stagiaire démarre la fenêtre avec `DWSIM3D.exe -- --console` et saisit l’adresse, le port, le nom et le mot de passe, ou se connecte depuis la ligne de commande, comme dans `DWSIM3D.exe -- --console --connect=192.168.0.10:4853 --password=room-12 --station-name=Ana --desk=3`. Une console prend le pupitre qu’elle demande, ou le premier libre, et deux consoles ne partagent jamais un pupitre. Elle commande uniquement les moniteurs, les faces avant et les boutons de son propre pupitre, et le journal la nomme comme le pupitre avec le nom du stagiaire, comme dans `Console 3 (Ana)`. Chaque fenêtre montre les stagiaires à leurs pupitres avec leur nom au-dessus de la tête, et Renvoyer (*Send away*), à côté de chaque nom dans la ligne Consoles, renvoie une console. Lorsque plusieurs fenêtres voient le même écran à la même taille, DWSIM le dessine une seule fois.
+
+
+
+
+![Les lignes Poste de terrain (<em>Field station</em>), Écrans (<em>Screens</em>) et Consoles du panneau Paramètres, avec deux consoles connectées.](images/screens_ots/room_stations.png)
+
+*Les lignes Poste de terrain (<em>Field station</em>), Écrans (<em>Screens</em>) et Consoles du panneau Paramètres, avec deux consoles connectées.*
+
+
+
+**Le terrain et la radio :** lorsqu’un poste de terrain est connecté, l’opérateur terrain se déplace dans l’unité de chaque autre fenêtre, avec son nom au-dessus de la tête, afin que les fenêtres et les caméras de surveillance montrent où il se trouve. Le panneau Radio d’un pupitre conserve les messages entre la salle et le terrain. T, un message saisi ou une phrase prête à l’emploi s’adresse au terrain, et le journal conserve le message avec le nom du pupitre, comme le fait la radio de la salle. Lorsque le terrain appelle, la caméra la plus proche de l’opérateur terrain se tourne vers lui pendant une minute, sur le premier écran du mur.
+
+
+
+
+![L’opérateur terrain vu dans l’unité depuis la fenêtre de l’instructeur.](images/screens_ots/room_field.jpg)
+
+*L’opérateur terrain vu dans l’unité depuis la fenêtre de l’instructeur.*
+
+
+
 #### Conduite d’un cours de formation
 
 Tout ce qui précède concerne l’équipement. Une formation est une suite de séances de 45 à 60 minutes chacune : environ dix minutes de briefing, vingt-cinq minutes d’exercice à deux à cinq fois le temps réel et quinze minutes de débriefing à partir du journal et du rapport. Commencez par une ou deux séances sans aucun défaut, afin que le stagiaire apprenne à quoi ressemble le fonctionnement normal : un stagiaire qui n’a jamais vu l’unité se comporter normalement ne peut pas reconnaître un comportement anormal. Ensuite, prévoyez un défaut par séance, classés par difficulté (une vanne qui se coince, un instrument qui ment, une perturbation de l’alimentation, un déclenchement), et enfin une évaluation notée, sans préavis.

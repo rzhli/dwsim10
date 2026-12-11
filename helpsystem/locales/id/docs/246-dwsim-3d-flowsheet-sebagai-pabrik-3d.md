@@ -173,6 +173,56 @@ Anda dapat membangun ruang kendali dari kategori Bangunan (*Buildings*) pada men
 
 Orang-orangnya memiliki beragam warna kulit, dan mereka mengenakan alat pelindung yang dibutuhkan pekerjaannya: semua orang memakai helm pengaman (putih untuk insinyur), kacamata pengaman, sarung tangan, dan rompi berdaya lihat tinggi, tukang las menambahkan topeng las dan celemek kulit, siapa pun yang menggerinda menambahkan pelindung wajah, dan siapa pun yang menggerinda atau memalu menambahkan penutup telinga.
 
+#### Di dalam ruang kendali
+
+Ruang kendali lokasi memiliki bagian dalam yang dapat Anda masuki dan gunakan untuk bekerja. Bangunannya memiliki ruang utama, ruang peralatan dengan rak server dan kabinet PLC, sebuah pantri, dua toilet, dan koridor yang menghubungkan semuanya. Ruang utama memiliki meja operator di sepanjang tiga dinding dan membiarkan bagian tengahnya kosong, seperti ruang kendali pabrik dengan beberapa unit. Dinding keempat memuat pintu, jam, dan layar kamera keamanan, dan deretan jendela tinggi menghadap ke pabrik di atas meja-meja.
+
+
+
+
+![Ruang kendali lokasi, dengan pabrik di sampingnya.](images/screens_3d/room_building.jpg)
+
+*Ruang kendali lokasi, dengan pabrik di sampingnya.*
+
+
+
+**Masuk dan duduk:** Masuk ke ruang kendali dan Duduk di meja Anda, pada menu Ruang kendali di bilah bawah, membawa sosok mode berjalan ke pintu masuk bangunan atau ke meja yang kosong. Ketika Anda masuk, pintu terbuka, kamera hanya melihat bagian dalam, dan ruangan memiliki pencahayaannya sendiri. Di meja yang kosong, E untuk duduk dan tampilan berpindah ke mata operator. Tombol kanan mouse memutar kepala, dan E atau Esc untuk berdiri lagi.
+
+**Monitor:** setiap meja bertanggung jawab atas satu area pabrik. DWSIM membagi operasi unit, menurut urutan aliran material melaluinya, menjadi area sebanyak jumlah meja, dan meja yang melebihi jumlah unit memantau seluruh flowsheet. Pada meja dengan empat monitor, dua menampilkan area meja tersebut, satu menampilkan seluruh flowsheet, dan satu menampilkan tren area tersebut, seperti yang digambar DWSIM. Klik pada sebuah monitor membawanya ke tampilan dekat: kemudian klik memilih objek di bawah penunjuk, klik ganda membuka editornya di DWSIM, seret menggeser tampilan, roda mouse memperbesar atau memperkecil, Home membingkai layar kembali, dan Esc kembali ke meja. Jendela hanya meminta kepada DWSIM monitor yang terlihat oleh kamera, dengan ukuran yang dimilikinya di layar.
+
+
+
+
+![Ruang utama ruang kendali, dengan para operator di meja mereka dan supervisor shift.](images/screens_3d/room_main.jpg)
+
+*Ruang utama ruang kendali, dengan para operator di meja mereka dan supervisor shift.*
+
+
+
+**Kamera keamanan:** layar pada dinding depan menampilkan objek Kamera Keamanan (*Security Camera*) milik lokasi (kamera pada tiang 6 m, dalam kategori Keselamatan pada menu Lokasi). Jika lokasi tidak memiliki kamera, jendela menempatkan satu kamera di samping setiap area meja, yang menghadap ke area tersebut. Jika kamera lebih banyak daripada layar, layar terakhir menampilkan empat kamera sekaligus, dan nama setiap kamera serta waktu ditampilkan di atas gambarnya.
+
+
+
+
+![Layar kamera keamanan pada dinding depan ruang utama.](images/screens_3d/room_cameras.jpg)
+
+*Layar kamera keamanan pada dinding depan ruang utama.*
+
+
+
+**Tata letak:** Tata letak ruang kendali, pada menu Ruang kendali, mengatur jumlah meja (1 sampai 12), unit pada plat setiap meja, jumlah monitor setiap meja (2 sampai 4), dan kisi layar kamera. Terapkan menyimpan tata letak tersebut dalam flowsheet, dan bangunan menyesuaikan ukurannya.
+
+
+
+
+![Tata letak ruang kendali, dari menu Ruang kendali.](images/screens_3d/room_arrangement.jpg)
+
+*Tata letak ruang kendali, dari menu Ruang kendali.*
+
+
+
+**Ukuran dan orang:** ukurannya mengikuti nilai acuan ergonomis. Ruang utama memiliki setidaknya 9 m² untuk setiap meja, tinggi meja 0.74 m, dan monitor berada sekitar 0.88 m dari mata orang yang duduk. Pada tumpukan 2 x 2, baris atas miring ke arah mata, dan meja dengan dua atau tiga monitor menjaga semuanya di bawah garis pandang. Operator duduk di meja, seseorang berdiri di dekat mesin kopi, dan supervisor shift berjalan di belakang meja. Di dalam ruang kendali, orang-orangnya selalu realistis, apa pun gaya jendelanya. Pada malam hari, lampu ruangan meredup sedikit.
+
 #### Menyusuri pabrik
 
 F2, atau ikon pejalan pada bilah bawah, menempatkan seseorang di pabrik, terlihat dari belakang: W, A, S, dan D (atau tombol panah) untuk berjalan, Shift untuk berlari, tombol kanan mouse memutar tampilan, roda mendekatkan kamera, dan Esc untuk keluar. Peralatan, objek lokasi di permukaan tanah, dan pagar menghalangi jalan, sedangkan pipa di rak lewat di atas kepala. Orang itu keluar dari pintu ruang kendali, dan jika ada dinding di belakangnya, kamera mendekat.

@@ -173,6 +173,56 @@ You can build a control room from the Buildings category of the Site menu (see B
 
 The people are of every skin tone, and they wear the protective equipment that their job calls for: everyone wears a hard hat (white for engineers), safety glasses, gloves and a high-visibility vest, the welder adds a welding mask and a leather apron, whoever grinds adds a face shield, and whoever grinds or hammers adds ear muffs.
 
+#### Inside the control room
+
+The control room of the site has an inside that you can walk into and work from. Its building has the main room, an equipment room with the server racks and the PLC cabinets, a pantry, two restrooms and a corridor that joins them. The main room has the desks of the operators along three walls and keeps its centre free, as the control rooms of plants with several units do. The fourth wall holds the door, the clock and the screens of the security cameras, and a band of high windows looks out at the plant over the desks.
+
+
+
+
+![The control room of the site, with the plant beside it.](images/screens_3d/room_building.jpg)
+
+*The control room of the site, with the plant beside it.*
+
+
+
+**Going in and sitting down:** Go into the control room and Sit at your desk, in the Control room menu of the bottom bar, take the person of the walking mode to the entrance of the building or to the free desk. When you walk in, the door opens, the camera sees only the inside, and the room has its own light. At the free desk, E sits down and the view goes to the eyes of the operator. The right mouse button turns the head, and E or Esc stands up again.
+
+**The monitors:** each desk answers for an area of the plant. DWSIM cuts the unit operations, in the order the material goes through them, into as many areas as there are desks, and the desks beyond the units watch the whole flowsheet. On a desk of four monitors, two show the area of the desk, one the whole flowsheet and one the trends of the area, as DWSIM draws them. A click on a monitor brings it up close: then a click selects the object under the pointer, a double click opens its editor in DWSIM, a drag pans, the wheel zooms, Home frames the screen again, and Esc goes back to the desk. The window asks DWSIM only for the monitors that the camera sees, at the size they take on the screen.
+
+
+
+
+![The main room of the control room, with the operators at their desks and the supervisor of the shift.](images/screens_3d/room_main.jpg)
+
+*The main room of the control room, with the operators at their desks and the supervisor of the shift.*
+
+
+
+**The security cameras:** the screens on the front wall show the Security Camera objects of the site (a camera on a 6 m pole, in the Safety category of the Site menu). When the site doesn’t have any, the window puts one camera beside each area of the desks, looking at it. When there are more cameras than screens, the last screen shows four of them at once, and the name of each camera and the time go over its picture.
+
+
+
+
+![The screens of the security cameras on the front wall of the main room.](images/screens_3d/room_cameras.jpg)
+
+*The screens of the security cameras on the front wall of the main room.*
+
+
+
+**The arrangement:** Arrangement of the control room, in the Control room menu, sets the number of desks (1 to 12), the unit on the plate of each desk, the number of monitors of each desk (2 to 4) and the grid of the camera screens. Apply saves the arrangement in the flowsheet, and the building changes its size to it.
+
+
+
+
+![The arrangement of the control room, from the Control room menu.](images/screens_3d/room_arrangement.jpg)
+
+*The arrangement of the control room, from the Control room menu.*
+
+
+
+**Sizes and people:** the sizes follow ergonomic reference values. The main room has at least 9 m² for each desk, the desks are 0.74 m high, and the monitors stand about 0.88 m from the eyes of someone sitting. In a stack of 2 x 2 the upper row leans towards the eyes, and a desk of two or three monitors keeps them all below the line of sight. Operators sit at the desks, someone stands at the coffee machine, and the supervisor of the shift walks behind the desks. Inside the control room the people are always the realistic ones, whatever the style of the window. At night the lights of the rooms come down a little.
+
 #### Walking the plant
 
 F2, or the walker of the bottom bar, puts a person in the plant, seen from behind: W, A, S and D (or the arrows) walk, Shift runs, the right mouse button turns the view, the wheel brings the camera nearer, and Esc leaves. The equipment, the objects of the site at ground level and the fences stand in the way, while the pipes on the rack pass overhead. The person comes out of the door of the control room, and when a wall stands behind them, the camera comes in close.

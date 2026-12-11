@@ -2017,6 +2017,11 @@ msgstr "Dénivelé (m)"
 msgid "OD / ID (in)"
 msgstr "DE / DI (in)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ControlRoomHooks.cs
+#, csharp-format
+msgid "Console {0}"
+msgstr "Console {0}"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
 msgid "an opening must lie between 0 and 100 %"
 msgstr "une ouverture doit être comprise entre 0 et 100 %"
@@ -2083,6 +2088,10 @@ msgstr "la session de formation n'a pas accepté le message: {0}"
 #, csharp-format
 msgid "{0} is hot ({1} C): keep your hands off without gloves"
 msgstr "{0} est chaud ({1} C): ne le touchez pas sans gants"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Board"
+msgstr "Tableau"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the window did not say hello with the right token"
@@ -2642,6 +2651,19 @@ msgid "the DWSIM Assistant can't be reached from this window"
 msgstr "l'Assistant DWSIM n'est pas accessible depuis cette fenêtre"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer runs the consoles"
+msgstr "seule la fenêtre 3D de l'ordinateur de DWSIM gère les consoles"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only a console of the control room sits at a desk"
+msgstr "seule une console de la salle de contrôle s'assied à un pupitre"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a console of the control room works the monitors and the buttons of its desk; it cannot {0}"
+msgstr "une console de la salle de contrôle manœuvre les moniteurs et les boutons de son pupitre ; elle ne peut pas {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
 msgid "a screen of the control room looks, selects and shows trends; it cannot {0}"
 msgstr "un écran de la salle de contrôle observe, sélectionne et affiche des tendances; il ne peut pas exécuter {0}"
@@ -2662,6 +2684,14 @@ msgstr "la lecture n'est pas un nombre"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the position is not a number"
 msgstr "la position n'est pas un nombre"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Field operator"
+msgstr "Opérateur terrain"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the arrangement of the control room has no positions"
+msgstr "la disposition de la salle de contrôle n'a aucun poste"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
@@ -2930,6 +2960,33 @@ msgstr "le mot de passe des écrans doit avoir au moins 4 caractères"
 #, csharp-format
 msgid "the screens could not start: {0}"
 msgstr "les écrans n'ont pas pu démarrer: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the port of the consoles must be a whole number from 1024 to 65535"
+msgstr "le port des consoles doit être un nombre entier de 1024 à 65535"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the consoles must have at least 4 characters"
+msgstr "le mot de passe des consoles doit comporter au moins 4 caractères"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the consoles could not start: {0}"
+msgstr "les consoles n'ont pas pu démarrer : {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there isn't a console called '{0}'"
+msgstr "il n'y a pas de console nommée '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the console '{0}' can't go to that desk: the desk is taken or doesn't exist"
+msgstr "la console '{0}' ne peut pas aller à ce pupitre : il est occupé ou n'existe pas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the desk is taken, or every desk of the room is"
+msgstr "le pupitre est occupé, ou tous les pupitres de la salle le sont"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
@@ -3600,6 +3657,24 @@ msgstr "Courant d'énergie vers {0}"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Energy stream"
 msgstr "Courant d'énergie"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+#, csharp-format
+msgid "Area {0}"
+msgstr "Zone {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+#, csharp-format
+msgid "Trends: {0}"
+msgstr "Tendances : {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+msgid "whole plant"
+msgstr "toute l'installation"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ScreenHost.cs
+msgid "The trends start when the plant sends its values."
+msgstr "Les tendances commencent quand l'installation envoie ses valeurs."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"

@@ -226,7 +226,7 @@ static func set_catalog(entries: Array) -> void:
 ## Shapes and sizes (w, d, h, m) of the kinds, for when the window runs without DWSIM's catalog
 ## (offline pictures): the same as SiteCatalog.cs.
 const FALLBACK := {
-	"controlroom": ["point", 12, 7, 3.8], "admin": ["point", 20, 12, 8], "workshop": ["point", 16, 10, 6],
+	"controlroom": ["point", 19.7, 11.4, 4.0], "admin": ["point", 20, 12, 8], "workshop": ["point", 16, 10, 6],
 	"warehouse": ["point", 24, 16, 8], "substation": ["point", 12, 8, 4], "canteen": ["point", 14, 10, 4],
 	"guardhouse": ["point", 4, 4, 3], "road": ["line", 7, 0, 0], "path": ["line", 1.5, 0, 0],
 	"asphalt": ["area", 0, 0, 0], "concrete": ["area", 0, 0, 0], "gravel": ["area", 0, 0, 0], "parking": ["area", 0, 0, 0],
@@ -238,7 +238,7 @@ const FALLBACK := {
 	"pickup": ["point", 6.4, 2.45, 2.1], "forklift": ["point", 3.6, 1.25, 2.2], "tanker": ["point", 16.5, 2.6, 3.9],
 	"eucalyptus": ["point", 8, 8, 25],
 	"extinguisher": ["point", 0.4, 0.4, 0.7], "shower": ["point", 1.2, 1.2, 2.4], "assembly": ["point", 1, 0.2, 2.5],
-	"windsock": ["point", 1, 1, 8], "cone": ["point", 0.4, 0.4, 0.7], "lamp": ["point", 0.4, 0.4, 9],
+	"windsock": ["point", 1, 1, 8], "cctv": ["point", 0.5, 0.5, 6], "cone": ["point", 0.4, 0.4, 0.7], "lamp": ["point", 0.4, 0.4, 9],
 	"flag": ["point", 0.3, 0.3, 10], "lpgtank": ["point", 3, 1.2, 1.4], "utilitybox": ["point", 1, 0.5, 1.5],
 	"barrel": ["point", 0.6, 0.6, 0.9], "crate": ["point", 1.2, 1.2, 1.2],
 	"office": ["point", 18, 12, 10], "factory": ["point", 24, 18, 10], "plantoffice": ["point", 14, 10, 6],
@@ -512,7 +512,7 @@ static func _body(node: Node3D, it: Dictionary, kind: String, scale: float) -> v
 		_model(body, REAL_MODELS[kind])
 	elif kind == "controlroom":
 		ControlRoomModel.build(body)
-		node.set_meta("door", ControlRoomModel.DOOR * scale)
+		node.set_meta("door", ControlRoomModel.door() * scale)
 	elif kind.begins_with("user:"):
 		_user(body, kind)
 	elif MODELS.has(look):
@@ -535,6 +535,7 @@ static func _body(node: Node3D, it: Dictionary, kind: String, scale: float) -> v
 			"rock": _rock(body)
 			"flag": _flag(body)
 			"windsock": _windsock(body)
+			"cctv": cctv_model(body)
 			"shower": _shower(body)
 			"assembly": _assembly(body)
 			_:
@@ -971,6 +972,31 @@ static func _tree(parent: Node3D, rng: RandomNumberGenerator, seed_value: int) -
 
 ## A lamp post facing +z: the head and the light lean that way. Lit at night by the environment
 ## (groups lamp_head and lamp_light).
+## Where the lens of a security camera is in the frame of its pole, and where it looks (down and
+## along +z, the way the object is turned).
+const CCTV_EYE := Vector3(0, 5.8, 0.72)
+const CCTV_LOOK := Vector3(0, -0.42, 1.0)
+
+
+## A security camera on a 6 m pole: the pole, an arm along +z and the housing tilted down.
+static func cctv_model(parent: Node3D) -> void:
+	var pole := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.05
+	cm.bottom_radius = 0.07
+	cm.height = 6.0
+	pole.mesh = cm
+	pole.material_override = _mat("steel")
+	pole.position = Vector3(0, 3.0, 0)
+	parent.add_child(pole)
+	_box(parent, Vector3(0.06, 0.06, 0.5), Vector3(0, 5.92, 0.25), _mat("steel"))
+	var housing := _box(parent, Vector3(0.14, 0.14, 0.36), CCTV_EYE + Vector3(0, 0.02, -0.16), _mat("#e8e9ea"))
+	housing.rotation.x = -atan2(-CCTV_LOOK.y, CCTV_LOOK.z)
+	var lens := _box(parent, Vector3(0.1, 0.1, 0.02), CCTV_EYE, _mat("#1a1c1e"))
+	lens.rotation.x = housing.rotation.x
+	parent.set_meta("cctv", true)
+
+
 static func _lamp(parent: Node3D) -> void:
 	var pole := MeshInstance3D.new()
 	var cm := CylinderMesh.new()

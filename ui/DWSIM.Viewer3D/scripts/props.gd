@@ -64,27 +64,51 @@ var doors: Array = []
 
 
 func refresh() -> void:
+	# a control room that doesn't change stays as it is, with the people at its desks and the monitors
+	# on its walls, so that a change of the flowsheet doesn't build it again under whoever sits in it
+	var kept := []
 	for c in get_children():
-		c.queue_free()
+		if c.has_meta("kept_as"):
+			kept.append(c)
+		else:
+			c.queue_free()
 	doors.clear()
 	_foundations_and_ladders()
 	if not main.site_adopted:
 		for it in auto_items():
-			var node := Node3D.new()
-			add_child(node)
 			var d: Dictionary = it.duplicate()
 			d["o"] = [float(it.get("x", 0.0)), float(it.get("y", 0.0)), float(it.get("z", 0.0))]
 			if it.has("points"):
 				d["o"] = [float(it["points"][0][0]), float(it["points"][0][1]), float(it.get("z", 0.0))]
-			node.position = SceneBuilder.vec(d["o"])
-			SiteObjects.build(node, d)
+			var key := ""
+			var at := SceneBuilder.vec(d["o"])
 			if str(it["kind"]) == "controlroom":
-				doors.append([node.transform * ControlRoomModel.DOOR, node.transform.basis * Vector3(0, 0, 1)])
+				key = JSON.stringify([it.get("rot", 0), ControlRoomModel.building_key(), SiteObjects.realistic])
+				# the place of the automatic building moves a little with the equipment round it:
+				# less than 2 m keeps the building where it stands
+				var same: Node3D = null
+				for old in kept:
+					if str(old.get_meta("kept_as")) == key and (old as Node3D).position.distance_to(at) < 2.0:
+						same = old
+				if same != null:
+					kept.erase(same)
+					doors.append([same.transform * Vector3(same.get_meta("door", ControlRoomModel.door())), same.transform.basis * Vector3(0, 0, 1)])
+					continue
+			var node := Node3D.new()
+			add_child(node)
+			node.position = at
+			SiteObjects.build(node, d)
+			if key != "":
+				node.set_meta("kept_as", key)
+			if str(it["kind"]) == "controlroom":
+				doors.append([node.transform * Vector3(node.get_meta("door", ControlRoomModel.door())), node.transform.basis * Vector3(0, 0, 1)])
+	for old in kept:
+		old.queue_free()
 	for id in main.entries.keys():
 		var e: Dictionary = main.entries[id]
 		if str(e["data"].get("site", "")) == "controlroom":
 			var n: Node3D = e["node"]
-			doors.append([n.transform * Vector3(n.get_meta("door", ControlRoomModel.DOOR)), n.transform.basis * Vector3(0, 0, 1)])
+			doors.append([n.transform * Vector3(n.get_meta("door", ControlRoomModel.door())), n.transform.basis * Vector3(0, 0, 1)])
 	_send_doors()
 	# the grass of the realistic style keeps off what was just drawn
 	if main.grass != null:
@@ -114,7 +138,7 @@ func _foundations_and_ladders() -> void:
 	for id in main.entries.keys():
 		var e: Dictionary = main.entries[id]
 		var d: Dictionary = e["data"]
-		if e["kind"] != "item" or bool(d.get("badge", false)) or bool(d.get("inst", false)) or d.has("site"):
+		if e["kind"] != "item" or bool(d.get("badge", false)) or bool(d.get("inst", false)) or d.has("site") or bool(d.get("access", false)):
 			continue
 		# the imported plant model has the item's own base and ladders
 		if d.get("model") is Dictionary and main.model_replaces():
@@ -126,7 +150,9 @@ func _foundations_and_ladders() -> void:
 		var h := maxf(0.25, b.position.y - main._bounds().position.y + 0.2)
 		_box(Vector3(b.size.x + 0.5, h, b.size.z + 0.5), Vector3(b.get_center().x, main._bounds().position.y + h / 2.0 - 0.05, b.get_center().z), _concrete)
 		var round_item := absf(b.size.x - b.size.z) < 0.35 * maxf(b.size.x, b.size.z)
-		if b.size.y > 6.0 and round_item:
+		# an item with platforms has its own ladder, caged, that people climb
+		var climbs: bool = main.field_mode != null and main.field_mode.access.shells.has(id)
+		if b.size.y > 6.0 and round_item and not climbs and not bool(d.get("access", false)):
 			_ladder(b)
 
 
@@ -223,8 +249,8 @@ func auto_items(campus := false) -> Array:
 	out.append(_point("barrier", Vector3(gate_x - 6.0, y, z1 + 1.5), 0.0))
 	out.append(_point("barrier", Vector3(gate_x + 6.0, y, z1 + 1.5), 0.0))
 	# the control room in the corner, when the user has not placed one
-	var w := ControlRoomModel.WIDTH
-	var d := ControlRoomModel.DEPTH
+	var w := ControlRoomModel.size().x
+	var d := ControlRoomModel.size().y
 	var at := Vector3(x0 + 3.0 + w / 2.0, y, z1 - 2.5 - d / 2.0)
 	var placed := false
 	for id in main.entries.keys():
@@ -239,7 +265,7 @@ func auto_items(campus := false) -> Array:
 		# the realistic style has a service pickup for the plant
 		cars[3] = ["pickup", ""]
 	for i in cars.size():
-		out.append(_point(cars[i][0], Vector3(gate_x + 8.0 + i * 3.6, y, z1 - 5.0), 0.0, cars[i][1]))
+		out.append(_point(cars[i][0], Vector3(maxf(gate_x + 8.0, at.x + w / 2.0 + 10.0) + i * 3.6, y, z1 - 5.0), 0.0, cars[i][1]))
 	out.append(_point("firetruck", Vector3(gate_x - 9.0, y, z1 + 10.0), 90.0))
 	out.append(_point("loader", Vector3(at.x + w / 2.0 + 6.0, y, at.z - 1.0), 200.0))
 	# the storage corner
@@ -308,6 +334,15 @@ func auto_items(campus := false) -> Array:
 			out.append(_shape("woods", [Vector3(r[0], y, r[1]), Vector3(r[2], y, r[1]), Vector3(r[2], y, r[3]), Vector3(r[0], y, r[3])], y))
 	if campus:
 		out.append_array(_campus(box, gate_x, x0, x1, z0, z1, y))
+	# nothing of the site stands inside the control room drawn here (its windows would show it)
+	if not placed:
+		var keep_out := Rect2(at.x - w / 2.0 - 0.6, at.z - d / 2.0 - 0.6, w + 1.2, d + 1.2)
+		var kept := []
+		for it in out:
+			if str(it.get("kind", "")) == "controlroom" or not it.has("x") \
+					or not keep_out.has_point(Vector2(float(it["x"]) / 1000.0, -float(it["y"]) / 1000.0)):
+				kept.append(it)
+		out = kept
 	return out
 
 

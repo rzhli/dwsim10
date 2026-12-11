@@ -22,6 +22,18 @@ var _view_password: LineEdit
 var _view_tls: CheckBox
 var _view_button: Button
 var _view_status: Label
+## The consoles of the control room: trainees at the desks, on other computers.
+var consoles_running := false
+var _con_label: Label
+var _con_row: HBoxContainer
+var _con_port: SpinBox
+var _con_password: LineEdit
+var _con_tls: CheckBox
+var _con_button: Button
+var _con_status: Label
+var _con_list: VBoxContainer
+## The last state of the consoles (for the checks).
+var console_status: Dictionary = {}
 
 
 func add_rows(g: GridContainer, owner_main: Node) -> void:
@@ -99,6 +111,47 @@ func add_rows(g: GridContainer, owner_main: Node) -> void:
 	_view_status.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
 	_view_status.text = "Stopped."
 	vv.add_child(_view_status)
+	# the consoles: a trainee at each desk of the room, on one port
+	_con_label = Label.new()
+	_con_label.text = "Consoles"
+	_con_label.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	g.add_child(_con_label)
+	var cv := VBoxContainer.new()
+	cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(cv)
+	_con_row = HBoxContainer.new()
+	cv.add_child(_con_row)
+	_con_port = SpinBox.new()
+	_con_port.min_value = 1024
+	_con_port.max_value = 65535
+	_con_port.value = 4853
+	_con_port.tooltip_text = "The port the consoles of the control room connect to."
+	_con_row.add_child(_con_port)
+	_con_password = LineEdit.new()
+	_con_password.placeholder_text = "password"
+	_con_password.text = _suggest()
+	_con_password.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_con_password.tooltip_text = "The password the trainees type (4 characters or more)."
+	_con_row.add_child(_con_password)
+	_con_tls = CheckBox.new()
+	_con_tls.text = "TLS"
+	_con_tls.tooltip_text = "Encrypts the link to the consoles with DWSIM's own certificate."
+	_con_row.add_child(_con_tls)
+	_con_button = Button.new()
+	_con_button.text = "Start"
+	_con_button.focus_mode = Control.FOCUS_NONE
+	_con_button.tooltip_text = "Lets trainees on other computers sit at the desks of the control room, each with a 3D window, and work the monitors and the buttons of their desks."
+	_con_button.pressed.connect(_toggle_consoles)
+	_con_row.add_child(_con_button)
+	_con_status = Label.new()
+	_con_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_con_status.custom_minimum_size = Vector2(200, 0)
+	_con_status.add_theme_font_size_override("font_size", 12)
+	_con_status.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	_con_status.text = "Stopped."
+	cv.add_child(_con_status)
+	_con_list = VBoxContainer.new()
+	cv.add_child(_con_list)
 
 
 ## A password easy to read out over the radio: two words of letters and a number.
@@ -119,6 +172,60 @@ func set_role(role: String) -> void:
 	if _view_label != null:
 		_view_label.visible = mine
 		_view_row.get_parent().visible = mine
+	if _con_label != null:
+		_con_label.visible = mine
+		_con_row.get_parent().visible = mine
+
+
+func _toggle_consoles() -> void:
+	if main.link == null or main.link.state != "connected":
+		main._show_toast("Open the 3D window from DWSIM to start the consoles.")
+		return
+	if consoles_running:
+		main.link.send({"type": "console.stop"})
+	else:
+		main.link.send({"type": "console.start", "port": int(_con_port.value), "password": _con_password.text.strip_edges(), "tls": _con_tls.button_pressed})
+
+
+## The state of the consoles: where they connect, and who sits at which desk, with a button to send each away.
+func on_console_status(m: Dictionary) -> void:
+	console_status = m
+	consoles_running = bool(m.get("running", false))
+	_con_button.text = "Stop" if consoles_running else "Start"
+	_con_port.editable = not consoles_running
+	_con_password.editable = not consoles_running
+	_con_tls.disabled = consoles_running
+	for c in _con_list.get_children():
+		c.queue_free()
+	if not consoles_running:
+		_con_status.text = "Stopped."
+		return
+	var addresses: Array = m.get("addresses", [])
+	var where := ", ".join(addresses.map(func(a): return "%s:%d" % [str(a), int(m.get("port", 0))]))
+	var list: Array = m.get("consoles", [])
+	var text := tr("Consoles connect at %s; %d of %d connected.") % [where, list.size(), int(m.get("max", 0))]
+	if bool(m.get("tls", false)):
+		text += " " + tr("TLS certificate %s, fingerprint %s.") % [str(m.get("certificate", "")), str(m.get("fingerprint", "")).substr(0, 23) + "..."]
+	_con_status.text = text
+	for c in list:
+		var row := HBoxContainer.new()
+		var l := Label.new()
+		var desk := str(c.get("desk_name", ""))
+		if desk == "":
+			l.text = tr("%s, standing, %s kB/s") % [str(c.get("name", "")), str(c.get("kbps", 0))]
+		else:
+			l.text = tr("%s at %s, %s kB/s") % [str(c.get("name", "")), desk, str(c.get("kbps", 0))]
+		l.add_theme_font_size_override("font_size", 12)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		row.add_child(l)
+		var kick := Button.new()
+		kick.text = "Send away"
+		kick.focus_mode = Control.FOCUS_NONE
+		var who := str(c.get("name", ""))
+		kick.pressed.connect(func(): main.link.send({"type": "console.kick", "name": who}))
+		row.add_child(kick)
+		_con_list.add_child(row)
 
 
 func _toggle_view() -> void:

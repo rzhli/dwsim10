@@ -1,6 +1,6 @@
 ==================================================
 DWSIM - Open Source Process Simulator
-Version 11.0.0
+Version 11.0.1
 Copyright (c) 2017-2026 Daniel Wagner and contributors
 Copyright (c) 2008-2016 Daniel Wagner, Gregor Reichert, Gustavo Leon
 ==================================================
@@ -38,6 +38,24 @@ VERSION HISTORY / CHANGELOG
 ==================================================
 
 The full changelog including souce code changes can be viewed at https://github.com/DanWBR/dwsim11/commits/windows
+
+Version 11.0.1
+
+- [NEW] DWSIM 3D with OpenGL: the "Use OpenGL in DWSIM 3D" setting in the Options window (classic) and in the Preferences (cross-platform), and DWSIM switches to OpenGL by itself when the 3D window closes in its first 90 s
+- [NEW] What's New window: opens the release notes in the interface language, with 11.0.1 and 11.0.0 translated into the eight languages
+- [CHG] Cross-Platform interface: the drop-down lists of the editors widen to fit their longest option, up to 320 px
+- [FIX] DWSIM 3D crashed as soon as it opened on some Intel UHD Graphics drivers: DWSIM reopens the window with OpenGL and keeps that choice, so the override file isn't needed any more
+- [FIX] Flowsheets with the Wind Turbine, Solar Panel, PEM Fuel Cell, Water Electrolyzer, Reaktoro Gibbs Reactor and the other engine unit operations failed to load when the interface was in another language
+- [FIX] Classic interface: translated labels covered their fields in about 50 editors and panels
+- [FIX] Classic interface: the extensions tab of the Options window didn't scroll, so the bottom of the SolidCraft group was cut off at 200 %
+- [FIX] Cross-Platform interface: drop-down lists showed translated options in the box and in the open list
+- [FIX] Cross-Platform interface: the editors showed the compound Water and other names that match an interface text translated
+- [FIX] Cross-Platform interface: the status line of the editors wasn't translated and cut off the date of the last calculation
+- [FIX] Plus process blocks (pulp and paper, wastewater, alumina, cement, fertilizers and the others): parameter names, sections, results, ports and help showed in English in every language, and a long help pushed the classic editor's tabs out of view
+- [FIX] Classic interface: some message boxes showed in English, such as the offer to open the DWSIM Assistant settings and the database installation messages
+- [FIX] Classic interface: the taskbar showed the generic Windows icon while DWSIM started and loaded a simulation
+- [FIX] Classic interface: a long translation of the Patreon notice ran under the buttons on its right
+- [FIX] Case Library: DWSIM showed an internal temporary file name while a case loaded and in the window title
 
 Version 11.0.0
 

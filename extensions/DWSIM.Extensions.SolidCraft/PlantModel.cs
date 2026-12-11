@@ -481,6 +481,9 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>The pipe rack, when a line runs on it.</summary>
         public PipeRack Rack;
 
+        /// <summary>The platforms, ladders and stairways that reach what the operators work by hand above grade (null without platforms).</summary>
+        public PlantAccess Access;
+
         /// <summary>
         /// The access lanes through a compact plant, kept clear of equipment: (true, x0, x1) for a lane
         /// along Y between those X, (false, y0, y1) for a lane along X. Lines cross them overhead.

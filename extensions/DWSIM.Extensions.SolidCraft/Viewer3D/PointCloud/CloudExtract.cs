@@ -850,7 +850,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
             // The fits of a batch run side by side (each reads the cache on its own) and are taken
             // one after the other, so that what the first finds is not taken twice.
             var tried = new bool[w.N];
-            var size = Math.Max(1, Math.Min(Environment.ProcessorCount - 1, 16));
+            // a fixed batch, so that the same cloud gives the same pipes and shells on every machine: which seeds share
+            // a batch decides which of them takes a place first
+            const int size = 16;
             var at = 0;
             while (at < order.Count)
             {

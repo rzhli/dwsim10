@@ -148,7 +148,7 @@ namespace DWSIM.FluentAPI.Tests
                     Assert.That((string)no["message"], Does.Contain("field station"));
                     Assert.That(fs.Inner.SimulationObjects.ContainsKey(v1), Is.True, "a field station does not edit the flowsheet");
                     field.Send(new JObject { ["type"] = SceneProtocol.StationStop });
-                    Assert.That((string)field.Until(SceneProtocol.Error)["message"], Does.Contain("cannot"));
+                    Assert.That((string)field.Until(SceneProtocol.Error)["message"], Does.Contain("only the 3D window"), "a field station does not start or stop another one");
 
                     // files: only those the scene names
                     var tree = Path.Combine(_dir, "tree.glb");

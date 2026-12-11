@@ -108,7 +108,7 @@ msgstr "Buka di DWSIM"
 msgid "Opens the assistant's page in the DWSIM window with a question about the selection, for a long answer, a report or a file."
 msgstr "Membuka halaman asisten di jendela DWSIM dengan pertanyaan tentang pilihan, untuk jawaban panjang, laporan, atau berkas."
 
-#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd
+#: scripts/assistant_chat.gd scripts/cloud_bridge.gd scripts/cloud_check.gd scripts/cloud_tools.gd scripts/main.gd scripts/model_review.gd scripts/room_screens.gd
 msgid "Close"
 msgstr "Tutup"
 
@@ -128,7 +128,7 @@ msgstr "Jangan simpan"
 msgid "Ask about the plant, then Enter (Esc leaves the box)"
 msgstr "Tanyakan tentang pabrik, lalu tekan Enter (Esc keluar dari kotak)"
 
-#: scripts/assistant_chat.gd scripts/twin3d.gd
+#: scripts/assistant_chat.gd scripts/room_field.gd scripts/twin3d.gd
 msgid "Send"
 msgstr "Kirim"
 
@@ -268,7 +268,7 @@ msgstr "Centang terlebih dahulu besaran yang diambil objek dari lapangan."
 msgid "Closes the comparison."
 msgstr "Menutup perbandingan."
 
-#: scripts/cloud_bridge.gd scripts/cloud_tools.gd
+#: scripts/cloud_bridge.gd scripts/cloud_tools.gd scripts/room.gd
 msgid "Apply"
 msgstr "Terapkan"
 
@@ -892,9 +892,21 @@ msgstr "Mode simulasi: tata letak terkunci. Tekan F3 untuk mengeditnya."
 msgid "Search commands, equipment and tags"
 msgstr "Cari perintah, peralatan, dan tag"
 
+#: scripts/control_room.gd scripts/room.gd
+msgid "Console %d"
+msgstr "Konsol %d"
+
+#: scripts/control_room.gd
+msgid "EXIT"
+msgstr "KELUAR"
+
 #: scripts/control_room.gd
 msgid "CONTROL ROOM"
 msgstr "RUANG KENDALI"
+
+#: scripts/control_room.gd
+msgid "WC"
+msgstr "WC"
 
 #: scripts/crew.gd
 msgid "Engineer %d"
@@ -1075,6 +1087,22 @@ msgstr "Label disembunyikan karena kurang ruang"
 #: scripts/dock.gd scripts/main.gd
 msgid "Walk the plant (field operator)"
 msgstr "Berjalan di pabrik (operator lapangan)"
+
+#: scripts/dock.gd
+msgid "Control room"
+msgstr "Ruang kendali"
+
+#: scripts/dock.gd
+msgid "Go into the control room"
+msgstr "Masuk ke ruang kendali"
+
+#: scripts/dock.gd
+msgid "Sit at your desk"
+msgstr "Duduk di meja Anda"
+
+#: scripts/dock.gd scripts/room.gd
+msgid "Arrangement of the control room"
+msgstr "Tata letak ruang kendali"
 
 #: scripts/dock.gd
 msgid "Flyby of the plant"
@@ -1347,12 +1375,16 @@ msgid "Password"
 msgstr "Kata sandi"
 
 #: scripts/field_connect.gd
-msgid "Control room screen"
-msgstr "Layar ruang kendali"
+msgid "Control room console"
+msgstr "Konsol ruang kontrol"
 
 #: scripts/field_connect.gd scripts/field_station.gd
 msgid "Field station"
 msgstr "Stasiun lapangan"
+
+#: scripts/field_connect.gd
+msgid "Connect to the simulation the instructor runs in DWSIM, to sit at a desk of the control room. The instructor's 3D window shows the address and the password under Consoles."
+msgstr "Hubungkan ke simulasi yang dijalankan instruktur di DWSIM, untuk duduk di meja ruang kontrol. Jendela 3D instruktur menampilkan alamat dan kata sandi di bawah Konsol."
 
 #: scripts/field_connect.gd
 msgid "Connect to the simulation DWSIM runs on another computer, to watch it. Its 3D window shows the address and the password under Screens."
@@ -1391,8 +1423,20 @@ msgid "Connecting..."
 msgstr "Menghubungkan..."
 
 #: scripts/field_mode.gd
+msgid "W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder"
+msgstr "W: naik, S: turun; E: turun di platform atau di kaki tangga"
+
+#: scripts/field_mode.gd
+msgid "E: take the ladder"
+msgstr "E: naik tangga"
+
+#: scripts/field_mode.gd
 msgid "W A S D walk, Shift runs, E: valve or dial, T: radio, P: PPE at the door, right mouse looks, wheel zooms, Esc leaves"
 msgstr "W A S D berjalan, Shift berlari, E: katup atau penunjuk, T: radio, P: APD di pintu, tombol kanan tetikus melihat, roda memperbesar, Esc keluar"
+
+#: scripts/field_mode.gd
+msgid "W A S D walk, Shift runs, E: sit at your desk, right mouse looks, wheel zooms, Esc leaves"
+msgstr "W A S D berjalan, Shift berlari, E: duduk di meja Anda, klik kanan melihat sekeliling, roda memperbesar, Esc keluar"
 
 #: scripts/field_ops.gd
 msgid "%s bypass"
@@ -1538,13 +1582,29 @@ msgstr "Pembacaan selesai."
 msgid "I see a leak."
 msgstr "Saya melihat kebocoran."
 
-#: scripts/field_radio.gd
+#: scripts/field_radio.gd scripts/room_field.gd
 msgid "Say again, please."
 msgstr "Mohon ulangi."
 
-#: scripts/field_radio.gd
+#: scripts/field_radio.gd scripts/room_field.gd
 msgid "Copy."
 msgstr "Dimengerti."
+
+#: scripts/field_station.gd
+msgid "Consoles connect at %s; %d of %d connected."
+msgstr "Konsol terhubung di %s; %d dari %d terhubung."
+
+#: scripts/field_station.gd
+msgid "TLS certificate %s, fingerprint %s."
+msgstr "Sertifikat TLS %s, sidik jari %s."
+
+#: scripts/field_station.gd
+msgid "%s, standing, %s kB/s"
+msgstr "%s, berdiri, %s kB/s"
+
+#: scripts/field_station.gd
+msgid "%s at %s, %s kB/s"
+msgstr "%s di %s, %s kB/s"
 
 #: scripts/field_station.gd
 msgid "Screens connect at %s: %s watching."
@@ -1553,10 +1613,6 @@ msgstr "Layar terhubung di %s: %s memantau."
 #: scripts/field_station.gd
 msgid "Screens connect at %s; none yet."
 msgstr "Layar terhubung di %s; belum ada layar yang terhubung."
-
-#: scripts/field_station.gd
-msgid "TLS certificate %s, fingerprint %s."
-msgstr "Sertifikat TLS %s, sidik jari %s."
 
 #: scripts/field_station.gd
 msgid "%s is in the field (connect at %s)."
@@ -1569,6 +1625,10 @@ msgstr "Operator lapangan"
 #: scripts/field_station.gd
 msgid "Waiting for the field operator at %s."
 msgstr "Menunggu operator lapangan di %s."
+
+#: scripts/field_station.gd
+msgid "Open the 3D window from DWSIM to start the consoles."
+msgstr "Buka jendela 3D dari DWSIM untuk memulai konsol."
 
 #: scripts/field_station.gd
 msgid "Open the 3D window from DWSIM to start the screens."
@@ -1621,6 +1681,30 @@ msgstr "Mengenkripsi sambungan ke layar dengan sertifikat milik DWSIM sendiri."
 #: scripts/field_station.gd
 msgid "Lets read-only 3D windows on other computers (the screens of a control room) watch this simulation."
 msgstr "Memungkinkan jendela 3D baca-saja di komputer lain (layar ruang kendali) memantau simulasi ini."
+
+#: scripts/field_station.gd
+msgid "Consoles"
+msgstr "Konsol"
+
+#: scripts/field_station.gd
+msgid "The port the consoles of the control room connect to."
+msgstr "Port yang dihubungi konsol ruang kontrol."
+
+#: scripts/field_station.gd
+msgid "The password the trainees type (4 characters or more)."
+msgstr "Kata sandi yang diketik peserta pelatihan (4 karakter atau lebih)."
+
+#: scripts/field_station.gd
+msgid "Encrypts the link to the consoles with DWSIM's own certificate."
+msgstr "Mengenkripsi tautan ke konsol dengan sertifikat milik DWSIM."
+
+#: scripts/field_station.gd
+msgid "Lets trainees on other computers sit at the desks of the control room, each with a 3D window, and work the monitors and the buttons of their desks."
+msgstr "Memungkinkan peserta di komputer lain duduk di meja ruang kontrol, masing-masing dengan jendela 3D, dan mengoperasikan monitor dan tombol meja mereka."
+
+#: scripts/field_station.gd
+msgid "Send away"
+msgstr "Keluarkan"
 
 #: scripts/flyby.gd
 msgid "Unit %d of %d, in process order"
@@ -1831,6 +1915,10 @@ msgid "Control room: %s  (%s)%s"
 msgstr "Ruang kendali: %s  (%s)%s"
 
 #: scripts/main.gd
+msgid "Console: %s  (%s)%s"
+msgstr "Konsol: %s  (%s)%s"
+
+#: scripts/main.gd
 msgid "%d items, %d lines"
 msgstr "%d item, %d jalur"
 
@@ -1883,8 +1971,8 @@ msgid "This line belongs to its item; open the item's editor."
 msgstr "Jalur ini milik itemnya; buka editor item tersebut."
 
 #: scripts/main.gd
-msgid "A field station or a screen of the control room does not edit the plant."
-msgstr "Stasiun lapangan atau layar ruang kendali tidak dapat mengedit pabrik."
+msgid "A field station, a screen or a console of the control room does not edit the plant."
+msgstr "Stasiun lapangan, layar, atau konsol ruang kontrol tidak mengedit pabrik."
 
 #: scripts/main.gd
 msgid "The connection to DWSIM closed. Check the computer, the port and the password, and that the field station runs there."
@@ -2585,6 +2673,106 @@ msgstr "Kelas"
 #: scripts/point_cloud.gd
 msgid "Deviation"
 msgstr "Deviasi"
+
+#: scripts/room.gd
+msgid "Click opens a faceplate or another screen, drag pans, wheel zooms; Esc: back to the desk"
+msgstr "Klik membuka faceplate atau layar lain, seret menggeser, roda memperbesar; Esc: kembali ke meja"
+
+#: scripts/room.gd
+msgid "Click selects, double click opens the editor, drag pans, wheel zooms, Home fits; Esc: back to the desk"
+msgstr "Klik memilih, klik ganda membuka editor, seret menggeser, roda memperbesar, Home menyesuaikan; Esc: kembali ke meja"
+
+#: scripts/room.gd
+msgid "Click a monitor to look at it closely, the yellow button to acknowledge the alarms of the area, or the red button twice for the emergency stop; E or Esc: stand up"
+msgstr "Klik monitor untuk melihatnya dari dekat, tombol kuning untuk mengakui alarm area, atau tombol merah dua kali untuk penghentian darurat; E atau Esc: berdiri"
+
+#: scripts/room.gd
+msgid "Click a monitor to look at it closely; E or Esc: stand up; right mouse: look around"
+msgstr "Klik monitor untuk melihatnya dari dekat; E atau Esc: berdiri; tombol kanan mouse: melihat sekeliling"
+
+#: scripts/room.gd
+msgid "E: sit at %s"
+msgstr "E: duduk di %s"
+
+#: scripts/room.gd
+msgid "The plant has no control room."
+msgstr "Pabrik ini tidak memiliki ruang kendali."
+
+#: scripts/room.gd
+msgid "Operator desks"
+msgstr "Meja operator"
+
+#: scripts/room.gd
+msgid "Camera screens on the wall"
+msgstr "Layar kamera di dinding"
+
+#: scripts/room.gd
+msgid "Unit of each desk and its monitors"
+msgstr "Unit setiap meja dan monitornya"
+
+#: scripts/room.gd
+msgid "Builds the control room again with this arrangement and keeps it in the flowsheet."
+msgstr "Membangun ulang ruang kendali dengan tata letak ini dan menyimpannya di diagram alir."
+
+#: scripts/room.gd
+msgid "Monitors on the desk"
+msgstr "Monitor di meja"
+
+#: scripts/room_cctv.gd
+msgid "Area %d"
+msgstr "Area %d"
+
+#: scripts/room_cctv.gd
+msgid "Field: %s"
+msgstr "Lapangan: %s"
+
+#: scripts/room_cctv.gd
+msgid "%d cameras"
+msgstr "%d kamera"
+
+#: scripts/room_field.gd
+msgid "Ready phrases"
+msgstr "Frasa siap pakai"
+
+#: scripts/room_field.gd
+msgid "Go to the area and report."
+msgstr "Pergi ke area tersebut dan laporkan."
+
+#: scripts/room_field.gd
+msgid "Open the bypass slowly."
+msgstr "Buka bypass secara perlahan."
+
+#: scripts/room_field.gd
+msgid "Close the valve."
+msgstr "Tutup katup."
+
+#: scripts/room_field.gd
+msgid "Read the gauge and report."
+msgstr "Baca alat ukur dan laporkan."
+
+#: scripts/room_field.gd
+msgid "Hold your position."
+msgstr "Tetap di posisi Anda."
+
+#: scripts/room_field.gd
+msgid "Report when done."
+msgstr "Laporkan setelah selesai."
+
+#: scripts/room_field.gd
+msgid "Radio"
+msgstr "Radio"
+
+#: scripts/room_field.gd
+msgid "The field hasn't called yet."
+msgstr "Lapangan belum memanggil."
+
+#: scripts/room_field.gd
+msgid "Message to the field"
+msgstr "Pesan ke lapangan"
+
+#: scripts/room_screens.gd
+msgid "Set"
+msgstr "Terapkan"
 
 #: scripts/site_builder.gd
 msgid "Site: %s"
@@ -3586,6 +3774,10 @@ msgid "Windsock"
 msgstr "Kantong Angin"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
+msgid "Security Camera"
+msgstr "Kamera Keamanan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SiteCatalog.cs
 msgid "Traffic Cone"
 msgstr "Kerucut Lalu Lintas"
 
@@ -4020,3 +4212,12 @@ msgstr "ditutup"
 #: scripts/layout_editor.gd
 msgid "Width"
 msgstr "Lebar"
+
+#~ msgid "Control room screen"
+#~ msgstr "Layar ruang kendali"
+
+#~ msgid "A field station or a screen of the control room does not edit the plant."
+#~ msgstr "Stasiun lapangan atau layar ruang kendali tidak dapat mengedit pabrik."
+
+#~ msgid "E or Esc: stand up; right mouse: look around"
+#~ msgstr "E atau Esc: berdiri; tombol kanan mouse: melihat sekeliling"

@@ -19,6 +19,7 @@ const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
 const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
+const _RoomKeeper = preload("res://scripts/room.gd")
 const _AssistantChat = preload("res://scripts/assistant_chat.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
 const _LabelBox = preload("res://scripts/label_box.gd")
@@ -168,6 +169,8 @@ var field_readings := {}
 var field_info := {}
 ## The field operator walking the plant (field_mode.gd).
 var field_mode: Node3D
+## The inside of the control rooms: who sits where, the lights, the door (room.gd).
+var room: Node3D
 ## The chat with the DWSIM Assistant inside the window (assistant_chat.gd).
 var assistant_chat: Node
 ## The panel of the layout editor (select, connect, delete), hidden in a field station.
@@ -393,6 +396,10 @@ func _ready() -> void:
 	field_mode.name = "field_mode"
 	world.add_child(field_mode)
 	field_mode.build_hint(hud)
+	room = _RoomKeeper.new(self)
+	room.name = "control_room_keeper"
+	world.add_child(room)
+	room.build_hint(hud)
 	assistant_chat = _AssistantChat.new(self)
 	assistant_chat.name = "assistant_chat_link"
 	add_child(assistant_chat)
@@ -409,7 +416,7 @@ func _ready() -> void:
 	set_edit_mode(false)
 	SiteObjects.resolve = _resolve_prop
 	# a field station: the panel to connect to DWSIM's computer, when the command line does not do it
-	if OS.get_cmdline_user_args().has("--field") or OS.get_cmdline_user_args().has("--view") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
+	if OS.get_cmdline_user_args().has("--field") or OS.get_cmdline_user_args().has("--view") or OS.get_cmdline_user_args().has("--console") or link.port > 0 and link.token == "" or link.host != "127.0.0.1" and link.token == "":
 		field_connect = _FieldConnect.new()
 		field_connect.build(self, _panel_style())
 		hud.add_child(field_connect)
@@ -696,18 +703,26 @@ func _on_message(m: Dictionary) -> void:
 		"welcome":
 			link.role = str(m.get("role", "window"))
 			field_station.set_role(link.role)
-			if field_connect != null and (link.is_field() or link.is_view()):
+			if field_connect != null and link.is_remote():
 				field_connect.visible = false
-			if link.is_field() or link.is_view():
+			if link.is_remote():
 				# the field operator walks; building and editing are the board's
 				if edit_panel != null:
 					edit_panel.visible = false
 				set_edit_mode(false)
 				_field_on_scene = true
 			if link.role == "window":
-				# the station and the screens may be running already (DWSIM keeps them when the window closes)
+				# the station, the screens and the consoles may be running already (DWSIM keeps them when the window closes)
 				link.send({"type": "station.status"})
 				link.send({"type": "view.status"})
+				link.send({"type": "console.status"})
+			if link.is_console():
+				# a trainee: the desk named on the command line ("--desk=3"), or the first free one
+				var want := -1
+				for arg in OS.get_cmdline_user_args():
+					if arg.begins_with("--desk="):
+						want = int(arg.substr(7)) - 1
+				link.send({"type": "console.claim", "desk": want})
 			assistant_available = bool(m.get("assistant", false)) and link.role == "window"
 			assistant_chat.available = bool(m.get("assistant_chat", false)) and link.role == "window"
 			_update_ask_button()
@@ -727,7 +742,8 @@ func _on_message(m: Dictionary) -> void:
 					fly_to(fid, 0.05)
 			if _field_on_scene:
 				_field_on_scene = false
-				field_mode.call_deferred("enter")
+				# a console goes to its desk, not to the field: the protective equipment stays at the door
+				field_mode.call_deferred("enter", not link.is_console())
 		"scene.delta":
 			_apply_delta(m)
 			_retint_highlight()
@@ -743,7 +759,16 @@ func _on_message(m: Dictionary) -> void:
 			_set_selection(m.get("ids", []), false)
 		"flyby.plan":
 			_start_flyby(m.get("ids", []))
+		"screen.frame":
+			room.screens.receive(m)
+		"screen.faceplate":
+			room.screens.on_faceplate(m)
+		"room.state":
+			room.on_room_state(m)
+		"room.reply":
+			room.last_reply = m
 		"values":
+			room.on_values(m)
 			_apply_values(m)
 			if live != null:
 				live.apply(m)
@@ -795,6 +820,16 @@ func _on_message(m: Dictionary) -> void:
 			files.on_part(m)
 		"station.status":
 			field_station.on_status(m)
+		"console.status":
+			field_station.on_console_status(m)
+		"console.desk":
+			room.on_console_desk(m)
+		"room.occupants":
+			room.set_occupants(m)
+		"room.field":
+			room.field.on_field(m)
+		"room.radio":
+			room.field.on_radio(m)
 		"view.status":
 			field_station.on_view_status(m)
 		"field.readings":
@@ -1127,6 +1162,8 @@ func _load_scene(scene: Dictionary) -> void:
 	scene_name = str(scene.get("name", scene_name))
 	scene_file = str(scene.get("file", scene_file))
 	_read_site(scene.get("site"))
+	# the arrangement of the control room before the site objects, so that the building comes out with it
+	room.set_layout(scene.get("room"))
 	# the relief first, so the objects of the site sit on it
 	terrain.load_from(scene.get("terrain"), false)
 	for it in scene.get("items", []):
@@ -1137,6 +1174,7 @@ func _load_scene(scene: Dictionary) -> void:
 	plant_model.set_info(scene.get("model"))
 	point_cloud.set_info(scene.get("clouds"))
 	field_info = scene.get("field") if scene.get("field") is Dictionary else {}
+	field_mode.access.set_access(scene.get("access"))
 	warnings = scene.get("warnings", [])
 	terrain.rebuild_all()
 	_after_change()
@@ -1150,6 +1188,10 @@ func _load_scene(scene: Dictionary) -> void:
 
 
 func _apply_delta(m: Dictionary) -> void:
+	if m.has("room"):
+		room.set_layout(m["room"])
+	if m.has("access"):
+		field_mode.access.set_access(m["access"])
 	var removed: Array = m.get("remove", [])
 	var fresh := []
 	for it in m.get("upsert", []):
@@ -2423,8 +2465,8 @@ func toggle_panels() -> void:
 ## site and hides the palette and the Place panel. A field station and a screen of the control
 ## room stay in simulation mode.
 func set_edit_mode(on: bool) -> void:
-	if on and link != null and (link.is_field() or link.is_view()):
-		_show_toast("A field station or a screen of the control room does not edit the plant.")
+	if on and link != null and link.is_remote():
+		_show_toast("A field station, a screen or a console of the control room does not edit the plant.")
 		on = false
 	edit_mode = on
 	if on and toast != null and toast.text.begins_with("Simulation mode"):
@@ -2628,6 +2670,8 @@ func _update_title() -> void:
 		title_label.text = tr("Field station: %s  (%s)") % [link.station_name, title_label.text]
 	elif link != null and link.is_view():
 		title_label.text = tr("Control room: %s  (%s)%s") % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
+	elif link != null and link.is_console():
+		title_label.text = tr("Console: %s  (%s)%s") % [link.station_name, title_label.text, ("  -  " + link.tls_text()) if link.use_tls else ""]
 	var n_items := 0
 	var n_lines := 0
 	for e in entries.values():

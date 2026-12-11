@@ -50,16 +50,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             // an operator training session asks whether someone is in the field, to run in real time
             DWSIM.GlobalSettings.Settings.FieldStationActive = f => f is IFlowsheet flowsheet && Get(flowsheet)?.IsConnected == true;
-            // the board speaks to the field on the radio
-            DWSIM.GlobalSettings.Settings.FieldRadioToField = (f, text, who) =>
-            {
-                var station = f is IFlowsheet flowsheet ? Get(flowsheet) : null;
-                if (station == null || !station.IsConnected) return;
-                var m = SceneProtocol.Message(SceneProtocol.FieldRadio);
-                m["text"] = text;
-                m["who"] = who;
-                station.Send(m);
-            };
+            HearBoard();
             Stop(fs);
             var link = new FlowsheetLink(fs, password, FlowsheetLink.RoleField, port);
             if (tls) link.Certificate = LinkTls.Certificate();
@@ -69,6 +60,26 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             lock (Stations) Stations[fs] = link;
             Raise(fs);
             return link;
+        }
+
+        /// <summary>
+        /// The board speaks to the field on the radio: the field station hears it when it is connected, and
+        /// the desks of the control room show it. Set once, whether a station runs or not.
+        /// </summary>
+        public static void HearBoard()
+        {
+            DWSIM.GlobalSettings.Settings.FieldRadioToField = (f, text, who) =>
+            {
+                var flowsheet = f as IFlowsheet;
+                if (flowsheet == null) return;
+                FieldOperations.Tell(flowsheet, FieldOperations.RadioMessage(text, who, "board"), null);
+                var station = Get(flowsheet);
+                if (station == null || !station.IsConnected) return;
+                var m = SceneProtocol.Message(SceneProtocol.FieldRadio);
+                m["text"] = text;
+                m["who"] = who;
+                station.Send(m);
+            };
         }
 
         public static void Stop(IFlowsheet fs)

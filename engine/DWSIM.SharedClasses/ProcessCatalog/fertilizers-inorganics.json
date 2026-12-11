@@ -147,7 +147,10 @@
           },
           {
             "tag": "REC-100",
-            "type": "OT_Recycle"
+            "type": "OT_Recycle",
+            "properties": {
+              "AccelerationMethod": "Wegstein"
+            }
           },
           {
             "tag": "RECYCLE",

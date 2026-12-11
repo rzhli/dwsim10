@@ -173,6 +173,56 @@ Você pode construir uma sala de controle a partir da categoria Edificações (*
 
 As pessoas têm todos os tons de pele e usam o equipamento de proteção que o seu trabalho exige: todos usam capacete (branco para os engenheiros), óculos de segurança, luvas e colete de alta visibilidade, o soldador acrescenta uma máscara de solda e um avental de couro, quem esmerilha acrescenta um protetor facial, e quem esmerilha ou martela acrescenta protetores auriculares.
 
+#### Dentro da sala de controle
+
+A sala de controle da planta tem um interior em que você pode entrar e de onde pode trabalhar. O seu prédio tem a sala principal, uma sala de equipamentos com os racks de servidores e os gabinetes dos CLPs, uma copa, dois banheiros e um corredor que os liga. A sala principal tem as mesas dos operadores ao longo de três paredes e mantém o seu centro livre, como as salas de controle de plantas com várias unidades. A quarta parede tem a porta, o relógio e as telas das câmeras de segurança, e uma faixa de janelas altas olha para a planta por cima das mesas.
+
+
+
+
+![A sala de controle da planta, com a planta ao lado.](images/screens_3d/room_building.jpg)
+
+*A sala de controle da planta, com a planta ao lado.*
+
+
+
+**Entrar e sentar:** Entrar na sala de controle (*Go into the control room*) e Sentar na sua mesa (*Sit at your desk*), no menu Sala de controle (*Control room*) da barra inferior, levam a pessoa do modo de caminhada até a entrada do prédio ou até a mesa livre. Quando você entra, a porta se abre, a câmera enxerga apenas o interior, e a sala tem a sua própria luz. Na mesa livre, a tecla E senta e a vista vai para os olhos do operador. O botão direito do mouse gira a cabeça, e a tecla E ou Esc levanta de novo.
+
+**Os monitores:** cada mesa responde por uma área da planta. O DWSIM divide as operações unitárias, na ordem em que o material passa por elas, em tantas áreas quantas são as mesas, e as mesas que sobram, além das unidades, observam o fluxograma inteiro. Em uma mesa de quatro monitores, dois mostram a área da mesa, um mostra o fluxograma inteiro e um mostra as tendências da área, como o DWSIM as desenha. Um clique em um monitor o aproxima: então um clique seleciona o objeto sob o ponteiro, um clique duplo abre o seu editor no DWSIM, arrastar desloca a vista, a roda aplica zoom, a tecla Home enquadra a tela de novo, e Esc volta para a mesa. A janela pede ao DWSIM apenas os monitores que a câmera enxerga, no tamanho que eles ocupam na tela.
+
+
+
+
+![A sala principal da sala de controle, com os operadores nas suas mesas e o supervisor do turno.](images/screens_3d/room_main.jpg)
+
+*A sala principal da sala de controle, com os operadores nas suas mesas e o supervisor do turno.*
+
+
+
+**As câmeras de segurança:** as telas da parede da frente mostram os objetos Câmera de segurança (*Security Camera*) da planta (uma câmera em um poste de 6 m, na categoria Segurança do menu Área da planta). Quando a planta não tem nenhuma, a janela coloca uma câmera ao lado de cada área das mesas, olhando para ela. Quando há mais câmeras do que telas, a última tela mostra quatro delas ao mesmo tempo, e o nome de cada câmera e a hora aparecem sobre a sua imagem.
+
+
+
+
+![As telas das câmeras de segurança na parede da frente da sala principal.](images/screens_3d/room_cameras.jpg)
+
+*As telas das câmeras de segurança na parede da frente da sala principal.*
+
+
+
+**O arranjo:** Arranjo da sala de controle (*Arrangement of the control room*), no menu Sala de controle, define o número de mesas (1 a 12), a unidade na placa de cada mesa, o número de monitores de cada mesa (2 a 4) e a grade das telas das câmeras. Aplicar salva o arranjo no fluxograma, e o prédio muda de tamanho de acordo com ele.
+
+
+
+
+![O arranjo da sala de controle, a partir do menu Sala de controle.](images/screens_3d/room_arrangement.jpg)
+
+*O arranjo da sala de controle, a partir do menu Sala de controle.*
+
+
+
+**Tamanhos e pessoas:** os tamanhos seguem valores de referência ergonômicos. A sala principal tem pelo menos 9 m² para cada mesa, as mesas têm 0,74 m de altura, e os monitores ficam a cerca de 0,88 m dos olhos de quem está sentado. Em uma pilha de 2 x 2, a fileira de cima se inclina em direção aos olhos, e uma mesa de dois ou três monitores mantém todos abaixo da linha de visão. Os operadores se sentam nas mesas, alguém fica em pé junto à cafeteira, e o supervisor do turno caminha atrás das mesas. Dentro da sala de controle as pessoas são sempre as realistas, qualquer que seja o estilo da janela. À noite as luzes das salas baixam um pouco.
+
 #### Caminhada pela planta
 
 F2, ou o caminhante da barra inferior, coloca uma pessoa na planta, vista por trás: W, A, S e D (ou as setas) andam, Shift corre, o botão direito do mouse gira a vista, a roda aproxima a câmera, e Esc sai. Os equipamentos, os objetos da área da planta no nível do solo e as cercas bloqueiam a passagem, enquanto os tubos no rack passam por cima. A pessoa sai pela porta da sala de controle, e, quando uma parede fica atrás dela, a câmera se aproxima.

@@ -109,6 +109,16 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             SiteLayout.UpdateSummary(fs);
             FieldStationHost.Changed += OnStationChanged;
             ViewHost.Changed += OnScreensChanged;
+            ConsoleHost.Changed += OnConsolesChanged;
+            FieldOperations.Heard += OnField;
+            FieldStationHost.HearBoard();
+        }
+
+        /// <summary>The field operator moved or the radio spoke: the windows of the room hear it, but not the field station nor the window it came from.</summary>
+        void OnField(IFlowsheet changed, JObject message, object source)
+        {
+            if (changed != fs || source == this || Role == RoleField || !IsConnected) return;
+            Send(message);
         }
 
         /// <summary>
@@ -125,11 +135,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             ListenPort = port;
         }
 
-        public const string RoleWindow = "window", RoleField = "field", RoleView = "view";
+        public const string RoleWindow = "window", RoleField = "field", RoleView = "view", RoleConsole = "console";
 
         /// <summary>
         /// "window" for the 3D window of this computer, "field" for a field station on the network, "view" for a
-        /// read-only screen of the control room (it looks, selects and asks for trends; nothing it sends changes anything).
+        /// read-only screen of the control room (it looks, selects and asks for trends; nothing it sends changes anything),
+        /// "console" for a trainee at a desk of the control room (see <see cref="ConsoleHost"/>).
         /// </summary>
         public string Role { get; } = RoleWindow;
 
@@ -180,6 +191,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         {
             FieldStationHost.Changed -= OnStationChanged;
             ViewHost.Changed -= OnScreensChanged;
+            ConsoleHost.Changed -= OnConsolesChanged;
+            FieldOperations.Heard -= OnField;
             if (!running) return;
             running = false;
             try { Send(SceneProtocol.Message(SceneProtocol.Bye)); } catch (Exception) { }
@@ -187,6 +200,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             DropClient();
             Task.Run(() => CloseClouds());
             wake.Set();
+            monitors?.Dispose();
             lock (captures)
             {
                 foreach (var tcs in captures.Values) tcs.TrySetCanceled();
@@ -195,6 +209,85 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         public void Dispose() => Stop();
+
+        ScreenHost monitors;
+
+        /// <summary>The monitors of the control room this window subscribed (null before it did; for the checks).</summary>
+        public ScreenHost Monitors => monitors;
+
+        /// <summary>A button of a desk or a faceplate row, from the window (see <see cref="SceneProtocol.RoomRequest"/>).</summary>
+        JObject RoomRequest(JObject m)
+        {
+            var action = (string)m["action"] ?? "";
+            if (action == "faceplate.row")
+            {
+                double v;
+                MonitorHost().FaceplateRow((string)m["id"], (int?)m["row"] ?? -1, Finite(m["value"], out v) ? v : 0.0);
+                return null;
+            }
+            if (action == "faceplate.close")
+            {
+                MonitorHost().CloseFaceplate((string)m["id"]);
+                return null;
+            }
+            var hook = ControlRoomHooks.Request;
+            var desk = (int?)m["desk"] ?? -1;
+            if (hook == null)
+            {
+                // without a training session, the radio of a desk still reaches the field
+                if (action == "radio" && !string.IsNullOrWhiteSpace((string)m["text"]))
+                {
+                    var from = Role == RoleConsole ? ConsoleHost.DeskOf(this) : desk;
+                    var speaker = from >= 0 ? ControlRoomHooks.WhoAt(fs, from, Role == RoleConsole ? StationName : null) : L10n.T("Board");
+                    OnUi(() => DWSIM.GlobalSettings.Settings.FieldRadioToField?.Invoke(fs, ((string)m["text"]).Trim(), speaker));
+                }
+                return null;
+            }
+            JObject reply = null;
+            if (Role == RoleConsole)
+            {
+                // a console presses the buttons of its own desk, whatever the message says
+                desk = ConsoleHost.DeskOf(this);
+                if (desk < 0) return null;
+                m["desk"] = desk;
+            }
+            OnUi(() =>
+            {
+                var before = ScreenHost.Who;
+                ScreenHost.Who = desk >= 0 ? ControlRoomHooks.WhoAt(fs, desk, Role == RoleConsole ? StationName : null) : null;
+                try { reply = hook(fs, m); }
+                finally { ScreenHost.Who = before; }
+            });
+            // the answer to a request, which the state of the room (sent on its own) doesn't replace
+            if (reply != null && reply["type"] == null) reply["type"] = SceneProtocol.RoomReply;
+            wake.Set();
+            return reply;
+        }
+
+        string lastRoomState;
+
+                ScreenHost MonitorHost()
+        {
+            if (monitors != null) return monitors;
+            var host = new ScreenHost(fs, Send, OnUi, trends);
+            host.Selected = id =>
+            {
+                Selection.Set(fs, id == null ? new List<string>() : new List<string> { id });
+                wake.Set();
+            };
+            host.Edit = id => EditHandler != null && EditHandler(id);
+            if (Role == RoleConsole)
+            {
+                // a console doesn't move the selection of this computer, nor open its editors
+                host.Selected = id => { };
+                host.Edit = id => false;
+                host.Person = StationName;
+                var desk = ConsoleHost.DeskOf(this);
+                host.OnlyDesk = desk >= 0 ? desk : -2;
+            }
+            monitors = host;
+            return host;
+        }
 
         #region Connection
 
@@ -277,7 +370,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 if (Role != RoleWindow)
                 {
                     var given = ((string)hello["name"] ?? "").Trim();
-                    StationName = given.Length == 0 ? (Role == RoleView ? "Screen" : "Field") : given.Length > 40 ? given.Substring(0, 40) : given;
+                    StationName = given.Length == 0 ? (Role == RoleView ? "Screen" : Role == RoleConsole ? "Console" : "Field") : given.Length > 40 ? given.Substring(0, 40) : given;
                 }
                 var welcome = SceneProtocol.Message(SceneProtocol.Welcome);
                 welcome["version"] = SceneProtocol.Version;
@@ -295,6 +388,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Send(welcome);
                 Refresh();
                 Connected?.Invoke(this, EventArgs.Empty);
+                // where the consoles of the room sit
+                if (ConsoleHost.IsRunning(fs)) Send(ConsoleHost.Occupants(fs));
 
                 string line;
                 while (running && (line = reader.ReadLine()) != null)
@@ -333,13 +428,21 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         /// <summary>Sends a message to the window, when one is connected.</summary>
+        /// <summary>Characters sent to the window since the start (for the traffic of the consoles).</summary>
+        public long BytesSent;
+
         public void Send(JObject message)
         {
             try { MessageSent?.Invoke(message); } catch (Exception) { }
             lock (sendLock)
             {
                 if (writer == null) return;
-                try { Write(writer, message); }
+                try
+                {
+                    var text = SceneProtocol.Encode(message);
+                    writer.Write(text);
+                    BytesSent += text.Length;
+                }
                 catch (Exception ex) { Report("could not send to the 3D window: " + ex.Message); }
             }
         }
@@ -385,7 +488,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public void Sync()
         {
-            JObject delta = null, select = null, values = null;
+            JObject delta = null, select = null, values = null, roomState = null;
             OnUi(() =>
             {
                 lock (gate)
@@ -426,6 +529,19 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     {
                         try { values["twin"] = JObject.Parse(twin); } catch (Exception) { }
                     }
+                    // the state of the room from an extension (alarms by desk, the clock of the session)
+                    var stateHook = ControlRoomHooks.State;
+                    if (stateHook != null)
+                    {
+                        JObject st = null;
+                        try { st = stateHook(fs); } catch (Exception) { }
+                        var text = st?.ToString(Newtonsoft.Json.Formatting.None);
+                        if (text != lastRoomState)
+                        {
+                            lastRoomState = text;
+                            roomState = st ?? new JObject();
+                        }
+                    }
                     var sel = string.Join("\n", Selection.Get(fs));
                     if (sel != selection)
                     {
@@ -453,6 +569,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 Send(values);
             }
             if (select != null) Send(select);
+            if (roomState != null)
+            {
+                var rs = SceneProtocol.Message(SceneProtocol.RoomState);
+                foreach (var p in roomState.Properties()) rs[p.Name] = p.Value;
+                Send(rs);
+            }
             if (delta != null || ModelCheckEverySync || (DateTime.UtcNow - lastModelCheck).TotalSeconds >= 5) CheckModelFile();
             if (delta != null || (DateTime.UtcNow - lastCloudCheck).TotalSeconds >= 5) CheckCloudFiles();
         }
@@ -2314,6 +2436,44 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 ConnectAssistant();
                 return null;
             }
+            if (type == SceneProtocol.ScreenSubscribe)
+            {
+                // every role watches the monitors; the screens answer on their own thread
+                MonitorHost().Subscribe(message["screens"] as JArray);
+                return null;
+            }
+            if (type == SceneProtocol.ScreenInput)
+            {
+                if (Role != RoleWindow && Role != RoleConsole) return null;
+                MonitorHost().Input(message);
+                return null;
+            }
+            if (type == SceneProtocol.RoomRequest)
+            {
+                if (Role != RoleWindow && Role != RoleConsole) return null;
+                answer = RoomRequest(message);
+                if (answer != null) Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.ConsoleStart || type == SceneProtocol.ConsoleStop || type == SceneProtocol.ConsoleStatus
+                || type == SceneProtocol.ConsoleKick || type == SceneProtocol.ConsoleMove)
+            {
+                answer = Role == RoleWindow ? Consoles(type, message) : Error(L10n.T("only the 3D window of DWSIM's computer runs the consoles"), type);
+                Send(answer);
+                return answer;
+            }
+            if (type == SceneProtocol.ConsoleClaim)
+            {
+                answer = Role == RoleConsole ? Claim(message) : Error(L10n.T("only a console of the control room sits at a desk"), type);
+                Send(answer);
+                return answer;
+            }
+            if (Role == RoleConsole && !ConsoleAllowed.Contains(type))
+            {
+                answer = Error(L10n.T("a console of the control room works the monitors and the buttons of its desk; it cannot {0}", type), type);
+                Send(answer);
+                return answer;
+            }
             if (type.StartsWith(SceneProtocol.TwinPrefix, StringComparison.Ordinal))
             {
                 answer = TwinRequest(type, message);
@@ -2461,6 +2621,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.FieldRadio:
                     {
                         var problem = FieldOperations.Radio(fs, (string)m["text"], (string)m["who"]);
+                        if (problem == null) FieldOperations.Tell(fs, FieldOperations.RadioMessage(((string)m["text"] ?? "").Trim(), (string)m["who"] ?? "", "field"), this);
                         return problem != null ? Error(problem, type) : null;
                     }
                 case SceneProtocol.SiteDoors:
@@ -2478,6 +2639,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         JObject current;
                         lock (gate) current = scene;
                         FieldOperations.Position(fs, x, y, z, (string)m["who"], current?["items"] as JArray);
+                        var seen = SceneProtocol.Message(SceneProtocol.RoomField);
+                        seen["x"] = Math.Round(x);
+                        seen["y"] = Math.Round(y);
+                        seen["z"] = Math.Round(z);
+                        seen["who"] = (string)m["who"] ?? (Role == RoleField ? StationName : L10n.T("Field operator"));
+                        FieldOperations.Tell(fs, seen, this);
                         return null;
                     }
                 case SceneProtocol.FieldPpe:
@@ -2493,6 +2660,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                             safety["level"] = "hot";
                             Send(safety);
                         }
+                        return null;
+                    }
+                case SceneProtocol.RoomEdit:
+                    {
+                        var layout = ControlRoomLayout.FromJson(m["room"] as JObject);
+                        if (layout == null) return Error(L10n.T("the arrangement of the control room has no positions"), type);
+                        ControlRoomLayout.Save(fs, layout);
                         return null;
                     }
                 case SceneProtocol.SiteRemove: return SiteRemove(m);
@@ -3427,6 +3601,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             SceneProtocol.FieldPpe, SceneProtocol.FieldTouch, SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.Flyby, SceneProtocol.SiteDoors, SceneProtocol.TrendGet
         };
 
+        /// <summary>What a console of the control room may send besides its monitors, its buttons and its desk: selection, the scene again, pictures and trends.</summary>
+        static readonly HashSet<string> ConsoleAllowed = new HashSet<string>
+        {
+            SceneProtocol.Select, SceneProtocol.SceneFull, SceneProtocol.CaptureResult, SceneProtocol.SiteDoors, SceneProtocol.TrendGet
+        };
+
         /// <summary>What a screen of the control room may send: selection, the scene again, pictures, flybys and trends.</summary>
         static readonly HashSet<string> ViewAllowed = new HashSet<string>
         {
@@ -3560,6 +3740,55 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         void OnScreensChanged(IFlowsheet changed)
         {
             if (changed == fs && Role == RoleWindow) Send(ViewHost.Status(fs));
+        }
+
+        /// <summary>The consoles of the control room: started, stopped, asked about, a console sent away or moved, by the window of this computer.</summary>
+        JObject Consoles(string type, JObject m)
+        {
+            if (type == SceneProtocol.ConsoleStart)
+            {
+                double port;
+                if (!Finite(m["port"] ?? ConsoleHost.DefaultPort, out port) || port < 1024 || port > 65535 || port != Math.Floor(port))
+                    return Error(L10n.T("the port of the consoles must be a whole number from 1024 to 65535"), type);
+                var password = ((string)m["password"] ?? "").Trim();
+                if (password.Length < 4) return Error(L10n.T("the password of the consoles must have at least 4 characters"), type);
+                double max;
+                if (!Finite(m["max"] ?? 10, out max)) max = 10;
+                try { ConsoleHost.Start(fs, (int)port, password, (bool?)m["tls"] == true, (int)Math.Max(1, Math.Min(ControlRoomLayout.MaxPositions, max))); }
+                catch (Exception ex) { return Error(L10n.T("the consoles could not start: {0}", ex.Message), type); }
+            }
+            else if (type == SceneProtocol.ConsoleStop) ConsoleHost.Stop(fs);
+            else if (type == SceneProtocol.ConsoleKick)
+            {
+                if (!ConsoleHost.Kick(fs, (string)m["name"] ?? "")) return Error(L10n.T("there isn't a console called '{0}'", (string)m["name"] ?? ""), type);
+            }
+            else if (type == SceneProtocol.ConsoleMove)
+            {
+                if (!ConsoleHost.Move(fs, (string)m["name"] ?? "", (int?)m["desk"] ?? -1))
+                    return Error(L10n.T("the console '{0}' can't go to that desk: the desk is taken or doesn't exist", (string)m["name"] ?? ""), type);
+            }
+            return ConsoleHost.Status(fs);
+        }
+
+        /// <summary>A console asks for a desk: the one it names when free, or the first free one.</summary>
+        JObject Claim(JObject m)
+        {
+            var desk = ConsoleHost.Claim(this, (int?)m["desk"] ?? -1);
+            if (desk < 0) return Error(L10n.T("the desk is taken, or every desk of the room is"), SceneProtocol.ConsoleClaim);
+            if (monitors != null) monitors.OnlyDesk = desk;
+            return ConsoleHost.DeskMessage(fs, desk);
+        }
+
+        void OnConsolesChanged(IFlowsheet changed)
+        {
+            if (changed != fs || !IsConnected) return;
+            if (Role == RoleConsole && monitors != null)
+            {
+                var desk = ConsoleHost.DeskOf(this);
+                monitors.OnlyDesk = desk >= 0 ? desk : -2;
+            }
+            Send(ConsoleHost.Occupants(fs));
+            if (Role == RoleWindow) Send(ConsoleHost.Status(fs));
         }
 
         static string NewToken()

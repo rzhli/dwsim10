@@ -483,6 +483,10 @@ func _find_near(here: Vector3) -> void:
 	for t in targets:
 		var p: Vector3 = t["pos"]
 		var d := Vector2(p.x - here.x, p.z - here.z).length()
+		# the hands reach from a little below the feet (a valve low on a line) to above the head
+		var up := p.y - here.y
+		if up < -0.6 or up > 2.4:
+			continue
 		if d < best:
 			best = d
 			near = t

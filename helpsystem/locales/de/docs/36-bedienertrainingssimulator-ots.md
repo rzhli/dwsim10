@@ -427,6 +427,56 @@ Eine Leitwarte arbeitet mit Menschen im Feld. Wenn ein Ventil klemmt, geht jeman
 
 **Das Beispiel:** Das Szenario 8 der zweistufigen Trennanlage trainiert beide Stationen. LV-100 klemmt bei 01:00, und der Zulauf steigt bei 01:30. Die Leitwarte schaltet LIC-100 auf Handbetrieb und ruft das Feld, und der Feldbediener geht zu LV-100, öffnet seinen Bypass, liest die lokale Anzeige PI-150 ab und bleibt ohne Gehörschutz aus dem Lärmbereich von PV-100 heraus. Die Website Tutorials beschreibt die ganze Übung, mit dem Journal eines Laufs.
 
+#### Die Leitwarte in DWSIM 3D
+
+Während eine Trainingssitzung läuft, werden die Pulte der Leitwarte von DWSIM 3D zu Bedienerstationen. Der Abschnitt über DWSIM 3D beschreibt den Raum selbst (seine Pulte, seine Bereiche und seine Anordnung). Hier zeigen die Monitore die Bildschirme der Sitzung, die Pulte haben ihre Alarmleuchte und ihre Taster, und Trainees an anderen Rechnern können als Konsolen an den Pulten sitzen.
+
+**Die Monitore:** Ein Pult mit vier Monitoren zeigt den Bedienerbildschirm seines Bereichs (den Bildschirm, dessen Widgets die meisten Einheiten des Pults nennen), die Startseite des Bedienerpanels (*Operator Panel*), die Alarmübersicht seines Bereichs und die Zeichnung des Bereichs. Ein Klick auf ein Widget navigiert oder öffnet seine Faceplate neben dem Monitor, mit ihren Feldern, Tastern und Lampen. Jeder Befehl wird mit dem Namen des Pults, wie ihn das Schild zeigt (`Console 1` oder seine Einheit), ins Journal geschrieben, und das Journal kennzeichnet einen Befehl an einem Objekt außerhalb des Bereichs des Pults.
+
+
+
+
+![Ein Pult während einer Sitzung: die Bedienerbildschirme, die Alarmübersicht des Bereichs, die Alarmleuchte und das Funkgerät.](images/screens_ots/room_desk.jpg)
+
+*Ein Pult während einer Sitzung: die Bedienerbildschirme, die Alarmübersicht des Bereichs, die Alarmleuchte und das Funkgerät.*
+
+
+
+
+
+
+![Eine von einem Monitor aus geöffnete Faceplate in der Nahansicht.](images/screens_ots/room_faceplate.png)
+
+*Eine von einem Monitor aus geöffnete Faceplate in der Nahansicht.*
+
+
+
+**Alarme und Taster:** Jeder Alarm gehört zum Bereich des Objekts, das sein Messgerät liest. Die Alarmleuchte eines Pults blinkt rot bei einem nicht quittierten Hochalarm seines Bereichs, blinkt gelb bei einem niedrigen Alarm und leuchtet gelb dauerhaft, solange quittierte Alarme noch aktiv sind, und die Hupe ertönt im Raum, solange ein Alarm ansteht. Der gelbe Taster des Pults quittiert die Alarme seines Bereichs. Der rote Taster unter seiner durchsichtigen Abdeckung braucht zwei Klicks, wobei der erste die Abdeckung hebt, und er löst die Verriegelungen aus, bei denen im Fenster Verriegelungen die Option „Der Not-Halt-Taster der Leitwarte löst sie aus“ angekreuzt ist.
+
+**Bereiche und Punkte:** Die Spalte Pult (*Desk*) der Ziele in der Instruktorstation (*Instructor Station*) nennt das Pult, um das es bei einem Ziel geht, so wie sein Schild es zeigt. Der Bericht der Übung nennt die Punktzahl jedes Pults neben der Gesamtpunktzahl.
+
+**Konsolen:** Trainees an anderen Rechnern sitzen als Konsolen an den Pulten. Starten Sie auf dem Rechner des Instruktors die Konsolen unter Konsolen (*Consoles*) im Panel Einstellungen des 3D-Fensters (Port 4853, ein Passwort, TLS bei Bedarf). Jeder Trainee startet das Fenster mit `DWSIM3D.exe -- --console` und gibt die Adresse, den Port, den Namen und das Passwort ein, oder er verbindet sich über die Befehlszeile, wie in `DWSIM3D.exe -- --console --connect=192.168.0.10:4853 --password=room-12 --station-name=Ana --desk=3`. Eine Konsole übernimmt das Pult, das sie anfordert, oder das erste freie, und zwei Konsolen teilen sich nie ein Pult. Sie bedient nur die Monitore, die Faceplates und die Taster ihres eigenen Pults, und das Journal nennt sie als das Pult mit dem Namen des Trainees, wie in `Console 3 (Ana)`. Jedes Fenster zeigt die Trainees an ihren Pulten mit ihren Namen über den Köpfen, und Entfernen neben jedem Namen in der Zeile Konsolen schickt eine Konsole weg. Wenn mehrere Fenster denselben Bildschirm in derselben Größe sehen, zeichnet DWSIM ihn nur einmal.
+
+
+
+
+![Die Zeilen Feldstation, Bildschirme und Konsolen des Panels Einstellungen mit zwei verbundenen Konsolen.](images/screens_ots/room_stations.png)
+
+*Die Zeilen Feldstation, Bildschirme und Konsolen des Panels Einstellungen mit zwei verbundenen Konsolen.*
+
+
+
+**Das Feld und das Funkgerät:** Wenn eine Feldstation verbunden ist, läuft der Feldbediener mit seinem Namen über dem Kopf in der Anlage jedes anderen Fensters, sodass die Fenster und die Überwachungskameras zeigen, wo der Bediener ist. Das Panel Funk eines Pults speichert die Nachrichten zwischen der Warte und dem Feld. Mit T spricht eine getippte Nachricht oder eine fertige Phrase zum Feld, und das Journal speichert die Nachricht mit dem Namen des Pults, wie es beim Funkgerät der Warte der Fall ist. Wenn das Feld anruft, dreht sich die dem Feldbediener nächste Kamera eine Minute lang zu ihm, und zwar auf dem ersten Bildschirm der Wand.
+
+
+
+
+![Der Feldbediener in der Anlage, gesehen aus dem Fenster des Instruktors.](images/screens_ots/room_field.jpg)
+
+*Der Feldbediener in der Anlage, gesehen aus dem Fenster des Instruktors.*
+
+
+
 #### Durchführung eines Trainingskurses
 
 Alles oben Genannte ist Ausrüstung. Ein Kurs besteht aus einer Folge von Sitzungen von jeweils 45 bis 60 Minuten: etwa zehn Minuten Einweisung, fünfundzwanzig Minuten Übung bei zwei- bis fünffacher Echtzeit und fünfzehn Minuten Nachbesprechung anhand des Journals und des Berichts. Beginnen Sie mit ein oder zwei Sitzungen ohne Störung, damit der Trainee lernt, wie der Normalbetrieb aussieht: Wer die Anlage noch nie im Normalbetrieb gesehen hat, kann ihr abnormales Verhalten auch nicht erkennen. Danach folgt pro Sitzung eine Störung, nach Schwierigkeit geordnet (ein klemmendes Ventil, ein falsch anzeigendes Messgerät, eine Störung im Zulauf, eine Abschaltung), und zum Schluss eine unangekündigte, bewertete Prüfung.

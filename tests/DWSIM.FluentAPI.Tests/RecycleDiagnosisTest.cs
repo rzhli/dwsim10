@@ -10,7 +10,7 @@ namespace DWSIM.FluentAPI.Tests
     //
     //   - a loop that sends 90 % back with no acceleration converges by a factor of 0.90 per pass and needs 131
     //     passes for 1e-9 kg/s; stopped at 50, the diagnosis must read that rate and about 81 passes still needed;
-    //   - the cooled-flash loop out of legacy mode, held to 1e-7 kg/s, falls to about 1e-5 of its flow and then
+    //   - the cooled-flash loop out of legacy mode, held to 1e-8 kg/s, falls to about 1e-5 of its flow and then
     //     scatters there until its 400 passes run out: the diagnosis must find that noise floor early, and the
     //     tolerances it proposes must be met when they are set;
     //   - with StopAtNoiseFloor the same solve ends where the floor was found, not at the iteration limit;
@@ -42,13 +42,13 @@ namespace DWSIM.FluentAPI.Tests
             var errors = loop.Flowsheet.TrySolve();
             var d = loop.Recycle.Diagnose();
             int foundAt = loop.Recycle.NoiseFloorFoundAtPass;
-            Console.WriteLine($"  1e-7 kg/s: {(errors.Count > 0 ? "failed" : "solved")} after {loop.Recycle.ConvergenceLog.Count} passes, " +
+            Console.WriteLine($"  1e-8 kg/s: {(errors.Count > 0 ? "failed" : "solved")} after {loop.Recycle.ConvergenceLog.Count} passes, " +
                               $"noise floor found at pass {foundAt}, around {d.FloorMassFlow:G2} kg/s and {d.FloorTemperature:G2} K");
 
-            Require(errors.Count > 0, "the noisy loop met 1e-7 kg/s; the test no longer shows a noise floor");
+            Require(errors.Count > 0, "the noisy loop met 1e-8 kg/s; the test no longer shows a noise floor");
             Require(d.State == Diagnosis.DiagnosisState.NoiseFloor, "the noise floor was not found: " + d.State);
             Require(foundAt >= 40 && foundAt <= 200, $"the noise floor was found at pass {foundAt}, of 400");
-            Require(d.FloorMassFlow > 1.0E-07, $"the floor ({d.FloorMassFlow} kg/s) is below the tolerance it defeated");
+            Require(d.FloorMassFlow > 1.0E-08, $"the floor ({d.FloorMassFlow} kg/s) is below the tolerance it defeated");
             Require(string.Join(" ", errors.Select(e => e.Message)).Contains("noise"), "the failure does not say why");
             // the advice loosens the tolerance that sits below the floor - the mass flow's - and leaves the temperature
             // tolerance, already looser than the floor, alone (it once advised tightening it to 6e-8 K)
@@ -56,7 +56,7 @@ namespace DWSIM.FluentAPI.Tests
             Require(!d.Message.Contains("temperature tolerance"), "the advice touches a temperature tolerance already above the floor: " + d.Message);
 
             // the advice: tolerances of three times the floor
-            var advised = NoisyLoop(3.0 * d.FloorMassFlow, Math.Max(3.0 * d.FloorTemperature, 1.0E-03));
+            var advised = NoisyLoop(3.0 * d.FloorMassFlow, Math.Max(3.0 * d.FloorTemperature, 1.0E-02));
             var errors2 = advised.Flowsheet.TrySolve();
             Console.WriteLine($"  at the advised {3.0 * d.FloorMassFlow:G2} kg/s: {(errors2.Count > 0 ? "failed" : "solved")} in {advised.Recycle.ConvergenceLog.Count} passes");
             Require(errors2.Count == 0, "the tolerances the diagnosis advised were not met: " + string.Join("; ", errors2.Select(e => e.Message)));
@@ -70,7 +70,7 @@ namespace DWSIM.FluentAPI.Tests
             int passes = loop.Recycle.ConvergenceLog.Count;
             Console.WriteLine($"  StopAtNoiseFloor: stopped after {passes} passes (noise floor found at {loop.Recycle.NoiseFloorFoundAtPass})");
 
-            Require(errors.Count > 0, "the noisy loop met 1e-7 kg/s");
+            Require(errors.Count > 0, "the noisy loop met 1e-8 kg/s");
             Require(passes == loop.Recycle.NoiseFloorFoundAtPass, $"stopped after {passes} passes, the floor was found at {loop.Recycle.NoiseFloorFoundAtPass}");
             Require(passes < 200, $"it ran {passes} passes of 400");
         }
@@ -107,7 +107,9 @@ namespace DWSIM.FluentAPI.Tests
             }
         }
 
-        private static RecycleAndersonTest.Loop NoisyLoop(double massFlowTolerance = 1.0E-07, double temperatureTolerance = 1.0E-03)
+        // the flash loop scatters around 3e-7 kg/s on Windows and 5e-7 kg/s on Linux, and its temperature around
+        // 1e-8 K and 4e-4 K: 1e-8 kg/s sits well below the noise everywhere and 0.01 K well above it
+        private static RecycleAndersonTest.Loop NoisyLoop(double massFlowTolerance = 1.0E-08, double temperatureTolerance = 1.0E-02)
         {
             var loop = RecycleAndersonTest.BuildFlashLoop(massFlowTolerance, temperatureTolerance);
             loop.Recycle.AccelerationMethod = AccelMethod.None;

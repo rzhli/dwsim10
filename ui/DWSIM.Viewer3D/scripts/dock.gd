@@ -61,7 +61,7 @@ func _groups() -> Array:
 	var m = main
 	return [
 		{"id": "equipment", "bar": "left", "icon": "cube-plus", "title": "Equipment", "hint": "P", "rows": _equipment_rows,
-			"show": func(): return m.link == null or not (m.link.is_field() or m.link.is_view())},
+			"show": func(): return m.link == null or not m.link.is_remote()},
 		{"id": "site", "bar": "left", "icon": "building-community", "title": "Site", "hint": "U", "rows": _site_rows},
 		{"id": "layers", "bar": "left", "icon": "stack-2", "title": "Layers", "rows": [
 			{"icon": "tag", "text": "All labels", "key": [KEY_L], "hint": "L",
@@ -118,6 +118,13 @@ func _groups() -> Array:
 			"show": func(): return not m.hidden_labels.is_empty()},
 		{"id": "walk", "bar": "bottom", "icon": "walk", "title": "Walk the plant (field operator)", "key": [KEY_F2], "hint": "F2",
 			"on": func(): return m.field_mode != null and m.field_mode.active},
+		{"id": "controlroom", "bar": "bottom", "icon": "building", "title": "Control room",
+			"show": func(): return m.room != null and m.link != null and not m.link.is_view(), "rows": [
+			{"icon": "door-exit", "text": "Go into the control room", "action": func(): m.room.go_inside(false)},
+			{"icon": "user", "text": "Sit at your desk", "action": func(): m.room.go_inside(true)},
+			{"icon": "layout-grid", "text": "Arrangement of the control room", "sub": func(): return m.room.layout_panel(),
+				"show": func(): return not m.link.is_field() and not m.link.is_console()},
+		]},
 		{"id": "flyby", "bar": "bottom", "icon": "drone", "title": "Flyby of the plant", "key": [KEY_B], "hint": "B"},
 		{"id": "follow", "bar": "bottom", "icon": "users", "title": "Follow a person", "key": [KEY_J], "hint": "J",
 			"on": func(): return m.follow != null and m.follow.active},

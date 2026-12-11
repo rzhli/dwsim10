@@ -173,6 +173,56 @@ Usted puede construir una sala de control a partir de la categoría Edificios (*
 
 Las personas tienen todos los tonos de piel y usan el equipo de protección que su trabajo requiere: todos usan casco (blanco para los ingenieros), gafas de seguridad, guantes y chaleco de alta visibilidad, el soldador agrega una máscara de soldar y un delantal de cuero, quien amola agrega un protector facial, y quien amola o martilla agrega protectores auditivos.
 
+#### Dentro de la sala de control
+
+La sala de control del sitio tiene un interior al que se puede entrar y desde el cual se puede trabajar. Su edificio tiene la sala principal, una sala de equipos con los racks de servidores y los gabinetes de PLC, una despensa, dos baños y un pasillo que los une. La sala principal tiene los puestos de los operadores a lo largo de tres paredes y deja libre su centro, como las salas de control de las plantas con varias unidades. La cuarta pared tiene la puerta, el reloj y las pantallas de las cámaras de seguridad, y una franja de ventanas altas mira hacia la planta por encima de los puestos.
+
+
+
+
+![La sala de control del sitio, con la planta a su lado.](images/screens_3d/room_building.jpg)
+
+*La sala de control del sitio, con la planta a su lado.*
+
+
+
+**Entrar y sentarse:** Entrar en la sala de control y Sentarse en su puesto, en el menú Sala de control (*Control room*) de la barra inferior, llevan a la persona del modo de caminata a la entrada del edificio o al puesto libre. Cuando usted entra, la puerta se abre, la cámara ve solamente el interior y la sala tiene su propia luz. En el puesto libre, E hace que se siente y la vista pasa a los ojos del operador. El botón derecho del ratón gira la cabeza, y E o Esc hacen que se levante de nuevo.
+
+**Los monitores:** cada puesto responde por un área de la planta. DWSIM divide las operaciones unitarias, en el orden en que el material pasa por ellas, en tantas áreas como puestos hay, y los puestos que sobran vigilan todo el diagrama de flujo. En un puesto de cuatro monitores, dos muestran el área del puesto, uno todo el diagrama de flujo y uno las tendencias del área, tal como las dibuja DWSIM. Un clic en un monitor lo acerca: entonces un clic selecciona el objeto que está bajo el puntero, un doble clic abre su editor en DWSIM, arrastrar desplaza la vista, la rueda hace zoom, Inicio vuelve a encuadrar la pantalla y Esc regresa al puesto. La ventana le pide a DWSIM solamente los monitores que ve la cámara, con el tamaño que ocupan en la pantalla.
+
+
+
+
+![La sala principal de la sala de control, con los operadores en sus puestos y el supervisor del turno.](images/screens_3d/room_main.jpg)
+
+*La sala principal de la sala de control, con los operadores en sus puestos y el supervisor del turno.*
+
+
+
+**Las cámaras de seguridad:** las pantallas de la pared frontal muestran los objetos Cámara de seguridad (*Security Camera*) del sitio (una cámara en un poste de 6 m, en la categoría Seguridad del menú Área de la planta). Cuando el sitio no tiene ninguna, la ventana pone una cámara junto a cada área de los puestos, mirándola. Cuando hay más cámaras que pantallas, la última pantalla muestra cuatro de ellas a la vez, y el nombre de cada cámara y la hora van sobre su imagen.
+
+
+
+
+![Las pantallas de las cámaras de seguridad en la pared frontal de la sala principal.](images/screens_3d/room_cameras.jpg)
+
+*Las pantallas de las cámaras de seguridad en la pared frontal de la sala principal.*
+
+
+
+**La disposición:** Disposición de la sala de control, en el menú Sala de control, define el número de puestos (de 1 a 12), la unidad de la placa de cada puesto, el número de monitores de cada puesto (de 2 a 4) y la cuadrícula de las pantallas de cámaras. Aplicar guarda la disposición en el diagrama de flujo, y el edificio cambia de tamaño según ella.
+
+
+
+
+![La disposición de la sala de control, desde el menú Sala de control.](images/screens_3d/room_arrangement.jpg)
+
+*La disposición de la sala de control, desde el menú Sala de control.*
+
+
+
+**Tamaños y personas:** los tamaños siguen valores de referencia ergonómicos. La sala principal tiene al menos 9 m² por cada puesto, los puestos miden 0.74 m de alto, y los monitores están a unos 0.88 m de los ojos de una persona sentada. En una pila de 2 x 2, la fila superior se inclina hacia los ojos, y un puesto de dos o tres monitores los mantiene todos por debajo de la línea de visión. Los operadores están sentados en los puestos, alguien está de pie junto a la cafetera, y el supervisor del turno camina detrás de los puestos. Dentro de la sala de control las personas son siempre las realistas, sea cual sea el estilo de la ventana. De noche, las luces de las salas bajan un poco.
+
 #### Recorrido de la planta
 
 F2, o el caminante de la barra inferior, coloca a una persona en la planta, vista desde atrás: W, A, S y D (o las flechas) caminan, Shift corre, el botón derecho del mouse gira la vista, la rueda acerca la cámara, y Esc sale. Los equipos, los objetos del área de la planta a nivel del suelo y las cercas obstruyen el paso, mientras que las tuberías del rack pasan por encima. La persona sale por la puerta de la sala de control, y cuando hay una pared detrás de ella, la cámara se acerca.

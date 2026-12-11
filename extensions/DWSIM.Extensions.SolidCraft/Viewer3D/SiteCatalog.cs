@@ -67,7 +67,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         public static readonly Entry[] Entries =
         {
-            P("controlroom", "Control Room", Buildings, 12, 7, 3.8, 450000),
+            P("controlroom", "Control Room", Buildings, 19.7, 11.4, 4.0, 450000),
             P("admin", "Administration Building", Buildings, 20, 12, 8, 1200000),
             P("workshop", "Maintenance Workshop", Buildings, 16, 10, 6, 380000),
             P("warehouse", "Warehouse", Buildings, 24, 16, 8, 900000),
@@ -122,6 +122,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             P("shower", "Safety Shower", Safety, 1.2, 1.2, 2.4, 4000),
             P("assembly", "Assembly Point", Safety, 1, 0.2, 2.5, 800),
             P("windsock", "Windsock", Safety, 1, 1, 8, 2500),
+            P("cctv", "Security Camera", Safety, 0.5, 0.5, 6, 4000),
             P("cone", "Traffic Cone", Safety, 0.4, 0.4, 0.7, 30),
 
             P("lamp", "Lamp Post", Utilities, 0.4, 0.4, 9, 4500),

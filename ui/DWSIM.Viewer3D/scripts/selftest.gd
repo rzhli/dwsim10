@@ -29,6 +29,20 @@ func _ready() -> void:
 		_run_walk()
 	elif item_id == "field":
 		_run_field()
+	elif item_id == "room":
+		_run_room()
+	elif item_id == "screens":
+		_run_screens()
+	elif item_id == "ots":
+		_run_ots()
+	elif item_id == "console":
+		_run_console()
+	elif item_id == "fieldroom":
+		_run_fieldroom()
+	elif item_id == "budget":
+		_run_budget()
+	elif item_id == "climb":
+		_run_climb()
 	elif item_id == "hazard":
 		_run_hazard()
 	elif item_id.begins_with("twin"):
@@ -2764,8 +2778,11 @@ func _shot_redrawn(name: String) -> void:
 ## of the run (--lang): "plant" on a flowsheet from DWSIM (the window in edit mode with a compressor
 ## selected, the Equipment and Site menus, the user's objects, the search, the hidden labels and the
 ## help of the keys), "twin" on the offline twin (the work order framed on its exchanger) and "field"
-## on a scene with field information (the walk out of the control room, then the field test). It
-## writes selftest_docs_<name>.png and selftest_docs.json.
+## on a scene with field information (the walk out of the control room, then the field test), and
+## "room" with DWSIM running a training session, two consoles and a field station (the building, the
+## main room with the trainees and the supervisor, a desk, a faceplate, the arrangement, the camera
+## screens, the Consoles row and the field operator in the plant). It writes
+## selftest_docs_<name>.png and selftest_docs.json.
 func _run_docs(which: String) -> void:
 	OS.low_processor_usage_mode = false
 	for i in 600:
@@ -2788,6 +2805,8 @@ func _run_docs(which: String) -> void:
 			main.rig.view_size = 22.0
 		await _wait(1.5)
 		await _shot("docs_twin_maint", false)
+	elif which == "room":
+		await _docs_room(info)
 	elif which == "field":
 		_key(KEY_F2)
 		await _wait(1.5)
@@ -2805,6 +2824,135 @@ func _run_docs(which: String) -> void:
 		return
 	_save_json("selftest_docs.json", info)
 	get_tree().quit()
+
+
+func _docs_room(info: Dictionary) -> void:
+	var r = main.room
+	var sc = r.screens
+	var fm = main.field_mode
+	for i in 600:
+		if r.occupants.size() >= 2 and r.field.person != null:
+			break
+		await _wait(0.1)
+	info["occupants"] = r.occupants.duplicate()
+	var b: Node3D = r.buildings()[0]
+	var inf: Dictionary = b.get_meta("room")
+	var box: AABB = inf["rooms"]["main"]
+	# the building from outside
+	main.rig.glide_to(b.global_transform * box.get_center(), 30.0, 0.3)
+	# the pointer over the title, so that the window doesn't label what is under it
+	_mouse_move(Vector2(200, 28), 0)
+	await _wait(2.0)
+	await _grab("docs_room_building")
+	# the main room from its back wall: the trainees at their desks, the supervisor walking
+	r.go_inside(false)
+	if fm.ppe.is_open():
+		fm.ppe.go()
+	fm.body.global_position = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.end.z - 0.8)
+	var to_back: Vector3 = b.global_transform.basis * Vector3(0, 0, -1)
+	fm.yaw = atan2(-to_back.x, -to_back.z)
+	await _wait(4.0)
+	await _grab("docs_room_main")
+	# a desk: the monitors of the training session, the beacon and the radio
+	r.go_inside(true)
+	for i in 300:
+		if not r.field.messages.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(3.0)
+	await _grab("docs_room_desk")
+	# a faceplate over the home screen
+	var mesh: MeshInstance3D = sc.monitors["b0.d%d.m2" % r.own_seat]["mesh"]
+	var at: Vector2 = fm.cam.unproject_position(mesh.global_position)
+	_mouse_move(at, 0)
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(2.5)
+	var size: Vector2 = main.get_viewport().get_visible_rect().size
+	var found := false
+	for gy in range(10, 90, 6):
+		for gx in range(6, 96, 6):
+			if found:
+				break
+			var p := Vector2(size.x * gx / 100.0, size.y * gy / 100.0)
+			_mouse_move(p, 0)
+			_mouse_button(p, true)
+			await get_tree().process_frame
+			_mouse_button(p, false)
+			await _wait(0.35)
+			if sc.faceplate_panel.visible:
+				for row in sc.last_faceplate.get("rows", []):
+					if str(row.get("kind", "")) == "Button":
+						found = true
+				if not found:
+					sc.close_faceplate()
+					await _wait(0.2)
+	info["faceplate"] = str(sc.last_faceplate.get("title", ""))
+	_mouse_move(Vector2(200, 28), 0)
+	# the clicks on the screen selected a valve; the window labels a selection, which the pictures leave out
+	main._set_selection([], true)
+	await _wait(1.0)
+	await _grab("docs_room_faceplate")
+	if sc.faceplate_panel.visible:
+		_key(KEY_ESCAPE)
+		await _wait(0.3)
+	_key(KEY_ESCAPE)
+	await _wait(0.5)
+	r.stand_up()
+	await _wait(0.5)
+	# the camera screens of the front wall, one of them following the field operator
+	fm.body.global_position = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.position.z + 5.5)
+	var to_front: Vector3 = b.global_transform.basis * Vector3(0, 0, 1)
+	fm.yaw = atan2(-to_front.x, -to_front.z)
+	_mouse_move(Vector2(200, 28), 0)
+	await _wait(4.0)
+	info["follow_cam"] = r.cctv.follow_cam
+	await _grab("docs_room_cameras")
+	# the arrangement of the room, from the Control room menu
+	main.dock.open_row("controlroom", "Arrangement of the control room")
+	await _wait(1.0)
+	info["arrangement_shown"] = r._panel != null and r._panel.is_visible_in_tree()
+	await _grab("docs_room_arrangement")
+	main.dock.close()
+	await _wait(0.5)
+	fm.leave()
+	await _wait(0.5)
+	# the Consoles row of the Settings panel, with an example address in place of this computer's
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, true)
+	await _wait(1.0)
+	# a list of addresses ("a:p, b:p, c:p") becomes one example address with its port
+	var ip := RegEx.create_from_string("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}(:\\d+)?(, \\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}(:\\d+)?)*")
+	var fs = main.field_station
+	for l in [fs._status, fs._view_status, fs._con_status]:
+		var t: String = (l as Label).text
+		for m in ip.search_all(t):
+			t = t.replace(m.get_string(), "192.168.0.10" + m.get_string(1))
+		(l as Label).text = t
+	await _wait(0.3)
+	await _grab("docs_room_consoles")
+	# the rows of the stations alone, cut out of the Settings panel
+	var rows: Control = main.field_station._label.get_parent()
+	var top: float = main.field_station._label.get_global_rect().position.y - 6.0
+	var bottom: float = main.field_station._con_list.get_global_rect().end.y + 6.0
+	var left: float = rows.get_global_rect().position.x - 6.0
+	var right: float = rows.get_global_rect().end.x + 6.0
+	await RenderingServer.frame_post_draw
+	var img := main.get_viewport().get_texture().get_image()
+	var cut := img.get_region(Rect2i(int(left), int(top), int(right - left), int(bottom - top)))
+	cut.save_png(out_dir.path_join("selftest_docs_room_stations.png"))
+	for f in main._folds:
+		if str(f["title"]) == "Settings":
+			main._set_fold(f, false)
+	# the field operator in the plant, seen by the window of the room
+	if r.field.person != null:
+		await _wait(1.5)
+		main.rig.glide_to(r.field.person.global_position, 12.0, 0.3)
+		_mouse_move(Vector2(200, 28), 0)
+		await _wait(2.0)
+		await _grab("docs_room_field")
 
 
 func _docs_plant(info: Dictionary) -> void:
@@ -3796,6 +3944,779 @@ func _key_hold(code: Key, pressed: bool) -> void:
 	e.physical_keycode = code
 	e.pressed = pressed
 	Input.parse_input_event(e)
+
+
+## The control room ("--selftest-item=room"): a picture of the building from outside; the field
+## operator walks in through the entrance (the door opens, the camera sees only the inside, the feet
+## stand on the floor of the building), into the main room, sits at the free desk and looks at the
+## monitors, stands up, looks at the camera screens, the equipment room and the kitchen; the
+## arrangement changes to ten desks from its panel; the operator leaves. The frame times inside and
+## outside, the checks and the pictures go to selftest_room.json and selftest_room_*.png.
+func _run_room() -> void:
+	OS.low_processor_usage_mode = false
+	RenderingServer.viewport_set_measure_render_time(main.get_viewport().get_viewport_rid(), true)
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var r = main.room
+	var fm = main.field_mode
+	var res := {}
+	var list: Array = r.buildings()
+	res["buildings"] = list.size()
+	if list.is_empty():
+		_save_json("selftest_room.json", res)
+		get_tree().quit()
+		return
+	var b: Node3D = list[0]
+	var inf: Dictionary = b.get_meta("room")
+	res["seats"] = (inf["seats"] as Array).size()
+	res["size"] = [ControlRoomModel.size().x, ControlRoomModel.size().y]
+	res["outside_ms"] = await _frames(2.0)
+	await _close_up(b.global_position, 30.0, 0.6, "room_0_outside")
+	# the side with the windows, by day and, glowing, at night
+	var sz := ControlRoomModel.size()
+	var eye_out := Vector3(-sz.x / 2.0 - 9.0, 4.5, -sz.y / 2.0 - 9.0)
+	await _outside_shot(b, eye_out, Vector3(-sz.x / 4.0, 2.0, 0.0), "room_0_windows")
+	_key(KEY_N)
+	await _wait(0.8)
+	await _outside_shot(b, eye_out, Vector3(-sz.x / 4.0, 2.0, 0.0), "room_0_night")
+	_key(KEY_N)
+	await _wait(0.5)
+
+	res["inside_hidden_outside"] = not (b.get_node("interior") as Node3D).visible
+	# out of the door, facing it
+	_key(KEY_F2)
+	await _wait(0.6)
+	fm.ppe.go()
+	var door_w: Vector3 = b.global_transform * Vector3(inf["door"])
+	var out: Vector3 = b.global_transform.basis * Vector3(0, 0, 1)
+	var start := door_w + out * 1.8
+	start.y = r.floor_at(start)
+	fm.body.global_position = start
+	fm.yaw = atan2(out.x, out.z)
+	await _wait(0.4)
+	await _grab("room_1_door")
+	_key_hold(KEY_W, true)
+	await _wait(1.2)
+	res["leaf_open"] = absf((inf["leaves"][0] as Node3D).rotation.y)
+	await _wait(2.0)
+	_key_hold(KEY_W, false)
+	await _wait(0.5)
+	var p: Vector3 = fm.position_now()
+	res["walked_in"] = r.building_at(p) == b
+	res["feet_on_floor"] = absf(p.y - (b.global_transform * Vector3(0, ControlRoomModel.FLOOR, 0)).y) < 0.02
+	await _grab("room_2_corridor")
+
+	# into the main room, to the free desk
+	var seat: Dictionary = {}
+	for s in inf["seats"]:
+		if int(s["index"]) == r.own_seat:
+			seat = s
+	var stand: Vector3 = b.global_transform * ((seat["stand"] as Vector3) + Vector3(0, ControlRoomModel.FLOOR, 0))
+	var main_box: AABB = inf["rooms"]["main"]
+	var mid: Vector3 = b.global_transform * main_box.get_center()
+	mid.y = stand.y
+	fm.body.global_position = mid
+	var to_back: Vector3 = b.global_transform.basis * Vector3(0, 0, -1)
+	fm.yaw = atan2(-to_back.x, -to_back.z)
+	await _wait(0.8)
+	res["camera_in"] = r.camera_in == b
+	res["plant_through_windows"] = (fm.cam.cull_mask & 1) != 0 and bool(inf.get("windows", false))
+	res["own_light"] = fm.cam.environment != null
+	await _grab("room_3_main")
+	res["main_ms"] = await _frames(3.0)
+	fm.body.global_position = stand
+	await _wait(0.3)
+	res["hint_at_desk"] = r._hint != null and r._hint.visible
+	_key(KEY_E)
+	await _wait(0.6)
+	res["sat"] = r.seated()
+	var eyes: Vector3 = b.global_transform * ((seat["eyes"] as Vector3) + Vector3(0, ControlRoomModel.FLOOR, 0))
+	res["camera_at_eyes"] = fm.cam.global_position.distance_to(eyes)
+	await _grab("room_4_seated")
+	res["seated_ms"] = await _frames(3.0)
+	r.look_yaw = 1.1
+	await _wait(0.3)
+	await _grab("room_5_look")
+	_key(KEY_E)
+	await _wait(0.4)
+	res["stood_up"] = not r.seated() and fm.person != null and fm.person.visible
+
+	# the camera screens of the front wall, from the back of the room
+	var back_spot: Vector3 = b.global_transform * Vector3(main_box.get_center().x, ControlRoomModel.FLOOR, main_box.position.z + 2.2)
+	fm.body.global_position = back_spot
+	var to_front: Vector3 = b.global_transform.basis * Vector3(0, 0, 1)
+	fm.yaw = atan2(-to_front.x, -to_front.z)
+	await _wait(0.8)
+	await _grab("room_6_cameras")
+	# each room from a corner by the door, eyes high, looking at the far corner
+	for which in ["main", "equipment", "kitchen", "corridor"]:
+		var box: AABB = inf["rooms"][which]
+		var eye_l := Vector3(box.position.x + 0.35, ControlRoomModel.FLOOR + 2.3, box.end.z - 0.35)
+		var far_l := Vector3(box.end.x - 0.3, ControlRoomModel.FLOOR + 0.6, box.position.z + 0.3)
+		if which == "corridor":
+			eye_l = Vector3(box.end.x - 0.4, ControlRoomModel.FLOOR + 2.2, box.get_center().z)
+			far_l = Vector3(box.position.x + 0.5, ControlRoomModel.FLOOR + 0.9, box.get_center().z)
+		elif which == "equipment":
+			# along the aisle between the servers and the controllers
+			eye_l = Vector3(box.get_center().x, ControlRoomModel.FLOOR + 1.7, box.end.z - 0.4)
+			far_l = Vector3(box.get_center().x, ControlRoomModel.FLOOR + 0.9, box.position.z + 0.5)
+		await _room_shot(b, eye_l, far_l, "room_7_" + which)
+	# a seated operator of the back wall from the side, to see that the operator faces the desk
+	for s2 in inf["seats"]:
+		if int(s2["index"]) == 1:
+			var chair: Vector3 = (s2["chair"] as Vector3) + Vector3(0, ControlRoomModel.FLOOR, 0)
+			await _room_shot(b, chair + Vector3(0.85, 0.95, 0.15), chair + Vector3(0, 0.6, -0.15), "room_9_side")
+			await _room_shot(b, chair + Vector3(0.6, 1.5, 1.2), chair + Vector3(0, 0.7, -0.2), "room_9_behind")
+
+	# ten desks from the panel of the arrangement
+	r.layout_panel()
+	r._count.value = 10
+	r._resize_list()
+	(r._units[0] as LineEdit).text = "U-100 Separation"
+	r.apply_panel()
+	await _wait(1.0)
+	var sent: Dictionary = main.link.last_sent
+	res["sent_type"] = str(sent.get("type", ""))
+	res["sent_positions"] = (sent.get("room", {}).get("positions", []) as Array).size()
+	list = r.buildings()
+	if not list.is_empty():
+		b = list[0]
+		inf = b.get_meta("room")
+		res["seats_after"] = (inf["seats"] as Array).size()
+		res["first_plate"] = str(inf["seats"][0].get("unit", ""))
+		res["size_after"] = [ControlRoomModel.size().x, ControlRoomModel.size().y]
+	r.go_inside(false)
+	await _wait(0.4)
+	main_box = inf["rooms"]["main"]
+	mid = b.global_transform * main_box.get_center()
+	mid.y = r.floor_at(mid)
+	fm.body.global_position = mid
+	fm.yaw = atan2(-to_back.x, -to_back.z)
+	await _wait(0.8)
+	await _grab("room_8_ten")
+	_key(KEY_F2)
+	await _wait(0.5)
+	res["left"] = not fm.active
+	_save_json("selftest_room.json", res)
+	get_tree().quit()
+
+
+## The monitors of the control room ("--selftest-item=screens", with DWSIM on the other side): the
+## operator sits at the free desk and its monitors fill with what DWSIM draws; a click brings the
+## first monitor up close, the wheel zooms it, a click selects what is under the middle, Esc goes back
+## to the desk and Esc stands up; from the middle of the room the other desks' monitors fill too.
+## The checks and the frames go to selftest_screens.json, with pictures.
+func _run_screens() -> void:
+	OS.low_processor_usage_mode = false
+	RenderingServer.viewport_set_measure_render_time(main.get_viewport().get_viewport_rid(), true)
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var r = main.room
+	var sc = r.screens
+	var fm = main.field_mode
+	var res := {}
+	r.go_inside(true)
+	if fm.ppe.is_open():
+		fm.ppe.go()
+	await _wait(5.0)
+	res["seated"] = r.seated()
+	res["subscribed_seated"] = sc.subscribed.size()
+	res["frames_seated"] = sc.frames_applied
+	var own := []
+	for sub in sc.subscribed:
+		if str(sub["id"]).begins_with("b0.d0."):
+			own.append([sub["id"], sub["src"], sub["w"]])
+	res["own_desk"] = own
+	await _grab("screens_1_seated")
+	res["seated_ms"] = await _frames(3.0)
+
+	var id := "b0.d0.m0"
+	var mesh: MeshInstance3D = sc.monitors[id]["mesh"]
+	var at: Vector2 = fm.cam.unproject_position(mesh.global_position)
+	_mouse_move(at, 0)
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(2.5)
+	res["focused"] = sc.focused
+	for sub in sc.subscribed:
+		if str(sub["id"]) == sc.focused:
+			res["focus_size"] = [sub["w"], sub["h"], sub["fps"]]
+	await _grab("screens_2_focus")
+	var middle: Vector2 = main.get_viewport().get_visible_rect().size / 2.0
+	var before: int = sc.frames_applied
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = middle
+	wheel.global_position = middle
+	Input.parse_input_event(wheel)
+	await _wait(1.5)
+	res["wheel_sent"] = str(sc.last_input.get("kind", ""))
+	res["frames_after_wheel"] = sc.frames_applied - before
+	await _grab("screens_3_zoomed")
+	for mid_ in [sc.focused, "b0.d0.m3", "b0.d0.m2"]:
+		var img_ = sc.monitors.get(mid_, {}).get("img", null)
+		if img_ is Image:
+			(img_ as Image).save_png(out_dir.path_join("screens_monitor_%s.png" % mid_))
+	_mouse_move(middle, 0)
+	_mouse_button(middle, true)
+	await get_tree().process_frame
+	_mouse_button(middle, false)
+	await _wait(1.5)
+	res["click_sent"] = str(sc.last_input.get("kind", ""))
+	res["selected_after_click"] = main.selected.duplicate()
+	_key(KEY_ESCAPE)
+	await _wait(0.6)
+	res["unfocused"] = sc.focused == ""
+	_key(KEY_ESCAPE)
+	await _wait(0.6)
+	res["stood_up"] = not r.seated()
+
+	# the room from its middle, facing the back wall: the monitors of the other desks fill
+	var list: Array = r.buildings()
+	var b: Node3D = list[0]
+	var inf: Dictionary = b.get_meta("room")
+	var box: AABB = inf["rooms"]["main"]
+	var mid: Vector3 = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.end.z - 1.0)
+	fm.body.global_position = mid
+	var to_back: Vector3 = b.global_transform.basis * Vector3(0, 0, -1)
+	fm.yaw = atan2(-to_back.x, -to_back.z)
+	fm.distance = 1.5
+	before = sc.frames_applied
+	await _wait(6.0)
+	res["subscribed_room"] = sc.subscribed.size()
+	res["frames_room"] = sc.frames_applied - before
+	res["room_ms"] = await _frames(3.0)
+	await _grab("screens_4_room")
+	# the security cameras on the front wall, from the back of the room
+	var cc = r.cctv
+	var back_spot: Vector3 = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.position.z + 2.5)
+	fm.body.global_position = back_spot
+	var to_front: Vector3 = b.global_transform.basis * Vector3(0, 0, 1)
+	fm.yaw = atan2(-to_front.x, -to_front.z)
+	var renders0: int = cc.renders
+	await _wait(3.0)
+	res["cctv_cameras"] = cc.cams.size()
+	res["cctv_live"] = cc.live
+	res["cctv_renders"] = cc.renders - renders0
+	res["cctv_ms"] = await _frames(3.0)
+	await _grab("screens_5_cctv")
+	if not cc.cams.is_empty():
+		var shot: Image = (cc.cams[0]["vp"] as SubViewport).get_texture().get_image()
+		if shot != null:
+			shot.save_png(out_dir.path_join("screens_cctv_cam1.png"))
+	_save_json("selftest_screens.json", res)
+	get_tree().quit()
+
+
+## The platforms and ladders of the plant ("--selftest-item=climb", with a scene that has a tall column
+## and a deck with a stairway): the operator takes the ladder of the column, climbs to its first
+## ring, steps off, walks round the ring against its handrail, climbs down and steps off at the foot;
+## then walks up the stairway to its deck and tries to walk off the deck. The checks go to
+## selftest_climb.json, with pictures.
+func _run_climb() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var fm = main.field_mode
+	var acc = fm.access
+	var res := {"decks": acc.decks.size(), "ladders": acc.ladders.size(), "stairs": acc.stairs.size()}
+	_key(KEY_F2)
+	await _wait(1.5)
+	if fm.ppe.is_open():
+		fm.ppe.go()
+	await _wait(0.5)
+	# the ladder of the first column with rings
+	var l: Dictionary = {}
+	for x in acc.ladders:
+		if (x["landings"] as Array).size() > 1:
+			l = x
+			break
+	if not l.is_empty():
+		var foot: Vector3 = l["foot"]
+		var out: Vector3 = l["out"]
+		fm.body.global_position = foot + out * 0.7
+		fm.yaw = atan2(out.x, out.z)
+		await _wait(1.0)
+		await _grab("climb_1_foot")
+		res["near_ladder"] = not acc.ladder_near(fm.position_now(), fm.feet_y).is_empty()
+		_key(KEY_E)
+		await _wait(0.3)
+		res["climbing"] = not fm.climbing.is_empty()
+		var first := float(l["landings"][0])
+		_key_hold(KEY_W, true)
+		await _wait(first / acc.CLIMB + 1.5)
+		_key_hold(KEY_W, false)
+		res["stopped_at_landing"] = snappedf(fm.climb_y, 0.01)
+		res["first_landing"] = snappedf(first, 0.01)
+		await _grab("climb_2_ladder")
+		_key(KEY_E)
+		await _wait(0.4)
+		res["off_on_ring"] = fm.climbing.is_empty() and absf(fm.feet_y - first) < 0.02
+		# round the ring: D sidesteps along it for a while, the feet stay on the ring
+		_key_hold(KEY_D, true)
+		await _wait(3.0)
+		_key_hold(KEY_D, false)
+		res["still_on_ring"] = absf(fm.feet_y - first) < 0.02
+		# out over the handrail: W walks away from the vessel; the handrail holds the person
+		var deck: Dictionary = acc.deck_under(fm.position_now(), fm.feet_y)
+		res["on_deck"] = str(deck.get("id", ""))
+		_key_hold(KEY_W, true)
+		await _wait(2.0)
+		_key_hold(KEY_W, false)
+		res["held_by_rail"] = absf(fm.feet_y - first) < 0.02
+		await _grab("climb_3_ring")
+		# back to the ladder and down
+		fm.body.global_position = acc.climber_at(l, first)
+		fm.feet_y = first
+		await _wait(0.3)
+		_key(KEY_E)
+		await _wait(0.3)
+		_key_hold(KEY_S, true)
+		await _wait(first / acc.CLIMB + 1.5)
+		_key_hold(KEY_S, false)
+		_key(KEY_E)
+		await _wait(0.4)
+		res["back_on_ground"] = fm.climbing.is_empty() and absf(fm.feet_y - (l["foot"] as Vector3).y) < 0.05
+		res["climbed_m"] = snappedf(fm.climbed_m, 0.1)
+	# the stairway: from its foot up to its deck, and not off the deck
+	if not acc.stairs.is_empty():
+		var st: Dictionary = acc.stairs[0]
+		var sfoot: Vector3 = st["foot"]
+		var dir: Vector3 = st["dir"]
+		fm.body.global_position = sfoot + dir * 0.4
+		fm.feet_y = sfoot.y
+		fm.yaw = atan2(dir.x, dir.z)
+		await _wait(0.5)
+		_key_hold(KEY_W, true)
+		var trace := []
+		for k in int((float(st["run"]) / 1.4 + 2.5) / 0.3):
+			await _wait(0.3)
+			var pp: Vector3 = fm.position_now()
+			trace.append([snappedf(pp.x, 0.01), snappedf(pp.z, 0.01), snappedf(fm.feet_y, 0.01), acc.stair_at(st, pp)])
+		_key_hold(KEY_W, false)
+		res["stair_trace"] = trace
+		res["stair_top"] = snappedf(fm.feet_y, 0.01)
+		res["deck_top"] = snappedf((st["head"] as Vector3).y, 0.01)
+		await _grab("climb_4_stair")
+		# the decks from outside, from the walking person's side
+		fm.leave()
+		await _wait(0.5)
+		main.rig.glide_to((st["head"] as Vector3), 14.0, 0.3)
+		await _wait(1.5)
+		await _grab("climb_5_decks")
+	_save_json("selftest_climb.json", res)
+	get_tree().quit()
+
+
+## The frame budget of the control room ("--selftest-item=budget", with DWSIM on the other side):
+## the frame time, the GPU time, the time of the scripts and the draw calls outside by the
+## entrance, standing at the back of the main room with every desk in view, and sitting at a desk,
+## by day and at night, with the monitors the window subscribes and the pictures the cameras draw.
+## The numbers go to selftest_budget.json.
+func _run_budget() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var r = main.room
+	var sc = r.screens
+	var fm = main.field_mode
+	var res := {}
+	var env = main.surroundings
+	# the real cost of a frame: without waiting for the screen, with the GPU time measured
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	RenderingServer.viewport_set_measure_render_time(main.get_viewport().get_viewport_rid(), true)
+	for phase in ["day", "night"]:
+		if phase == "night" and env != null and env.has_method("set_hour"):
+			env.set_hour(23.0)
+			await _wait(1.5)
+		r.go_inside(false)
+		if fm.ppe.is_open():
+			fm.ppe.go()
+		var b: Node3D = r.buildings()[0]
+		var inf: Dictionary = b.get_meta("room")
+		# outside, a few metres out of the entrance, looking at the plant
+		var out_door: Vector3 = b.global_transform * (inf.get("door", Vector3.ZERO) as Vector3)
+		var away: Vector3 = b.global_transform.basis * Vector3(0, 0, 1)
+		fm.body.global_position = out_door + away * 6.0
+		fm.yaw = atan2(-away.x, -away.z)
+		await _wait(3.0)
+		res[phase + "_outside"] = await _budget_sample(r, sc)
+		# the back of the main room, every desk in view
+		var box: AABB = inf["rooms"]["main"]
+		fm.body.global_position = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.end.z - 0.8)
+		var to_back: Vector3 = b.global_transform.basis * Vector3(0, 0, -1)
+		fm.yaw = atan2(-to_back.x, -to_back.z)
+		await _wait(5.0)
+		res[phase + "_room"] = await _budget_sample(r, sc)
+		await _grab("budget_" + phase + "_room")
+		# the camera screens on the front wall, which draw while they are seen
+		fm.body.global_position = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.position.z + 5.5)
+		var to_front: Vector3 = b.global_transform.basis * Vector3(0, 0, 1)
+		fm.yaw = atan2(-to_front.x, -to_front.z)
+		await _wait(3.0)
+		res[phase + "_cameras"] = await _budget_sample(r, sc)
+		await _grab("budget_" + phase + "_cameras")
+		r.go_inside(true)
+		await _wait(4.0)
+		res[phase + "_seated"] = await _budget_sample(r, sc)
+		r.stand_up()
+		await _wait(0.5)
+	res["night_dimmed"] = r.night_dimmed
+	res["supervisor"] = r._supervisors.size()
+	_save_json("selftest_budget.json", res)
+	get_tree().quit()
+
+
+func _budget_sample(r, sc) -> Dictionary:
+	var renders0: int = r.cctv.renders
+	var applied0: int = sc.frames_applied
+	var cpu := 0.0
+	var calls := 0.0
+	var n := 0
+	var t := await _frames(4.0)
+	var vp := main.get_viewport().get_viewport_rid()
+	for k in 30:
+		await RenderingServer.frame_post_draw
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+		calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		n += 1
+	return {"frame_ms": t[0], "worst_ms": t[1], "gpu_ms": t[2], "render_cpu_ms": snappedf(cpu / n, 0.01), "draw_calls": int(calls / n),
+		"monitors": sc.subscribed.size(), "camera_pictures": r.cctv.renders - renders0, "frames_in": sc.frames_applied - applied0}
+
+
+## The field from the control room ("--selftest-item=fieldroom", with a field station walking and
+## calling on DWSIM's side): the operator sits at the free desk, waits until the field operator shows
+## in the plant and calls, checks that a camera of the wall follows it, answers with a ready phrase,
+## and looks at the camera screens from the back of the room. The checks go to selftest_fieldroom.json.
+func _run_fieldroom() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var r = main.room
+	var fm = main.field_mode
+	var res := {}
+	r.go_inside(true)
+	if fm.ppe.is_open():
+		fm.ppe.go()
+	for i in 300:
+		if r.field.person != null and not r.field.messages.is_empty():
+			break
+		await _wait(0.1)
+	res["positions"] = r.field.positions
+	res["who"] = r.field.who
+	res["person"] = r.field.person != null
+	res["messages"] = r.field.messages.duplicate()
+	await _wait(1.0)
+	res["follow_cam"] = r.cctv.follow_cam
+	res["radio_panel"] = r.field._panel.visible
+	r.field.say(r.field.PHRASES[6])
+	await _wait(2.5)
+	res["sent"] = r.field.sent.map(func(x): return str(x.get("text", "")))
+	res["messages_after"] = r.field.messages.map(func(x): return str(x["from"]) + "|" + str(x["who"]) + "|" + str(x["text"]))
+	await _grab("fieldroom_1_desk")
+	r.stand_up()
+	await _wait(0.5)
+	var b: Node3D = r.buildings()[0]
+	var box: AABB = b.get_meta("room")["rooms"]["main"]
+	fm.body.global_position = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.position.z + 5.5)
+	var to_front: Vector3 = b.global_transform.basis * Vector3(0, 0, 1)
+	fm.yaw = atan2(-to_front.x, -to_front.z)
+	await _wait(3.0)
+	res["cctv_live"] = r.cctv.live
+	res["renders"] = r.cctv.renders
+	await _grab("fieldroom_2_cameras")
+	# the field operator, from above
+	if r.field.person != null:
+		fm.leave()
+		await _wait(0.5)
+		main.rig.target = r.field.person.global_position
+		main.rig.view_size = 22.0
+		await _wait(2.0)
+		await _grab("fieldroom_3_operator")
+	_save_json("selftest_fieldroom.json", res)
+	get_tree().quit()
+
+
+## The consoles of the control room ("--selftest-item=console"), in a console's window or in the
+## window of DWSIM's computer. A console waits for its desk, sits there, checks that the monitors of
+## its desk fill, presses the acknowledge button of the desk, and then stands in the room to see the
+## others at their desks. The window of DWSIM's computer waits until two consoles sit, checks the
+## Consoles row and the names over their heads, and takes a picture of the room. The checks go to
+## selftest_console.json.
+func _run_console() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var r = main.room
+	var sc = r.screens
+	var fm = main.field_mode
+	var res := {"role": main.link.role}
+	if main.link.is_console():
+		for i in 300:
+			if r.seated():
+				break
+			await _wait(0.1)
+		res["desk"] = r.own_seat
+		res["seated"] = r.seated()
+		await _wait(6.0)
+		var own := 0
+		for x in sc.subscribed:
+			if str(x["id"]).contains(".d%d." % r.own_seat):
+				own += 1
+		res["own_monitors"] = own
+		res["frames"] = sc.frames_applied
+		res["occupants"] = r.occupants.duplicate()
+		await _grab("console_1_seated")
+		var seat: Dictionary = r._seat_now().get("seat", {})
+		if seat.has("ack"):
+			var p: Vector2 = fm.cam.unproject_position((seat["ack"] as Node3D).global_position)
+			_mouse_move(p, 0)
+			_mouse_button(p, true)
+			await get_tree().process_frame
+			_mouse_button(p, false)
+			await _wait(1.5)
+		res["desk_sent"] = r.desk_sent.map(func(x): return str(x.get("action", "")) + ":" + str(x.get("desk", "")))
+		res["reply"] = r.last_reply.duplicate()
+		# wait for the other console, then stand in the room to see it
+		for i in 300:
+			if r.occupants.size() >= 2:
+				break
+			await _wait(0.1)
+		res["occupants_after"] = r.occupants.duplicate()
+	else:
+		for i in 900:
+			if (main.field_station.console_status.get("consoles", []) as Array).size() >= 2 and r.occupants.size() >= 2:
+				break
+			await _wait(0.1)
+		res["consoles"] = (main.field_station.console_status.get("consoles", []) as Array).map(func(c): return str(c.get("name", "")) + "@" + str(c.get("desk_name", "")) + ":" + str(c.get("kbps", 0)))
+		res["occupants"] = r.occupants.duplicate()
+		res["own_seat"] = r.own_seat
+		r.go_inside(false)
+		await _wait(2.0)
+	r.stand_up()
+	await _wait(0.5)
+	var b: Node3D = r.buildings()[0]
+	var tags := []
+	for n in b.find_children("*", "Label3D", true, false):
+		if r.occupants.values().has((n as Label3D).text):
+			tags.append((n as Label3D).text)
+	res["name_tags"] = tags
+	var box: AABB = b.get_meta("room")["rooms"]["main"]
+	fm.body.global_position = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.end.z - 1.0)
+	var to_back: Vector3 = b.global_transform.basis * Vector3(0, 0, -1)
+	fm.yaw = atan2(-to_back.x, -to_back.z)
+	await _wait(3.0)
+	await _grab("console_2_room")
+	_save_json("selftest_console.json", res)
+	# a console stays a moment, so that the other one sees it sitting
+	if main.link.is_console():
+		await _wait(8.0)
+	get_tree().quit()
+
+
+## The control room with a training session on DWSIM's side ("--selftest-item=ots"): the operator
+## sits at the free desk, whose beacon shows the alarm of its area; its first monitor shows the
+## session's screen of the area and comes up close; clicks over it open faceplates beside it until one
+## has a button (the mode of a controller), which is pressed; Esc closes the faceplate and leaves the
+## monitor; the acknowledge button of the desk is pressed, then the emergency button (two clicks: the
+## cover, then the button). The checks go to
+## selftest_ots.json; DWSIM's side reads the journal.
+func _run_ots() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var r = main.room
+	var sc = r.screens
+	var fm = main.field_mode
+	var res := {}
+	r.go_inside(true)
+	if fm.ppe.is_open():
+		fm.ppe.go()
+	await _wait(6.0)
+	res["room_state"] = r.room_state.has("alarms")
+	res["alarms_seen"] = (r.room_state.get("alarms", []) as Array).size()
+	res["clock"] = str(r.room_state.get("clock", ""))
+	res["subscribed"] = sc.subscribed.map(func(x): return [x["id"], x["src"]])
+	var first_building: Node3D = r.buildings()[0]
+	res["alarms_before"] = (r.room_state.get("alarms", []) as Array).map(func(x): return str(x.get("tag", "")) + ":" + str(x.get("priority", "")) + ":" + str(x.get("desk", "")) + ":" + ("acked" if bool(x.get("acked", false)) else "unacked"))
+	res["horn"] = r._horn != null and r._horn.playing
+	var seat0: Dictionary = {}
+	for s0 in r.buildings()[0].get_meta("room")["seats"]:
+		if int(s0["index"]) == 0:
+			seat0 = s0
+	var red_seen := 0.0
+	for k in 10:
+		red_seen = maxf(red_seen, ((seat0["beacon_red"] as MeshInstance3D).material_override as StandardMaterial3D).emission_energy_multiplier)
+		await _wait(0.1)
+	res["beacon_red"] = red_seen
+	await _grab("ots_1_seated")
+	# the monitor of the home screen (upper left), whose controllers have buttons on their faceplates
+	var mesh: MeshInstance3D = sc.monitors["b0.d0.m2"]["mesh"]
+	var at: Vector2 = fm.cam.unproject_position(mesh.global_position)
+	_mouse_move(at, 0)
+	_mouse_button(at, true)
+	await get_tree().process_frame
+	_mouse_button(at, false)
+	await _wait(2.5)
+	await _grab("ots_2_focus")
+	var size: Vector2 = main.get_viewport().get_visible_rect().size
+	var tries := 0
+	var titles := []
+	var found := false
+	for gy in range(10, 90, 6):
+		for gx in range(6, 96, 6):
+			if found:
+				break
+			var p := Vector2(size.x * gx / 100.0, size.y * gy / 100.0)
+			_mouse_move(p, 0)
+			_mouse_button(p, true)
+			await get_tree().process_frame
+			_mouse_button(p, false)
+			tries += 1
+			await _wait(0.35)
+			if sc.faceplate_panel.visible:
+				titles.append(str(sc.last_faceplate.get("title", "")))
+				for row in sc.last_faceplate.get("rows", []):
+					if str(row.get("kind", "")) == "Button":
+						found = true
+				if not found:
+					sc.close_faceplate()
+					await _wait(0.2)
+	res["faceplates_seen"] = titles
+	res["faceplate_tries"] = tries
+	res["faceplate_open"] = sc.faceplate_panel.visible
+	res["faceplate_title"] = str(sc.last_faceplate.get("title", ""))
+	if sc.faceplate_panel.visible:
+		await _grab("ots_3_faceplate")
+		var rows: Array = sc.last_faceplate.get("rows", [])
+		for i in rows.size():
+			if str(rows[i].get("kind", "")) == "Button" and bool(rows[i].get("enabled", true)):
+				res["pressed"] = str(rows[i].get("text", ""))
+				(sc._fp_controls[i]["button"] as Button).pressed.emit()
+				break
+		await _wait(2.0)
+		res["faceplate_after"] = sc.last_faceplate.get("rows", []).map(func(x): return str(x.get("caption", "")) + "=" + str(x.get("text", "")))
+		await _grab("ots_4_after")
+	# Esc closes the faceplate first, then leaves the monitor
+	if sc.faceplate_panel.visible:
+		_key(KEY_ESCAPE)
+		await _wait(0.4)
+	res["faceplate_closed"] = not sc.faceplate_panel.visible
+	_key(KEY_ESCAPE)
+	await _wait(0.8)
+	res["back_at_desk"] = r.seated() and sc.focused == ""
+	# the buttons of the desk
+	var seat: Dictionary = {}
+	var b: Node3D = r.buildings()[0]
+	for s2 in b.get_meta("room")["seats"]:
+		if int(s2["index"]) == 0:
+			seat = s2
+	for key in ["ack", "esd", "esd"]:
+		var p2: Vector2 = fm.cam.unproject_position((seat[key] as Node3D).global_position)
+		_mouse_move(p2, 0)
+		_mouse_button(p2, true)
+		await get_tree().process_frame
+		_mouse_button(p2, false)
+		await _wait(0.8)
+	res["desk_sent"] = r.desk_sent.map(func(x): return str(x.get("action", "")))
+	await _wait(1.5)
+	await _grab("ots_5_buttons")
+	# the trips changed the flowsheet meanwhile: the room stays the one built at the start
+	res["same_building"] = r.buildings()[0] == first_building
+	res["alarms_after"] = (r.room_state.get("alarms", []) as Array).map(func(x): return str(x.get("tag", "")) + ":" + ("acked" if bool(x.get("acked", false)) else "unacked"))
+	_key(KEY_ESCAPE)
+	await _wait(0.6)
+	var box: AABB = b.get_meta("room")["rooms"]["main"]
+	fm.body.global_position = b.global_transform * Vector3(box.get_center().x, ControlRoomModel.FLOOR, box.end.z - 1.0)
+	var to_back: Vector3 = b.global_transform.basis * Vector3(0, 0, -1)
+	fm.yaw = atan2(-to_back.x, -to_back.z)
+	await _wait(4.0)
+	await _grab("ots_6_room")
+	_save_json("selftest_ots.json", res)
+	get_tree().quit()
+
+
+## A picture of a building from outside, from a point to another of its frame, in the light of the plant.
+func _outside_shot(b: Node3D, eye: Vector3, at: Vector3, name: String) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 55.0
+	main.add_child(cam)
+	cam.global_position = b.global_transform * eye
+	cam.look_at(b.global_transform * at, Vector3.UP)
+	cam.make_current()
+	main.hud.visible = false
+	await _wait(0.4)
+	await _grab(name)
+	main.hud.visible = true
+	main.rig.camera.make_current()
+	cam.queue_free()
+
+
+## A picture of the inside of a building from a point to another (building frame), with the light and
+## the layers of someone inside.
+func _room_shot(b: Node3D, eye: Vector3, at: Vector3, name: String) -> void:
+	var fm = main.field_mode
+	var cam := Camera3D.new()
+	cam.fov = 70.0
+	cam.near = 0.05
+	cam.cull_mask = 0xFFFFF if bool(b.get_meta("room").get("windows", false)) else ControlRoomModel.INTERIOR_LAYER
+	cam.environment = fm.cam.environment if fm.cam.environment != null else main.room._interior_env()
+	main.add_child(cam)
+	cam.global_position = b.global_transform * eye
+	cam.look_at(b.global_transform * at, Vector3.UP)
+	cam.make_current()
+	main.hud.visible = false
+	await _wait(0.4)
+	await _grab(name)
+	main.hud.visible = true
+	fm.cam.make_current()
+	cam.queue_free()
+
+
+## The frames for a while: [average frame ms, worst frame ms, average GPU ms].
+func _frames(seconds: float) -> Array:
+	var times := []
+	var gpu := 0.0
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	while Time.get_ticks_usec() - t0 < int(seconds * 1e6):
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_usec()
+		times.append((now - last) / 1000.0)
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(main.get_viewport().get_viewport_rid())
+		last = now
+	if times.is_empty():
+		return [0, 0, 0]
+	var sum := 0.0
+	var worst := 0.0
+	for v in times:
+		sum += v
+		worst = maxf(worst, v)
+	return [snappedf(sum / times.size(), 0.01), snappedf(worst, 0.01), snappedf(gpu / times.size(), 0.01)]
 
 
 ## A picture of what the window shows now, whatever the camera.

@@ -83,7 +83,9 @@ namespace DWSIM.FluentAPI.Tests
                 Require(anderson.Solved, $"Anderson (legacy {legacy}) did not solve the flash loop: " + anderson.Error);
                 Check($"Anderson (legacy {legacy}), vapour back (mol/s)", anderson.Answer, reference.Answer, 5.0E-4 * reference.Answer);
                 Check($"Anderson (legacy {legacy}), mass imbalance", anderson.Imbalance, 0.0, 1.0E-4);  // the flash leaves 2e-5 whatever the method
-                Require(!none.Solved || anderson.Iterations < none.Iterations / 5,
+                // substitution sits at the noise of the flash (3e-7 kg/s on Windows, 5e-7 kg/s on Linux) and meets
+                // 1e-7 kg/s only by chance, in about 95 passes when it does
+                Require(anderson.Iterations <= 40 && (!none.Solved || anderson.Iterations < none.Iterations / 2),
                         $"Anderson (legacy {legacy}) took {anderson.Iterations} passes, substitution {none.Iterations}");
             }
         }

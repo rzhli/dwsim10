@@ -173,6 +173,56 @@ Vous pouvez construire une salle de contrôle à partir de la catégorie Bâtime
 
 Les personnes ont toutes les couleurs de peau, et elles portent les équipements de protection que leur travail exige : tout le monde porte un casque (blanc pour les ingénieurs), des lunettes de sécurité, des gants et un gilet haute visibilité, le soudeur ajoute un masque de soudage et un tablier de cuir, celui qui meule ajoute un écran facial, et celui qui meule ou martèle ajoute un casque antibruit.
 
+#### À l’intérieur de la salle de contrôle
+
+La salle de contrôle du site a un intérieur dans lequel vous pouvez entrer et depuis lequel vous pouvez travailler. Son bâtiment comprend la salle principale, un local technique avec les baies de serveurs et les armoires d’automates, une kitchenette, deux sanitaires et un couloir qui les relie. La salle principale a les pupitres des opérateurs le long de trois murs et garde son centre libre, comme les salles de contrôle des installations à plusieurs unités. Le quatrième mur porte la porte, l’horloge et les écrans des caméras de surveillance, et une bande de fenêtres hautes donne sur l’installation au-dessus des pupitres.
+
+
+
+
+![La salle de contrôle du site, avec l’installation à côté.](images/screens_3d/room_building.jpg)
+
+*La salle de contrôle du site, avec l’installation à côté.*
+
+
+
+**Entrer et s’asseoir :** Entrer dans la salle de contrôle (*Go into the control room*) et S’asseoir à votre poste (*Sit at your desk*), dans le menu Salle de contrôle (*Control room*) de la barre du bas, amènent le personnage du mode marche à l’entrée du bâtiment ou au pupitre libre. Lorsque vous entrez, la porte s’ouvre, la caméra ne voit que l’intérieur, et la salle a son propre éclairage. Au pupitre libre, E vous assoit et la vue passe aux yeux de l’opérateur. Le bouton droit de la souris tourne la tête, et E ou Échap vous relève.
+
+**Les moniteurs :** chaque pupitre répond d’une zone de l’installation. DWSIM découpe les opérations unitaires, dans l’ordre où la matière les traverse, en autant de zones qu’il y a de pupitres, et les pupitres au-delà du nombre d’unités surveillent tout le schéma de procédé. Sur un pupitre de quatre moniteurs, deux affichent la zone du pupitre, un le schéma de procédé complet et un les tendances de la zone, tels que DWSIM les dessine. Un clic sur un moniteur le rapproche : alors un clic sélectionne l’objet sous le pointeur, un double-clic ouvre son éditeur dans DWSIM, un glissement déplace la vue, la molette zoome, Origine cadre à nouveau l’écran, et Échap revient au pupitre. La fenêtre ne demande à DWSIM que les moniteurs que la caméra voit, à la taille qu’ils occupent à l’écran.
+
+
+
+
+![La salle principale de la salle de contrôle, avec les opérateurs à leurs pupitres et le chef d’équipe.](images/screens_3d/room_main.jpg)
+
+*La salle principale de la salle de contrôle, avec les opérateurs à leurs pupitres et le chef d’équipe.*
+
+
+
+**Les caméras de surveillance :** les écrans du mur du fond affichent les objets Caméra de surveillance (*Security Camera*) du site (une caméra sur un mât de 6 m, dans la catégorie Sécurité (*Safety*) du menu Site). Lorsque le site n’en a aucun, la fenêtre place une caméra à côté de chaque zone des pupitres, tournée vers elle. Lorsqu’il y a plus de caméras que d’écrans, le dernier écran en montre quatre à la fois, et le nom de chaque caméra et l’heure s’affichent sur son image.
+
+
+
+
+![Les écrans des caméras de surveillance sur le mur du fond de la salle principale.](images/screens_3d/room_cameras.jpg)
+
+*Les écrans des caméras de surveillance sur le mur du fond de la salle principale.*
+
+
+
+**La disposition :** Disposition de la salle de contrôle (*Arrangement of the control room*), dans le menu Salle de contrôle, définit le nombre de pupitres (1 à 12), l’unité sur la plaque de chaque pupitre, le nombre de moniteurs de chaque pupitre (2 à 4) et la grille des écrans de caméras. Appliquer (*Apply*) enregistre la disposition dans le schéma de procédé, et le bâtiment change de taille en conséquence.
+
+
+
+
+![La disposition de la salle de contrôle, depuis le menu Salle de contrôle.](images/screens_3d/room_arrangement.jpg)
+
+*La disposition de la salle de contrôle, depuis le menu Salle de contrôle.*
+
+
+
+**Dimensions et personnes :** les dimensions suivent des valeurs de référence ergonomiques. La salle principale compte au moins 9 m² par pupitre, les pupitres font 0.74 m de haut, et les moniteurs se trouvent à environ 0.88 m des yeux d’une personne assise. Dans un empilement de 2 x 2, la rangée du haut est inclinée vers les yeux, et un pupitre de deux ou trois moniteurs les garde tous sous la ligne de visée. Les opérateurs sont assis aux pupitres, quelqu’un se tient près de la machine à café, et le chef d’équipe marche derrière les pupitres. À l’intérieur de la salle de contrôle, les personnes sont toujours les personnages réalistes, quel que soit le style de la fenêtre. La nuit, l’éclairage des salles baisse un peu.
+
 #### Parcourir l’installation
 
 F2, ou le marcheur de la barre du bas, place une personne dans l’installation, vue de dos : W, A, S et D (ou les flèches) la font marcher, Maj la fait courir, le bouton droit de la souris tourne la vue, la molette rapproche la caméra, et Échap quitte ce mode. Les équipements, les objets du site au niveau du sol et les clôtures font obstacle, alors que les conduites du pont de tuyauterie passent au-dessus. La personne sort par la porte de la salle de contrôle, et lorsqu’un mur se trouve derrière elle, la caméra se rapproche.
