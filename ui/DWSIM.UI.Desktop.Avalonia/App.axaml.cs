@@ -67,6 +67,11 @@ public class App : Application
         // UIScalingFactor, DarkMode, UILanguage and the rest always came up at their defaults
         // (scaling reverted to 1.0 every restart). Load them before anything reads them.
         try { DWSIM.GlobalSettings.Settings.LoadSettings("dwsim_newui.ini"); } catch { }
+        // a setting that DWSIM changes by itself (DWSIM 3D switching to OpenGL) is written at once
+        DWSIM.GlobalSettings.Settings.SettingChanged = _ =>
+        {
+            try { DWSIM.GlobalSettings.Settings.SaveSettings("dwsim_newui.ini"); } catch { }
+        };
 
         // The Inspector always starts disabled: it slows every calculation down, and a session that
         // needs its reports turns it on from the toolbar or the settings.

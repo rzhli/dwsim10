@@ -8076,6 +8076,10 @@ msgid "Set the path of the Python 3.x dynamic library to enable integration with
 msgstr "Atur jalur pustaka dinamis Python 3.x untuk mengaktifkan integrasi dengan DWSIM. Mulai ulang DWSIM agar perubahan berlaku."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "Turn this on when DWSIM 3D closes as it opens, which happens when the Vulkan or Direct3D driver of the graphics card fails. DWSIM turns it on by itself when it sees that."
+msgstr "Aktifkan opsi ini jika DWSIM 3D langsung tertutup saat dibuka, yang terjadi ketika driver Vulkan atau Direct3D dari kartu grafis gagal. DWSIM mengaktifkannya sendiri ketika mendeteksi hal itu."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "The folder that holds solidcraft-cli, for Tools > Export 3D Plant Model. Leave it empty to look in the usual install folders and on the PATH."
 msgstr "Folder yang berisi solidcraft-cli, untuk Alat > Ekspor Model 3D Pabrik. Jika folder ini dibiarkan kosong, DWSIM mencari di folder instalasi biasa dan di PATH."
 
@@ -8170,6 +8174,10 @@ msgstr "Pembaruan"
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Extensions"
 msgstr "Ekstensi"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "DWSIM 3D"
+msgstr "DWSIM 3D"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "SolidCraft (3D Plant Model)"
@@ -8378,6 +8386,10 @@ msgstr "Sembunyikan Fasa Padat dari Komponen CAPE-OPEN"
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Load Extensions and Plugins at Startup"
 msgstr "Muat Ekstensi dan Plugin saat Memulai"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "Use OpenGL in DWSIM 3D"
+msgstr "Gunakan OpenGL di DWSIM 3D"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "3D labels with tags and operating conditions"
@@ -15313,6 +15325,11 @@ msgstr "Volume Tangki"
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/SimpleUnitOpEditors.cs
 msgid "Fluid Residence Time"
 msgstr "Waktu Tinggal Fluida"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
+#, csharp-format
+msgid "Calculated ({0})"
+msgstr "Dihitung ({0})"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
 msgid "Linked to"

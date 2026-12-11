@@ -3583,6 +3583,10 @@ msgstr "3D 設計器/檢視器"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "錄製 3D 飛越影片 (DWSIM 3D)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
+msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
+msgstr "DWSIM 3D 在使用 Vulkan 或 Direct3D 時意外關閉，某些顯示卡驅動程式會出現這種情況。它將使用 OpenGL 重新開啟，從現在起 DWSIM 將為 DWSIM 3D 使用 OpenGL。您可以在設定中變更此項。"
+
 #~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
 #~ msgstr "繪製 3D 裝置模型的總平面佈置圖，包含設備座標、管廊、道路和界區，並儲存為 DXF、DWG、PDF 和 PNG。"
 

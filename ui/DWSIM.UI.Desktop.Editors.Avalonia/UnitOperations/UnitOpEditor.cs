@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
+using DWSIM.Localization;
 using DWSIM.UI.Shared.Avalonia;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
@@ -154,6 +155,9 @@ namespace DWSIM.UI.Desktop.Editors
             var status = StatusOf(simobj);
             var statusRow = panel.CreateAndAddTwoLabelsRow("Status", status.Text);
             statusRow.Foreground = new SolidColorBrush(status.Color);
+            // the date of the last calculation or an error message doesn't fit in the width of a value
+            statusRow.Width = 240;
+            statusRow.TextWrapping = TextWrapping.Wrap;
 
             // Only when something is actually attached: a row reading "Linked to  -" is a line of
             // height spent saying nothing, and most objects have no logical block on them.
@@ -175,7 +179,7 @@ namespace DWSIM.UI.Desktop.Editors
         private static (string Text, Color Color) StatusOf(ISimulationObject simobj)
         {
             if (simobj.Calculated)
-                return ("Calculated (" + simobj.LastUpdated + ")", Colors.Blue);
+                return (L10n.T("Calculated ({0})", simobj.LastUpdated), Colors.Blue);
 
             if (!simobj.GraphicObject.Active)
                 return ("Inactive", Colors.Gray);

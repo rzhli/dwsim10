@@ -400,6 +400,25 @@ namespace DWSIM.Localization
         /// <summary>True when the text is already the translation of another text (see <see cref="Translator.IsTranslation"/>).</summary>
         public static bool IsTranslation(string text) => _current.IsTranslation(text);
 
+        /// <summary>
+        /// The English texts whose translation is the text: in the interface language first, then in the other
+        /// languages that have catalogs. A name that a file saved in another interface language finds its English
+        /// text here. The list is empty when the text isn't a translation.
+        /// </summary>
+        public static IList<string> EnglishOf(string text)
+        {
+            var found = new List<string>();
+            if (string.IsNullOrEmpty(text)) return found;
+            found.AddRange(_current.Sources(text));
+            foreach (var language in AvailableLanguages())
+            {
+                if (language == SourceLanguage || language == _current.Language) continue;
+                foreach (var english in For(language).Sources(text))
+                    if (!found.Contains(english)) found.Add(english);
+            }
+            return found;
+        }
+
         /// <summary>"pt_BR" and "PT-br" become "pt-BR"; an empty code becomes "en".</summary>
         public static string Normalize(string language)
         {

@@ -8076,6 +8076,10 @@ msgid "Set the path of the Python 3.x dynamic library to enable integration with
 msgstr "設定Python 3.x動態庫的路徑以啟用與DWSIM的整合。重啟DWSIM後更改才會生效。"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "Turn this on when DWSIM 3D closes as it opens, which happens when the Vulkan or Direct3D driver of the graphics card fails. DWSIM turns it on by itself when it sees that."
+msgstr "如果 DWSIM 3D 在開啟時立即關閉，請啟用此選項。這種情況發生在顯示卡的 Vulkan 或 Direct3D 驅動程式出錯時。DWSIM 偵測到這種情況時會自動啟用此選項。"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "The folder that holds solidcraft-cli, for Tools > Export 3D Plant Model. Leave it empty to look in the usual install folders and on the PATH."
 msgstr "包含solidcraft-cli的資料夾，用於「工具 > 匯出3D工廠模型」。留空則在常用安裝資料夾和PATH中查詢。"
 
@@ -8170,6 +8174,10 @@ msgstr "更新"
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Extensions"
 msgstr "擴充套件"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "DWSIM 3D"
+msgstr "DWSIM 3D"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "SolidCraft (3D Plant Model)"
@@ -8378,6 +8386,10 @@ msgstr "對CAPE-OPEN組分隱藏固相"
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Load Extensions and Plugins at Startup"
 msgstr "啟動時載入擴充套件和外掛"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "Use OpenGL in DWSIM 3D"
+msgstr "在 DWSIM 3D 中使用 OpenGL"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "3D labels with tags and operating conditions"
@@ -15313,6 +15325,11 @@ msgstr "儲罐體積"
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/SimpleUnitOpEditors.cs
 msgid "Fluid Residence Time"
 msgstr "流體停留時間"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
+#, csharp-format
+msgid "Calculated ({0})"
+msgstr "已計算 ({0})"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
 msgid "Linked to"

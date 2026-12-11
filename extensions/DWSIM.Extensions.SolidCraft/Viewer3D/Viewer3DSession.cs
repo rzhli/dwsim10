@@ -38,7 +38,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         readonly IFlowsheet fs;
         readonly object gui;
         Timer watch;
-        bool closed, guiWasLoaded;
+        bool closed, closedByDwsim, guiWasLoaded;
 
         public FlowsheetLink Link { get; private set; }
         public Process Window { get; private set; }
@@ -57,6 +57,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public static Viewer3DSession Open(IFlowsheet fs, object flowsheetGui, bool compatibilityRenderer, string windowOptions)
         {
             if (fs == null) return null;
+            compatibilityRenderer |= DWSIM.GlobalSettings.Settings.Viewer3DCompatibilityRenderer;
             lock (sessionsLock)
             {
                 var open = sessions.Find(s => s.fs == fs);
@@ -93,8 +94,14 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     };
                 session.Link.Start();
                 session.Window = ViewerLauncher.Start(session.Link, compatibilityRenderer, null, "", windowOptions ?? "");
+                session.started = DateTime.UtcNow;
                 session.Window.EnableRaisingEvents = true;
-                session.Window.Exited += (s, e) => session.Close();
+                session.Window.Exited += (s, e) =>
+                {
+                    var crashed = session.CrashedAtStart(compatibilityRenderer);
+                    session.Close();
+                    if (crashed) ReopenWithOpenGL(fs, flowsheetGui, windowOptions);
+                };
             }
             catch (Exception ex)
             {
@@ -107,6 +114,33 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             lock (sessionsLock) sessions.Add(session);
             Report(fs, "Opened the 3D view of the flowsheet (DWSIM 3D).", IFlowsheet.MessageType.Information);
             return session;
+        }
+
+        DateTime started;
+
+        /// <summary>How long after it starts a crash of the window counts as a crash of the graphics driver.</summary>
+        static readonly TimeSpan StartPeriod = TimeSpan.FromSeconds(90);
+
+        /// <summary>
+        /// Whether the window, started with the default renderer, crashed soon after it started: some graphics
+        /// drivers crash in Vulkan or Direct3D 12, and Godot doesn't fall back to OpenGL when the driver crashes.
+        /// A window that the user closed exits with code 0, and one that DWSIM closed was still running when the session closed.
+        /// </summary>
+        bool CrashedAtStart(bool compatibilityRenderer)
+        {
+            if (compatibilityRenderer || closedByDwsim) return false;
+            try { return Window.ExitCode != 0 && DateTime.UtcNow - started < StartPeriod; }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>Opens the window again with OpenGL, and keeps OpenGL for the next times.</summary>
+        static void ReopenWithOpenGL(IFlowsheet fs, object flowsheetGui, string windowOptions)
+        {
+            DWSIM.GlobalSettings.Settings.Viewer3DCompatibilityRenderer = true;
+            try { DWSIM.GlobalSettings.Settings.SettingChanged?.Invoke(nameof(DWSIM.GlobalSettings.Settings.Viewer3DCompatibilityRenderer)); }
+            catch (Exception) { }
+            Report(fs, L10n.T("DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."), IFlowsheet.MessageType.Warning);
+            Open(fs, flowsheetGui, true, windowOptions);
         }
 
         static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IFlowsheet, object> guis =
@@ -190,6 +224,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 if (closed) return;
                 closed = true;
+                try { closedByDwsim = Window != null && !Window.HasExited; } catch (Exception) { }
             }
             try { watch?.Dispose(); } catch (Exception) { }
             try { Link?.Stop(); } catch (Exception) { }

@@ -16255,6 +16255,23 @@ Final3:
             Return Activator.CreateInstance(t)
         End Function
 
+        ''' <summary>
+        ''' The registered package that loads a package saved in a file: the one registered under the saved name or,
+        ''' when no package has that name, the first one of the saved class. A file keeps the name of the package in the
+        ''' language of the interface that saved it, so the class finds packages saved in another language.
+        ''' </summary>
+        Public Shared Function FindRegistered(Of T As {Class, IPropertyPackage})(available As IDictionary(Of String, T), name As String, typename As String) As T
+            Dim found As T = Nothing
+            If name IsNot Nothing AndAlso available.TryGetValue(name, found) AndAlso found IsNot Nothing Then Return found
+            If String.IsNullOrEmpty(typename) Then Return Nothing
+            Dim classname = typename.Split(","c)(0).Trim().Replace("SoaveRedlichKwong", "SRK")
+            classname = classname.Substring(System.Math.Max(classname.LastIndexOf("."c), classname.LastIndexOf("+"c)) + 1)
+            For Each pp In available.Values
+                If pp IsNot Nothing AndAlso pp.GetType().Name = classname Then Return pp
+            Next
+            Return Nothing
+        End Function
+
         Public Shared Function GetOverallPropList() As String()
             Dim arr As New List(Of String)
             With arr

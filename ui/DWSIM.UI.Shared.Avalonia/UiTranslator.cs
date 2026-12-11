@@ -17,7 +17,7 @@ namespace DWSIM.UI.Shared.Avalonia;
 /// (an entry without a key, which only the interface sources produce) is replaced by its
 /// translation. The windows and editors keep their English literals, and the catalogs carry them.
 /// The value is set with SetCurrentValue, so a binding stays in place.
-/// Text boxes, the cells of data grids and every control under one marked with
+/// Text boxes, drop-down lists, the cells of data grids and every control under one marked with
 /// <see cref="NoTranslateProperty"/> keep their texts: they show what the user typed or the
 /// names of the user's objects.
 /// </summary>
@@ -33,6 +33,29 @@ public static class UiTranslator
     public static bool GetNoTranslate(Control control) => control.GetValue(NoTranslateProperty);
 
     public static void SetNoTranslate(Control control, bool value) => control.SetValue(NoTranslateProperty, value);
+
+    /// <summary>
+    /// Tells, for this control and everything under it, whether a text is the name of something in
+    /// the user's simulation (a compound, an object, a property package). Such a text keeps its
+    /// name even when the catalogs have an interface text with the same words, because "Water" is
+    /// both a compound and an interface text. The editors set it on their pages.
+    /// </summary>
+    public static readonly AttachedProperty<Func<string, bool>?> UserNamesProperty =
+        AvaloniaProperty.RegisterAttached<Control, Func<string, bool>?>("UserNames", typeof(UiTranslator), inherits: true);
+
+    public static Func<string, bool>? GetUserNames(Control control) => control.GetValue(UserNamesProperty);
+
+    public static void SetUserNames(Control control, Func<string, bool>? value) => control.SetValue(UserNamesProperty, value);
+
+    /// <summary>True when the text, without its spaces and colon, is a name from the user's simulation.</summary>
+    private static bool IsUserName(Control c, string text)
+    {
+        if (c.GetValue(UserNamesProperty) is not { } names) return false;
+        var core = text.Trim();
+        if (core.EndsWith(":", StringComparison.Ordinal)) core = core.Substring(0, core.Length - 1).TrimEnd();
+        try { return core.Length > 0 && names(core); }
+        catch { return false; }
+    }
 
     private static bool _installed;
     private static readonly List<Action<Control>> _extraHandlers = new();
@@ -103,7 +126,7 @@ public static class UiTranslator
                 TranslateProperty(t, TextBlock.TextProperty);
                 if (t.Inlines != null)
                     foreach (var inline in t.Inlines)
-                        if (inline is Run run && Lookup(run.Text) is string rt && !Excluded(t)) run.Text = rt;
+                        if (inline is Run run && Lookup(run.Text) is string rt && !Excluded(t) && !IsUserName(t, run.Text!)) run.Text = rt;
                 break;
             case Window w:
                 TranslateProperty(w, Window.TitleProperty);
@@ -124,7 +147,7 @@ public static class UiTranslator
     {
         if (c.GetValue(property) is not string text) return;
         var translated = Lookup(text);
-        if (translated == null || Excluded(c)) return;
+        if (translated == null || Excluded(c) || IsUserName(c, text)) return;
         _busy = true;
         try { c.SetCurrentValue(property, translated); }
         finally { _busy = false; }
@@ -133,13 +156,15 @@ public static class UiTranslator
     /// <summary>
     /// True when the control shows the user's data: a text box, a data grid cell, a marked control,
     /// or an item of a list whose items aren't all interface texts (a list of object names or
-    /// compounds, as opposed to the options of a setting).
+    /// compounds, as opposed to the options of a setting). The options of a drop-down list keep
+    /// their texts too, both in the box and in the open list: the interface doesn't translate them.
     /// </summary>
     public static bool Excluded(Control c)
     {
         if (c.GetValue(NoTranslateProperty)) return true;
         foreach (var v in c.GetSelfAndVisualAncestors())
         {
+            if (v is ComboBox && !ReferenceEquals(v, c)) return true;
             if (v is TextBox && !ReferenceEquals(v, c)) return true;
             var name = v.GetType().Name;
             if (name == "DataGridCell" || name == "DataGridRow") return true;
@@ -148,7 +173,10 @@ public static class UiTranslator
         }
         // the items of a drop-down live in a popup: their way up to the list is the logical tree
         foreach (var l in c.GetLogicalAncestors())
+        {
+            if (l is ComboBox) return true;
             if (l is ItemsControl ic && HoldsData(ic)) return true;
+        }
         return false;
     }
 

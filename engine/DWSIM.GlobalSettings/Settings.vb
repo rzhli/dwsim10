@@ -178,6 +178,19 @@ Public Class Settings
     Public Shared Property Shown3DViewCallout As Boolean = False
 
     ''' <summary>
+    ''' [Misc] Viewer3DCompatibilityRenderer: whether DWSIM 3D opens with OpenGL (Godot's compatibility renderer)
+    ''' instead of Vulkan or Direct3D 12. The 3D window extension turns it on by itself when the window crashes
+    ''' at the start with the default renderer, which happens with some graphics drivers.
+    ''' </summary>
+    Public Shared Property Viewer3DCompatibilityRenderer As Boolean = False
+
+    ''' <summary>
+    ''' Set by the interface: keeps a setting that DWSIM changed by itself (the name of the property of this
+    ''' class), so it is still set the next time DWSIM starts.
+    ''' </summary>
+    Public Shared Property SettingChanged As Action(Of String)
+
+    ''' <summary>
     ''' Set by the 3D window extension: whether a field operator is connected to the field station of a
     ''' flowsheet. An operator training session then runs its clock in real time, since walking and turning
     ''' a valve take the time they take.
@@ -957,6 +970,7 @@ Public Class Settings
         InspectorEnabled = source.Configs("Misc").GetBoolean("InspectorEnabled", False)
         Show3DViewButton = source.Configs("Misc").GetBoolean("Show3DViewButton", True)
         Shown3DViewCallout = source.Configs("Misc").GetBoolean("Shown3DViewCallout", False)
+        Viewer3DCompatibilityRenderer = source.Configs("Misc").GetBoolean("Viewer3DCompatibilityRenderer", False)
         ClearInspectorHistoryOnNewCalculationRequest = source.Configs("Misc").GetBoolean("ClearInspectorHistoryOnNewCalculationRequest", True)
 
         EditorFontSize = source.Configs("Misc").GetInt("EditorFontSize", -1)
@@ -1109,6 +1123,7 @@ Public Class Settings
         source.Configs("Misc").Set("InspectorEnabled", InspectorEnabled)
         source.Configs("Misc").Set("Show3DViewButton", Show3DViewButton)
         source.Configs("Misc").Set("Shown3DViewCallout", Shown3DViewCallout)
+        source.Configs("Misc").Set("Viewer3DCompatibilityRenderer", Viewer3DCompatibilityRenderer)
         source.Configs("Misc").Set("ClearInspectorHistoryOnNewCalculationRequest", ClearInspectorHistoryOnNewCalculationRequest)
 
         source.Configs("Misc").Set("EditorFontSize", EditorFontSize)

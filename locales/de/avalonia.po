@@ -8077,6 +8077,10 @@ msgid "Set the path of the Python 3.x dynamic library to enable integration with
 msgstr "Legen Sie den Pfad der dynamischen Python-3.x-Bibliothek fest, um die Integration mit DWSIM zu aktivieren. Starten Sie DWSIM neu, damit die Änderung wirksam wird."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "Turn this on when DWSIM 3D closes as it opens, which happens when the Vulkan or Direct3D driver of the graphics card fails. DWSIM turns it on by itself when it sees that."
+msgstr "Aktivieren Sie diese Option, wenn sich DWSIM 3D gleich beim Öffnen schließt. Das passiert, wenn der Vulkan- oder Direct3D-Treiber der Grafikkarte versagt. DWSIM aktiviert die Option selbst, wenn es das erkennt."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "The folder that holds solidcraft-cli, for Tools > Export 3D Plant Model. Leave it empty to look in the usual install folders and on the PATH."
 msgstr "Der Ordner, der solidcraft-cli enthält, für Werkzeuge > 3D-Anlagenmodell exportieren. Lassen Sie ihn leer, um in den üblichen Installationsordnern und im PATH zu suchen."
 
@@ -8171,6 +8175,10 @@ msgstr "Updates"
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Extensions"
 msgstr "Erweiterungen"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "DWSIM 3D"
+msgstr "DWSIM 3D"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "SolidCraft (3D Plant Model)"
@@ -8379,6 +8387,10 @@ msgstr "Feststoffphase von CAPE-OPEN-Komponenten ausblenden"
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "Load Extensions and Plugins at Startup"
 msgstr "Erweiterungen und Plugins beim Start laden"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
+msgid "Use OpenGL in DWSIM 3D"
+msgstr "OpenGL in DWSIM 3D verwenden"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml.cs
 msgid "3D labels with tags and operating conditions"
@@ -15316,6 +15328,11 @@ msgstr "Tankvolumen"
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/SimpleUnitOpEditors.cs
 msgid "Fluid Residence Time"
 msgstr "Verweilzeit des Fluids"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
+#, csharp-format
+msgid "Calculated ({0})"
+msgstr "Berechnet ({0})"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
 msgid "Linked to"

@@ -30,6 +30,7 @@ namespace DWSIM.Localization
         private readonly Dictionary<string, PoEntry> _byKey = new Dictionary<string, PoEntry>(StringComparer.Ordinal);
         private readonly Dictionary<string, PoEntry> _byContext = new Dictionary<string, PoEntry>(StringComparer.Ordinal);
         private readonly HashSet<string> _translations = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, List<string>> _sources = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
         public Catalog(string language)
         {
@@ -57,7 +58,23 @@ namespace DWSIM.Localization
             _byKey[entry.LookupKey] = entry;
             if (entry.Context != null) _byContext[entry.Context] = entry;
             var t = entry.Translation;
-            if (!string.IsNullOrEmpty(t) && t != entry.Id) _translations.Add(t);
+            if (!string.IsNullOrEmpty(t) && t != entry.Id)
+            {
+                _translations.Add(t);
+                if (entry.Context == null)
+                {
+                    List<string> ids;
+                    if (!_sources.TryGetValue(t, out ids)) _sources[t] = ids = new List<string>();
+                    if (!ids.Contains(entry.Id)) ids.Add(entry.Id);
+                }
+            }
+        }
+
+        /// <summary>The English texts (with no context) whose translation is the text; empty when there aren't any.</summary>
+        public IList<string> Sources(string translation)
+        {
+            List<string> ids;
+            return translation != null && _sources.TryGetValue(translation, out ids) ? (IList<string>)ids : new string[0];
         }
 
         /// <summary>True when the text is the translation of another text of this catalog ("Data", for "Date").</summary>

@@ -1099,6 +1099,8 @@ Imports DWSIM.Localization
                 ' name and add it through the External path, like the Windows interface does
                 Dim euo As Interfaces.IExternalUnitOperation = ExternalUnitOperations.Values.FirstOrDefault(
                     Function(u) u.Name = typename OrElse u.Description = typename OrElse DirectCast(u, Interfaces.ISimulationObject).GetDisplayName() = typename)
+                ' the English description while the interface is in another language, or the other way round
+                If euo Is Nothing Then euo = SharedClasses.Utility.FindExternalUnitOperation(ExternalUnitOperations.Values, typename)
 
                 If euo IsNot Nothing Then
                     Dim inst = DirectCast(Activator.CreateInstance(euo.GetType()), Interfaces.IExternalUnitOperation)
@@ -2881,8 +2883,9 @@ Imports DWSIM.Localization
                             ptype = ptype.Replace("PengRobinson", "PengRobinson1978")
                         End If
                         If ppkey.Contains("Seawater") Then ppkey = "Seawater IAPWS-08"
-                        If AvailablePropertyPackages.ContainsKey(ppkey) Then
-                            obj = AvailablePropertyPackages(ppkey).ReturnInstance(ptype)
+                        Dim registered = PropertyPackage.FindRegistered(AvailablePropertyPackages, ppkey, ptype)
+                        If registered IsNot Nothing Then
+                            obj = registered.ReturnInstance(ptype)
                         Else
                             Throw New Exception(L10n.T("The {0} Property Package library was not found. Please download and install it in order to run this simulation.", ppkey))
                         End If
@@ -2910,8 +2913,9 @@ Imports DWSIM.Localization
                     obj = New MaterialStream()
                 Else
                     Dim uokey As String = xel.Element("ComponentDescription").Value
-                    If ExternalUnitOperations.ContainsKey(uokey) Then
-                        obj = ExternalUnitOperations(uokey).ReturnInstance(xel.Element("Type").Value)
+                    Dim registered = SharedClasses.Utility.FindExternalUnitOperation(ExternalUnitOperations.Values, uokey)
+                    If registered IsNot Nothing Then
+                        obj = registered.ReturnInstance(xel.Element("Type").Value)
                     Else
                         obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
                     End If
@@ -5902,8 +5906,9 @@ Label_00CC:
                                     If ppkey.Contains("1978") And ptype.Contains("PengRobinsonPropertyPackage") Then
                                         ptype = ptype.Replace("PengRobinson", "PengRobinson1978")
                                     End If
-                                    If AvailablePropertyPackages.ContainsKey(ppkey) Then
-                                        obj = AvailablePropertyPackages(ppkey).ReturnInstance(ptype)
+                                    Dim registered = Global.DWSIM.Thermodynamics.PropertyPackages.PropertyPackage.FindRegistered(AvailablePropertyPackages, ppkey, ptype)
+                                    If registered IsNot Nothing Then
+                                        obj = registered.ReturnInstance(ptype)
                                     End If
                                 End If
                             End If
@@ -5948,8 +5953,9 @@ Label_00CC:
                                 reused = True
                             Else
                                 Dim uokey As String = xel.Element("ComponentDescription").Value
-                                If AvailableExternalUnitOperations.ContainsKey(uokey) Then
-                                    obj = AvailableExternalUnitOperations(uokey).ReturnInstance(xel.Element("Type").Value)
+                                Dim registered = SharedClasses.Utility.FindExternalUnitOperation(AvailableExternalUnitOperations.Values, uokey)
+                                If registered IsNot Nothing Then
+                                    obj = registered.ReturnInstance(xel.Element("Type").Value)
                                 Else
                                     obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
                                 End If

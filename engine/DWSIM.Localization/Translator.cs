@@ -89,6 +89,17 @@ namespace DWSIM.Localization
             return false;
         }
 
+        /// <summary>The English texts whose translation is the text in the catalogs of this language.</summary>
+        public IList<string> Sources(string text)
+        {
+            var found = new List<string>();
+            if (string.IsNullOrEmpty(text)) return found;
+            foreach (var c in _chain)
+                foreach (var s in c.Sources(text))
+                    if (!found.Contains(s)) found.Add(s);
+            return found;
+        }
+
         /// <summary>
         /// The translation of a string that the code reads by its key (the name of an old .resx
         /// entry). When the catalogs don't carry it, the English text comes back, and the key

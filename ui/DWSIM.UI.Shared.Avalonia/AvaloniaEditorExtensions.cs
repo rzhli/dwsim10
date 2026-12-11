@@ -403,6 +403,7 @@ public static class AvaloniaEditorExtensions
 
         if (command != null) cb.SelectionChanged += (s, e) => { command((ComboBox)s!, e); panel.OnAfterEdit?.Invoke(); };
 
+        cb.FitToOptions();
         panel.Children.Add(AvaloniaEditorPanel.MakeLabelControlRow(label, cb));
         return cb;
     }
@@ -419,6 +420,7 @@ public static class AvaloniaEditorExtensions
 
         if (command != null) cb.SelectionChanged += (s, e) => { command((ComboBox)s!, e); panel.OnAfterEdit?.Invoke(); };
 
+        cb.FitToOptions();
         panel.Children.Add(AvaloniaEditorPanel.MakeLabelControlRow(label, cb));
         return cb;
     }
@@ -435,6 +437,7 @@ public static class AvaloniaEditorExtensions
 
         if (command != null) cb.SelectionChanged += (s, e) => { command((ComboBox)s!, e); panel.OnAfterEdit?.Invoke(); };
 
+        cb.FitToOptions();
         panel.Children.Add(AvaloniaEditorPanel.MakeLabelControlRow(label, cb));
         return cb;
     }
@@ -452,29 +455,71 @@ public static class AvaloniaEditorExtensions
             var list = new List<string>(options);
             cb.ItemsSource = list;
             cb.TranslateOptions(list);
+            Refit(cb);
             return;
         }
         cb.Items.Clear();
         var all = new List<string>(options);
         foreach (var o in all) cb.Items.Add(o);
         cb.TranslateOptions(all);
+        Refit(cb);
     }
 
     /// <summary>
-    /// Shows a list of fixed options in the interface language, while the items stay in English for the
-    /// code that reads SelectedItem. A list whose items aren't all interface texts (compounds, streams)
-    /// keeps its names.
+    /// The drop-down lists show their options as the code adds them: the interface doesn't translate them.
     /// </summary>
     public static void TranslateOptions(this ComboBox cb, IEnumerable<string> options)
     {
-        var all = options.ToList();
-        var translate = all.Count > 0 && all.All(o => !string.IsNullOrEmpty(o)
-            && ((L10n.TryTranslate(o, out var t) && !string.IsNullOrEmpty(t)) || L10n.IsTranslation(o)));
-        cb.ItemTemplate = translate ? OptionTemplate : null;
+        cb.ItemTemplate = null;
     }
 
-    static readonly IDataTemplate OptionTemplate = new FuncDataTemplate<object>((o, _) =>
-        new TextBlock { Text = o is string s && L10n.TryTranslate(s, out var t) && !string.IsNullOrEmpty(t) ? t : o?.ToString() });
+    /// <summary>The widest a drop-down of an editor row grows to fit its options.</summary>
+    private const double MaxDropDownWidth = 320;
+
+    /// <summary>The room the box of a drop-down takes besides its text (borders, padding and the arrow).</summary>
+    private const double DropDownChrome = 44;
+
+    /// <summary>The width each drop-down of an editor row was created with: it doesn't get narrower than that.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ComboBox, object> _fittedWidths = new();
+
+    /// <summary>
+    /// Widens a drop-down of an editor row so that its longest option fits in the box, up to
+    /// <see cref="MaxDropDownWidth"/>; the label beside it gives up the room and ends in an ellipsis.
+    /// The width is set when the drop-down loads, when its font is known, and again when its options change.
+    /// </summary>
+    public static void FitToOptions(this ComboBox cb)
+    {
+        if (_fittedWidths.TryGetValue(cb, out _)) { Refit(cb); return; }
+        _fittedWidths.Add(cb, double.IsNaN(cb.Width) ? (double)ControlWidth : cb.Width);
+        cb.Loaded += (_, _) => Refit(cb);
+    }
+
+    private static void Refit(ComboBox cb)
+    {
+        if (!cb.IsLoaded || !_fittedWidths.TryGetValue(cb, out var created)) return;
+        // the template is in place after the first layout: the text of the selection box tells the font
+        // the options are drawn with and the room the box takes besides it
+        global::Avalonia.Threading.Dispatcher.UIThread.Post(() => FitNow(cb, (double)created),
+            global::Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private static void FitNow(ComboBox cb, double minimum)
+    {
+        var shown = global::Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(cb).OfType<TextBlock>()
+            .FirstOrDefault(t => t.Bounds.Width > 0);
+        var family = shown?.FontFamily ?? cb.FontFamily;
+        var size = shown?.FontSize ?? cb.FontSize;
+        var typeface = new Typeface(family, shown?.FontStyle ?? cb.FontStyle, shown?.FontWeight ?? cb.FontWeight);
+        var chrome = shown != null && cb.Bounds.Width > shown.Bounds.Width ? cb.Bounds.Width - shown.Bounds.Width : DropDownChrome;
+        double widest = 0;
+        foreach (var item in cb.Items)
+        {
+            if (item?.ToString() is not string text || text.Length == 0) continue;
+            using var layout = new global::Avalonia.Media.TextFormatting.TextLayout(text, typeface, size, null);
+            widest = Math.Max(widest, layout.WidthIncludingTrailingWhitespace);
+        }
+        cb.Width = Math.Min(Math.Max(minimum, MaxDropDownWidth), Math.Max(minimum, Math.Ceiling(widest + chrome + 2)));
+    }
 
     public static AutoCompleteBox CreateAndAddEditableDropDownRow(this AvaloniaEditorPanel panel,
         string label, List<string> options, int position,

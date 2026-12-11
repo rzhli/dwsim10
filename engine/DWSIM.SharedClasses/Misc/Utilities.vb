@@ -271,7 +271,9 @@ Public Class Utility
         If xel.Value = "Referencia" Then xel.Value = "Referenced"
         If xel.Value = "Controlada" Then xel.Value = "Controlled"
 
-        If xel.Name = "Fill" Then xel.Value = "True"
+        'shapes of the old interface were always filled; when a simulation object has a property named Fill (the drum fill
+        'of the DDG dryer), it is a number and stays as it is
+        If xel.Name = "Fill" AndAlso xel.Parent?.Name <> "SimulationObject" Then xel.Value = "True"
 
         If xel.Value.Equals("DWSIM.DrawingTools.GraphicObjects.ReactorEquilibriumGraphic") Then
             xel.Value = "DWSIM.Drawing.SkiaSharp.GraphicObjects.Shapes.EquilibriumReactorGraphic"
@@ -399,7 +401,9 @@ Public Class Utility
         If xel.Value = "Referencia" Then xel.Value = "Referenced"
         If xel.Value = "Controlada" Then xel.Value = "Controlled"
 
-        If xel.Name = "Fill" Then xel.Value = "True"
+        'shapes of the old interface were always filled; when a simulation object has a property named Fill (the drum fill
+        'of the DDG dryer), it is a number and stays as it is
+        If xel.Name = "Fill" AndAlso xel.Parent?.Name <> "SimulationObject" Then xel.Value = "True"
 
         If xel.Value.Equals("PortableFlowsheetDrawing.GraphicObjects.Shapes.EquilibriumReactorGraphic") Then
             xel.Value = "DWSIM.DrawingTools.GraphicObjects.ReactorEquilibriumGraphic"
@@ -470,7 +474,9 @@ Public Class Utility
         If xel.Value = "Referencia" Then xel.Value = "Referenced"
         If xel.Value = "Controlada" Then xel.Value = "Controlled"
 
-        If xel.Name = "Fill" Then xel.Value = "True"
+        'shapes of the old interface were always filled; when a simulation object has a property named Fill (the drum fill
+        'of the DDG dryer), it is a number and stays as it is
+        If xel.Name = "Fill" AndAlso xel.Parent?.Name <> "SimulationObject" Then xel.Value = "True"
 
         If xel.Value.Equals("PortableFlowsheetDrawing.GraphicObjects.Shapes.HeaterCoolerGraphic") Then
             xel.Value = "DWSIM.Drawing.SkiaSharp.GraphicObjects.Shapes.HeaterGraphic"
@@ -677,7 +683,22 @@ Public Class Utility
         Dim key = AlphanumericKey(description)
         If key = "" Then Return Nothing
         Dim loose = candidates.Where(Function(x) AlphanumericKey(x.Description) = key).ToList()
-        Return If(loose.Count = 1, loose(0), Nothing)
+        If loose.Count = 1 Then Return loose(0)
+        ' a description saved in another interface language: the descriptions are compared by their English texts
+        Dim english = EnglishTexts(description)
+        Dim byLanguage = candidates.Where(Function(x) EnglishTexts(x.Description).Overlaps(english)).ToList()
+        Return If(byLanguage.Count = 1, byLanguage(0), Nothing)
+    End Function
+
+    ''' <summary>The text and the English texts whose translation it is.</summary>
+    Private Shared Function EnglishTexts(text As String) As HashSet(Of String)
+        Dim texts As New HashSet(Of String)(StringComparer.Ordinal)
+        If String.IsNullOrEmpty(text) Then Return texts
+        texts.Add(text)
+        For Each english In Global.DWSIM.Localization.L10n.EnglishOf(text)
+            texts.Add(english)
+        Next
+        Return texts
     End Function
 
     Private Shared Function AlphanumericKey(text As String) As String

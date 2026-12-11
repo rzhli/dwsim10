@@ -3608,6 +3608,10 @@ msgstr "Designer/Visualizador 3D"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Gravar Vídeo de Sobrevoo 3D (DWSIM 3D)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
+msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
+msgstr "O DWSIM 3D fechou inesperadamente com Vulkan ou Direct3D, o que acontece com alguns drivers de vídeo. Ele abre de novo com OpenGL, e o DWSIM vai usar OpenGL no DWSIM 3D daqui em diante. Você pode mudar isso nas configurações."
+
 #~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
 #~ msgstr "Desenha a planta de locação do modelo 3D da planta com as coordenadas dos equipamentos, o pipe rack, a rua e o limite de bateria, salva em DXF, DWG, PDF e PNG."
 

@@ -36,6 +36,7 @@ public partial class PreferencesWindow : Window
     // solver
     private NumericUpDown _timeout = null!;
     private CheckBox _parallel = null!;
+    private CheckBox _viewer3dOpenGL = null!;
     private NumericUpDown _threads = null!;
     private CheckBox _simd = null!;
     private CheckBox _breakOnException = null!;
@@ -476,6 +477,12 @@ public partial class PreferencesWindow : Window
             S.LoadExtensionsAndPlugins, null);
         page.CreateAndAddDescriptionRow("Takes effect the next time the application starts.");
 
+        page.CreateAndAddLabelRow("DWSIM 3D");
+
+        _viewer3dOpenGL = page.CreateAndAddCheckBoxRow("Use OpenGL in DWSIM 3D", S.Viewer3DCompatibilityRenderer, null);
+        page.CreateAndAddDescriptionRow(
+            L10n.T("Turn this on when DWSIM 3D closes as it opens, which happens when the Vulkan or Direct3D driver of the graphics card fails. DWSIM turns it on by itself when it sees that."));
+
         page.CreateAndAddLabelRow("SolidCraft (3D Plant Model)");
 
         _solidCraftPath = page.CreateAndAddStringEditorRow("SolidCraft Folder", S.SolidCraftPath ?? "", null);
@@ -627,6 +634,9 @@ public partial class PreferencesWindow : Window
 
         // python
         S.PythonPath = _pythonPath.Text ?? "";
+
+        // DWSIM 3D
+        S.Viewer3DCompatibilityRenderer = _viewer3dOpenGL.IsChecked.GetValueOrDefault();
 
         // SolidCraft
         S.SolidCraftPath = _solidCraftPath.Text ?? "";

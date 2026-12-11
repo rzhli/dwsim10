@@ -30,11 +30,6 @@ namespace DWSIM.UI.Desktop.Editors
         }
 
         /// <summary>
-        /// Creates an ObjectEditorDescriptor for the object with the given name.
-        /// Returns a descriptor with only the Properties tab populated; other tabs remain
-        /// as placeholders until their editors are ported.
-        /// </summary>
-        /// <summary>
         /// The appearance settings of an object on their own, for hosts that show them outside
         /// the editor: the material stream editor reaches them from the context menu.
         /// </summary>
@@ -49,7 +44,37 @@ namespace DWSIM.UI.Desktop.Editors
         /// </summary>
         public Action? RedrawRequested { get; set; }
 
+        /// <summary>
+        /// Creates an ObjectEditorDescriptor for the object with the given name.
+        /// The pages keep the names of the compounds, objects and property packages of the
+        /// flowsheet as they are, so that the compound Water doesn't show translated as an
+        /// interface text.
+        /// </summary>
         public ObjectEditorDescriptor CreateDescriptor(string objectName)
+        {
+            var d = BuildDescriptor(objectName);
+            foreach (var page in new[] { d.ConnectionsContent, d.PropertiesContent, d.CustomPropertiesContent,
+                d.DynamicsContent, d.ResultsContent, d.AppearanceContent, d.UtilitiesContent, d.FullContent })
+                if (page != null) UiTranslator.SetUserNames(page, IsUserName);
+            return d;
+        }
+
+        /// <summary>True when the text is the name of a compound, an object or a property package of the flowsheet.</summary>
+        private bool IsUserName(string text)
+        {
+            try
+            {
+                if (_flowsheet.SelectedCompounds.ContainsKey(text)) return true;
+                foreach (var obj in _flowsheet.SimulationObjects.Values)
+                    if (obj.GraphicObject?.Tag == text) return true;
+                foreach (var pp in _flowsheet.PropertyPackages.Values)
+                    if (pp.Tag == text) return true;
+            }
+            catch { /* the flowsheet changed while the editor was loading */ }
+            return false;
+        }
+
+        private ObjectEditorDescriptor BuildDescriptor(string objectName)
         {
             if (!_flowsheet.SimulationObjects.TryGetValue(objectName, out var simobj))
             {

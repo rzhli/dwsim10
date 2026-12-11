@@ -1589,7 +1589,8 @@ Public Delegate Sub CustomEvent2(ByVal objinfo As CalculationArgs)
 
                                                       'set all objects' status to 'not calculated' (red) in the list
 
-                                                      For Each o In objstack
+                                                      'when an object fails to load, its drawing and its name stay on the flowsheet, but the object doesn't exist
+                                                      For Each o In objstack.Where(Function(id) fbag.SimulationObjects.ContainsKey(id))
                                                           obj = fbag.SimulationObjects(o)
                                                           With obj
                                                               .Calculated = False
