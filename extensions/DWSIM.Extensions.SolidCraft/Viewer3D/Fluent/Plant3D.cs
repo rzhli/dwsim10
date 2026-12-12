@@ -79,6 +79,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             Model = new Plant3DModel(this);
             Field = new Plant3DField(this);
             Clouds = new Plant3DCloud(this);
+            Relief = new Plant3DRelief(this);
         }
 
         public IFlowsheet Flowsheet => fs;
@@ -97,6 +98,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
 
         /// <summary>The point clouds (laser scans): import, measuring, the plant found in them, clashes and the deviation map.</summary>
         public Plant3DCloud Clouds { get; }
+
+        /// <summary>The relief of the plant: relief valves, their loads and orifices, their lines and the flare.</summary>
+        public Plant3DRelief Relief { get; }
 
         /// <summary>
         /// The link of the open 3D window, or a link of this object's own when no window is open. The

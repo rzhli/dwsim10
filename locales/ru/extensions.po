@@ -45,6 +45,63 @@ msgstr "Параметры ассистента DWSIM"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "Мост схемы ожидает подключений по адресу http://localhost:5002/."
 
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must add a deck, a ladder or a stairway"
+msgstr "правка должна добавлять площадку, вертикальную или маршевую лестницу"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+#, csharp-format
+msgid "there is no platform, ladder or stairway '{0}' of the user's"
+msgstr "у пользователя нет площадки, вертикальной или маршевой лестницы «{0}»"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name what it takes away"
+msgstr "правка должна указывать, что удаляется"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the proposal must have the centre and the size of its deck"
+msgstr "предложение должно содержать центр и размер своей площадки"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "there is nothing new to keep of the access found"
+msgstr "среди найденных площадок и лестниц нет ничего нового, что можно оставить"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name the proposal it discards"
+msgstr "правка должна указывать, какое предложение отклоняется"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit of the access must be add, set, remove, accept, adopt or discard"
+msgstr "правка площадок и лестниц должна быть одной из операций add, set, remove, accept, adopt или discard"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a platform needs an outline of three corners or more"
+msgstr "для площадки нужен контур из трех или более углов"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the height of a platform must be from 0.2 to 150 m"
+msgstr "высота площадки должна быть от 0,2 до 150 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the place of its foot"
+msgstr "для вертикальной лестницы нужно место ее основания"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder must climb at least 0.3 m"
+msgstr "вертикальная лестница должна подниматься не менее чем на 0,3 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the side its climber stands on"
+msgstr "для вертикальной лестницы нужна сторона, с которой на ней стоит поднимающийся"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a stairway needs its foot and its head, the head at least 0.2 m higher"
+msgstr "для маршевой лестницы нужны нижняя и верхняя точки, причем верхняя должна быть выше нижней не менее чем на 0,2 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the width of a stairway must be from 0.4 to 3 m"
+msgstr "ширина маршевой лестницы должна быть от 0,4 до 3 m"
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
 #, csharp-format
 msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
@@ -924,6 +981,58 @@ msgstr "CADCraft: построение технологической схемы
 #: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
 msgid "CADCraft: drawing the legend sheet"
 msgstr "CADCraft: построение листа условных обозначений"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The 3D plant model failed to build: {0}"
+msgstr "Не удалось построить 3D-модель установки: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relief of it failed: {0}"
+msgstr "Расчёт сброса для этого аппарата завершился ошибкой: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
+msgstr "У аппарата нет потока с заданным давлением: сначала рассчитайте схему."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "An atmospheric tank breathes through pressure and vacuum valves (API 2000), not a relief valve."
+msgstr "Атмосферный резервуар дышит через дыхательные клапаны давления и вакуума (API 2000), а не через предохранительный клапан."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Left out by the user."
+msgstr "Исключено пользователем."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The heat of vaporization of its liquid at the relieving pressure comes out below {0} kJ/kg (near its critical point, or not at all): the fire case takes {0} kJ/kg, as API 521 suggests."
+msgstr "Теплота парообразования его жидкости при давлении сброса получается ниже {0} kJ/kg (вблизи критической точки, или её не удалось рассчитать): для сценария пожара принимается {0} kJ/kg, как рекомендует API 521."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The fire and a blocked outlet don't give it a load."
+msgstr "Пожар и заблокированный выход не создают для этого аппарата нагрузки на сброс."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It needs more than a T orifice: split the relief over several valves."
+msgstr "Аппарату нужно больше, чем сопло T: распределите сброс на несколько клапанов."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relieved vapour is far from an ideal gas (Z = {0}, Cp/Cv = {1}): check the orifice by the direct integration of API 520 Annex B."
+msgstr "Сбрасываемый пар далёк от идеального газа (Z = {0}, Cp/Cv = {1}): проверьте сопло методом прямого интегрирования по API 520, приложение B."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The plant model doesn't give its shape: the fire case is left out."
+msgstr "Модель установки не задаёт форму аппарата, поэтому сценарий пожара не рассматривается."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Its fluid doesn't flash at the relieving pressure; the orifice is a rough estimate from its present state."
+msgstr "Его среда не испаряется (флэш) при давлении сброса, поэтому сопло — лишь грубая оценка по её текущему состоянию."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "A two-phase relief: the orifice adds the areas of its vapour and its liquid, a screening; check it by the omega method of API 520 Annex C."
+msgstr "Двухфазный сброс: сопло складывает площади для пара и жидкости, это предварительная оценка; проверьте его методом омега по API 520, приложение C."
 
 #: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
 msgid "SolidCraft: building the design and the STEP file"
@@ -2892,6 +3001,14 @@ msgid "there is no object of the site '{0}'"
 msgstr "нет объекта площадки '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not read yet: open it in the window first"
+msgstr "модель установки еще не прочитана: сначала откройте ее в окне"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have an imported plant model, nor a point cloud whose plant was looked for"
+msgstr "в схеме нет ни импортированной модели установки, ни облака точек, в котором искали установку"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the site is already made of objects"
 msgstr "площадка уже состоит из объектов"
 
@@ -3713,6 +3830,12 @@ msgstr "Записать видео 3D-облета (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D неожиданно закрылся при работе с Vulkan или Direct3D, что случается с некоторыми графическими драйверами. Он снова открывается с OpenGL, и с этого момента DWSIM будет использовать OpenGL для DWSIM 3D. Это можно изменить в настройках."
+
+#~ msgid "the flowsheet does not have an imported plant model"
+#~ msgstr "в схеме нет импортированной модели установки"
+
+#~ msgid "the edit of the access must be add, set, remove, accept or discard"
+#~ msgstr "правка площадок и лестниц должна быть одной из операций: add, set, remove, accept или discard"
 
 #~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
 #~ msgstr "Чертит план расположения 3D-модели установки с координатами оборудования, эстакадой трубопроводов, дорогой и границей установки и сохраняет его в форматах DXF, DWG, PDF и PNG."

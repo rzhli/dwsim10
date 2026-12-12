@@ -8,6 +8,214 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: scripts/access_tools.gd
+msgid "Proposals (%d)"
+msgstr "Usulan (%d)"
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m, drawn by DWSIM: click the corners, double click or Enter to finish. PgUp/PgDn change the height, Ctrl+click takes it from a surface, Alt+click puts it 1 m under a handwheel, D makes it only data, Esc stops."
+msgstr "Platform pada %.1f m, digambar oleh DWSIM: klik sudut-sudutnya, lalu klik ganda atau tekan Enter untuk selesai. PgUp/PgDn mengubah ketinggian, Ctrl+klik mengambil ketinggian dari suatu permukaan, Alt+klik menempatkannya 1 m di bawah roda tangan, D menjadikannya hanya data, Esc menghentikan."
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m, only data over the model: click the corners, double click or Enter to finish. PgUp/PgDn change the height, Ctrl+click takes it from a surface, Alt+click puts it 1 m under a handwheel, D makes DWSIM draw it, Esc stops."
+msgstr "Platform pada %.1f m, hanya data di atas model: klik sudut-sudutnya, lalu klik ganda atau tekan Enter untuk selesai. PgUp/PgDn mengubah ketinggian, Ctrl+klik mengambil ketinggian dari suatu permukaan, Alt+klik menempatkannya 1 m di bawah roda tangan, D membuat DWSIM menggambarnya, Esc menghentikan."
+
+#: scripts/access_tools.gd
+msgid "Ladder: click on the edge of a platform; it goes down to the floor below. Esc stops."
+msgstr "Tangga vertikal: klik tepi sebuah platform; tangga turun sampai ke lantai di bawahnya. Esc menghentikan."
+
+#: scripts/access_tools.gd
+msgid "Stairway at %d°: click on the edge of a platform; [ and ] change the slope. Esc stops."
+msgstr "Tangga dengan kemiringan %d°: klik tepi sebuah platform; [ dan ] mengubah kemiringan. Esc menghentikan."
+
+#: scripts/access_tools.gd
+msgid "Edit: click a platform, a ladder or a stairway. Delete takes it away, Esc stops."
+msgstr "Sunting: klik platform, tangga vertikal, atau tangga. Delete menghapusnya, Esc menghentikan."
+
+#: scripts/access_tools.gd
+msgid "Proposals: accept or discard the decks DWSIM proposes. Esc stops."
+msgstr "Usulan: terima atau buang platform yang diusulkan DWSIM. Esc menghentikan."
+
+#: scripts/access_tools.gd
+msgid "Find in the model: keep or discard what DWSIM found in the imported model. Esc stops."
+msgstr "Cari di model: pertahankan atau buang apa yang ditemukan DWSIM di model yang diimpor. Esc menghentikan."
+
+#: scripts/access_tools.gd
+msgid "The plant doesn't have an imported model or a point cloud: import one in the environment panel first."
+msgstr "Pabrik tidak memiliki model yang diimpor maupun awan titik: impor salah satunya terlebih dahulu di panel lingkungan."
+
+#: scripts/access_tools.gd
+msgid "Drawn by the user"
+msgstr "Digambar oleh pengguna"
+
+#: scripts/access_tools.gd
+msgid "Recognised in the imported model"
+msgstr "Dikenali di model yang diimpor"
+
+#: scripts/access_tools.gd
+msgid "Recognised in the point cloud"
+msgstr "Dikenali di awan titik"
+
+#: scripts/access_tools.gd
+msgid "Accepted from DWSIM's proposal"
+msgstr "Diterima dari usulan DWSIM"
+
+#: scripts/access_tools.gd
+msgid "DWSIM's own"
+msgstr "Dibuat oleh DWSIM"
+
+#: scripts/access_tools.gd
+msgid "Platform"
+msgstr "Platform"
+
+#: scripts/access_tools.gd
+msgid "Ladder"
+msgstr "Tangga vertikal"
+
+#: scripts/access_tools.gd
+msgid "Stairway"
+msgstr "Tangga"
+
+#: scripts/access_tools.gd
+msgid "DWSIM draws it (else it is only data over the model)"
+msgstr "DWSIM menggambarnya (jika tidak, hanya berupa data di atas model)"
+
+#: scripts/access_tools.gd
+msgid "Handrail at 1.1 m"
+msgstr "Pegangan tangan setinggi 1,1 m"
+
+#: scripts/access_tools.gd
+msgid "Knee rail"
+msgstr "Rel tengah"
+
+#: scripts/access_tools.gd
+msgid "Toe board"
+msgstr "Papan kaki"
+
+#: scripts/access_tools.gd
+msgid "Name:"
+msgstr "Nama:"
+
+#: scripts/access_tools.gd
+msgid "Height, m:"
+msgstr "Tinggi, m:"
+
+#: scripts/access_tools.gd
+msgid "Cage"
+msgstr "Sangkar pengaman"
+
+#: scripts/access_tools.gd
+msgid "Take it away"
+msgstr "Hapus"
+
+#: scripts/access_tools.gd
+msgid "It belongs to its vessel: DWSIM draws it with the vessel."
+msgstr "Ini bagian dari bejananya: DWSIM menggambarnya bersama bejana tersebut."
+
+#: scripts/access_tools.gd
+msgid "Proposed decks"
+msgstr "Platform yang diusulkan"
+
+#: scripts/access_tools.gd
+msgid "Every valve higher than 1.83 m is within reach of a platform."
+msgstr "Setiap katup yang lebih tinggi dari 1,83 m dapat dijangkau dari sebuah platform."
+
+#: scripts/access_tools.gd
+msgid "%s at %.1f m, with a stairway: %s"
+msgstr "%s pada %.1f m, dengan tangga: %s"
+
+#: scripts/access_tools.gd
+msgid "%s at %.1f m, with a ladder: %s"
+msgstr "%s pada %.1f m, dengan tangga vertikal: %s"
+
+#: scripts/access_tools.gd scripts/plant_model.gd
+msgid "Show"
+msgstr "Tampilkan"
+
+#: scripts/access_tools.gd scripts/model_review.gd
+msgid "Accept"
+msgstr "Terima"
+
+#: scripts/access_tools.gd
+msgid "Discard"
+msgstr "Buang"
+
+#: scripts/access_tools.gd
+msgid "Found in the model"
+msgstr "Ditemukan di model"
+
+#: scripts/access_tools.gd
+msgid "DWSIM is reading the structures of the model."
+msgstr "DWSIM sedang membaca struktur model."
+
+#: scripts/access_tools.gd
+msgid "DWSIM didn't find any platform, ladder or stairway that you haven't kept or discarded."
+msgstr "DWSIM tidak menemukan platform, tangga vertikal, atau tangga yang belum Anda pertahankan atau buang."
+
+#: scripts/access_tools.gd
+msgid "Platforms: %d. Ladders: %d. Stairways: %d. What you keep is only data over the steel of the model."
+msgstr "Platform: %d. Tangga vertikal: %d. Tangga: %d. Apa yang Anda pertahankan hanya berupa data di atas baja model."
+
+#: scripts/access_tools.gd
+msgid "A point cloud doesn't show the guard of a platform: tick it in Edit after you keep the platform."
+msgstr "Awan titik tidak menunjukkan pagar pengaman platform: centang di Sunting setelah Anda menyimpan platform tersebut."
+
+#: scripts/access_tools.gd
+msgid "Keep all"
+msgstr "Pertahankan semua"
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m"
+msgstr "Platform pada %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Ladder up to %.1f m"
+msgstr "Tangga vertikal hingga %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Stairway up to %.1f m"
+msgstr "Tangga hingga %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Keep"
+msgstr "Pertahankan"
+
+#: scripts/access_tools.gd
+msgid "Draws a platform as an outline at a height"
+msgstr "Menggambar platform sebagai garis tepi pada suatu ketinggian"
+
+#: scripts/access_tools.gd
+msgid "Puts a ladder on the edge of a platform"
+msgstr "Menempatkan tangga vertikal di tepi platform"
+
+#: scripts/access_tools.gd
+msgid "Puts a stairway on the edge of a platform"
+msgstr "Menempatkan tangga di tepi platform"
+
+#: scripts/access_tools.gd
+msgid "Edit"
+msgstr "Sunting"
+
+#: scripts/access_tools.gd
+msgid "Changes or takes away a platform, a ladder or a stairway"
+msgstr "Mengubah atau menghapus platform, tangga vertikal, atau tangga"
+
+#: scripts/access_tools.gd
+msgid "Proposals"
+msgstr "Usulan"
+
+#: scripts/access_tools.gd
+msgid "The decks DWSIM proposes at the valves no access reaches"
+msgstr "Platform yang diusulkan DWSIM di katup yang tidak terjangkau oleh akses apa pun"
+
+#: scripts/access_tools.gd
+msgid "Find in the model"
+msgstr "Cari di model"
+
+#: scripts/access_tools.gd
+msgid "The platforms, ladders and stairways DWSIM finds in the imported plant model, and the platforms of a point cloud"
+msgstr "Platform, tangga vertikal, dan tangga yang ditemukan DWSIM di model pabrik yang diimpor, serta platform dari awan titik"
+
 #: scripts/assistant_chat.gd
 msgid "The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window."
 msgstr "Asisten tidak dapat dijangkau: %s. \"Buka di DWSIM\" mengajukan pertanyaan di jendela DWSIM."
@@ -2243,10 +2451,6 @@ msgid "Select the islands or the group to cut."
 msgstr "Pilih pulau atau kelompok yang akan dipotong."
 
 #: scripts/model_review.gd
-msgid "Accept"
-msgstr "Terima"
-
-#: scripts/model_review.gd
 msgid "The group stands for the object the matching proposes."
 msgstr "Kelompok mewakili objek yang diusulkan oleh pencocokan."
 
@@ -2441,10 +2645,6 @@ msgstr "%d peralatan, %d diusulkan"
 #: scripts/plant_model.gd
 msgid "Open the 3D window from DWSIM to import a plant model."
 msgstr "Buka jendela 3D dari DWSIM untuk mengimpor model pabrik."
-
-#: scripts/plant_model.gd
-msgid "Show"
-msgstr "Tampilkan"
 
 #: scripts/plant_model.gd
 msgid "Shows the imported plant model. The equipment it stands for shows as the model; without it, as DWSIM draws it."
@@ -2957,6 +3157,10 @@ msgstr "Objek saya"
 #: scripts/site_builder.gd
 msgid "Terrain"
 msgstr "Medan"
+
+#: scripts/site_builder.gd
+msgid "Access"
+msgstr "Akses"
 
 #: scripts/site_builder.gd
 msgid "Roads"
@@ -4212,6 +4416,12 @@ msgstr "ditutup"
 #: scripts/layout_editor.gd
 msgid "Width"
 msgstr "Lebar"
+
+#~ msgid "The plant doesn't have an imported model: import one in the environment panel first."
+#~ msgstr "Pabrik tidak memiliki model yang diimpor: impor model terlebih dahulu di panel lingkungan."
+
+#~ msgid "The platforms, ladders and stairways DWSIM finds in the imported plant model"
+#~ msgstr "Platform, tangga vertikal, dan tangga yang ditemukan DWSIM di model pabrik yang diimpor"
 
 #~ msgid "Control room screen"
 #~ msgstr "Layar ruang kendali"

@@ -45,6 +45,63 @@ msgstr "Pengaturan Asisten DWSIM"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "Jembatan diagram alir mendengarkan di http://localhost:5002/."
 
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must add a deck, a ladder or a stairway"
+msgstr "suntingan harus menambahkan platform, tangga vertikal, atau tangga"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+#, csharp-format
+msgid "there is no platform, ladder or stairway '{0}' of the user's"
+msgstr "pengguna tidak memiliki platform, tangga vertikal, atau tangga '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name what it takes away"
+msgstr "suntingan harus menyebutkan apa yang dihapus"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the proposal must have the centre and the size of its deck"
+msgstr "usulan harus memuat titik pusat dan ukuran platformnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "there is nothing new to keep of the access found"
+msgstr "tidak ada akses temuan baru yang dapat dipertahankan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name the proposal it discards"
+msgstr "suntingan harus menyebutkan usulan yang dibuang"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit of the access must be add, set, remove, accept, adopt or discard"
+msgstr "suntingan akses harus berupa add, set, remove, accept, adopt, atau discard"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a platform needs an outline of three corners or more"
+msgstr "platform memerlukan garis tepi dengan tiga sudut atau lebih"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the height of a platform must be from 0.2 to 150 m"
+msgstr "tinggi platform harus antara 0,2 dan 150 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the place of its foot"
+msgstr "tangga vertikal memerlukan letak kakinya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder must climb at least 0.3 m"
+msgstr "tangga vertikal harus naik paling sedikit 0,3 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the side its climber stands on"
+msgstr "tangga vertikal memerlukan sisi tempat pemanjat berdiri"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a stairway needs its foot and its head, the head at least 0.2 m higher"
+msgstr "tangga memerlukan titik bawah dan titik atasnya, dengan titik atas paling sedikit 0,2 m lebih tinggi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the width of a stairway must be from 0.4 to 3 m"
+msgstr "lebar tangga harus antara 0,4 dan 3 m"
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
 #, csharp-format
 msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
@@ -918,6 +975,58 @@ msgstr "CADCraft: menggambar diagram alir proses"
 #: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
 msgid "CADCraft: drawing the legend sheet"
 msgstr "CADCraft: menggambar lembar legenda"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The 3D plant model failed to build: {0}"
+msgstr "Model 3D pabrik gagal dibangun: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relief of it failed: {0}"
+msgstr "Perhitungan pelepasan tekanan untuk peralatan ini gagal: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
+msgstr "Peralatan ini tidak memiliki aliran dengan tekanan: selesaikan diagram alir terlebih dahulu."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "An atmospheric tank breathes through pressure and vacuum valves (API 2000), not a relief valve."
+msgstr "Tangki atmosferik bernapas melalui katup tekanan dan vakum (API 2000), bukan melalui katup pelepas tekanan."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Left out by the user."
+msgstr "Dikecualikan oleh pengguna."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The heat of vaporization of its liquid at the relieving pressure comes out below {0} kJ/kg (near its critical point, or not at all): the fire case takes {0} kJ/kg, as API 521 suggests."
+msgstr "Kalor penguapan cairannya pada tekanan pelepasan berada di bawah {0} kJ/kg (dekat titik kritisnya, atau tidak dapat dihitung): kasus kebakaran memakai {0} kJ/kg, sesuai saran API 521."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The fire and a blocked outlet don't give it a load."
+msgstr "Kebakaran dan saluran keluar yang tersumbat tidak menghasilkan beban pelepasan untuk peralatan ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It needs more than a T orifice: split the relief over several valves."
+msgstr "Peralatan ini memerlukan lebih dari satu orifis T: bagi pelepasan ke beberapa katup."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relieved vapour is far from an ideal gas (Z = {0}, Cp/Cv = {1}): check the orifice by the direct integration of API 520 Annex B."
+msgstr "Uap yang dilepaskan jauh dari gas ideal (Z = {0}, Cp/Cv = {1}): periksa orifis dengan metode integrasi langsung API 520 Lampiran B."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The plant model doesn't give its shape: the fire case is left out."
+msgstr "Model pabrik tidak memberikan bentuk peralatan ini, sehingga kasus kebakaran tidak dihitung."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Its fluid doesn't flash at the relieving pressure; the orifice is a rough estimate from its present state."
+msgstr "Fluidanya tidak mengalami flash pada tekanan pelepasan, sehingga orifis hanya merupakan perkiraan kasar dari kondisinya saat ini."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "A two-phase relief: the orifice adds the areas of its vapour and its liquid, a screening; check it by the omega method of API 520 Annex C."
+msgstr "Pelepasan dua fase: orifis menjumlahkan luas untuk uap dan cairannya, sebagai penapisan awal; periksa dengan metode omega API 520 Lampiran C."
 
 #: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
 msgid "SolidCraft: building the design and the STEP file"
@@ -2886,6 +2995,14 @@ msgid "there is no object of the site '{0}'"
 msgstr "objek lokasi '{0}' tidak ada"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not read yet: open it in the window first"
+msgstr "model pabrik belum dibaca: buka terlebih dahulu di jendela"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have an imported plant model, nor a point cloud whose plant was looked for"
+msgstr "diagram alir tidak memiliki model pabrik yang diimpor maupun awan titik yang sudah dicari pabriknya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the site is already made of objects"
 msgstr "lokasi sudah terdiri dari objek"
 
@@ -3661,6 +3778,12 @@ msgstr "Rekam Video Terbang Lintas 3D (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D tertutup secara tak terduga dengan Vulkan atau Direct3D, yang terjadi pada beberapa driver grafis. DWSIM 3D dibuka lagi dengan OpenGL, dan DWSIM akan menggunakan OpenGL untuk DWSIM 3D mulai sekarang. Anda dapat mengubahnya di pengaturan."
+
+#~ msgid "the flowsheet does not have an imported plant model"
+#~ msgstr "diagram alir tidak memiliki model pabrik yang diimpor"
+
+#~ msgid "the edit of the access must be add, set, remove, accept or discard"
+#~ msgstr "suntingan akses harus berupa add, set, remove, accept, atau discard"
 
 #~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
 #~ msgstr "Menggambar denah tata letak model 3D pabrik dengan koordinat peralatan, pipe rack, jalan, dan batas unit (battery limit), disimpan sebagai DXF, DWG, PDF, dan PNG."

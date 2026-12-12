@@ -70,6 +70,7 @@ CONSTS = {
     'model_review.gd': {'ROLES': 'all', 'KINDS': 'values'},
     'point_cloud.gd': {'COLOR_NAMES': 'all'},
     'site_builder.gd': {'CATEGORIES': 'all', 'SHORT': 'values', 'BRUSHES': (1, 2), 'SIZES': (0,)},
+    'access_tools.gd': {'TOOLS': (1, 2)},
     'site_objects.gd': {'SIGNS': 'values'},
     'view_cube.gd': {'FACES': (1,)},
 }

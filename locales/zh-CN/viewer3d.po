@@ -8,6 +8,214 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: scripts/access_tools.gd
+msgid "Proposals (%d)"
+msgstr "建议（%d）"
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m, drawn by DWSIM: click the corners, double click or Enter to finish. PgUp/PgDn change the height, Ctrl+click takes it from a surface, Alt+click puts it 1 m under a handwheel, D makes it only data, Esc stops."
+msgstr "平台高度 %.1f m，由 DWSIM 绘制：点击各个角点，双击或按 Enter 完成。PgUp/PgDn 调整高度，Ctrl+单击从表面获取高度，Alt+单击将其置于手轮下方 1 m 处，D 将其改为仅作数据，按 Esc 停止。"
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m, only data over the model: click the corners, double click or Enter to finish. PgUp/PgDn change the height, Ctrl+click takes it from a surface, Alt+click puts it 1 m under a handwheel, D makes DWSIM draw it, Esc stops."
+msgstr "平台高度 %.1f m，仅作为模型上的数据：点击各个角点，双击或按 Enter 完成。PgUp/PgDn 调整高度，Ctrl+单击从表面获取高度，Alt+单击将其置于手轮下方 1 m 处，D 改为由 DWSIM 绘制，按 Esc 停止。"
+
+#: scripts/access_tools.gd
+msgid "Ladder: click on the edge of a platform; it goes down to the floor below. Esc stops."
+msgstr "直梯：点击平台的边缘；直梯会向下延伸到下方的地面或楼层。按 Esc 停止。"
+
+#: scripts/access_tools.gd
+msgid "Stairway at %d°: click on the edge of a platform; [ and ] change the slope. Esc stops."
+msgstr "斜梯，倾角 %d°：点击平台的边缘；[ 和 ] 调整倾角。按 Esc 停止。"
+
+#: scripts/access_tools.gd
+msgid "Edit: click a platform, a ladder or a stairway. Delete takes it away, Esc stops."
+msgstr "编辑：点击平台、直梯或斜梯。按 Delete 删除，按 Esc 停止。"
+
+#: scripts/access_tools.gd
+msgid "Proposals: accept or discard the decks DWSIM proposes. Esc stops."
+msgstr "建议：接受或放弃 DWSIM 建议的平台。按 Esc 停止。"
+
+#: scripts/access_tools.gd
+msgid "Find in the model: keep or discard what DWSIM found in the imported model. Esc stops."
+msgstr "在模型中查找：保留或放弃 DWSIM 在导入的模型中找到的内容。按 Esc 停止。"
+
+#: scripts/access_tools.gd
+msgid "The plant doesn't have an imported model or a point cloud: import one in the environment panel first."
+msgstr "装置既没有导入的模型，也没有点云：请先在环境面板中导入其中之一。"
+
+#: scripts/access_tools.gd
+msgid "Drawn by the user"
+msgstr "由用户绘制"
+
+#: scripts/access_tools.gd
+msgid "Recognised in the imported model"
+msgstr "在导入的模型中识别"
+
+#: scripts/access_tools.gd
+msgid "Recognised in the point cloud"
+msgstr "在点云中识别"
+
+#: scripts/access_tools.gd
+msgid "Accepted from DWSIM's proposal"
+msgstr "采纳自 DWSIM 的建议"
+
+#: scripts/access_tools.gd
+msgid "DWSIM's own"
+msgstr "DWSIM 自带"
+
+#: scripts/access_tools.gd
+msgid "Platform"
+msgstr "平台"
+
+#: scripts/access_tools.gd
+msgid "Ladder"
+msgstr "直梯"
+
+#: scripts/access_tools.gd
+msgid "Stairway"
+msgstr "斜梯"
+
+#: scripts/access_tools.gd
+msgid "DWSIM draws it (else it is only data over the model)"
+msgstr "由 DWSIM 绘制（否则仅作为模型上的数据）"
+
+#: scripts/access_tools.gd
+msgid "Handrail at 1.1 m"
+msgstr "1.1 m 高的扶手"
+
+#: scripts/access_tools.gd
+msgid "Knee rail"
+msgstr "中间栏杆"
+
+#: scripts/access_tools.gd
+msgid "Toe board"
+msgstr "挡脚板"
+
+#: scripts/access_tools.gd
+msgid "Name:"
+msgstr "名称："
+
+#: scripts/access_tools.gd
+msgid "Height, m:"
+msgstr "高度，m："
+
+#: scripts/access_tools.gd
+msgid "Cage"
+msgstr "护笼"
+
+#: scripts/access_tools.gd
+msgid "Take it away"
+msgstr "删除"
+
+#: scripts/access_tools.gd
+msgid "It belongs to its vessel: DWSIM draws it with the vessel."
+msgstr "它属于所在的容器：DWSIM 会随容器一起绘制它。"
+
+#: scripts/access_tools.gd
+msgid "Proposed decks"
+msgstr "建议的平台"
+
+#: scripts/access_tools.gd
+msgid "Every valve higher than 1.83 m is within reach of a platform."
+msgstr "所有高于 1.83 m 的阀门都能从平台上够到。"
+
+#: scripts/access_tools.gd
+msgid "%s at %.1f m, with a stairway: %s"
+msgstr "%s，位于 %.1f m，配斜梯：%s"
+
+#: scripts/access_tools.gd
+msgid "%s at %.1f m, with a ladder: %s"
+msgstr "%s，位于 %.1f m，配直梯：%s"
+
+#: scripts/access_tools.gd scripts/plant_model.gd
+msgid "Show"
+msgstr "显示"
+
+#: scripts/access_tools.gd scripts/model_review.gd
+msgid "Accept"
+msgstr "接受"
+
+#: scripts/access_tools.gd
+msgid "Discard"
+msgstr "放弃"
+
+#: scripts/access_tools.gd
+msgid "Found in the model"
+msgstr "在模型中找到"
+
+#: scripts/access_tools.gd
+msgid "DWSIM is reading the structures of the model."
+msgstr "DWSIM 正在读取模型的结构。"
+
+#: scripts/access_tools.gd
+msgid "DWSIM didn't find any platform, ladder or stairway that you haven't kept or discarded."
+msgstr "DWSIM 没有找到您尚未保留或放弃的平台、直梯或斜梯。"
+
+#: scripts/access_tools.gd
+msgid "Platforms: %d. Ladders: %d. Stairways: %d. What you keep is only data over the steel of the model."
+msgstr "平台：%d。直梯：%d。斜梯：%d。您保留的内容只是模型钢结构上的数据。"
+
+#: scripts/access_tools.gd
+msgid "A point cloud doesn't show the guard of a platform: tick it in Edit after you keep the platform."
+msgstr "点云不显示平台的护栏：保留平台后，请在“编辑”中勾选护栏。"
+
+#: scripts/access_tools.gd
+msgid "Keep all"
+msgstr "全部保留"
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m"
+msgstr "平台高度 %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Ladder up to %.1f m"
+msgstr "直梯，通至 %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Stairway up to %.1f m"
+msgstr "斜梯，通至 %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Keep"
+msgstr "保留"
+
+#: scripts/access_tools.gd
+msgid "Draws a platform as an outline at a height"
+msgstr "在某一高度以轮廓线绘制平台"
+
+#: scripts/access_tools.gd
+msgid "Puts a ladder on the edge of a platform"
+msgstr "在平台边缘放置直梯"
+
+#: scripts/access_tools.gd
+msgid "Puts a stairway on the edge of a platform"
+msgstr "在平台边缘放置斜梯"
+
+#: scripts/access_tools.gd
+msgid "Edit"
+msgstr "编辑"
+
+#: scripts/access_tools.gd
+msgid "Changes or takes away a platform, a ladder or a stairway"
+msgstr "修改或删除平台、直梯或斜梯"
+
+#: scripts/access_tools.gd
+msgid "Proposals"
+msgstr "建议"
+
+#: scripts/access_tools.gd
+msgid "The decks DWSIM proposes at the valves no access reaches"
+msgstr "DWSIM 在任何登高设施都够不到的阀门处建议的平台"
+
+#: scripts/access_tools.gd
+msgid "Find in the model"
+msgstr "在模型中查找"
+
+#: scripts/access_tools.gd
+msgid "The platforms, ladders and stairways DWSIM finds in the imported plant model, and the platforms of a point cloud"
+msgstr "DWSIM 在导入的装置模型中找到的平台、直梯和斜梯，以及点云中的平台"
+
 #: scripts/assistant_chat.gd
 msgid "The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window."
 msgstr "无法连接到助手：%s。“在 DWSIM 中打开”会在 DWSIM 窗口中提出该问题。"
@@ -2243,10 +2451,6 @@ msgid "Select the islands or the group to cut."
 msgstr "请选择要切割的孤岛或组。"
 
 #: scripts/model_review.gd
-msgid "Accept"
-msgstr "接受"
-
-#: scripts/model_review.gd
 msgid "The group stands for the object the matching proposes."
 msgstr "该组将代表匹配所建议的对象。"
 
@@ -2441,10 +2645,6 @@ msgstr "%d 台设备，建议 %d 台"
 #: scripts/plant_model.gd
 msgid "Open the 3D window from DWSIM to import a plant model."
 msgstr "请从 DWSIM 打开 3D 窗口以导入装置模型。"
-
-#: scripts/plant_model.gd
-msgid "Show"
-msgstr "显示"
 
 #: scripts/plant_model.gd
 msgid "Shows the imported plant model. The equipment it stands for shows as the model; without it, as DWSIM draws it."
@@ -2957,6 +3157,10 @@ msgstr "我的对象"
 #: scripts/site_builder.gd
 msgid "Terrain"
 msgstr "地形"
+
+#: scripts/site_builder.gd
+msgid "Access"
+msgstr "登高设施"
 
 #: scripts/site_builder.gd
 msgid "Roads"
@@ -4212,6 +4416,12 @@ msgstr "已关闭"
 #: scripts/layout_editor.gd
 msgid "Width"
 msgstr "宽度"
+
+#~ msgid "The plant doesn't have an imported model: import one in the environment panel first."
+#~ msgstr "装置没有导入的模型：请先在环境面板中导入一个模型。"
+
+#~ msgid "The platforms, ladders and stairways DWSIM finds in the imported plant model"
+#~ msgstr "DWSIM 在导入的装置模型中找到的平台、直梯和斜梯"
 
 #~ msgid "Control room screen"
 #~ msgstr "控制室屏幕"

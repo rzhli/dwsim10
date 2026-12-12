@@ -19,6 +19,7 @@ const _FieldStation = preload("res://scripts/field_station.gd")
 const _FieldConnect = preload("res://scripts/field_connect.gd")
 const _Hazard = preload("res://scripts/hazard.gd")
 const _FieldMode = preload("res://scripts/field_mode.gd")
+const _AccessDraw = preload("res://scripts/access_draw.gd")
 const _RoomKeeper = preload("res://scripts/room.gd")
 const _AssistantChat = preload("res://scripts/assistant_chat.gd")
 const _ModelReview = preload("res://scripts/model_review.gd")
@@ -95,6 +96,8 @@ var builder := SceneBuilder.new()
 var editor: LayoutEditor
 var tools: BuildTools
 var site_builder: SiteBuilder
+## The tools that draw and edit the platforms, ladders and stairways (category Access of the Site menu).
+var access_tools: AccessTools
 ## The look and sound of building and demolishing (effects.gd).
 var effects: SiteEffects
 ## Whether the site is made of objects the user can change (DWSIM's scene says it).
@@ -150,6 +153,8 @@ var world_env: Environment
 var world: Node3D
 ## The 3D model of the plant DWSIM imported, drawn under the equipment (plant_model.gd).
 var plant_model: Node3D
+## The platforms, ladders and stairways the user drew or recognised (access_draw.gd).
+var access_draw: Node3D
 var point_cloud: Node3D
 ## The measuring on the point clouds (cloud_tools.gd).
 var cloud_tools: Node3D
@@ -381,6 +386,8 @@ func _ready() -> void:
 	hud.add_child(tools.hint_panel)
 	site_builder = SiteBuilder.new(self)
 	add_child(site_builder)
+	access_tools = AccessTools.new(self)
+	add_child(access_tools)
 	effects = SiteEffects.new(self)
 	add_child(effects)
 	var site_bar := site_builder.build_bar(_panel_style())
@@ -550,6 +557,9 @@ func _build_world() -> void:
 	plant_model = _PlantModel.new()
 	plant_model.name = "plant_model"
 	world.add_child(plant_model)
+	access_draw = _AccessDraw.new()
+	access_draw.name = "access_draw"
+	world.add_child(access_draw)
 	plant_model.loaded.connect(_on_model_loaded)
 	point_cloud = _PointCloud.new()
 	point_cloud.name = "point_cloud"
@@ -765,6 +775,9 @@ func _on_message(m: Dictionary) -> void:
 			room.screens.on_faceplate(m)
 		"room.state":
 			room.on_room_state(m)
+		"access.found":
+			if access_tools != null:
+				access_tools.on_found(m.get("access", {}))
 		"room.reply":
 			room.last_reply = m
 		"values":
@@ -1175,6 +1188,9 @@ func _load_scene(scene: Dictionary) -> void:
 	point_cloud.set_info(scene.get("clouds"))
 	field_info = scene.get("field") if scene.get("field") is Dictionary else {}
 	field_mode.access.set_access(scene.get("access"))
+	access_draw.set_access(scene.get("access"))
+	if access_tools != null:
+		access_tools.refresh()
 	warnings = scene.get("warnings", [])
 	terrain.rebuild_all()
 	_after_change()
@@ -1192,6 +1208,9 @@ func _apply_delta(m: Dictionary) -> void:
 		room.set_layout(m["room"])
 	if m.has("access"):
 		field_mode.access.set_access(m["access"])
+		access_draw.set_access(m["access"])
+		if access_tools != null:
+			access_tools.refresh()
 	var removed: Array = m.get("remove", [])
 	var fresh := []
 	for it in m.get("upsert", []):

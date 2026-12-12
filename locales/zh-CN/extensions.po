@@ -45,6 +45,63 @@ msgstr "DWSIM 助手设置"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "流程图桥接正在监听 http://localhost:5002/。"
 
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must add a deck, a ladder or a stairway"
+msgstr "编辑必须添加平台、直梯或斜梯"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+#, csharp-format
+msgid "there is no platform, ladder or stairway '{0}' of the user's"
+msgstr "用户没有名为“{0}”的平台、直梯或斜梯"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name what it takes away"
+msgstr "编辑必须指明要删除的对象"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the proposal must have the centre and the size of its deck"
+msgstr "建议必须包含其平台的中心和尺寸"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "there is nothing new to keep of the access found"
+msgstr "找到的登高设施中没有可保留的新项"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name the proposal it discards"
+msgstr "编辑必须指明要放弃的建议"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit of the access must be add, set, remove, accept, adopt or discard"
+msgstr "登高设施的编辑操作必须是 add、set、remove、accept、adopt 或 discard"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a platform needs an outline of three corners or more"
+msgstr "平台的轮廓至少需要三个角点"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the height of a platform must be from 0.2 to 150 m"
+msgstr "平台的高度必须在 0.2 到 150 m 之间"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the place of its foot"
+msgstr "直梯需要指定其底部的位置"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder must climb at least 0.3 m"
+msgstr "直梯的攀升高度必须至少为 0.3 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the side its climber stands on"
+msgstr "直梯需要指定攀爬者所站的一侧"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a stairway needs its foot and its head, the head at least 0.2 m higher"
+msgstr "斜梯需要指定其底部和顶部，且顶部至少高出 0.2 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the width of a stairway must be from 0.4 to 3 m"
+msgstr "斜梯的宽度必须在 0.4 到 3 m 之间"
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
 #, csharp-format
 msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
@@ -918,6 +975,58 @@ msgstr "CADCraft：正在绘制工艺流程图"
 #: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
 msgid "CADCraft: drawing the legend sheet"
 msgstr "CADCraft：正在绘制图例页"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The 3D plant model failed to build: {0}"
+msgstr "3D 装置模型构建失败：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relief of it failed: {0}"
+msgstr "该设备的泄放计算失败：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
+msgstr "该设备没有带压力的物流：请先求解流程图。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "An atmospheric tank breathes through pressure and vacuum valves (API 2000), not a relief valve."
+msgstr "常压储罐通过呼吸阀（压力和真空阀，API 2000）呼吸，而不是通过安全阀。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Left out by the user."
+msgstr "已被用户排除。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The heat of vaporization of its liquid at the relieving pressure comes out below {0} kJ/kg (near its critical point, or not at all): the fire case takes {0} kJ/kg, as API 521 suggests."
+msgstr "其液体在泄放压力下的汽化热低于 {0} kJ/kg（接近其临界点，或无法计算）：按照 API 521 的建议，火灾工况取 {0} kJ/kg。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The fire and a blocked outlet don't give it a load."
+msgstr "火灾和出口堵塞都不会使该设备产生泄放负荷。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It needs more than a T orifice: split the relief over several valves."
+msgstr "该设备需要比 T 孔口更大的面积：请将泄放分配到多个阀门。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relieved vapour is far from an ideal gas (Z = {0}, Cp/Cv = {1}): check the orifice by the direct integration of API 520 Annex B."
+msgstr "泄放的蒸汽远离理想气体（Z = {0}，Cp/Cv = {1}）：请按 API 520 附录 B 的直接积分法核算孔口。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The plant model doesn't give its shape: the fire case is left out."
+msgstr "装置模型没有提供该设备的形状，因此未计算火灾工况。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Its fluid doesn't flash at the relieving pressure; the orifice is a rough estimate from its present state."
+msgstr "其流体在泄放压力下不发生闪蒸，因此孔口只是根据其当前状态得到的粗略估算。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "A two-phase relief: the orifice adds the areas of its vapour and its liquid, a screening; check it by the omega method of API 520 Annex C."
+msgstr "两相泄放：孔口将其蒸汽和液体所需的面积相加，这只是初步筛选；请按 API 520 附录 C 的 omega 法核算。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
 msgid "SolidCraft: building the design and the STEP file"
@@ -2886,6 +2995,14 @@ msgid "there is no object of the site '{0}'"
 msgstr "不存在场地对象“{0}”"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not read yet: open it in the window first"
+msgstr "装置模型尚未读取：请先在窗口中打开它"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have an imported plant model, nor a point cloud whose plant was looked for"
+msgstr "流程图中既没有导入的装置模型，也没有已在其中查找装置的点云"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the site is already made of objects"
 msgstr "场地已由对象构成"
 
@@ -3661,6 +3778,12 @@ msgstr "录制 3D 飞越视频 (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D 在使用 Vulkan 或 Direct3D 时意外关闭，某些显卡驱动程序会出现这种情况。它将使用 OpenGL 重新打开，从现在起 DWSIM 将为 DWSIM 3D 使用 OpenGL。您可以在设置中更改此项。"
+
+#~ msgid "the flowsheet does not have an imported plant model"
+#~ msgstr "流程图中没有导入的装置模型"
+
+#~ msgid "the edit of the access must be add, set, remove, accept or discard"
+#~ msgstr "登高设施的编辑必须是 add、set、remove、accept 或 discard 之一"
 
 #~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
 #~ msgstr "绘制 3D 装置模型的总平面布置图，包含设备坐标、管廊、道路和界区，并保存为 DXF、DWG、PDF 和 PNG。"

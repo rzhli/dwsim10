@@ -118,6 +118,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             object room;
             if (props != null && props.TryGetValue(ControlRoomLayout.Key, out room) && room != null) sb.Append("room:").Append(room);
+            object access;
+            if (props != null && props.TryGetValue(AccessLayout.Key, out access) && access != null) sb.Append("access:").Append(access);
             var model = ModelImport.ModelStore.Text(fs);
             if (model != null) sb.Append("model:").Append(model);
             var clouds = PointCloud.CloudStore.Text(fs);

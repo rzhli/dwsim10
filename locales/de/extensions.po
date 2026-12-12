@@ -45,6 +45,63 @@ msgstr "Einstellungen des DWSIM-Assistenten"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "Die Fließbild-Brücke lauscht auf http://localhost:5002/."
 
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must add a deck, a ladder or a stairway"
+msgstr "die Bearbeitung muss eine Bühne, eine Leiter oder eine Treppe hinzufügen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+#, csharp-format
+msgid "there is no platform, ladder or stairway '{0}' of the user's"
+msgstr "es gibt keine vom Benutzer angelegte Bühne, Leiter oder Treppe '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name what it takes away"
+msgstr "die Bearbeitung muss angeben, was sie entfernt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the proposal must have the centre and the size of its deck"
+msgstr "der Vorschlag muss die Mitte und die Größe seiner Bühne enthalten"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "there is nothing new to keep of the access found"
+msgstr "es gibt nichts Neues, das von den gefundenen Zugängen behalten werden kann"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name the proposal it discards"
+msgstr "die Bearbeitung muss den Vorschlag angeben, den sie verwirft"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit of the access must be add, set, remove, accept, adopt or discard"
+msgstr "die Bearbeitung des Zugangs muss add, set, remove, accept, adopt oder discard sein"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a platform needs an outline of three corners or more"
+msgstr "eine Bühne braucht einen Umriss aus drei oder mehr Ecken"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the height of a platform must be from 0.2 to 150 m"
+msgstr "die Höhe einer Bühne muss zwischen 0,2 und 150 m liegen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the place of its foot"
+msgstr "eine Leiter braucht die Position ihres Fußes"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder must climb at least 0.3 m"
+msgstr "eine Leiter muss mindestens 0,3 m Höhe überwinden"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the side its climber stands on"
+msgstr "eine Leiter braucht die Seite, auf der die steigende Person steht"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a stairway needs its foot and its head, the head at least 0.2 m higher"
+msgstr "eine Treppe braucht ihren Fuß und ihren Kopf, wobei der Kopf mindestens 0,2 m höher liegt"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the width of a stairway must be from 0.4 to 3 m"
+msgstr "die Breite einer Treppe muss zwischen 0,4 und 3 m liegen"
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
 #, csharp-format
 msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
@@ -921,6 +978,58 @@ msgstr "CADCraft: Verfahrensfließbild wird gezeichnet"
 #: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
 msgid "CADCraft: drawing the legend sheet"
 msgstr "CADCraft: Legendenblatt wird gezeichnet"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The 3D plant model failed to build: {0}"
+msgstr "Das 3D-Anlagenmodell konnte nicht erstellt werden: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relief of it failed: {0}"
+msgstr "Die Abblaseberechnung dieses Apparats ist fehlgeschlagen: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
+msgstr "Der Apparat hat keinen Strom mit einem Druck: Lösen Sie zuerst das Fließbild."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "An atmospheric tank breathes through pressure and vacuum valves (API 2000), not a relief valve."
+msgstr "Ein atmosphärischer Tank atmet über Über- und Unterdruckventile (API 2000), nicht über ein Sicherheitsventil."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Left out by the user."
+msgstr "Vom Benutzer ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The heat of vaporization of its liquid at the relieving pressure comes out below {0} kJ/kg (near its critical point, or not at all): the fire case takes {0} kJ/kg, as API 521 suggests."
+msgstr "Die Verdampfungswärme seiner Flüssigkeit beim Abblasedruck liegt unter {0} kJ/kg (nahe am kritischen Punkt, oder sie lässt sich nicht berechnen): Der Brandfall verwendet {0} kJ/kg, wie API 521 empfiehlt."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The fire and a blocked outlet don't give it a load."
+msgstr "Der Brandfall und ein blockierter Austritt ergeben für diesen Apparat keine Abblaselast."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It needs more than a T orifice: split the relief over several valves."
+msgstr "Der Apparat braucht mehr als eine Blende T: Teilen Sie das Abblasen auf mehrere Ventile auf."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relieved vapour is far from an ideal gas (Z = {0}, Cp/Cv = {1}): check the orifice by the direct integration of API 520 Annex B."
+msgstr "Der abgeblasene Dampf ist weit von einem idealen Gas entfernt (Z = {0}, Cp/Cv = {1}): Prüfen Sie die Blende mit der direkten Integration nach API 520 Anhang B."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The plant model doesn't give its shape: the fire case is left out."
+msgstr "Das Anlagenmodell liefert seine Form nicht, deshalb wird der Brandfall ausgelassen."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Its fluid doesn't flash at the relieving pressure; the orifice is a rough estimate from its present state."
+msgstr "Sein Fluid verdampft beim Abblasedruck nicht, deshalb ist die Blende eine grobe Schätzung aus seinem aktuellen Zustand."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "A two-phase relief: the orifice adds the areas of its vapour and its liquid, a screening; check it by the omega method of API 520 Annex C."
+msgstr "Ein zweiphasiges Abblasen: Die Blende addiert die Flächen für den Dampf und die Flüssigkeit, was nur eine Abschätzung ist; prüfen Sie sie mit der Omega-Methode nach API 520 Anhang C."
 
 #: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
 msgid "SolidCraft: building the design and the STEP file"
@@ -2889,6 +2998,14 @@ msgid "there is no object of the site '{0}'"
 msgstr "es gibt kein Geländeobjekt „{0}“"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not read yet: open it in the window first"
+msgstr "das Anlagenmodell ist noch nicht gelesen: öffnen Sie es zuerst im Fenster"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have an imported plant model, nor a point cloud whose plant was looked for"
+msgstr "das Fließbild hat weder ein importiertes Anlagenmodell noch eine Punktwolke, in der die Anlage gesucht wurde"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the site is already made of objects"
 msgstr "das Gelände besteht bereits aus Objekten"
 
@@ -3687,6 +3804,12 @@ msgstr "3D-Überflugvideo aufnehmen (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D wurde mit Vulkan oder Direct3D unerwartet geschlossen, was bei einigen Grafiktreibern vorkommt. Es wird mit OpenGL erneut geöffnet, und DWSIM verwendet ab jetzt OpenGL für DWSIM 3D. Sie können das in den Einstellungen ändern."
+
+#~ msgid "the flowsheet does not have an imported plant model"
+#~ msgstr "das Fließbild hat kein importiertes Anlagenmodell"
+
+#~ msgid "the edit of the access must be add, set, remove, accept or discard"
+#~ msgstr "die Bearbeitung des Zugangs muss add, set, remove, accept oder discard sein"
 
 #~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
 #~ msgstr "Zeichnet den Aufstellungsplan des 3D-Anlagenmodells mit den Gerätekoordinaten, dem Rohrleitungsträger, der Straße und der Anlagengrenze und speichert ihn als DXF, DWG, PDF und PNG."

@@ -8,6 +8,214 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: scripts/access_tools.gd
+msgid "Proposals (%d)"
+msgstr "Propositions (%d)"
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m, drawn by DWSIM: click the corners, double click or Enter to finish. PgUp/PgDn change the height, Ctrl+click takes it from a surface, Alt+click puts it 1 m under a handwheel, D makes it only data, Esc stops."
+msgstr "Plateforme à %.1f m, dessinée par DWSIM: cliquez sur les coins, puis terminez par un double clic ou Enter. PgUp/PgDn changent la hauteur, Ctrl+clic reprend la hauteur d'une surface, Alt+clic la place 1 m sous un volant, D en fait de simples données, Esc arrête."
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m, only data over the model: click the corners, double click or Enter to finish. PgUp/PgDn change the height, Ctrl+click takes it from a surface, Alt+click puts it 1 m under a handwheel, D makes DWSIM draw it, Esc stops."
+msgstr "Plateforme à %.1f m, simples données sur le modèle: cliquez sur les coins, puis terminez par un double clic ou Enter. PgUp/PgDn changent la hauteur, Ctrl+clic reprend la hauteur d'une surface, Alt+clic la place 1 m sous un volant, D la fait dessiner par DWSIM, Esc arrête."
+
+#: scripts/access_tools.gd
+msgid "Ladder: click on the edge of a platform; it goes down to the floor below. Esc stops."
+msgstr "Échelle: cliquez sur le bord d'une plateforme; elle descend jusqu'au niveau inférieur. Esc arrête."
+
+#: scripts/access_tools.gd
+msgid "Stairway at %d°: click on the edge of a platform; [ and ] change the slope. Esc stops."
+msgstr "Escalier à %d°: cliquez sur le bord d'une plateforme; [ et ] changent la pente. Esc arrête."
+
+#: scripts/access_tools.gd
+msgid "Edit: click a platform, a ladder or a stairway. Delete takes it away, Esc stops."
+msgstr "Modifier: cliquez sur une plateforme, une échelle ou un escalier. Delete le supprime, Esc arrête."
+
+#: scripts/access_tools.gd
+msgid "Proposals: accept or discard the decks DWSIM proposes. Esc stops."
+msgstr "Propositions: acceptez ou écartez les plateformes que DWSIM propose. Esc arrête."
+
+#: scripts/access_tools.gd
+msgid "Find in the model: keep or discard what DWSIM found in the imported model. Esc stops."
+msgstr "Rechercher dans le modèle: gardez ou écartez ce que DWSIM a trouvé dans le modèle importé. Esc arrête."
+
+#: scripts/access_tools.gd
+msgid "The plant doesn't have an imported model or a point cloud: import one in the environment panel first."
+msgstr "L'installation n'a ni modèle importé ni nuage de points : importez-en d'abord un dans le panneau de l'environnement."
+
+#: scripts/access_tools.gd
+msgid "Drawn by the user"
+msgstr "Dessiné par l'utilisateur"
+
+#: scripts/access_tools.gd
+msgid "Recognised in the imported model"
+msgstr "Reconnu dans le modèle importé"
+
+#: scripts/access_tools.gd
+msgid "Recognised in the point cloud"
+msgstr "Reconnu dans le nuage de points"
+
+#: scripts/access_tools.gd
+msgid "Accepted from DWSIM's proposal"
+msgstr "Accepté à partir de la proposition de DWSIM"
+
+#: scripts/access_tools.gd
+msgid "DWSIM's own"
+msgstr "Propre à DWSIM"
+
+#: scripts/access_tools.gd
+msgid "Platform"
+msgstr "Plateforme"
+
+#: scripts/access_tools.gd
+msgid "Ladder"
+msgstr "Échelle"
+
+#: scripts/access_tools.gd
+msgid "Stairway"
+msgstr "Escalier"
+
+#: scripts/access_tools.gd
+msgid "DWSIM draws it (else it is only data over the model)"
+msgstr "DWSIM la dessine (sinon, ce ne sont que des données sur le modèle)"
+
+#: scripts/access_tools.gd
+msgid "Handrail at 1.1 m"
+msgstr "Garde-corps à 1,1 m"
+
+#: scripts/access_tools.gd
+msgid "Knee rail"
+msgstr "Lisse intermédiaire"
+
+#: scripts/access_tools.gd
+msgid "Toe board"
+msgstr "Plinthe"
+
+#: scripts/access_tools.gd
+msgid "Name:"
+msgstr "Nom:"
+
+#: scripts/access_tools.gd
+msgid "Height, m:"
+msgstr "Hauteur, m:"
+
+#: scripts/access_tools.gd
+msgid "Cage"
+msgstr "Crinoline"
+
+#: scripts/access_tools.gd
+msgid "Take it away"
+msgstr "Supprimer"
+
+#: scripts/access_tools.gd
+msgid "It belongs to its vessel: DWSIM draws it with the vessel."
+msgstr "Elle appartient à sa capacité: DWSIM la dessine avec la capacité."
+
+#: scripts/access_tools.gd
+msgid "Proposed decks"
+msgstr "Plateformes proposées"
+
+#: scripts/access_tools.gd
+msgid "Every valve higher than 1.83 m is within reach of a platform."
+msgstr "Toutes les vannes situées à plus de 1,83 m sont à portée d'une plateforme."
+
+#: scripts/access_tools.gd
+msgid "%s at %.1f m, with a stairway: %s"
+msgstr "%s à %.1f m, avec un escalier: %s"
+
+#: scripts/access_tools.gd
+msgid "%s at %.1f m, with a ladder: %s"
+msgstr "%s à %.1f m, avec une échelle: %s"
+
+#: scripts/access_tools.gd scripts/plant_model.gd
+msgid "Show"
+msgstr "Afficher"
+
+#: scripts/access_tools.gd scripts/model_review.gd
+msgid "Accept"
+msgstr "Accepter"
+
+#: scripts/access_tools.gd
+msgid "Discard"
+msgstr "Écarter"
+
+#: scripts/access_tools.gd
+msgid "Found in the model"
+msgstr "Trouvé dans le modèle"
+
+#: scripts/access_tools.gd
+msgid "DWSIM is reading the structures of the model."
+msgstr "DWSIM lit les structures du modèle."
+
+#: scripts/access_tools.gd
+msgid "DWSIM didn't find any platform, ladder or stairway that you haven't kept or discarded."
+msgstr "DWSIM n'a trouvé aucune plateforme, échelle ou escalier que vous n'ayez pas déjà gardé ou écarté."
+
+#: scripts/access_tools.gd
+msgid "Platforms: %d. Ladders: %d. Stairways: %d. What you keep is only data over the steel of the model."
+msgstr "Plateformes: %d. Échelles: %d. Escaliers: %d. Ce que vous gardez n'est que des données sur l'acier du modèle."
+
+#: scripts/access_tools.gd
+msgid "A point cloud doesn't show the guard of a platform: tick it in Edit after you keep the platform."
+msgstr "Un nuage de points ne montre pas le garde-corps d'une plateforme : cochez-le dans Modifier après avoir conservé la plateforme."
+
+#: scripts/access_tools.gd
+msgid "Keep all"
+msgstr "Tout garder"
+
+#: scripts/access_tools.gd
+msgid "Platform at %.1f m"
+msgstr "Plateforme à %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Ladder up to %.1f m"
+msgstr "Échelle jusqu'à %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Stairway up to %.1f m"
+msgstr "Escalier jusqu'à %.1f m"
+
+#: scripts/access_tools.gd
+msgid "Keep"
+msgstr "Garder"
+
+#: scripts/access_tools.gd
+msgid "Draws a platform as an outline at a height"
+msgstr "Dessine une plateforme comme un contour à une hauteur donnée"
+
+#: scripts/access_tools.gd
+msgid "Puts a ladder on the edge of a platform"
+msgstr "Place une échelle sur le bord d'une plateforme"
+
+#: scripts/access_tools.gd
+msgid "Puts a stairway on the edge of a platform"
+msgstr "Place un escalier sur le bord d'une plateforme"
+
+#: scripts/access_tools.gd
+msgid "Edit"
+msgstr "Modifier"
+
+#: scripts/access_tools.gd
+msgid "Changes or takes away a platform, a ladder or a stairway"
+msgstr "Modifie ou supprime une plateforme, une échelle ou un escalier"
+
+#: scripts/access_tools.gd
+msgid "Proposals"
+msgstr "Propositions"
+
+#: scripts/access_tools.gd
+msgid "The decks DWSIM proposes at the valves no access reaches"
+msgstr "Les plateformes que DWSIM propose aux vannes qu'aucun accès n'atteint"
+
+#: scripts/access_tools.gd
+msgid "Find in the model"
+msgstr "Rechercher dans le modèle"
+
+#: scripts/access_tools.gd
+msgid "The platforms, ladders and stairways DWSIM finds in the imported plant model, and the platforms of a point cloud"
+msgstr "Les plateformes, échelles et escaliers que DWSIM trouve dans le modèle de l'installation importé, et les plateformes d'un nuage de points"
+
 #: scripts/assistant_chat.gd
 msgid "The assistant can't be reached: %s. \"Open in DWSIM\" asks it in the DWSIM window."
 msgstr "L'assistant est inaccessible: %s. \"Ouvrir dans DWSIM\" pose la question dans la fenêtre de DWSIM."
@@ -2243,10 +2451,6 @@ msgid "Select the islands or the group to cut."
 msgstr "Sélectionnez les îlots ou le groupe à couper."
 
 #: scripts/model_review.gd
-msgid "Accept"
-msgstr "Accepter"
-
-#: scripts/model_review.gd
 msgid "The group stands for the object the matching proposes."
 msgstr "Le groupe représente l'objet que propose la correspondance."
 
@@ -2441,10 +2645,6 @@ msgstr "%d équipements, %d proposés"
 #: scripts/plant_model.gd
 msgid "Open the 3D window from DWSIM to import a plant model."
 msgstr "Ouvrez la fenêtre 3D depuis DWSIM pour importer un modèle de l'installation."
-
-#: scripts/plant_model.gd
-msgid "Show"
-msgstr "Afficher"
 
 #: scripts/plant_model.gd
 msgid "Shows the imported plant model. The equipment it stands for shows as the model; without it, as DWSIM draws it."
@@ -2957,6 +3157,10 @@ msgstr "Mes objets"
 #: scripts/site_builder.gd
 msgid "Terrain"
 msgstr "Terrain"
+
+#: scripts/site_builder.gd
+msgid "Access"
+msgstr "Accès"
 
 #: scripts/site_builder.gd
 msgid "Roads"
@@ -4212,6 +4416,12 @@ msgstr "fermée"
 #: scripts/layout_editor.gd
 msgid "Width"
 msgstr "Largeur"
+
+#~ msgid "The plant doesn't have an imported model: import one in the environment panel first."
+#~ msgstr "L'installation n'a pas de modèle importé: importez-en d'abord un dans le panneau de l'environnement."
+
+#~ msgid "The platforms, ladders and stairways DWSIM finds in the imported plant model"
+#~ msgstr "Les plateformes, échelles et escaliers que DWSIM trouve dans le modèle de l'installation importé"
 
 #~ msgid "Control room screen"
 #~ msgstr "Écran de salle de contrôle"

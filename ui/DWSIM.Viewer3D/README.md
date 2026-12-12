@@ -692,6 +692,55 @@ it in "access" (decks, ladders, stairs and the points worked by hand, mm, Z up):
 - **Stairway or ladder:** a valve that throttles (a globe or an angle valve) is worked often and gets
   a stairway at 42 degrees (ISO 14122-3); the others get a ladder, caged when it climbs higher than 3 m.
 
+- **The user's access:** the platforms, ladders and stairways that the user draws, accepts, or that DWSIM
+  recognises in an imported model or a point cloud are saved with the flowsheet in "Plant3DAccess"
+  (AccessLayout.cs: a platform is an outline in plan at a height, with its handrail, knee rail and toe
+  board), with the ids of DWSIM's rings, ladders and valve decks the user took away. A platform of the
+  user's reaches the valves as DWSIM's do, and a ladder of the user's lands on the platforms its line
+  passes. The window draws them (scripts/access_draw.gd), or only their outline when they stand for the
+  steel of an imported model. If the flowsheet has an imported model or access of the user's, the
+  generator doesn't add decks: it proposes one for each group of handwheels that no access reaches
+  ("proposals" in the scene). The rings of an item that an imported model stands for are left out,
+  since the model draws its own platforms.
+
+The category Access of the Site menu (scripts/access_tools.gd) draws and edits them, and every change goes
+to DWSIM in "access.edit"; Ctrl+Z takes it back like the other changes of the layout:
+
+- **Platform:** click the corners of its outline at the height in hand and finish with a double click or
+  Enter (Backspace takes a corner back, Shift holds a run to the axes). PgUp and PgDn change the height by
+  0.1 m, or 1 m with Shift; Ctrl+click takes the height of the surface under the mouse, and Alt+click near
+  a handwheel puts the deck 1 m under it (ABS category 1). On a plant with an imported model a new platform
+  is only data; D switches it.
+- **Ladder** and **Stairway:** click on the edge of a platform. A ladder goes down to the floor below and
+  has a cage when it climbs higher than 3 m; a stairway goes down and away from the edge at the slope in
+  hand ([ and ] change it from 30 to 45 degrees).
+- **Edit:** click a platform, a ladder or a stairway for its panel: drawn or only data, handrail, knee
+  rail, toe board, name and height of a platform, cage of a ladder, and Take it away (or Delete). DWSIM's
+  rings belong to their vessels; a valve deck of DWSIM's may be taken away, and it stays away.
+- **Proposals:** the decks DWSIM proposes at the valves no access reaches, shown in orange, with Show,
+  Accept and Discard. An accepted deck becomes the user's, with its stairway or ladder.
+
+- **Find in the model:** DWSIM reads the index of the imported plant model (ModelImport/AccessRecognition.cs,
+  "access.recognize") and shows in blue what it finds, with Keep, Keep all and Discard; what the user keeps
+  is only data over the model's steel, and what the user discards isn't found again. A platform is a set of
+  thin flat plates higher than 0.5 m that touch at one height, each outlined by the hull of its top face;
+  its guard comes from the bars along its edges at 0.9 to 1.25 m and 0.35 to 0.75 m and from the upright
+  plates at its edge. A ladder is two upright bars 0.3 to 0.65 m apart with rungs between them, caged when
+  pieces stand round the climber higher than 2 m. A stairway is two stringers at 20 to 50 degrees with
+  treads between them, rising 0.5 to 8 m. The classes of an IFC file (IfcStair, IfcStairFlight,
+  IfcRailing) and the names of a plant design program's tree (ESCADA, STAIR, MARINHEIRO, LADDER, GAIOLA,
+  CAGE, GCORPO, GUARDA, HANDRAIL, RODAPE, TOE) help where the shapes alone don't, and the groups of the
+  roles equipment and piping are left out. On real plant models from a plant design program the
+  recognition takes from 15 ms to 3 s.
+  A point cloud whose plant was looked for (Look for the plant) gives its level planes higher than 0.5 m
+  above its ground as platforms, put in the plant by the cloud's placement; a cloud doesn't show the
+  guard of a platform, nor its ladders and stairways, so the user ticks the guard in Edit and draws
+  the ways up.
+
+`--selftest-item=accesstools` (with `--dwsim-scene=` of a plant with a platform "user-deck-1") draws a
+platform, puts a ladder and a stairway on the edge of the user's platform, opens its panel, changes its
+guard and accepts a proposal, and checks what the window sends (selftest_accesstools.json).
+
 In the walking mode (scripts/field_access.gd), E at the foot of a ladder or at one of its platforms
 takes it: W climbs at 0.45 m/s, S climbs down, the climb stops at each platform it passes, and E
 steps off there or at the foot. People walk up and down a stairway, walk round a ring and across a

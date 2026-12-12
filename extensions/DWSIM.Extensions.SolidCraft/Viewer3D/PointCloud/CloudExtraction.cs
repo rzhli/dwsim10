@@ -142,7 +142,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.PointCloud
         [JsonProperty("planes")] public List<ExtractedPlane> Planes = new List<ExtractedPlane>();
         [JsonProperty("equipment")] public List<ExtractedEquipment> Equipment = new List<ExtractedEquipment>();
         [JsonProperty("lines")] public List<ExtractedLine> Lines = new List<ExtractedLine>();
-        /// <summary>The thin upright runs left out of the lines because they stand on the ground alone: posts, legs, ladder rails.</summary>
+        /// <summary>The thin upright runs left out of the lines: posts, legs and ladder rails that stand on the ground alone, the rails of a ladder side by side, and the pieces of them the scan saw apart.</summary>
         [JsonProperty("posts")] public int Posts;
         /// <summary>The points the extraction worked on with their classes, while it is in memory.</summary>
         [JsonIgnore] internal object Labels;

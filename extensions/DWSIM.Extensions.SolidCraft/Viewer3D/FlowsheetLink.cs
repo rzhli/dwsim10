@@ -2670,6 +2670,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         return null;
                     }
                 case SceneProtocol.SiteRemove: return SiteRemove(m);
+                case SceneProtocol.AccessEdit: return AccessEdit(m);
+                case SceneProtocol.AccessRecognize: return AccessRecognize();
                 case SceneProtocol.SiteAdopt: return SiteAdopt(m);
                 case SceneProtocol.Terrain: return SetTerrain(m);
                 case SceneProtocol.SiteMascot: return SetMascot(m);
@@ -2849,6 +2851,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             public string Terrain;
             public string Model;
             public string Clouds;
+            public string Access;
             public System.Xml.Linq.XDocument Flowsheet;
         }
 
@@ -2863,7 +2866,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         Step Capture(bool flowsheet)
         {
-            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs), Clouds = PointCloud.CloudStore.Text(fs) };
+            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs), Clouds = PointCloud.CloudStore.Text(fs), Access = AccessLayout.Text(fs) };
             if (flowsheet)
                 try { step.Flowsheet = fs.GetSnapshot(SnapshotType.ObjectAddedOrRemoved); }
                 catch (Exception) { step.Flowsheet = null; }
@@ -2894,6 +2897,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             SiteLayout.SetTerrainText(fs, step.Terrain);
             ModelImport.ModelStore.SetText(fs, step.Model);
             PointCloud.CloudStore.SetText(fs, step.Clouds);
+            AccessLayout.SetText(fs, step.Access);
             return null;
         }
 
@@ -3331,6 +3335,54 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             Remember();
             site.Items.RemoveAll(b => gone.Contains(b));
             SiteLayout.SaveSite(fs, site);
+            return answer;
+        }
+
+        JObject AccessEdit(JObject m)
+        {
+            var a = AccessLayout.Load(fs);
+            string id;
+            var wrong = a.Apply(m, out id);
+            if (wrong != null) return Error(wrong, SceneProtocol.AccessEdit);
+            Remember();
+            AccessLayout.Save(fs, a);
+            var answer = SceneProtocol.Message(SceneProtocol.Ack);
+            answer["id"] = id;
+            return answer;
+        }
+
+        JObject AccessRecognize()
+        {
+            // the imported model, and the clouds whose plant was looked for
+            var found = new AccessLayout();
+            var store = ModelImport.ModelStore.Load(fs);
+            var index = store?.Model != null ? ModelImport.ModelImporter.Cached(store.Model) : null;
+            if (index != null)
+                found = ModelImport.AccessRecognition.Recognize(index, store.Groups, 0, ModelImport.AccessRecognition.FromCache(store.Model));
+            var clouds = 0;
+            foreach (var cloud in PointCloud.CloudStore.Load(fs).Clouds)
+            {
+                PointCloud.CloudExtraction x = null;
+                try
+                {
+                    var file = Path.Combine(PointCloud.CloudStore.CacheFolder(cloud), PointCloud.CloudExtraction.FileName);
+                    if (File.Exists(file)) x = PointCloud.CloudExtraction.Load(file);
+                }
+                catch (Exception) { x = null; }
+                if (x == null) continue;
+                clouds++;
+                found.Decks.AddRange(ModelImport.AccessRecognition.FromCloud(x, cloud).Decks);
+            }
+            if (index == null && clouds == 0)
+                return Error(store?.Model != null ? L10n.T("the plant model is not read yet: open it in the window first")
+                    : L10n.T("the flowsheet does not have an imported plant model, nor a point cloud whose plant was looked for"), SceneProtocol.AccessRecognize);
+            var saved = AccessLayout.Load(fs);
+            var known = new HashSet<string>(saved.Decks.Select(d => d.Id).Concat(saved.Ladders.Select(l => l.Id)).Concat(saved.Stairs.Select(s => s.Id)).Concat(saved.Removed));
+            found.Decks.RemoveAll(d => known.Contains(d.Id));
+            found.Ladders.RemoveAll(l => known.Contains(l.Id));
+            found.Stairs.RemoveAll(s => known.Contains(s.Id));
+            var answer = SceneProtocol.Message(SceneProtocol.AccessFound);
+            answer["access"] = JObject.Parse(Newtonsoft.Json.JsonConvert.SerializeObject(found));
             return answer;
         }
 

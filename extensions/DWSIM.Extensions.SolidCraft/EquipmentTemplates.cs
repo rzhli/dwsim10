@@ -149,6 +149,9 @@ namespace DWSIM.Extensions.SolidCraft
                 k++;
                 item.Parts.Add(new Primitive { Kind = PrimitiveKind.Cylinder, Name = "platform " + k, Point = new Vec3(0, 0, z), Axis = "Z", Diameter = platform, Height = 50, Color = Grating, NoClash = true });
                 item.Parts.Add(Primitive.Torus("handrail " + k, new Vec3(0, 0, z + 1100), platform / 2 - 30, 25, SafetyYellow));
+                // the knee rail halfway up and the toe board at the edge of the grating (ISO 14122-3)
+                item.Parts.Add(Primitive.Torus("knee rail " + k, new Vec3(0, 0, z + 550), platform / 2 - 30, 20, SafetyYellow));
+                item.Parts.Add(Primitive.Torus("toe board " + k, new Vec3(0, 0, z + 100), platform / 2 - 15, 50, SafetyYellow));
             }
 
             var ladderTop = levels[levels.Count - 1] + 1100;

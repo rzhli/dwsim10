@@ -45,6 +45,63 @@ msgstr "Paramètres de l'Assistant DWSIM"
 msgid "The flowsheet bridge is listening at http://localhost:5002/."
 msgstr "Le pont du schéma de procédé écoute sur http://localhost:5002/."
 
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must add a deck, a ladder or a stairway"
+msgstr "la modification doit ajouter une plateforme, une échelle ou un escalier"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+#, csharp-format
+msgid "there is no platform, ladder or stairway '{0}' of the user's"
+msgstr "il n'existe pas de plateforme, d'échelle ou d'escalier '{0}' créé par l'utilisateur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name what it takes away"
+msgstr "la modification doit indiquer ce qu'elle supprime"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the proposal must have the centre and the size of its deck"
+msgstr "la proposition doit indiquer le centre et la taille de sa plateforme"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "there is nothing new to keep of the access found"
+msgstr "il n'y a rien de nouveau à garder dans les accès trouvés"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit must name the proposal it discards"
+msgstr "la modification doit indiquer la proposition qu'elle écarte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the edit of the access must be add, set, remove, accept, adopt or discard"
+msgstr "la modification de l'accès doit être add, set, remove, accept, adopt ou discard"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a platform needs an outline of three corners or more"
+msgstr "une plateforme a besoin d'un contour d'au moins trois coins"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the height of a platform must be from 0.2 to 150 m"
+msgstr "la hauteur d'une plateforme doit être comprise entre 0,2 et 150 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the place of its foot"
+msgstr "une échelle a besoin de l'emplacement de son pied"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder must climb at least 0.3 m"
+msgstr "une échelle doit monter d'au moins 0,3 m"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a ladder needs the side its climber stands on"
+msgstr "une échelle a besoin du côté où se tient celui qui monte"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "a stairway needs its foot and its head, the head at least 0.2 m higher"
+msgstr "un escalier a besoin de son pied et de son sommet, le sommet étant au moins 0,2 m plus haut"
+
+#: extensions/DWSIM.Extensions.SolidCraft/AccessLayout.cs
+msgid "the width of a stairway must be from 0.4 to 3 m"
+msgstr "la largeur d'un escalier doit être comprise entre 0,4 et 3 m"
+
 #: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
 #, csharp-format
 msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
@@ -921,6 +978,58 @@ msgstr "CADCraft: dessin du diagramme de flux de procédé"
 #: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
 msgid "CADCraft: drawing the legend sheet"
 msgstr "CADCraft: dessin de la feuille de légende"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The 3D plant model failed to build: {0}"
+msgstr "La construction du modèle 3D de l'installation a échoué : {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relief of it failed: {0}"
+msgstr "Le calcul de décharge de cet équipement a échoué : {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
+msgstr "L'équipement n'a pas de courant avec une pression : résolvez d'abord le schéma de procédé."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "An atmospheric tank breathes through pressure and vacuum valves (API 2000), not a relief valve."
+msgstr "Un réservoir atmosphérique respire par des soupapes de pression et de dépression (API 2000), et non par une soupape de sûreté."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Left out by the user."
+msgstr "Exclu par l'utilisateur."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The heat of vaporization of its liquid at the relieving pressure comes out below {0} kJ/kg (near its critical point, or not at all): the fire case takes {0} kJ/kg, as API 521 suggests."
+msgstr "La chaleur de vaporisation de son liquide à la pression de décharge est inférieure à {0} kJ/kg (près de son point critique, ou elle n'a pas pu être calculée) : le cas feu prend {0} kJ/kg, comme le suggère l'API 521."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The fire and a blocked outlet don't give it a load."
+msgstr "Le feu et une sortie bloquée ne donnent pas de débit de décharge pour cet équipement."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It needs more than a T orifice: split the relief over several valves."
+msgstr "L'équipement a besoin de plus qu'un orifice T : répartissez la décharge sur plusieurs soupapes."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The relieved vapour is far from an ideal gas (Z = {0}, Cp/Cv = {1}): check the orifice by the direct integration of API 520 Annex B."
+msgstr "La vapeur déchargée est loin d'un gaz parfait (Z = {0}, Cp/Cv = {1}) : vérifiez l'orifice par l'intégration directe de l'Annexe B de l'API 520."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "The plant model doesn't give its shape: the fire case is left out."
+msgstr "Le modèle de l'installation ne donne pas la forme de l'équipement, donc le cas feu est laissé de côté."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Its fluid doesn't flash at the relieving pressure; the orifice is a rough estimate from its present state."
+msgstr "Son fluide ne se vaporise pas (flash) à la pression de décharge, donc l'orifice est une estimation grossière à partir de son état actuel."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "A two-phase relief: the orifice adds the areas of its vapour and its liquid, a screening; check it by the omega method of API 520 Annex C."
+msgstr "Une décharge diphasique : l'orifice additionne les sections de la vapeur et du liquide, ce qui reste une présélection ; vérifiez-le par la méthode oméga de l'Annexe C de l'API 520."
 
 #: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
 msgid "SolidCraft: building the design and the STEP file"
@@ -2889,6 +2998,14 @@ msgid "there is no object of the site '{0}'"
 msgstr "il n'y a pas d'objet du site '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not read yet: open it in the window first"
+msgstr "le modèle de l'installation n'est pas encore lu: ouvrez-le d'abord dans la fenêtre"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have an imported plant model, nor a point cloud whose plant was looked for"
+msgstr "le schéma de procédé n'a ni modèle de l'installation importé ni nuage de points dans lequel l'installation a été recherchée"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the site is already made of objects"
 msgstr "le site est déjà composé d'objets"
 
@@ -3687,6 +3804,12 @@ msgstr "Enregistrer une vidéo de survol 3D (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D s'est fermé de façon inattendue avec Vulkan ou Direct3D, ce qui arrive avec certains pilotes graphiques. Il s'ouvre de nouveau avec OpenGL, et DWSIM utilisera désormais OpenGL pour DWSIM 3D. Vous pouvez modifier cela dans les paramètres."
+
+#~ msgid "the flowsheet does not have an imported plant model"
+#~ msgstr "le schéma de procédé n'a pas de modèle de l'installation importé"
+
+#~ msgid "the edit of the access must be add, set, remove, accept or discard"
+#~ msgstr "la modification de l'accès doit être add, set, remove, accept ou discard"
 
 #~ msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the road and the battery limit, saved as DXF, DWG, PDF and PNG."
 #~ msgstr "Dessine le plan d'implantation du modèle 3D de l'installation avec les coordonnées des équipements, le rack de tuyauterie, la route et la limite de batterie, enregistré en DXF, DWG, PDF et PNG."

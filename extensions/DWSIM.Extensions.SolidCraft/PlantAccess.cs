@@ -27,12 +27,31 @@ namespace DWSIM.Extensions.SolidCraft
     public class AccessDeck
     {
         public string Id, Item;
-        /// <summary>"ring" (between <see cref="Inner"/> and <see cref="Outer"/> round <see cref="Center"/>) or "rect" (<see cref="SizeX"/> by <see cref="SizeY"/>).</summary>
+        /// <summary>
+        /// "ring" (between <see cref="Inner"/> and <see cref="Outer"/> round <see cref="Center"/>), "rect" (<see cref="SizeX"/>
+        /// by <see cref="SizeY"/>) or "poly" (inside <see cref="Outline"/>).
+        /// </summary>
         public string Kind;
+        /// <summary>The corners of a "poly" deck in plan, world mm (Z unused), in order round it.</summary>
+        public List<Vec3> Outline;
+        /// <summary>More outlines of a "poly" deck at its height (panels of grating side by side), or null.</summary>
+        public List<List<Vec3>> More;
+        /// <summary>The group of an imported model it was recognised in, or null.</summary>
+        public string Group;
+        /// <summary>Where the deck comes from: <see cref="PlantAccess.Generator"/>, <see cref="PlantAccess.User"/>, <see cref="PlantAccess.Model"/> or <see cref="PlantAccess.Cloud"/>.</summary>
+        public string Source = PlantAccess.Generator;
+        /// <summary>The window draws it; else it is only data over the steel of an imported model (its outline shows when the user edits).</summary>
+        public bool Drawn = true;
+        /// <summary>It comes from what the user saved (<see cref="AccessLayout"/>): the window draws it, not the parts of an item.</summary>
+        public bool Saved;
         /// <summary>The centre of the deck at its top, world mm (Z up).</summary>
         public Vec3 Center;
         public double Inner, Outer, SizeX, SizeY;
         public double Top => Center.Z;
+        /// <summary>The tag of the item the deck belongs to (the vessel of a ring, "PF-n" of a valve platform).</summary>
+        public string Tag;
+        /// <summary>The guard of the deck's edges: a handrail at 1.1 m, a knee rail and a toe board (ISO 14122-3).</summary>
+        public bool Handrail = true, KneeRail = true, ToeBoard = true;
     }
 
     /// <summary>A vertical ladder from its foot to its top, with the side the climber's back is on.</summary>
@@ -48,6 +67,9 @@ namespace DWSIM.Extensions.SolidCraft
         public bool Cage;
         /// <summary>The decks the ladder lands on, lowest first.</summary>
         public List<string> Decks = new List<string>();
+        public string Source = PlantAccess.Generator;
+        public bool Drawn = true;
+        public bool Saved;
     }
 
     /// <summary>A stairway from its foot on grade to its head at a deck.</summary>
@@ -57,6 +79,20 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>The middle of the first step at grade and of the landing edge at the deck, world mm.</summary>
         public Vec3 Foot, Head;
         public double Width;
+        public string Source = PlantAccess.Generator;
+        public bool Drawn = true;
+        public bool Saved;
+    }
+
+    /// <summary>A deck the generator proposes for handwheels that no access reaches, with its way up; the user accepts it or not.</summary>
+    public class AccessProposal
+    {
+        public AccessDeck Deck;
+        public AccessLadder Ladder;
+        public AccessStair Stair;
+        /// <summary>The item that draws it, made only when it is accepted.</summary>
+        public EquipmentItem Item;
+        public List<AccessPoint> Points = new List<AccessPoint>();
     }
 
     /// <summary>Something an operator works by hand above grade (a valve's handwheel or lever) and where it is reached from.</summary>
@@ -96,12 +132,21 @@ namespace DWSIM.Extensions.SolidCraft
         public const double DeckMm = 1500, RailMm = 1100;
         /// <summary>The stairway: its width, the rise of a step and its slope.</summary>
         public const double StairWidthMm = 800, RiseMm = 200;
+        /// <summary>How far inside the far edge of a valve deck its handwheels stand, mm.</summary>
+        public const double InsideMm = 300;
+        /// <summary>Half the opening of a handrail where a line crosses it, mm.</summary>
+        public const double LineGapMm = 250;
         public static readonly double StairSlope = 42 * Math.PI / 180;
 
         public List<AccessDeck> Decks = new List<AccessDeck>();
         public List<AccessLadder> Ladders = new List<AccessLadder>();
         public List<AccessStair> Stairs = new List<AccessStair>();
         public List<AccessPoint> Points = new List<AccessPoint>();
+        /// <summary>The decks the generator proposes instead of adding them (see <see cref="Build(PlantModel, AccessLayout, ICollection{string}, bool)"/>).</summary>
+        public List<AccessProposal> Proposals = new List<AccessProposal>();
+
+        /// <summary>The sources of the access: DWSIM's templates and generator, the user, an imported model, a point cloud.</summary>
+        public const string Generator = "generator", User = "user", Model = "model", Cloud = "cloud";
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -109,12 +154,26 @@ namespace DWSIM.Extensions.SolidCraft
         /// Reads the rings and the ladders of the items and adds a deck, with a stairway or a ladder, for each
         /// group of handwheels that is out of reach. The new decks become items of the model (named "access-n").
         /// </summary>
-        public static PlantAccess Build(PlantModel model)
+        public static PlantAccess Build(PlantModel model) => Build(model, null, null, false);
+
+        /// <summary>
+        /// The access of the plant model with what the user saved (<paramref name="saved"/>): the rings of the items that
+        /// an imported model does not stand for (<paramref name="modelled"/>), the decks, ladders and stairways the user
+        /// drew or accepted, without the ones the user took away. For each group of handwheels that is out of reach, the
+        /// generator adds a deck, or only proposes it when <paramref name="propose"/> (a plant with an imported model or
+        /// with access of the user's).
+        /// </summary>
+        public static PlantAccess Build(PlantModel model, AccessLayout saved, ICollection<string> modelled, bool propose)
         {
             var a = new PlantAccess();
             if (model == null) return a;
+            var removed = new HashSet<string>(saved?.Removed ?? new List<string>());
             foreach (var item in model.Equipment.ToList())
-                if (item != null && item.Visible) a.ReadItem(item);
+                if (item != null && item.Visible && (modelled == null || !modelled.Contains(item.Name ?? ""))) a.ReadItem(item);
+            a.Decks.RemoveAll(d => removed.Contains(d.Id));
+            a.Ladders.RemoveAll(l => removed.Contains(l.Id));
+            foreach (var l in a.Ladders) l.Decks.RemoveAll(id => removed.Contains(id));
+            if (saved != null) a.AddSaved(saved);
             var high = a.Handwheels(model);
             a.Points.AddRange(high);
             var orphans = new List<AccessPoint>();
@@ -128,10 +187,63 @@ namespace DWSIM.Extensions.SolidCraft
             var n = 0;
             foreach (var group in Cluster(orphans))
             {
+                var prop = a.ValveDeck(model, group, n + 1);
+                if (removed.Contains(prop.Deck.Id)) continue;
                 n++;
-                a.AddValveDeck(model, group, n);
+                if (propose)
+                {
+                    a.Proposals.Add(prop);
+                    continue;
+                }
+                a.Decks.Add(prop.Deck);
+                if (prop.Ladder != null) a.Ladders.Add(prop.Ladder);
+                if (prop.Stair != null) a.Stairs.Add(prop.Stair);
+                foreach (var p in group) p.Deck = prop.Deck.Id;
+                model.Equipment.Add(prop.Item);
             }
             return a;
+        }
+
+        /// <summary>The decks, ladders and stairways the user saved; a ladder lands on the decks its line passes within 400 mm of.</summary>
+        void AddSaved(AccessLayout saved)
+        {
+            foreach (var s in saved.Decks)
+            {
+                if (s?.Id == null || s.Poly == null || s.Poly.Count < 3) continue;
+                var outline = s.Poly.Select(q => new Vec3(q[0], q[1], 0)).ToList();
+                var more = s.More?.Where(p => p != null && p.Count >= 3).Select(p => p.Select(q => new Vec3(q[0], q[1], 0)).ToList()).ToList();
+                var all = outline.Concat(more?.SelectMany(p => p) ?? Enumerable.Empty<Vec3>()).ToList();
+                double cx = outline.Average(q => q.X), cy = outline.Average(q => q.Y);
+                Decks.Add(new AccessDeck
+                {
+                    Id = s.Id, Item = s.Id, Kind = "poly", Outline = outline, Center = new Vec3(cx, cy, s.Top),
+                    Tag = string.IsNullOrWhiteSpace(s.Tag) ? s.Id : s.Tag, Source = s.Source ?? User, Drawn = s.Drawn, Saved = true,
+                    Handrail = s.Handrail, KneeRail = s.KneeRail, ToeBoard = s.ToeBoard, More = more != null && more.Count > 0 ? more : null, Group = s.Group,
+                    SizeX = all.Max(q => q.X) - all.Min(q => q.X), SizeY = all.Max(q => q.Y) - all.Min(q => q.Y)
+                });
+            }
+            foreach (var s in saved.Stairs)
+            {
+                if (s?.Id == null || s.Foot == null || s.Head == null) continue;
+                Stairs.Add(new AccessStair
+                {
+                    Id = s.Id, Deck = s.Deck, Foot = new Vec3(s.Foot[0], s.Foot[1], s.Foot[2]), Head = new Vec3(s.Head[0], s.Head[1], s.Head[2]),
+                    Width = s.Width > 0 ? s.Width : StairWidthMm, Source = s.Source ?? User, Drawn = s.Drawn, Saved = true
+                });
+            }
+            foreach (var s in saved.Ladders)
+            {
+                if (s?.Id == null || s.Foot == null) continue;
+                var foot = new Vec3(s.Foot[0], s.Foot[1], s.Foot[2]);
+                var outv = s.Out != null && s.Out.Length >= 2 ? new Vec3(s.Out[0], s.Out[1], 0).Normalized() : new Vec3(0, -1, 0);
+                var l = new AccessLadder
+                {
+                    Id = s.Id, Foot = foot, Top = s.Top, Out = outv, Cage = s.Cage, Source = s.Source ?? User, Drawn = s.Drawn, Saved = true
+                };
+                foreach (var d in Decks.Where(d => d.Top > foot.Z + 300 && d.Top <= s.Top + 50 && Outside(d, foot) <= 400).OrderBy(d => d.Top))
+                    l.Decks.Add(d.Id);
+                Ladders.Add(l);
+            }
         }
 
         /// <summary>The rings ("platform k") and the ladder ("ladder rail A/B") an item's template drew.</summary>
@@ -149,8 +261,13 @@ namespace DWSIM.Extensions.SolidCraft
                     Kind = "ring",
                     Center = new Vec3(c.X, c.Y, c.Z + p.Height),
                     Outer = p.Diameter / 2,
-                    Inner = Math.Max(0, p.Diameter / 2 - 1000)
+                    Inner = Math.Max(0, p.Diameter / 2 - 1000),
+                    Tag = item.Tag ?? item.Name
                 };
+                var k = p.Name.Substring("platform ".Length);
+                d.Handrail = item.Parts.Any(x => x.Name == "handrail " + k);
+                d.KneeRail = item.Parts.Any(x => x.Name == "knee rail " + k);
+                d.ToeBoard = item.Parts.Any(x => x.Name == "toe board " + k);
                 rings.Add(d);
             }
             Decks.AddRange(rings);
@@ -241,9 +358,42 @@ namespace DWSIM.Extensions.SolidCraft
                 var r = Math.Sqrt(dx * dx + dy * dy);
                 return Math.Max(0, r - d.Outer);
             }
+            if (d.Kind == "poly" && d.Outline != null && d.Outline.Count >= 3)
+            {
+                var best = double.MaxValue;
+                foreach (var poly in new[] { d.Outline }.Concat(d.More ?? new List<List<Vec3>>()))
+                {
+                    if (poly == null || poly.Count < 3) continue;
+                    if (Inside(poly, at.X, at.Y)) return 0;
+                    for (var i = 0; i < poly.Count; i++)
+                    {
+                        var p = poly[i];
+                        var q = poly[(i + 1) % poly.Count];
+                        double vx = q.X - p.X, vy = q.Y - p.Y;
+                        var l2 = vx * vx + vy * vy;
+                        var t = l2 > 0 ? Math.Max(0, Math.Min(1, ((at.X - p.X) * vx + (at.Y - p.Y) * vy) / l2)) : 0;
+                        double ex = p.X + t * vx - at.X, ey = p.Y + t * vy - at.Y;
+                        best = Math.Min(best, Math.Sqrt(ex * ex + ey * ey));
+                    }
+                }
+                return best;
+            }
             var ox = Math.Max(0, Math.Abs(dx) - d.SizeX / 2);
             var oy = Math.Max(0, Math.Abs(dy) - d.SizeY / 2);
             return Math.Sqrt(ox * ox + oy * oy);
+        }
+
+        /// <summary>Whether a point in plan lies inside a polygon (even-odd rule).</summary>
+        public static bool Inside(List<Vec3> poly, double x, double y)
+        {
+            var inside = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+            {
+                var a = poly[i];
+                var b = poly[j];
+                if ((a.Y > y) != (b.Y > y) && x < (b.X - a.X) * (y - a.Y) / (b.Y - a.Y) + a.X) inside = !inside;
+            }
+            return inside;
         }
 
         /// <summary>The handwheels that share a deck: within a deck's width and half a metre of height of each other.</summary>
@@ -260,11 +410,15 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>
-        /// A deck under a group of handwheels, beside them on the side that clashes least, at the height that
-        /// puts the handwheels in ABS category 1, with its handrail open where its stairway or ladder arrives.
+        /// A deck at a group of handwheels, on the side of the line that clashes least, at the height that puts the
+        /// handwheels in ABS category 1. The handwheels stand 300 mm inside its far edge, so the operator works them
+        /// inside the handrail (ABS 4/10.5.6); the handrail is open where the line crosses it and where its stairway
+        /// or ladder arrives.
         /// </summary>
-        void AddValveDeck(PlantModel model, List<AccessPoint> group, int n)
+        AccessProposal ValveDeck(PlantModel model, List<AccessPoint> group, int n)
         {
+            var prop = new AccessProposal();
+            prop.Points.AddRange(group);
             var cx = group.Average(p => p.At.X);
             var cy = group.Average(p => p.At.Y);
             var low = group.Min(p => p.At.Z - (p.Kind == "sidewheel" ? SideWheelAboveDeckMm : WheelAboveDeckMm));
@@ -281,17 +435,21 @@ namespace DWSIM.Extensions.SolidCraft
                 var clash = Clash(model, c, DeckMm, DeckMm, top - 300, top + 2000);
                 if (clash < bestClash) { bestClash = clash; bestSide = s; }
             }
+            // the deck reaches under the handwheels, 300 mm past them
+            offset = 0.5 * DeckMm - InsideMm;
+            // the id follows the first handwheel, so that the user can take the deck away for good
+            var id = "access-" + new string((group[0].Id ?? "").Select(ch => char.IsLetterOrDigit(ch) ? ch : '-').ToArray());
             var deck = new AccessDeck
             {
-                Id = "access-" + n.ToString(Inv),
-                Item = "access-" + n.ToString(Inv),
+                Id = id,
+                Item = id,
                 Kind = "rect",
+                Tag = "PF-" + n.ToString(Inv),
                 Center = new Vec3(cx, cy, top) + bestSide * offset,
                 SizeX = DeckMm,
                 SizeY = DeckMm
             };
-            Decks.Add(deck);
-            foreach (var p in group) p.Deck = deck.Id;
+            prop.Deck = deck;
 
             // the way up leaves the deck on the side away from the valves, or on the freest of the other two
             var away = bestSide;
@@ -321,7 +479,7 @@ namespace DWSIM.Extensions.SolidCraft
                 openSide = best;
                 var head = deck.Center + best * (DeckMm / 2);
                 var foot = new Vec3(head.X, head.Y, 0) + best * run;
-                Stairs.Add(new AccessStair { Id = deck.Id + "/stair", Deck = deck.Id, Foot = foot, Head = new Vec3(head.X, head.Y, top), Width = StairWidthMm });
+                prop.Stair = new AccessStair { Id = deck.Id + "/stair", Deck = deck.Id, Foot = foot, Head = new Vec3(head.X, head.Y, top), Width = StairWidthMm };
                 AddStairParts(item, head - item.Origin, best, top, run);
             }
             else
@@ -336,13 +494,22 @@ namespace DWSIM.Extensions.SolidCraft
                     Cage = top > CageAboveMm
                 };
                 ladder.Decks.Add(deck.Id);
-                Ladders.Add(ladder);
+                prop.Ladder = ladder;
                 AddLadderParts(item, ladder.Foot - item.Origin, away, top + RailMm, ladder.Cage);
             }
-            AddDeckParts(item, top, openSide);
+            // the line crosses the two edges along the side the deck stands on
+            var gaps = new List<Tuple<Vec3, double>>();
+            foreach (var p in group)
+            {
+                var local = new Vec3(p.At.X - deck.Center.X, p.At.Y - deck.Center.Y, 0);
+                foreach (var nrm in new[] { new Vec3(-bestSide.Y, bestSide.X, 0), new Vec3(bestSide.Y, -bestSide.X, 0) })
+                    gaps.Add(Tuple.Create(nrm, Vec3.Dot(local, new Vec3(-nrm.Y, nrm.X, 0))));
+            }
+            AddDeckParts(item, top, openSide, gaps);
             item.FootprintX = DeckMm / 2;
             item.FootprintY = DeckMm / 2;
-            model.Equipment.Add(item);
+            prop.Item = item;
+            return prop;
         }
 
         /// <summary>
@@ -427,8 +594,11 @@ namespace DWSIM.Extensions.SolidCraft
             return b;
         }
 
-        /// <summary>The grating, its toe boards and its handrail (top and knee rails on posts), open on one side.</summary>
-        static void AddDeckParts(EquipmentItem item, double top, Vec3 open)
+        /// <summary>
+        /// The grating, its toe boards and its handrail (top and knee rails on posts), open on one side for the way up
+        /// and at the points (an edge's normal and the place along it) where lines cross an edge.
+        /// </summary>
+        static void AddDeckParts(EquipmentItem item, double top, Vec3 open, List<Tuple<Vec3, double>> gaps)
         {
             var h = DeckMm / 2;
             item.Parts.Add(Plate("platform deck", new Vec3(0, 0, top - 25), DeckMm, DeckMm, 50, EquipmentTemplates.Grating));
@@ -444,7 +614,18 @@ namespace DWSIM.Extensions.SolidCraft
                 var edge = s * h;
                 var isOpen = Vec3.Dot(s, open) > 0.9;
                 // an open side keeps its rail on both ends of the opening for the hands
-                var spans = isOpen ? new[] { Tuple.Create(-h, -StairWidthMm / 2), Tuple.Create(StairWidthMm / 2, h) } : new[] { Tuple.Create(-h, h) };
+                var cuts = new List<Tuple<double, double>>();
+                if (isOpen) cuts.Add(Tuple.Create(-StairWidthMm / 2, StairWidthMm / 2));
+                foreach (var g in gaps ?? new List<Tuple<Vec3, double>>())
+                    if (Vec3.Dot(s, g.Item1) > 0.9) cuts.Add(Tuple.Create(g.Item2 - LineGapMm, g.Item2 + LineGapMm));
+                var spans = new List<Tuple<double, double>>();
+                var from = -h;
+                foreach (var c in cuts.OrderBy(q => q.Item1))
+                {
+                    if (c.Item1 > from + 50) spans.Add(Tuple.Create(from, Math.Min(h, c.Item1)));
+                    from = Math.Max(from, c.Item2);
+                }
+                if (h > from + 50) spans.Add(Tuple.Create(from, h));
                 foreach (var span in spans)
                 {
                     var a = edge + along * span.Item1;
@@ -526,16 +707,31 @@ namespace DWSIM.Extensions.SolidCraft
                 ["decks"] = new JArray(Decks.Select(d => new JObject
                 {
                     ["id"] = d.Id, ["item"] = d.Item, ["kind"] = d.Kind, ["c"] = V(d.Center),
-                    ["inner"] = Math.Round(d.Inner), ["outer"] = Math.Round(d.Outer), ["sx"] = Math.Round(d.SizeX), ["sy"] = Math.Round(d.SizeY)
+                    ["inner"] = Math.Round(d.Inner), ["outer"] = Math.Round(d.Outer), ["sx"] = Math.Round(d.SizeX), ["sy"] = Math.Round(d.SizeY),
+                    ["poly"] = d.Outline == null ? null : new JArray(d.Outline.Select(q => new JArray(Math.Round(q.X), Math.Round(q.Y)))),
+                    ["more"] = d.More == null ? null : new JArray(d.More.Select(p => new JArray(p.Select(q => new JArray(Math.Round(q.X), Math.Round(q.Y)))))),
+                    ["tag"] = d.Tag, ["source"] = d.Source, ["drawn"] = d.Drawn, ["saved"] = d.Saved,
+                    ["guard"] = new JArray(d.Handrail, d.KneeRail, d.ToeBoard)
                 })),
                 ["ladders"] = new JArray(Ladders.Select(l => new JObject
                 {
                     ["id"] = l.Id, ["foot"] = V(l.Foot), ["top"] = Math.Round(l.Top), ["out"] = new JArray(Math.Round(l.Out.X, 3), Math.Round(l.Out.Y, 3)),
-                    ["cage"] = l.Cage, ["decks"] = new JArray(l.Decks)
+                    ["cage"] = l.Cage, ["decks"] = new JArray(l.Decks), ["source"] = l.Source, ["drawn"] = l.Drawn, ["saved"] = l.Saved
                 })),
                 ["stairs"] = new JArray(Stairs.Select(s => new JObject
                 {
-                    ["id"] = s.Id, ["deck"] = s.Deck, ["foot"] = V(s.Foot), ["head"] = V(s.Head), ["width"] = Math.Round(s.Width)
+                    ["id"] = s.Id, ["deck"] = s.Deck, ["foot"] = V(s.Foot), ["head"] = V(s.Head), ["width"] = Math.Round(s.Width),
+                    ["source"] = s.Source, ["drawn"] = s.Drawn, ["saved"] = s.Saved
+                })),
+                ["proposals"] = new JArray(Proposals.Select(p => new JObject
+                {
+                    ["deck"] = p.Deck.Id, ["tag"] = p.Deck.Tag, ["c"] = V(p.Deck.Center), ["sx"] = Math.Round(p.Deck.SizeX), ["sy"] = Math.Round(p.Deck.SizeY),
+                    ["stairway"] = p.Stair == null ? null : new JObject { ["foot"] = V(p.Stair.Foot), ["head"] = V(p.Stair.Head), ["width"] = Math.Round(p.Stair.Width) },
+                    ["ladder"] = p.Ladder == null ? null : new JObject
+                    {
+                        ["foot"] = V(p.Ladder.Foot), ["top"] = Math.Round(p.Ladder.Top), ["out"] = new JArray(Math.Round(p.Ladder.Out.X, 3), Math.Round(p.Ladder.Out.Y, 3)), ["cage"] = p.Ladder.Cage
+                    },
+                    ["valves"] = new JArray(p.Points.Select(q => q.Name))
                 })),
                 ["points"] = new JArray(Points.Where(p => p.At.Z > PlantAccess.OverheadMm || p.Deck != null).Select(p => new JObject
                 {

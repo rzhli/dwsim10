@@ -15,7 +15,7 @@ const LADDER_REACH := 0.8
 ## How far a step up or down onto a stairway or a deck may go, m.
 const STEP := 0.45
 
-## [{id, kind ("ring" or "rect"), c (centre at the top), top, inner, outer, sx, sz}]
+## [{id, kind ("ring", "rect" or "poly"), c (centre at the top), top, inner, outer, sx, sz, poly (x, z corners of a "poly")}]
 var decks: Array = []
 ## [{id, foot, top, out (horizontal unit vector to the climber), cage, landings (heights, lowest first), decks}]
 var ladders: Array = []
@@ -44,6 +44,21 @@ func set_access(a) -> void:
 		var deck := {"id": str(d.get("id", "")), "item": str(d.get("item", "")), "kind": str(d.get("kind", "rect")), "c": c, "top": c.y,
 			"inner": float(d.get("inner", 0)) / 1000.0, "outer": float(d.get("outer", 0)) / 1000.0,
 			"sx": float(d.get("sx", 0)) / 1000.0, "sz": float(d.get("sy", 0)) / 1000.0}
+		if deck["kind"] == "poly":
+			var polys := []
+			var all := [d.get("poly", [])]
+			if d.get("more") is Array:
+				all.append_array(d["more"])
+			for raw in all:
+				var poly := PackedVector2Array()
+				for q in raw:
+					poly.append(Vector2(float(q[0]) / 1000.0, -float(q[1]) / 1000.0))
+				if poly.size() >= 3:
+					polys.append(poly)
+			if polys.is_empty():
+				continue
+			deck["poly"] = polys[0]
+			deck["polys"] = polys
 		decks.append(deck)
 		by_id[deck["id"]] = deck
 		if deck["kind"] == "ring":
@@ -77,6 +92,21 @@ func on_deck(d: Dictionary, p: Vector3, margin := 0.25) -> bool:
 	if d["kind"] == "ring":
 		var r := Vector2(p.x - c.x, p.z - c.z).length()
 		return r >= float(d["inner"]) + margin and r <= float(d["outer"]) - margin * 0.5
+	if d["kind"] == "poly":
+		var q := Vector2(p.x, p.z)
+		for poly in d.get("polys", [d["poly"]]):
+			if not Geometry2D.is_point_in_polygon(q, poly):
+				continue
+			if margin <= 0.0:
+				return true
+			var clear := true
+			for i in (poly as PackedVector2Array).size():
+				if Geometry2D.get_closest_point_to_segment(q, poly[i], poly[(i + 1) % poly.size()]).distance_to(q) < margin * 0.5:
+					clear = false
+					break
+			if clear:
+				return true
+		return false
 	return absf(p.x - c.x) <= float(d["sx"]) / 2.0 - margin * 0.5 and absf(p.z - c.z) <= float(d["sz"]) / 2.0 - margin * 0.5
 
 

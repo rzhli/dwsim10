@@ -166,7 +166,13 @@ namespace DWSIM.Extensions.SolidCraft
 
             // platforms and their ladders or stairways for the valves worked above the reach from grade
             if (model.Options.Platforms)
-                try { model.Access = PlantAccess.Build(model); }
+                try
+                {
+                    // the user's own access joins DWSIM's; with an imported model or access of the user's, the
+                    // generator only proposes decks where none reaches a valve
+                    var saved = AccessLayout.Load(fs);
+                    model.Access = PlantAccess.Build(model, saved, AccessLayout.Modelled(fs), saved.HasOwn || AccessLayout.HasModel(fs));
+                }
                 catch (Exception ex) { model.Warnings.Add("access platforms left out (" + ex.Message + ")."); }
 
             return model;

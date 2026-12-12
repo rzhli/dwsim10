@@ -71,7 +71,8 @@ namespace DWSIM.FluentAPI.Tests
             var ladder = a.Ladders.Single();
             Assert.That(ladder.Cage, Is.True, "4 m up: a cage");
             Assert.That(a.Points.Single().Deck, Is.EqualTo(deck.Id));
-            Assert.That(System.Math.Abs(deck.Center.Y), Is.GreaterThan(500), "the deck stands beside the line (along Y), not on it (the line runs along X)");
+            Assert.That(System.Math.Abs(deck.Center.Y), Is.EqualTo(PlantAccess.DeckMm / 2 - PlantAccess.InsideMm).Within(1), "the deck stands on the side of the line (along Y), the line runs along X");
+            Assert.That(PlantAccess.Outside(deck, new Vec3(0, 0, 5000)), Is.EqualTo(0), "the handwheel is inside the deck, within the handrail");
             var item = model.Equipment.Single(e => e.Name == deck.Id);
             Assert.That(item.Parts.Any(p => p.Name == "platform deck"));
             Assert.That(item.Parts.Count(p => p.Name == "handrail") >= 8, "top and knee rails round the deck");
@@ -116,7 +117,104 @@ namespace DWSIM.FluentAPI.Tests
             var scene = DWSIM.Extensions.SolidCraft.Viewer3D.SceneBuilder.FromModel(model);
             Assert.That(scene["access"]["decks"].Count(), Is.EqualTo(1));
             Assert.That(scene["access"]["ladders"].Count(), Is.EqualTo(1));
-            Assert.That((bool?)scene["items"].Single(i => (string)i["id"] == "access-1")["access"], Is.True);
+            var id = (string)scene["access"]["decks"][0]["id"];
+            Assert.That(id, Is.EqualTo("access-L-1-1"), "the id of a valve deck follows its first handwheel");
+            Assert.That((bool?)scene["items"].Single(i => (string)i["id"] == id)["access"], Is.True);
+        }
+
+        /// <summary>A platform of the user's, as an outline at a height, and a ladder of the user's up to it.</summary>
+        static AccessLayout UserDeck()
+        {
+            var saved = new AccessLayout();
+            saved.Decks.Add(new AccessLayout.Deck
+            {
+                Id = "user-deck-1", Tag = "PL-1", Top = 4000,
+                Poly = new System.Collections.Generic.List<double[]> { new[] { -1000.0, -300.0 }, new[] { 2000.0, -300.0 }, new[] { 2000.0, -1500.0 }, new[] { 500.0, -2500.0 }, new[] { -1000.0, -1500.0 } }
+            });
+            saved.Ladders.Add(new AccessLayout.Ladder { Id = "user-ladder-1", Foot = new[] { 500.0, -2650.0, 0.0 }, Top = 4000, Out = new[] { 0.0, -1.0 }, Cage = true });
+            return saved;
+        }
+
+        [Test]
+        public void TheUsersPlatformReachesTheValve()
+        {
+            var model = new PlantModel { Name = "access" };
+            model.Equipment.Add(Line("L-1", "gate valve 1", 0, 0, 5000));
+            var a = PlantAccess.Build(model, UserDeck(), null, true);
+            var deck = a.Decks.Single();
+            Assert.That(deck.Kind, Is.EqualTo("poly"));
+            Assert.That(deck.Source, Is.EqualTo(PlantAccess.User));
+            Assert.That(deck.Tag, Is.EqualTo("PL-1"));
+            Assert.That(PlantAccess.Outside(deck, new Vec3(0, 0, 0)), Is.EqualTo(300).Within(1), "the valve is 300 mm past the edge of the outline");
+            Assert.That(PlantAccess.Outside(deck, new Vec3(500, -1000, 0)), Is.EqualTo(0), "a point inside the outline");
+            Assert.That(a.Points.Single().Deck, Is.EqualTo("user-deck-1"), "the user's platform reaches the handwheel");
+            Assert.That(a.Proposals, Is.Empty);
+            Assert.That(model.Equipment.Count, Is.EqualTo(1), "the generator adds nothing");
+            var ladder = a.Ladders.Single();
+            Assert.That(ladder.Decks, Is.EqualTo(new[] { "user-deck-1" }), "the ladder lands on the platform its line passes");
+            var json = a.ToJson();
+            Assert.That(json["decks"][0]["poly"].Count(), Is.EqualTo(5));
+            Assert.That((string)json["decks"][0]["source"], Is.EqualTo("user"));
+        }
+
+        [Test]
+        public void TheGeneratorOnlyProposes()
+        {
+            var model = new PlantModel { Name = "access" };
+            model.Equipment.Add(Line("L-1", "gate valve 1", 0, 0, 5000));
+            model.Equipment.Add(Line("L-2", "globe valve 1", 20000, 0, 3000));
+            var saved = UserDeck();
+            var a = PlantAccess.Build(model, saved, null, true);
+            Assert.That(a.Proposals.Count, Is.EqualTo(1), "the globe valve far from the user's platform");
+            Assert.That(a.Proposals[0].Stair, Is.Not.Null);
+            Assert.That(a.Proposals[0].Points.Single().Deck, Is.Null, "a proposal doesn't reach the valve until it is accepted");
+            Assert.That(a.Decks.Count, Is.EqualTo(1));
+            Assert.That(model.Equipment.Count, Is.EqualTo(2), "a proposal doesn't add an item");
+            Assert.That(a.ToJson()["proposals"].Count(), Is.EqualTo(1));
+            // the user takes the proposal away for good
+            saved.Removed.Add(a.Proposals[0].Deck.Id);
+            Assert.That(PlantAccess.Build(model, saved, null, true).Proposals, Is.Empty);
+        }
+
+        [Test]
+        public void TheUserTakesDwsimsAccessAway()
+        {
+            var model = new PlantModel { Name = "access" };
+            model.Equipment.Add(Column("T-100", 0, 0));
+            var full = PlantAccess.Build(model);
+            var rings = full.Decks.Count;
+            var saved = new AccessLayout();
+            saved.Removed.Add(full.Decks[0].Id);
+            var a = PlantAccess.Build(model, saved, null, false);
+            Assert.That(a.Decks.Count, Is.EqualTo(rings - 1));
+            Assert.That(a.Ladders.Single().Decks, Does.Not.Contain(full.Decks[0].Id));
+            // an imported model stands for the column: its own platforms are in the model
+            var modelled = PlantAccess.Build(model, null, new System.Collections.Generic.HashSet<string> { "T-100" }, true);
+            Assert.That(modelled.Decks, Is.Empty);
+            Assert.That(modelled.Ladders, Is.Empty);
+        }
+
+        [Test]
+        public void TheLayoutGoesWithTheFlowsheet()
+        {
+            var fs = DWSIM.Automation.FluentAPI.Flowsheet.Create("access");
+            Assert.That(AccessLayout.Load(fs.Inner).IsEmpty);
+            var saved = UserDeck();
+            saved.Stairs.Add(new AccessLayout.Stair { Id = "user-stair-1", Deck = "user-deck-1", Foot = new[] { 2000.0, -6000.0, 0.0 }, Head = new[] { 2000.0, -2500.0, 4000.0 } });
+            saved.Removed.Add("T-1/platform-1");
+            AccessLayout.Save(fs.Inner, saved);
+            var again = AccessLayout.Load(fs.Inner);
+            Assert.That(again.Decks.Single().Poly.Count, Is.EqualTo(5));
+            Assert.That(again.Decks.Single().Top, Is.EqualTo(4000));
+            Assert.That(again.Ladders.Single().Cage, Is.True);
+            Assert.That(again.Stairs.Single().Width, Is.EqualTo(PlantAccess.StairWidthMm));
+            Assert.That(again.Removed, Is.EqualTo(new[] { "T-1/platform-1" }));
+            Assert.That(again.NewId("deck"), Is.EqualTo("user-deck-2"));
+            // the plant model of the flowsheet carries it, and the generator only proposes
+            var model = PlantModelBuilder.Build(fs.Inner, "access");
+            Assert.That(model.Access.Decks.Any(d => d.Id == "user-deck-1"));
+            AccessLayout.Save(fs.Inner, new AccessLayout());
+            Assert.That(AccessLayout.Load(fs.Inner).IsEmpty);
         }
     }
 }

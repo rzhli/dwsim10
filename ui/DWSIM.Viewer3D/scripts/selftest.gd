@@ -43,6 +43,8 @@ func _ready() -> void:
 		_run_budget()
 	elif item_id == "climb":
 		_run_climb()
+	elif item_id == "accesstools":
+		_run_accesstools()
 	elif item_id == "hazard":
 		_run_hazard()
 	elif item_id.begins_with("twin"):
@@ -4316,6 +4318,126 @@ func _run_climb() -> void:
 		await _wait(1.5)
 		await _grab("climb_5_decks")
 	_save_json("selftest_climb.json", res)
+	get_tree().quit()
+
+
+## The access tools of the Site menu ("--selftest-item=accesstools", with --dwsim-scene= of a plant with a platform
+## of the user's, "user-deck-1"): the Access tiles, a platform drawn at 5 m, a ladder and a stairway put on the
+## edge of the user's platform, its edit panel and a change of its guard, and the proposals of DWSIM with one
+## accepted. The window sends each edit as "access.edit"; the checks read what it sent (link.last_sent) and go to
+## selftest_accesstools.json, with pictures.
+func _run_accesstools() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(2.0)
+	var at = main.access_tools
+	var res := {}
+	main.dock.open("site")
+	main.site_builder.show_category("Access")
+	await _wait(0.5)
+	res["tiles"] = main.site_builder._grid.get_children().map(func(c): return str(c.name))
+	# a platform at 5 m by four corners
+	at.start("platform")
+	at.set_height(5.0)
+	for p in [Vector3(15, 5, -1), Vector3(18, 5, -1), Vector3(18, 5, 1.5)]:
+		at.add_point(p)
+	at._cursor = Vector3(15, 5, 1.5)
+	at._draw()
+	main.rig.glide_to(Vector3(16.5, 4, 0), 16.0, 0.3)
+	await _wait(1.5)
+	await _grab("accesstools_1_platform")
+	at.add_point(Vector3(15, 5, 1.5))
+	at._finish()
+	var sent: Dictionary = main.link.last_sent
+	res["platform_op"] = str(sent.get("op", ""))
+	res["platform_top"] = sent.get("deck", {}).get("top", 0)
+	res["platform_corners"] = (sent.get("deck", {}).get("poly", []) as Array).size()
+	# a ladder and a stairway on the west edge of the user's platform (x = 7.5 m, top 4 m)
+	main.rig.glide_to(Vector3(7.5, 3, 0.5), 14.0, 0.3)
+	await _wait(1.5)
+	var cam: Camera3D = main.rig.camera
+	at.start("ladder")
+	var e: Dictionary = at.edge_at(cam.unproject_position(Vector3(7.5, 4.0, 0.9)))
+	res["edge_deck"] = str(e.get("deck", ""))
+	res["edge_out"] = [snappedf((e.get("out", Vector3.ZERO) as Vector3).x, 0.01), snappedf((e.get("out", Vector3.ZERO) as Vector3).z, 0.01)]
+	if not e.is_empty():
+		at.add_ladder(e)
+	sent = main.link.last_sent
+	res["ladder_foot"] = sent.get("ladder", {}).get("foot", [])
+	res["ladder_cage"] = sent.get("ladder", {}).get("cage", false)
+	at.start("stair")
+	e = at.edge_at(cam.unproject_position(Vector3(7.5, 4.0, 0.0)))
+	at._edge = e
+	at._draw()
+	await _grab("accesstools_2_stair")
+	if not e.is_empty():
+		at.add_stair(e)
+	sent = main.link.last_sent
+	var st: Dictionary = sent.get("stair", {})
+	if st.has("foot"):
+		var run := Vector2(float(st["head"][0]) - float(st["foot"][0]), float(st["head"][1]) - float(st["foot"][1])).length()
+		res["stair_slope"] = snappedf(rad_to_deg(atan2(float(st["head"][2]) - float(st["foot"][2]), run)), 0.1)
+	# the edit panel of the user's platform, and its knee rail off
+	at.start("edit")
+	res["picked"] = at.item_at(cam.unproject_position(Vector3(9.0, 4.0, 0.5)))
+	at.select("user-deck-1")
+	await _wait(0.3)
+	res["panel"] = at.panel.visible
+	# the label and the field of a row share their vertical centre; the panel stays on the screen
+	var centres := []
+	for rn in ["name_row", "height_row"]:
+		var row = at.panel.find_child(rn, true, false)
+		if row != null and row.get_child_count() >= 2:
+			var r0: Rect2 = (row.get_child(0) as Control).get_global_rect()
+			var r1: Rect2 = (row.get_child(1) as Control).get_global_rect()
+			centres.append(snappedf(absf(r0.get_center().y - r1.get_center().y), 0.1))
+	res["row_centre_gaps"] = centres
+	var pr: Rect2 = at.panel.get_global_rect()
+	res["panel_on_screen"] = pr.end.x <= main.get_viewport().get_visible_rect().size.x + 0.5
+	await _grab("accesstools_3_edit")
+	at.set_field("user-deck-1", "knee", false)
+	sent = main.link.last_sent
+	res["set"] = [str(sent.get("op", "")), str(sent.get("id", "")), sent.get("knee", true)]
+	# the proposals of DWSIM, and one accepted
+	at.start("proposals")
+	await _wait(0.3)
+	var props: Array = at.data().get("proposals", [])
+	res["proposals"] = props.size()
+	if not props.is_empty():
+		at._show(props[0])
+		await _wait(1.5)
+		await _grab("accesstools_4_proposals")
+		at.accept(props[0])
+		sent = main.link.last_sent
+		res["accept"] = [str(sent.get("op", "")), str(sent.get("proposal", {}).get("deck", ""))]
+	# what DWSIM finds in an imported model (the answer of AccessRecognitionTests, 20 m east), kept and discarded
+	main.plant_model.info = {"file": "structure.obj"}
+	at.start("found")
+	res["recognize_sent"] = str(main.link.last_sent.get("type", ""))
+	var dx := 20000.0
+	at.on_found({"decks": [{"id": "model-deck-0", "source": "model", "drawn": false, "top": 4000.0,
+		"poly": [[dx, 0.0], [dx + 1500.0, 0.0], [dx + 1500.0, 1500.0], [dx, 1500.0]],
+		"more": [[[dx + 1500.0, 0.0], [dx + 3000.0, 0.0], [dx + 3000.0, 1500.0], [dx + 1500.0, 1500.0]]], "handrail": true, "knee": true, "toe": true}],
+		"ladders": [{"id": "model-ladder-12", "source": "model", "drawn": false, "foot": [dx - 150.0, 750.0, 0.0], "top": 4000.0, "out": [-1.0, 0.0], "cage": true}],
+		"stairs": [{"id": "model-stair-42", "source": "model", "drawn": false, "deck": "model-deck-0", "foot": [dx + 2200.0, -4442.0, 0.0], "head": [dx + 2200.0, 0.0, 4000.0], "width": 800.0}]})
+	main.rig.glide_to(Vector3(21.5, 2.0, 1.5), 16.0, 0.3)
+	await _wait(1.5)
+	res["found_ghosts"] = at._ghosts.get_child_count()
+	await _grab("accesstools_5_found")
+	at.keep_found({"decks": at.found["decks"]})
+	sent = main.link.last_sent
+	res["keep"] = [str(sent.get("op", "")), (sent.get("decks", []) as Array).size()]
+	at.discard_found("model-ladder-12")
+	sent = main.link.last_sent
+	res["discard"] = [str(sent.get("op", "")), str(sent.get("deck", ""))]
+	res["found_left"] = (at.found.get("stairs", []) as Array).size() + (at.found.get("ladders", []) as Array).size() + (at.found.get("decks", []) as Array).size()
+	main.plant_model.info = {}
+	at.stop()
+	res["hint_after_stop"] = main.site_builder._hint.text
+	_save_json("selftest_accesstools.json", res)
 	get_tree().quit()
 
 

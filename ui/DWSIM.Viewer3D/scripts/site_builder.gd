@@ -134,17 +134,17 @@ func set_catalog(entries: Array) -> void:
 
 # --- the bar ---------------------------------------------------------------------------------
 
-const CATEGORIES := ["Buildings", "Roads and paving", "Fences and barriers", "Nature", "Vehicles", "Safety", "Utilities", "My objects", "Terrain"]
+const CATEGORIES := ["Buildings", "Roads and paving", "Fences and barriers", "Nature", "Vehicles", "Safety", "Utilities", "My objects", "Terrain", "Access"]
 const MINE := "My objects"
 ## The categories a prop of the user can be counted in (those of DWSIM's catalog).
 const PROP_CATEGORIES := ["Buildings", "Roads and paving", "Fences and barriers", "Nature", "Vehicles", "Safety", "Utilities"]
 const SHORT := {"Buildings": "Buildings", "Roads and paving": "Roads", "Fences and barriers": "Fences",
-	"Nature": "Nature", "Vehicles": "Vehicles", "Safety": "Safety", "Utilities": "Utilities", "My objects": "Mine", "Terrain": "Terrain",
+	"Nature": "Nature", "Vehicles": "Vehicles", "Safety": "Safety", "Utilities": "Utilities", "My objects": "Mine", "Terrain": "Terrain", "Access": "Access",
 	"Earthworks": "Earthworks (m3)"}
 ## The icon of each category in the Site menu.
 const ICONS := {"Buildings": "building", "Roads and paving": "road", "Fences and barriers": "fence",
 	"Nature": "trees", "Vehicles": "car", "Safety": "fire-extinguisher", "Utilities": "bolt", "My objects": "user",
-	"Terrain": "mountain"}
+	"Terrain": "mountain", "Access": "stairs"}
 
 ## The brushes of the terrain: name and what it does.
 const BRUSHES := [["raise", "Raise", "Builds the ground up"], ["lower", "Lower", "Digs the ground down"],
@@ -281,6 +281,8 @@ func open() -> void:
 ## Puts the tool down and hides the strip, the tiles and the budget.
 func close() -> void:
 	stop()
+	if main.access_tools != null:
+		main.access_tools.stop()
 	bar.visible = false
 	flyout.visible = false
 	budget_panel.visible = false
@@ -289,12 +291,22 @@ func close() -> void:
 
 ## Whether a tool of the site is in hand.
 func active() -> bool:
-	return kind != "" or brush != "" or demolishing
+	return kind != "" or brush != "" or demolishing or (main.access_tools != null and main.access_tools.active())
+
+
+## Shows a text of the access tools in the strip at the bottom ("" hides it when no tool is in hand).
+func say(text: String) -> void:
+	if _hint == null:
+		return
+	_hint.text = text
+	if bar != null:
+		bar.visible = active() or text != ""
+		bar.reset_size.call_deferred()
 
 
 ## The categories of the Site menu: those the catalog has objects in, the user's own and the terrain.
 func categories() -> Array:
-	return CATEGORIES.filter(func(c): return c == "Terrain" or c == MINE or _catalog.any(func(x): return str(x.get("cat", "")) == c))
+	return CATEGORIES.filter(func(c): return c == "Terrain" or c == MINE or c == "Access" or _catalog.any(func(x): return str(x.get("cat", "")) == c))
 
 
 ## Fills the tiles with a category and gives the panel to the menu.
@@ -321,6 +333,9 @@ func _fill(c: String) -> void:
 		ch.queue_free()
 	if c == "Terrain":
 		_fill_terrain()
+		return
+	if c == "Access":
+		main.access_tools.fill(_grid, self)
 		return
 	if c == MINE:
 		var imp := Button.new()
@@ -568,6 +583,8 @@ func _shoot(k: String) -> void:
 
 func start(k: String) -> void:
 	stop()
+	if main.access_tools != null:
+		main.access_tools.stop()
 	kind = k
 	rot = 0
 	variant = ""
@@ -600,6 +617,8 @@ func _deal(step := 0) -> void:
 
 func start_demolish() -> void:
 	stop()
+	if main.access_tools != null:
+		main.access_tools.stop()
 	open()
 	demolishing = true
 	_update_hint()
@@ -608,6 +627,8 @@ func start_demolish() -> void:
 ## Takes a brush of the terrain in hand.
 func start_brush(k: String) -> void:
 	stop()
+	if main.access_tools != null:
+		main.access_tools.stop()
 	brush = k
 	_update_hint()
 
@@ -853,6 +874,10 @@ func handle(event: InputEvent) -> bool:
 		if brush != "" and ke.keycode == KEY_ESCAPE:
 			stop()
 			return true
+	if main.access_tools != null and main.access_tools.handle(event):
+		return true
+	if event is InputEventKey and event.pressed and not event.echo:
+		var ke := event as InputEventKey
 		if kind == "" and not demolishing:
 			return false
 		match ke.keycode:
