@@ -12,6 +12,47 @@ Namespace GraphicObjects
         Implements IGraphicObject, ICustomXMLSerialization, IDisposable
 
         Private Shared _rtp, _btp, _itp, _bitp, _ttp As SKTypeface
+        Private Shared _cjkLang As String = ""
+        Private Shared _cjkRegular, _cjkBold, _cjkItalic, _cjkBoldItalic As SKTypeface
+
+        Private Shared Function GetCjkSampleChar(lang As String) As Integer
+            If String.IsNullOrEmpty(lang) Then Return 0
+            If lang.StartsWith("zh", StringComparison.OrdinalIgnoreCase) Then Return AscW("中"c)
+            If lang.StartsWith("ja", StringComparison.OrdinalIgnoreCase) Then Return AscW("あ"c)
+            If lang.StartsWith("ko", StringComparison.OrdinalIgnoreCase) Then Return AscW("한"c)
+            Return 0
+        End Function
+
+        Private Shared Function GetCjkTypeface(style As Enums.GraphicObjects.FontStyle) As SKTypeface
+            Dim lang As String = GlobalSettings.Settings.UILanguage
+            If String.IsNullOrEmpty(lang) Then lang = GlobalSettings.Settings.CultureInfo
+            If String.IsNullOrEmpty(lang) Then lang = System.Globalization.CultureInfo.CurrentUICulture.Name
+            Dim sample = GetCjkSampleChar(lang)
+            If sample = 0 Then Return Nothing
+
+            If Not String.Equals(_cjkLang, lang, StringComparison.OrdinalIgnoreCase) Then
+                _cjkLang = lang
+                Dim bcp47 = New String() {lang}
+                _cjkRegular = SKFontManager.Default.MatchCharacter(Nothing, SKFontStyle.Normal, bcp47, sample)
+                _cjkBold = SKFontManager.Default.MatchCharacter(Nothing, SKFontStyle.Bold, bcp47, sample)
+                _cjkItalic = SKFontManager.Default.MatchCharacter(Nothing, SKFontStyle.Italic, bcp47, sample)
+                _cjkBoldItalic = SKFontManager.Default.MatchCharacter(Nothing, SKFontStyle.BoldItalic, bcp47, sample)
+                If _cjkBold Is Nothing Then _cjkBold = _cjkRegular
+                If _cjkItalic Is Nothing Then _cjkItalic = _cjkRegular
+                If _cjkBoldItalic Is Nothing Then _cjkBoldItalic = _cjkBold
+            End If
+
+            Select Case style
+                Case Enums.GraphicObjects.FontStyle.Bold
+                    Return _cjkBold
+                Case Enums.GraphicObjects.FontStyle.Italic
+                    Return _cjkItalic
+                Case Enums.GraphicObjects.FontStyle.BoldItalic
+                    Return _cjkBoldItalic
+                Case Else
+                    Return _cjkRegular
+            End Select
+        End Function
 
         Public Shared Sub SetGlobalTypeface(gtext As String)
 
@@ -21,11 +62,12 @@ Namespace GraphicObjects
 
         Public Property RegularTypeFace As SKTypeface
             Get
-                If Not GlobalSettings.Settings.TranslatorActivated Then
-                    Return _rtp
-                Else
+                If GlobalSettings.Settings.TranslatorActivated AndAlso _ttp IsNot Nothing Then
                     Return _ttp
                 End If
+                Dim cjk = GetCjkTypeface(Enums.GraphicObjects.FontStyle.Regular)
+                If cjk IsNot Nothing Then Return cjk
+                Return _rtp
             End Get
             Set(value As SKTypeface)
                 _rtp = value
@@ -34,12 +76,12 @@ Namespace GraphicObjects
 
         Public Property BoldTypeFace As SKTypeface
             Get
-                If Not GlobalSettings.Settings.TranslatorActivated Then
-                    Return _btp
-                Else
+                If GlobalSettings.Settings.TranslatorActivated AndAlso _ttp IsNot Nothing Then
                     Return _ttp
                 End If
-
+                Dim cjk = GetCjkTypeface(Enums.GraphicObjects.FontStyle.Bold)
+                If cjk IsNot Nothing Then Return cjk
+                Return _btp
             End Get
             Set(value As SKTypeface)
                 _btp = value
@@ -48,12 +90,12 @@ Namespace GraphicObjects
 
         Public Property ItalicTypeFace As SKTypeface
             Get
-                If Not GlobalSettings.Settings.TranslatorActivated Then
-                    Return _itp
-                Else
+                If GlobalSettings.Settings.TranslatorActivated AndAlso _ttp IsNot Nothing Then
                     Return _ttp
                 End If
-
+                Dim cjk = GetCjkTypeface(Enums.GraphicObjects.FontStyle.Italic)
+                If cjk IsNot Nothing Then Return cjk
+                Return _itp
             End Get
             Set(value As SKTypeface)
                 _itp = value
@@ -62,12 +104,12 @@ Namespace GraphicObjects
 
         Public Property BoldItalicTypeFace As SKTypeface
             Get
-                If Not GlobalSettings.Settings.TranslatorActivated Then
-                    Return _bitp
-                Else
+                If GlobalSettings.Settings.TranslatorActivated AndAlso _ttp IsNot Nothing Then
                     Return _ttp
                 End If
-
+                Dim cjk = GetCjkTypeface(Enums.GraphicObjects.FontStyle.BoldItalic)
+                If cjk IsNot Nothing Then Return cjk
+                Return _bitp
             End Get
             Set(value As SKTypeface)
                 _bitp = value
