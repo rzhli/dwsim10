@@ -25,6 +25,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -34,7 +35,10 @@ namespace DWSIM.Extensions.SolidCraft
         public class Result
         {
             public bool Success;
-            public string Design, Step, Picture, Script, Animation, Render;
+            public string Design, Step, Picture, Script, Animation, Render, Gltf;
+
+            /// <summary>The general arrangement drawing (PDF and DXF), and why it or its DXF is missing.</summary>
+            public string Arrangement, ArrangementDxf, ArrangementError, ArrangementDxfError;
             public List<string> Skipped = new List<string>();
             public string Error, AnimationError, RenderError;
         }
@@ -82,7 +86,8 @@ namespace DWSIM.Extensions.SolidCraft
         /// flow animation (<paramref name="extras"/>) in a second run on that design, so they stay
         /// out of the STEP file and a failure there never costs the model, and takes a picture.
         /// </summary>
-        public static Result Run(string folder, List<SolidCraftScript.Command> model, List<SolidCraftScript.Command> extras, string outputBase, ExportOptions options = null)
+        public static Result Run(string folder, List<SolidCraftScript.Command> model, List<SolidCraftScript.Command> extras, string outputBase, ExportOptions options = null,
+            PlantModel plant = null, IDictionary<string, string> title = null)
         {
             var cli = Path.Combine(folder, Exe("solidcraft-cli"));
             var res = new Result
@@ -93,11 +98,28 @@ namespace DWSIM.Extensions.SolidCraft
                 Picture = outputBase + ".png"
             };
 
-            CadJob.Report("SolidCraft: building the design and the STEP file");
+            CadJob.Report(L10n.T("SolidCraft: building the design and the STEP file"));
             foreach (var f in new[] { res.Design, res.Step }) if (File.Exists(f)) File.Delete(f);
-            res.Error = RunStage(cli, model, res.Script, null, res.Design, res.Step, null, res.Skipped);
+            // the glTF of the model alone (the labels and the flow markers come later), when asked for
+            var gltf = options?.Gltf == true ? outputBase + ".glb" : null;
+            if (gltf != null && File.Exists(gltf)) File.Delete(gltf);
+            res.Error = RunStage(cli, model, res.Script, null, res.Design, res.Step, null, res.Skipped, gltf: gltf);
+            if (gltf != null && File.Exists(gltf)) res.Gltf = gltf;
             res.Success = res.Error == null && File.Exists(res.Design);
             if (!res.Success) return res;
+
+            // the general arrangement, drawn from the model before the labels and the flow markers join it
+            if (options?.Arrangement == true && plant != null)
+            {
+                CadJob.Report(L10n.T("SolidCraft: drawing the general arrangement (plan and elevations)"));
+                var logo = options.Logo;
+                var raster = !string.IsNullOrEmpty(logo) && new[] { ".png", ".jpg", ".jpeg" }.Contains(Path.GetExtension(logo).ToLowerInvariant());
+                var ga = GeneralArrangement.Make(cli, res.Design, plant, title ?? new Dictionary<string, string>(), raster ? logo : null, outputBase, res.Skipped);
+                res.Arrangement = ga.Pdf;
+                res.ArrangementDxf = ga.Dxf;
+                res.ArrangementError = ga.Error;
+                res.ArrangementDxfError = ga.DxfError;
+            }
 
             if (extras != null) extras = WithoutFailedLines(extras, res.Skipped);
             if (extras != null && extras.Count > 0)
@@ -106,7 +128,7 @@ namespace DWSIM.Extensions.SolidCraft
                 var animated = outputBase + ".flow.sc";
                 if (File.Exists(gif)) File.Delete(gif);
                 if (File.Exists(animated)) File.Delete(animated);
-                CadJob.Report("SolidCraft: adding the labels and the animations");
+                CadJob.Report(L10n.T("SolidCraft: adding the labels and the animations"));
                 res.AnimationError = RunStage(cli, extras, outputBase + " - labels and flow.json", res.Design, animated, null, FlowAnimation.Prepare, res.Skipped);
                 if (res.AnimationError == null && File.Exists(animated))
                 {
@@ -116,7 +138,7 @@ namespace DWSIM.Extensions.SolidCraft
                 }
             }
 
-            CadJob.Report("SolidCraft: taking the picture");
+            CadJob.Report(L10n.T("SolidCraft: taking the picture"));
             Execute(cli, "snapshot --in " + Quote(res.Design) + " --out " + Quote(res.Picture) + " --width 1600 --height 1000 --view iso", 300, out _);
             if (!File.Exists(res.Picture)) res.Picture = null;
 
@@ -130,7 +152,7 @@ namespace DWSIM.Extensions.SolidCraft
                 // limit only stops a render that hangs, with room for a GPU much slower than the one the estimate is from
                 var estimate = CadTools.RenderSeconds(width, height, samples);
                 var timeout = (int)Math.Max(900, 8 * estimate);
-                CadJob.Report(string.Format(CultureInfo.InvariantCulture, "SolidCraft: rendering the photorealistic picture ({0} x {1}, {2} samples per pixel), {3}",
+                CadJob.Report(L10n.T("SolidCraft: rendering the photorealistic picture ({0} x {1}, {2} samples per pixel), {3}",
                     width, height, samples > 0 ? samples : CadTools.DefaultRenderSamples, CadTools.RenderTimeText(width, height, samples)));
                 var exit = Execute(cli, "render " + Quote(res.Design) + " --setup " + Quote(SolidCraftScript.RenderSetup) + " --out " + Quote(render) +
                     string.Format(CultureInfo.InvariantCulture, " --width {0} --height {1} --overwrite --timeout {2}", width, height, timeout), timeout + 60, out var output);
@@ -147,19 +169,19 @@ namespace DWSIM.Extensions.SolidCraft
         /// band is left out whole); returns null on success, else the error.
         /// </summary>
         static string RunStage(string cli, List<SolidCraftScript.Command> commands, string script, string input, string save, string step,
-            Action<List<SolidCraftScript.Command>> prepare, List<string> skipped, int maxSkips = 40)
+            Action<List<SolidCraftScript.Command>> prepare, List<string> skipped, int maxSkips = 40, string gltf = null)
         {
             var cmds = new List<SolidCraftScript.Command>(commands);
             var what = CadJob.Current?.Step;
 
             for (var attempt = 0; ; attempt++)
             {
-                if (attempt > 0 && what != null) CadJob.Report(what + " (attempt " + (attempt + 1) + ", without the commands that failed)");
+                if (attempt > 0 && what != null) CadJob.Report(L10n.T("{0} (attempt {1}, without the commands that failed)", what, attempt + 1));
                 prepare?.Invoke(cmds);
                 File.WriteAllText(script, SolidCraftScript.ToJson(FlowAnimation.Clean(cmds)), new UTF8Encoding(false));
 
                 var args = "run " + Quote(script) + (input != null ? " --in " + Quote(input) : "") + " --save " + Quote(save)
-                    + (step != null ? " --out " + Quote(step) : "") + " --quiet";
+                    + (step != null ? " --out " + Quote(step) : "") + (gltf != null ? " --out " + Quote(gltf) : "") + " --quiet";
                 var exit = Execute(cli, args, 900, out var output);
                 if (exit == 0 && File.Exists(save)) return null;
 
@@ -169,7 +191,7 @@ namespace DWSIM.Extensions.SolidCraft
 
                 var failed = cmds[i];
                 skipped.Add(failed.Subject + " (" + failed.Name + "): " + m.Groups[3].Value.Trim());
-                if (failed.Subject.StartsWith("line ") || failed.Subject.StartsWith("label ") || failed.Subject.StartsWith("flow ") || failed.Subject.StartsWith("insulation ") || failed.Subject.StartsWith("replay "))
+                if (failed.Subject.StartsWith("line ") || failed.Subject.StartsWith("label ") || failed.Subject.StartsWith("flow ") || failed.Subject.StartsWith("insulation ") || failed.Subject.StartsWith("replay ") || failed.Subject.StartsWith("site "))
                 {
                     // the commands of a line, a label, a band or a jacket need each other: leave all of them
                     // out, and their sketches out of the command that hides the sketches
@@ -201,13 +223,13 @@ namespace DWSIM.Extensions.SolidCraft
             Directory.CreateDirectory(temp);
             try
             {
-                CadJob.Report("SolidCraft: setting the view up");
+                CadJob.Report(L10n.T("SolidCraft: setting the view up"));
                 var script = Path.Combine(temp, "setup.json");
                 var copy = Path.Combine(temp, "preview.sc");
                 File.WriteAllText(script, SolidCraftScript.ToJson(setup), new UTF8Encoding(false));
                 if (Execute(cli, "run " + Quote(script) + " --in " + Quote(design) + " --save " + Quote(copy) + " --quiet", 300, out var output) != 0 || !File.Exists(copy))
                     return output.Trim();
-                CadJob.Report(string.Format(CultureInfo.InvariantCulture, "SolidCraft: rendering the preview ({0} x {1})", width, height));
+                CadJob.Report(L10n.T("SolidCraft: rendering the preview ({0} x {1})", width, height));
                 if (File.Exists(picture)) File.Delete(picture);
                 Execute(cli, "render " + Quote(copy) + " --setup " + Quote(SolidCraftScript.RenderSetup) + " --out " + Quote(picture) +
                     string.Format(CultureInfo.InvariantCulture, " --width {0} --height {1} --overwrite --timeout 600", width, height), 660, out output);
@@ -292,7 +314,7 @@ namespace DWSIM.Extensions.SolidCraft
             Process.Start(new ProcessStartInfo(app, Quote(design)) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(design) });
         }
 
-        static int Execute(string cli, string args, int timeoutSeconds, out string output)
+        internal static int Execute(string cli, string args, int timeoutSeconds, out string output)
         {
             var psi = new ProcessStartInfo(cli, args)
             {
@@ -332,6 +354,6 @@ namespace DWSIM.Extensions.SolidCraft
             }
         }
 
-        static string Quote(string s) => "\"" + s + "\"";
+        internal static string Quote(string s) => "\"" + s + "\"";
     }
 }

@@ -1,0 +1,6 @@
+# Biofilmreaktoren, Membranbioreaktoren und Umlaufbecken
+
+Jedes Becken des Bioreaktors kann Aufwuchsträger enthalten (**Schwebebett-Biofilmreaktor** (*Moving Bed Biofilm Reactor*), oder IFAS mit dem eingebauten Klärbecken) oder gaszuführende Membranen (**Membranbelüfteter Biofilmreaktor** (*Membrane Aerated Biofilm Reactor*)). Der Film wird eindimensional mit Diffusion und Reaktion jedes löslichen Zustands, einer Grenzschicht und einer festgelegten oder freien Dicke mit Ablösung gelöst. Der Block gibt die Fläche, die Dicke, die Feststoffe und die Flüsse jedes Films an. Er reproduziert den IWA- Biofilm-Benchmark BM1 (Morgenroth et al. 2004) auf 3 % genau und ein unabhängiges Python- Modell eines dreistufigen MBBR bis auf Rundungsfehler.
+
+Die Wahl des Klärbeckens hat eine Membranoption, bei der das letzte Becken ein Membranbecken ist. Das Permeat verlässt es ohne Feststoffe, ein Recycle führt das konzentrierte Mischwasser stromaufwärts zurück, und der Block dimensioniert die Membranfläche, die Kassetten und die Spülluft (das Größere aus SADm mal der Fläche und SADp mal dem Permeat), mit dem Transmembrandruck aus den Widerständen und der Energie der Spülgebläse und der Permeatpumpen. Der interne Rücklauf kann jedes Becken verlassen, und bei einem Umlaufbecken ergibt er sich aus der Umlauf- geschwindigkeit der Rinne.
+

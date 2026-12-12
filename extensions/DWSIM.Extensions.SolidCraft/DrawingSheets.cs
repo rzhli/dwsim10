@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json.Linq;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -50,7 +51,8 @@ namespace DWSIM.Extensions.SolidCraft
     /// <summary>What goes in the title block; empty fields are left blank to fill in by hand.</summary>
     public class TitleData
     {
-        public string Owner = "", Project = "", Area = "", Title = "", Subtitle = "", Number = "", Revision = "0",
+        // the revision and status are the document's own; when they are empty, the settings fill them in
+        public string Owner = "", Project = "", Area = "", Title = "", Subtitle = "", Number = "", Revision = "", RevisionText = "",
             DocumentType = "", Status = "", Scale = "NOT TO SCALE", Date = "", Sheet = "1/1",
             PreparedBy = "", CheckedBy = "", ApprovedBy = "", Department = "", Language = "en";
     }
@@ -172,8 +174,14 @@ namespace DWSIM.Extensions.SolidCraft
             var o = ExportOptions.Load();
             foreach (var ext in Extensions) if (File.Exists(outputBase + ext)) File.Delete(outputBase + ext);
             // a drawing of many keeps its "drawing 3 of 10" in the window
-            if (string.IsNullOrEmpty(what)) CadJob.Report("CADCraft: saving " + FormatsText(o));
+            if (string.IsNullOrEmpty(what)) CadJob.Report(L10n.T("CADCraft: saving {0}", FormatsText(o)));
             if (o.SavePdf) session.Execute("plot", new JObject { ["path"] = outputBase + ".pdf", ["layout"] = layout }, 300);
+            // CADCraft leaves raster images out of its PDFs: a picture logo is stamped on the page
+            var picture = pictureLogo;
+            pictureLogo = null;
+            if (picture != null && o.SavePdf && File.Exists(outputBase + ".pdf"))
+                try { StampPicture(outputBase + ".pdf", picture.Value.File, picture.Value.X, picture.Value.Y, picture.Value.W, picture.Value.H); }
+                catch (Exception) { }
             if (o.SavePng) session.Execute("plot", new JObject { ["path"] = outputBase + ".png", ["layout"] = layout, ["device"] = "CADCraft PNG" }, 300);
             if (o.SaveDwg) session.Tool("save", new JObject { ["path"] = outputBase + ".dwg" }, "save DWG" + (string.IsNullOrEmpty(what) ? "" : " of " + what));
             session.Tool("save", new JObject { ["path"] = outputBase + ".dxf" }, "save DXF" + (string.IsNullOrEmpty(what) ? "" : " of " + what));
@@ -237,6 +245,15 @@ namespace DWSIM.Extensions.SolidCraft
 
         public const double TitleWidth = 180;
 
+        /// <summary>The width of the title block of a style: 180 mm (ISO 7200, ASME), 110 mm for the legend of N-381 (Figure A.5).</summary>
+        public static double TitleWidthOf(DrawingStyle style) => style == DrawingStyle.Petrobras ? DWSIM.Reports.DocumentForms.N381LegendWidth : TitleWidth;
+
+        /// <summary>The lettering of a style: osifont (ISO 3098), and Arial for N-381, which asks for the helvetica family (3.3.2).</summary>
+        public static string FontOf(DrawingStyle style) => style == DrawingStyle.Petrobras ? "Arial" : Font;
+
+        /// <summary>The lines of the revision table of the N-381 legend: the revisions of the settings, at least three.</summary>
+        static int N381Rows(ExportOptions o) => Math.Max(3, Math.Min(10, (o.EarlierRevisions?.Count ?? 0) + 1));
+
         /// <summary>
         /// The border with its zone references (numbers along the top and bottom, letters along the
         /// sides, about every 100 mm) and the trimming marks of the sheet.
@@ -268,6 +285,9 @@ namespace DWSIM.Extensions.SolidCraft
                 d.Text(x0 - 2.5, y + rh / 2, letter, 2.5, "MC");
                 d.Text(x1 + 2.5, y + rh / 2, letter, 2.5, "MC");
             }
+            // N-381 field 26: the format at the lower left corner, as "A1 841 x 594"
+            if (style == DrawingStyle.Petrobras)
+                d.Text(x0 + 1.5, y0 + 1.5, size.Name + " " + Math.Round(size.Width).ToString(CultureInfo.InvariantCulture) + " x " + Math.Round(size.Height).ToString(CultureInfo.InvariantCulture), 2.5, "BL");
             return d;
         }
 
@@ -319,35 +339,16 @@ namespace DWSIM.Extensions.SolidCraft
 
                 case DrawingStyle.Petrobras:
                     {
-                        // the legend of N-381: code number, sheet and revision at the bottom, then
-                        // scale, document type, date and department, the people, the title, the
-                        // area and the project, the brand and the client
-                        height = 62;
-                        d.Rect(x0, 0, 0, height);
-                        foreach (var y in new[] { 10.0, 18, 26, 40, 50 }) d.Line(x0, y, 0, y);
-                        d.Line(x0 + 110, 0, x0 + 110, 10); d.Line(x0 + 145, 0, x0 + 145, 10);
-                        Cell(d, x0, 10, "No."); d.Attribute("NUMBER", x0 + 55, 2.5, 4, "BC");
-                        Cell(d, x0 + 110, 10, "SHEET"); d.Attribute("SHEET", x0 + 127.5, 2, 3, "BC");
-                        Cell(d, x0 + 145, 10, "REV."); d.Attribute("REVISION", x0 + 162.5, 2, 3.5, "BC");
-                        for (var i = 1; i < 4; i++) d.Line(x0 + 45 * i, 10, x0 + 45 * i, 18);
-                        Cell(d, x0, 18, "SCALE"); d.Attribute("SCALE", x0 + 22.5, 11.2, 2.5, "BC");
-                        Cell(d, x0 + 45, 18, "DOCUMENT TYPE"); d.Attribute("DOCUMENTTYPE", x0 + 67.5, 11.2, 2.5, "BC");
-                        Cell(d, x0 + 90, 18, "DATE"); d.Attribute("DATE", x0 + 112.5, 11.2, 2.5, "BC");
-                        Cell(d, x0 + 135, 18, "DEPARTMENT"); d.Attribute("DEPARTMENT", x0 + 157.5, 11.2, 2.5, "BC");
-                        for (var i = 1; i < 3; i++) d.Line(x0 + 60 * i, 18, x0 + 60 * i, 26);
-                        Cell(d, x0, 26, "PREPARED"); d.Attribute("PREPAREDBY", x0 + 30, 19.2, 2.5, "BC");
-                        Cell(d, x0 + 60, 26, "CHECKED"); d.Attribute("CHECKEDBY", x0 + 90, 19.2, 2.5, "BC");
-                        Cell(d, x0 + 120, 26, "APPROVED"); d.Attribute("APPROVEDBY", x0 + 150, 19.2, 2.5, "BC");
-                        Cell(d, x0, 40, "TITLE");
-                        d.Attribute("TITLE", x0 + 90, 33.5, 4, "MC");
-                        d.Attribute("SUBTITLE", x0 + 90, 28.5, 2.5, "MC");
-                        d.Line(x0 + 90, 40, x0 + 90, 50);
-                        Cell(d, x0, 50, "AREA / UNIT"); d.Attribute("AREA", x0 + 45, 41.5, 2.5, "BC");
-                        Cell(d, x0 + 90, 50, "PROGRAM / PROJECT"); d.Attribute("PROJECT", x0 + 135, 41.5, 2.5, "BC");
-                        d.Line(x0 + 60, 50, x0 + 60, height);
-                        if (!logo) d.Text(x0 + 30, 56, "DWSIM", 4, "MC");
-                        Cell(d, x0 + 60, height, "CLIENT"); d.Attribute("OWNER", x0 + 120, 54.5, 3.5, "MC");
-                        break;
+                        // the legend of N-381 Figure A.5 with its revision table, drawn from the form of the reports engine
+                        var form = DWSIM.Reports.DocumentForms.N381Legend(N381Rows(ExportOptions.Load()));
+                        foreach (var l in form.Lines) d.Line(l.X1, l.Y1, l.X2, l.Y2);
+                        foreach (var t in form.Texts)
+                        {
+                            if (t.Tag == null) d.Text(t.X, t.Y, t.Text, t.Height, t.Align);
+                            else d.Attribute(t.Tag, t.X, t.Y, t.Height, t.Align);
+                        }
+                        height = form.Height;
+                        return d;
                     }
 
                 default:
@@ -359,7 +360,8 @@ namespace DWSIM.Extensions.SolidCraft
                         d.Rect(x0, 0, 0, height);
                         foreach (var y in new[] { 9.0, 18, 33 }) d.Line(x0, y, 0, y);
                         foreach (var x in new[] { 70.0, 100, 145, 160 }) d.Line(x0 + x, 0, x0 + x, 9);
-                        Cell(d, x0, 9, "IDENTIFICATION NUMBER"); d.Attribute("NUMBER", x0 + 35, 1.5, 3.5, "BC");
+                        // 3 mm so that a number of 28 characters stays below the field label
+                        Cell(d, x0, 9, "IDENTIFICATION NUMBER"); d.Attribute("NUMBER", x0 + 35, 1.0, 3.0, "BC");
                         Cell(d, x0 + 70, 9, "REV."); d.Attribute("REVISION", x0 + 85, 1.5, 3.5, "BC");
                         Cell(d, x0 + 100, 9, "DATE OF ISSUE"); d.Attribute("DATE", x0 + 122.5, 1.5, 2.5, "BC");
                         Cell(d, x0 + 145, 9, "LANG."); d.Attribute("LANGUAGE", x0 + 152.5, 1.5, 2.5, "BC");
@@ -404,17 +406,23 @@ namespace DWSIM.Extensions.SolidCraft
 
         static string Fit(string s, int n) => s == null || s.Length <= n ? s ?? "" : s.Substring(0, n - 1) + ".";
 
-        /// <summary>The attribute values of the title block.</summary>
         /// <summary>
         /// The texts of the title block: the drawing's own (<paramref name="t"/>) with the title block
-        /// fields of the settings over them where they are filled in.
+        /// fields of the settings over them where they are filled in. The revision and the status go the
+        /// other way, because the settings always carry one: the document's own win when it has them.
+        /// The description of the settings belongs to the revision of the settings, so it only fills in
+        /// when the document doesn't have a description and its revision is the one of the settings.
         /// </summary>
         public static Dictionary<string, string> Attributes(TitleData t, SheetSize size, DrawingStyle style)
         {
             var o = ExportOptions.Load();
+            if (style == DrawingStyle.Petrobras) return N381Attributes(t, o);
             string Pick(string option, string own) => string.IsNullOrWhiteSpace(option) ? own : option.Trim();
             var number = string.IsNullOrWhiteSpace(o.ProjectNumber) ? t.Number : o.ProjectNumber.Trim() + "-" + t.Number;
-            var revision = Pick(o.Revision, t.Revision);
+            var settingsRevision = Pick(o.Revision, "0");
+            var revision = Pick(t.Revision, settingsRevision);
+            var revisionText = !string.IsNullOrWhiteSpace(t.RevisionText) ? t.RevisionText.Trim()
+                : revision == settingsRevision ? Pick(o.RevisionText, "ORIGINAL ISSUE") : "";
             return new Dictionary<string, string>
             {
                 ["PROJECT"] = Fit(t.Project, style == DrawingStyle.ISO ? 20 : style == DrawingStyle.ASME ? 30 : 40),
@@ -423,10 +431,10 @@ namespace DWSIM.Extensions.SolidCraft
                 ["AREA"] = Pick(o.Area, t.Area),
                 ["TITLE"] = t.Title,
                 ["SUBTITLE"] = t.Subtitle,
-                ["NUMBER"] = Fit(number, style == DrawingStyle.ISO ? 24 : 28),
+                ["NUMBER"] = Fit(number, 28),
                 ["REVISION"] = revision,
                 ["DOCUMENTTYPE"] = t.DocumentType,
-                ["STATUS"] = Pick(o.Status, t.Status),
+                ["STATUS"] = Pick(t.Status, o.Status),
                 ["SCALE"] = t.Scale,
                 ["DATE"] = t.Date,
                 ["SHEET"] = t.Sheet,
@@ -437,14 +445,108 @@ namespace DWSIM.Extensions.SolidCraft
                 ["APPROVEDBY"] = Pick(o.ApprovedBy, t.ApprovedBy),
                 ["DEPARTMENT"] = Pick(o.Department, t.Department),
                 ["REVISION0"] = revision,
-                ["REVISIONTEXT"] = Pick(o.RevisionText, "ORIGINAL ISSUE"),
+                // the description column is 82 mm wide (96 mm in ASME), about 50 characters of 2.5 mm
+                ["REVISIONTEXT"] = Fit(revisionText, style == DrawingStyle.ASME ? 58 : 48),
                 ["REVISIONDATE"] = t.Date
             };
+        }
+
+        /// <summary>
+        /// The values of the N-381 legend: the drawing's title, number, category, scale and sheet with the project,
+        /// the people and the revisions of the settings, each cut to the room of its field (CAD doesn't shrink a text).
+        /// </summary>
+        static Dictionary<string, string> N381Attributes(TitleData t, ExportOptions o)
+        {
+            var revision = string.IsNullOrWhiteSpace(t.Revision) ? (string.IsNullOrWhiteSpace(o.Revision) ? "0" : o.Revision.Trim()) : t.Revision.Trim();
+            var d = o.FormData(DWSIM.Reports.DocumentFormKind.N381, t.Title, t.Subtitle, t.Number, t.DocumentType, t.Date, t.PreparedBy);
+            if (string.IsNullOrWhiteSpace(o.Client)) d.Client = t.Owner ?? "";
+            if (string.IsNullOrWhiteSpace(o.Program)) d.Program = t.Project ?? "";
+            if (string.IsNullOrWhiteSpace(o.Area)) d.Area = t.Area ?? "";
+            if (string.IsNullOrWhiteSpace(o.Department)) d.Department = t.Department ?? "";
+            d.Scale = string.IsNullOrWhiteSpace(t.Scale) || t.Scale == "NOT TO SCALE" ? "SEM ESCALA" : t.Scale;
+            d.Revision = revision;
+            var text = !string.IsNullOrWhiteSpace(t.RevisionText) ? t.RevisionText : revision == (string.IsNullOrWhiteSpace(o.Revision) ? "0" : o.Revision.Trim()) ? o.RevisionText : "";
+            d.Revisions = o.Revisions(revision, text, t.Date, d.PreparedBy, d.CheckedBy, d.ApprovedBy, DWSIM.Reports.DocumentFormKind.N381);
+            var rows = N381Rows(o);
+            var sheet = (t.Sheet ?? "").Split('/');
+            var v = DWSIM.Reports.DocumentForms.Values(d, 0, 0, DWSIM.Reports.DocumentForms.LegendFooterChars);
+            v["SHEET"] = sheet.Length == 2 ? sheet[0].Trim() + " de " + sheet[1].Trim() : t.Sheet ?? "";
+            // the brand text only when there isn't a logo of any kind
+            v["BRAND"] = HasLogo(o) ? "" : d.Owner ?? "";
+            DWSIM.Reports.DocumentForms.RevisionValues(d, rows, v);
+            foreach (var f in DWSIM.Reports.DocumentForms.N381Legend(rows).Texts)
+                if (f.Tag != null && f.Width > 0 && v.TryGetValue(f.Tag, out var value))
+                    v[f.Tag] = Fit(value, Math.Max(4, (int)(f.Width / (f.Height * 0.85))));
+            return v;
         }
 
         static bool HasLogo(ExportOptions o) => !string.IsNullOrWhiteSpace(o.Logo) && File.Exists(o.Logo.Trim());
 
         static readonly Dictionary<string, (DateTime Written, double[] Extents)> LogoExtents = new Dictionary<string, (DateTime, double[])>();
+
+        /// <summary>The picture logo of the drawing being made (file and box, sheet mm), for <see cref="Save"/> to stamp on its PDF.</summary>
+        [ThreadStatic] static (string File, double X, double Y, double W, double H)? pictureLogo;
+
+        /// <summary>Draws a picture on the first page of a PDF, its box given in mm from the page's lower-left corner.</summary>
+        static void StampPicture(string pdf, string picture, double x, double y, double w, double h)
+        {
+            const float k = 72f / 25.4f;
+            var temp = pdf + ".stamp";
+            var reader = new iTextSharp.text.pdf.PdfReader(pdf);
+            try
+            {
+                var page = reader.GetPageSize(1);
+                using (var f = new FileStream(temp, FileMode.Create))
+                {
+                    var stamper = new iTextSharp.text.pdf.PdfStamper(reader, f);
+                    var image = iTextSharp.text.Image.GetInstance(picture);
+                    image.ScaleAbsolute((float)(w * k), (float)(h * k));
+                    image.SetAbsolutePosition(page.Left + (float)(x * k), page.Bottom + (float)(y * k));
+                    stamper.GetOverContent(1).AddImage(image);
+                    stamper.Close();
+                }
+            }
+            finally { reader.Close(); }
+            File.Delete(pdf);
+            File.Move(temp, pdf);
+        }
+
+        /// <summary>A PNG, JPEG or BMP logo, which CADCraft attaches as a raster image.</summary>
+        public static bool IsPicture(string file)
+            => new[] { ".png", ".jpg", ".jpeg", ".bmp" }.Contains(Path.GetExtension(file ?? "").ToLowerInvariant());
+
+        /// <summary>The CADCraft command that places a logo made by <see cref="Logo"/>.</summary>
+        public static string LogoCommand(JObject logo) => logo?["path"] != null ? "imageattach" : "insert";
+
+        /// <summary>The size of a PNG, JPEG or BMP in pixels, read from its header; null when it cannot be read.</summary>
+        static int[] PictureSize(string file)
+        {
+            try
+            {
+                var b = File.ReadAllBytes(file);
+                int Be16(int i) => (b[i] << 8) | b[i + 1];
+                int Be32(int i) => (b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3];
+                if (b.Length > 24 && b[0] == 0x89 && b[1] == (byte)'P' && b[2] == (byte)'N' && b[3] == (byte)'G')
+                    return new[] { Be32(16), Be32(20) };
+                if (b.Length > 26 && b[0] == (byte)'B' && b[1] == (byte)'M')
+                    return new[] { BitConverter.ToInt32(b, 18), Math.Abs(BitConverter.ToInt32(b, 22)) };
+                if (b.Length > 4 && b[0] == 0xFF && b[1] == 0xD8)
+                {
+                    // the first start-of-frame marker holds the height and the width
+                    var i = 2;
+                    while (i + 9 < b.Length)
+                    {
+                        if (b[i] != 0xFF) { i++; continue; }
+                        var marker = b[i + 1];
+                        if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC)
+                            return new[] { Be16(i + 7), Be16(i + 5) };
+                        i += 2 + Be16(i + 2);
+                    }
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
 
         /// <summary>The extents of a drawing (min x, min y, max x, max y), from cadcraft-cli info; null when it cannot be read.</summary>
         static double[] Extents(string file)
@@ -476,29 +578,50 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>
-        /// The insert of the logo drawing chosen in the settings into the title block whose bottom right
+        /// The logo chosen in the settings (a drawing inserted as a block, or a picture attached as a raster
+        /// image, see <see cref="LogoCommand"/>) in the title block whose bottom right
         /// corner is at (<paramref name="x"/>, <paramref name="y"/>), scaled into its box: beside the owner
         /// (ISO, ASME) or in the brand field (Petrobras). Null when there is no logo or it cannot be read.
         /// </summary>
         public static JObject Logo(DrawingStyle style, double x, double y, string name = "TITLE_LOGO")
         {
             var o = ExportOptions.Load();
+            pictureLogo = null;
             if (!HasLogo(o)) return null;
             var file = o.Logo.Trim();
-            var e = Extents(file);
+            var picture = IsPicture(file);
+            var px = picture ? PictureSize(file) : null;
+            var e = picture ? (px != null ? new double[] { 0, 0, px[0], px[1] } : null) : Extents(file);
             if (e == null) return null;
             double w = e[2] - e[0], h = e[3] - e[1];
             if (w <= 0 || h <= 0) return null;
-            const double x0 = -TitleWidth;
+            var x0 = -TitleWidth;
             double bx0, by0, bx1, by1;
             switch (style)
             {
                 case DrawingStyle.ASME: bx0 = x0 + 72; by0 = 31; bx1 = x0 + 102; by1 = 43; break;
-                case DrawingStyle.Petrobras: bx0 = x0 + 3; by0 = 51; bx1 = x0 + 57; by1 = 61; break;
+                case DrawingStyle.Petrobras:
+                    {
+                        // field 1 of N-381 Figure A.5
+                        var box = DWSIM.Reports.DocumentForms.N381Legend(1).Boxes.First(b => b.Kind == "LOGO");
+                        bx0 = box.X0; by0 = box.Y0; bx1 = box.X1; by1 = box.Y1;
+                        break;
+                    }
                 // under the cell's LEGAL OWNER heading
                 default: bx0 = x0 + 92; by0 = 34; bx1 = x0 + 120; by1 = 41.5; break;
             }
             var s = Math.Min((bx1 - bx0) / w, (by1 - by0) / h);
+            if (picture)
+            {
+                double px0 = x + (bx0 + bx1) / 2 - w * s / 2, py0 = y + (by0 + by1) / 2 - h * s / 2;
+                pictureLogo = (file, px0, py0, w * s, h * s);
+                return new JObject
+                {
+                    ["name"] = name, ["path"] = file.Replace('\\', '/'),
+                    ["at"] = new JArray(Math.Round(px0, 3), Math.Round(py0, 3)),
+                    ["width"] = Math.Round(w * s, 3)
+                };
+            }
             var ax = x + (bx0 + bx1) / 2 - (e[0] + w / 2) * s;
             var ay = y + (by0 + by1) / 2 - (e[1] + h / 2) * s;
             return new JObject

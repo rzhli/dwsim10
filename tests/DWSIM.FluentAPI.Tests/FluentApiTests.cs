@@ -45,17 +45,52 @@ namespace DWSIM.FluentAPI.Tests
 
         [Test] public void AFeedTakesCompoundFlowsByMassAndByMoles() => CompoundFlowsTest.Run();
 
+        [Test] public void ABlockRemovedLeavesItsStreamsForAnother() => RemoveObjectTest.Run();
+
         [Test] public void ABroydenRecycleConvergesLikeSubstitution() => RecycleBroydenTest.Run();
 
         [Test] public void ABroydenRecycleLeavesASubstitutionRecycleToConverge() => RecycleBroydenTest.RunBesideSubstitution();
 
         [Test] public void AConvergedBroydenRecycleHoldsWhileASlowerRecycleConverges() => RecycleBroydenTest.RunBesideSlowerSubstitution();
 
+        [Test] public void AnAndersonRecycleClosesALinearLoopFasterThanSubstitution() => RecycleAndersonTest.RunHydrogenLoop();
+
+        [Test] public void AnAndersonRecycleClosesAFlashLoopFasterThanSubstitution() => RecycleAndersonTest.RunFlashLoop();
+
+        [Test] public void ARecycleStoppedEarlySaysItsRateAndThePassesItStillNeeds() => RecycleDiagnosisTest.RunSlowLoop();
+
+        [Test] public void ARecycleFindsTheNoiseFloorOfItsLoopAndAdvisesTolerancesItMeets() => RecycleDiagnosisTest.RunNoiseFloor();
+
+        [Test] public void ARecycleSetToStopAtTheNoiseFloorStopsThere() => RecycleDiagnosisTest.RunStopAtNoiseFloor();
+
+        [Test] public void ARecycleThatConvergesCleanlyIsNeverReportedAtItsNoiseFloor() => RecycleDiagnosisTest.RunNoFalseAlarms();
+
+        [Test] public void EveryRecycleMethodConvergesFromAnEmptyTearStream() => RecycleDiagnosisTest.RunFromAnEmptyTear();
+
         [Test] public void APythonScriptUnitOperationImportsTheStandardLibrary() => PythonScriptUOTest.Run();
 
         [Test] public void AConversionReactorConsumesItsReagents() => ConvReactorTest.Run();
 
         [Test] public void ADistillationColumnSeparates() => DistillationTest.Run();
+
+        [Test] public void TheColumnTestCasesSolve() => ColumnCasesTest.Run();
+
+        [Test] public void AColumnPredictorCleansUpWhatItPredicts() => ColumnPredictorsTest.RunSanitize();
+        [Test] public void ColumnSolutionsAreKeptOnlyWhereAPredictorIsUsed() => ColumnPredictorsTest.RunCollectionOnlyWithAPredictor();
+
+        [Test] public void AColumnPredictorKeepsColumnsOfDifferentStructuresApart() => ColumnPredictorsTest.RunStructureKey();
+
+        [Test] public void TheSecantPredictorExtrapolatesOnlyAlongTheLastStep() => ColumnPredictorsTest.RunSecant();
+
+        [Test] public void TheNearestNeighbourPredictorTakesOnlyANearSolution() => ColumnPredictorsTest.RunNearest();
+
+        [Test] public void AColumnWithALooseToleranceIsNeverWarmStarted() => ColumnPredictorsTest.RunLooseTolerance();
+
+        [Test] public void AColumnThatFailsFromAPredictionIsSolvedFromTheDefaultEstimates() => ColumnPredictorsTest.RunFallback();
+
+        [Test] public void EveryColumnMethodFallsBackFromABrokenPrediction() => ColumnPredictorsTest.RunFallbackEveryMethod();
+
+        [Test] public void APredictedStartReachesTheDefaultStartsAnswer() => ColumnPredictorsTest.RunSameSolution();
 
         [Test] public void AnAbsorberRunsToTheEnd() => AbsorberTest.Run();
 

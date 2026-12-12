@@ -1,0 +1,6 @@
+# Precalentador de ciclones
+
+El Precalentador de ciclones (*Cyclone Preheater*) es la torre de conductos ascendentes y ciclones situada sobre el calcinador, con hasta seis etapas numeradas desde arriba. La harina cruda entra en el conducto ascendente de la etapa 1, y el gas caliente del calcinador (con su polvo) entra en el conducto ascendente de la última etapa. En cada conducto ascendente el gas y los sólidos alcanzan una misma temperatura; el ciclón situado debajo envía su fracción de los sólidos hacia el siguiente conducto ascendente, y el resto sube con el gas como polvo.
+
+El bloque resuelve el balance de calor de cada etapa con su parte de la pérdida por las paredes y del aire falso, recorriendo las etapas de abajo hacia arriba hasta que las temperaturas dejan de cambiar. La caolinita pierde su agua entre 450 y 600 °C y la magnesita se calcina entre 550 y 750 °C, en proporción a la temperatura de la etapa. El carbonato de calcio se calcina solo en la etapa inferior, en una fracción fijada (cero de forma predeterminada), porque el gas de la torre contiene más de 30 % de CO2 y lo mantiene por debajo de su temperatura de equilibrio. Los resultados dan las temperaturas de las etapas, el gas de salida y su polvo, la fracción de caolinita y magnesita descompuesta, el CO2 liberado y la base de clínker (la harina en base calcinada).
+

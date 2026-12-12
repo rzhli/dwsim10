@@ -1,0 +1,6 @@
+# SO2-Kontaktbett (*SO2 Converter Bed*)
+
+Das Bett setzt $\ce{SO2 + 1/2 O2 -> SO3}$ adiabat um, bis das Gas um eine vorgegebene Anzahl Kelvin über seiner Austrittstemperatur im Gleichgewicht wäre. Ein Abstand von 0 K ist also ein Gleichgewichtsbett, und ein größerer Abstand lässt mehr $\ce{SO2}$ übrig. Die Gleichgewichtskonstante ist die Eklund-Korrelation nach Zaker et al. \[9\], $\ln K_{p} = -11.24 + 11818.055/T$ in atm$^{-1/2}$, oder die van-’t-Hoff-Anpassung der JANAF-Tabellen, $\ln K_{p} = -11.2564 + 11846.93/T$. Beide stimmen oberhalb von 700 K auf 2 % überein. Die Reaktionswärme ergibt sich aus den Bildungsenthalpien der Komponenten, und das Gas erwärmt sich bei einem Gas mit 11 % $\ce{SO2}$ um etwa 3 K je Prozentpunkt Umsatz.
+
+Das Bett gibt seine Eintritts- und Austrittstemperaturen, das umgesetzte $\ce{SO2}$, den Gleichgewichtsumsatz bei der Austrittstemperatur, $K_{p}$, die freigesetzte Wärme, den Durchmesser bei der vorgegebenen Gasgeschwindigkeit und das Katalysatorvolumen aus. Es warnt, wenn das Gas unterhalb der Temperatur eintritt, bei der der Katalysator zu arbeiten beginnt (410 °C, oder 380 °C bei einem Cäsium-promotierten Katalysator), und wenn es oberhalb von 630 °C austritt.
+

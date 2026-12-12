@@ -26,6 +26,7 @@ Imports DWSIM.MathOps.MathEx.Common
 Imports System.Threading.Tasks
 Imports DotNumerics.Optimization
 Imports DWSIM.SharedClasses
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -272,6 +273,21 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
             Return r
         End Function
 
+        ''' <summary>Largest |L1 x1 + V y + L2 x2 - z| over the compounds of a PT result.</summary>
+        Private Shared Function BalanceError(Vz As Double(), r As Object) As Double
+            Dim e As Double = 0.0
+            Dim x1 As Double() = r(2), y As Double() = r(3), x2 As Double() = r(6)
+            For i As Integer = 0 To Vz.Length - 1
+                Dim s As Double = 0.0
+                If r(0) > 0.0 Then s += r(0) * x1(i)
+                If r(1) > 0.0 Then s += r(1) * y(i)
+                If r(5) > 0.0 Then s += r(5) * x2(i)
+                e = Math.Max(e, Math.Abs(s - Vz(i)))
+            Next
+            If Double.IsNaN(e) Then Return Double.MaxValue
+            Return e
+        End Function
+
         Private Shared Function IsThreePhase(r As Object) As Boolean
             Return r(1) > 0.0 AndAlso r(0) > 0.0 AndAlso r(5) > 0.0
         End Function
@@ -471,7 +487,12 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                 If tm < -0.000001 Then cands.Add(Tuple.Create(tm, w))
             Next
 
+            'A seed can also converge to a different pair of phases (vapor + water seeded with a hydrocarbon liquid
+            'ends as two liquids when the vapor goes away, as water + n-hexane at 373 K and 5 bar). Such an answer is
+            'kept when its phases add up to the feed, and WithThirdPhase takes it only if its Gibbs energy is lower.
             Const Ve As Double = 0.01
+            Dim other As Object = Nothing
+            Dim gother As Double = Double.MaxValue
             For Each cand In cands.OrderBy(Function(q) q.Item1)
                 Dim w As Double() = cand.Item2
                 Try
@@ -483,11 +504,15 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                         r3 = Flash_PT_3P(Vz, Ve, L1r * (1.0 - Ve), L2r * (1.0 - Ve), w, x1, x2, P, T, PP)
                     End If
                     If IsThreePhase(r3) Then Return r3
+                    If BalanceError(Vz, r3) < 0.0001 Then
+                        Dim g3 As Double = PhaseGibbs(r3, T, P, PP)
+                        If g3 < gother Then gother = g3 : other = r3
+                    End If
                 Catch ex As Exception
                 End Try
             Next
 
-            Return Nothing
+            Return other
 
         End Function
 
@@ -938,7 +963,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
                     Try
                         MX = MA.Solve(MB)
                     Catch ex As Exception
-                        Throw New Exception("PT Flash: error calculating liquid phase fractions. Please try another flash algorithm.")
+                        Throw New Exception(L10n.T("PT Flash: error calculating liquid phase fractions. Please try another flash algorithm."))
                     End Try
                     dL1 = MX(0, 0)
                     dL2 = MX(1, 0)
@@ -1343,8 +1368,8 @@ out:
             IObj?.Paragraphs.Add(String.Format("The PH Flash algorithm converged in {0} iterations. Final Temperature value: {1} K  Final Vapor Fraction {2}", ecount, T, V))
 
             If ecount > maxitEXT Then
-                Dim ex As New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
+                Dim ex As New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
                 Throw ex
             End If
 
@@ -1668,7 +1693,7 @@ out:
                 b = c
                 fb = fc
                 If Abs(b - a) < 0.000001 Then
-                    Throw New Exception(String.Format("PS Flash [NL3P]: there isn't a temperature that gives the specified entropy at {0} Pa. The entropy of the PT flash jumps across it at T = {1:G8} K.", P, b))
+                    Throw New Exception(L10n.T("PS Flash [NL3P]: there isn't a temperature that gives the specified entropy at {0} Pa. The entropy of the PT flash jumps across it at T = {1:G8} K.", P, b))
                 End If
                 If icount >= maxit Then Throw New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt"))
             Loop
@@ -2156,8 +2181,7 @@ out:
                     Dim vfb As Double = rb(1), vfa As Double = ra(1)
                     If (V <= 0.0 AndAlso vfb > 0.0 AndAlso vfb < 0.01) OrElse (V >= 1.0 AndAlso vfb < 1.0 AndAlso vfb > 0.99) Then Return VFResult(rb, b, isPV, count, PP)
                     If (V <= 0.0 AndAlso vfa > 0.0 AndAlso vfa < 0.01) OrElse (V >= 1.0 AndAlso vfa < 1.0 AndAlso vfa > 0.99) Then Return VFResult(ra, a, isPV, count, PP)
-                    Throw New Exception(String.Format("{0} Flash [NL3P]: there isn't a {1} that gives a vapour fraction of {2}. The vapour fraction of the PT flash jumps across it at {1} = {3:G8}.",
-                                                      If(isPV, "PV", "TV"), If(isPV, "temperature", "pressure"), V, If(isPV, b, Exp(b))))
+                    Throw New Exception(L10n.T("{0} Flash [NL3P]: there isn't a {1} that gives a vapour fraction of {2}. The vapour fraction of the PT flash jumps across it at {1} = {3:G8}.", If(isPV, "PV", "TV"), If(isPV, "temperature", "pressure"), V, If(isPV, b, Exp(b))))
                 End If
                 If count >= maxit Then Throw New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt"))
             Loop

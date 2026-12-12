@@ -27,9 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="AODL">
-      <HintPath>..\..\lib\AODL.dll</HintPath>
-    </Reference>
     <Reference Include="CapeOpen">
       <HintPath>..\..\lib\CapeOpen.dll</HintPath>
     </Reference>
@@ -52,11 +49,13 @@
     <ProjectReference Include="..\DWSIM.DrawingTools.SkiaSharp.Extended\DWSIM.DrawingTools.SkiaSharp.Extended.csproj" />
     <ProjectReference Include="..\DWSIM.DynamicsManager\DWSIM.DynamicsManager.vbproj" />
     <ProjectReference Include="..\DWSIM.ExtensionMethods\DWSIM.ExtensionMethods.vbproj" />
+    <ProjectReference Include="..\DWSIM.Localization\DWSIM.Localization.csproj" />
     <ProjectReference Include="..\DWSIM.FileStorage\DWSIM.FileStorage.csproj" />
     <ProjectReference Include="..\DWSIM.FlowsheetSolver\DWSIM.FlowsheetSolver.vbproj" />
     <ProjectReference Include="..\DWSIM.GlobalSettings\DWSIM.GlobalSettings.vbproj" />
     <ProjectReference Include="..\DWSIM.Interfaces\DWSIM.Interfaces.vbproj" />
     <ProjectReference Include="..\DWSIM.Logging\DWSIM.Logging.csproj" />
+    <ProjectReference Include="..\DWSIM.Reports\DWSIM.Reports.csproj" />
     <ProjectReference Include="..\DWSIM.SharedClasses\DWSIM.SharedClasses.vbproj" />
     <ProjectReference Include="..\DWSIM.SharedClassesCSharp\DWSIM.SharedClassesCSharp.csproj" />
     <ProjectReference Include="..\DWSIM.Thermodynamics\DWSIM.Thermodynamics.vbproj" />

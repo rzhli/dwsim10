@@ -1,11 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Shared.Avalonia;
 
@@ -111,7 +114,7 @@ public static class AvaloniaEditorExtensions
 
         void SetPending(bool pending)
         {
-            ToolTip.SetTip(tb, pending ? "Press Enter to apply this value." : null);
+            ToolTip.SetTip(tb, pending ? L10n.T("Press Enter to apply this value.") : null);
             if (pending) tb.Foreground = EditingBrush; else tb.ClearValue(TemplatedControl.ForegroundProperty);
         }
 
@@ -388,32 +391,18 @@ public static class AvaloniaEditorExtensions
     // DropDown / ComboBox rows
     // -------------------------------------------------------------------------
 
-    /// <summary>
-    /// Replaces a picker's options using its existing ItemsSource or inline Items collection.
-    /// Avalonia refuses to mix the two. The bound list is copied because callers keep and rebuild
-    /// their own lists, and a plain List raises no change notification.
-    /// </summary>
-    public static void SetOptions(this ComboBox cb, IEnumerable<string> options)
-    {
-        if (cb.ItemsSource != null)
-        {
-            cb.ItemsSource = new List<string>(options);
-            return;
-        }
-        cb.Items.Clear();
-        foreach (var o in options) cb.Items.Add(o);
-    }
-
     public static ComboBox CreateAndAddDropDownRow(this AvaloniaEditorPanel panel,
         string label, List<string> options, int position,
         Action<ComboBox, EventArgs>? command, Action? keypress = null)
     {
         var cb = new ComboBox { Width = ControlWidth, ItemsSource = options };
+        cb.TranslateOptions(options);
         if (options.Count > 0 && position >= 0 && position < options.Count)
             cb.SelectedIndex = position;
 
         if (command != null) cb.SelectionChanged += (s, e) => { command((ComboBox)s!, e); panel.OnAfterEdit?.Invoke(); };
 
+        cb.FitToOptions();
         panel.Children.Add(AvaloniaEditorPanel.MakeLabelControlRow(label, cb));
         return cb;
     }
@@ -423,11 +412,13 @@ public static class AvaloniaEditorExtensions
         Action<ComboBox, EventArgs>? command, Action? keypress = null)
     {
         var cb = new ComboBox { Width = ControlWidth, ItemsSource = options };
+        cb.TranslateOptions(options);
         var idx = options.IndexOf(selectedItem);
         if (idx >= 0) cb.SelectedIndex = idx;
 
         if (command != null) cb.SelectionChanged += (s, e) => { command((ComboBox)s!, e); panel.OnAfterEdit?.Invoke(); };
 
+        cb.FitToOptions();
         panel.Children.Add(AvaloniaEditorPanel.MakeLabelControlRow(label, cb));
         return cb;
     }
@@ -437,13 +428,94 @@ public static class AvaloniaEditorExtensions
         Action<ComboBox, EventArgs>? command, int ddwidth, Action? keypress = null)
     {
         var cb = new ComboBox { Width = ddwidth, ItemsSource = options };
+        cb.TranslateOptions(options);
         if (options.Count > 0 && position >= 0 && position < options.Count)
             cb.SelectedIndex = position;
 
         if (command != null) cb.SelectionChanged += (s, e) => { command((ComboBox)s!, e); panel.OnAfterEdit?.Invoke(); };
 
+        cb.FitToOptions();
         panel.Children.Add(AvaloniaEditorPanel.MakeLabelControlRow(label, cb));
         return cb;
+    }
+
+    /// <summary>
+    /// Replaces a drop-down's options after it has been built. Avalonia forbids assigning ItemsSource
+    /// once the Items collection has been populated directly (and vice-versa), so a combo filled by
+    /// CreateAndAddDropDownRow - which adds to Items - must be reloaded through Items; assigning
+    /// ItemsSource to it throws InvalidOperationException. This picks the right side automatically.
+    /// </summary>
+    public static void SetOptions(this ComboBox cb, IEnumerable<string> options)
+    {
+        if (cb.ItemsSource != null)
+        {
+            var list = new List<string>(options);
+            cb.ItemsSource = list;
+            cb.TranslateOptions(list);
+            Refit(cb);
+            return;
+        }
+        cb.Items.Clear();
+        var all = new List<string>(options);
+        foreach (var o in all) cb.Items.Add(o);
+        cb.TranslateOptions(all);
+        Refit(cb);
+    }
+
+    /// <summary>
+    /// The drop-down lists show their options as the code adds them: the interface doesn't translate them.
+    /// </summary>
+    public static void TranslateOptions(this ComboBox cb, IEnumerable<string> options)
+    {
+        cb.ItemTemplate = null;
+    }
+
+    /// <summary>The widest a drop-down of an editor row grows to fit its options.</summary>
+    private const double MaxDropDownWidth = 320;
+
+    /// <summary>The room the box of a drop-down takes besides its text (borders, padding and the arrow).</summary>
+    private const double DropDownChrome = 44;
+
+    /// <summary>The width each drop-down of an editor row was created with: it doesn't get narrower than that.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ComboBox, object> _fittedWidths = new();
+
+    /// <summary>
+    /// Widens a drop-down of an editor row so that its longest option fits in the box, up to
+    /// <see cref="MaxDropDownWidth"/>; the label beside it gives up the room and ends in an ellipsis.
+    /// The width is set when the drop-down loads, when its font is known, and again when its options change.
+    /// </summary>
+    public static void FitToOptions(this ComboBox cb)
+    {
+        if (_fittedWidths.TryGetValue(cb, out _)) { Refit(cb); return; }
+        _fittedWidths.Add(cb, double.IsNaN(cb.Width) ? (double)ControlWidth : cb.Width);
+        cb.Loaded += (_, _) => Refit(cb);
+    }
+
+    private static void Refit(ComboBox cb)
+    {
+        if (!cb.IsLoaded || !_fittedWidths.TryGetValue(cb, out var created)) return;
+        // the template is in place after the first layout: the text of the selection box tells the font
+        // the options are drawn with and the room the box takes besides it
+        global::Avalonia.Threading.Dispatcher.UIThread.Post(() => FitNow(cb, (double)created),
+            global::Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private static void FitNow(ComboBox cb, double minimum)
+    {
+        var shown = global::Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(cb).OfType<TextBlock>()
+            .FirstOrDefault(t => t.Bounds.Width > 0);
+        var family = shown?.FontFamily ?? cb.FontFamily;
+        var size = shown?.FontSize ?? cb.FontSize;
+        var typeface = new Typeface(family, shown?.FontStyle ?? cb.FontStyle, shown?.FontWeight ?? cb.FontWeight);
+        var chrome = shown != null && cb.Bounds.Width > shown.Bounds.Width ? cb.Bounds.Width - shown.Bounds.Width : DropDownChrome;
+        double widest = 0;
+        foreach (var item in cb.Items)
+        {
+            if (item?.ToString() is not string text || text.Length == 0) continue;
+            using var layout = new global::Avalonia.Media.TextFormatting.TextLayout(text, typeface, size, null);
+            widest = Math.Max(widest, layout.WidthIncludingTrailingWhitespace);
+        }
+        cb.Width = Math.Min(Math.Max(minimum, MaxDropDownWidth), Math.Max(minimum, Math.Ceiling(widest + chrome + 2)));
     }
 
     public static AutoCompleteBox CreateAndAddEditableDropDownRow(this AvaloniaEditorPanel panel,
@@ -849,7 +921,7 @@ public static class AvaloniaEditorExtensions
         var menu = new ContextMenu();
         var header = new MenuItem
         {
-            Header = $"Convert from [{unit}]",
+            Header = L10n.T("Convert from [{0}]", unit),
             IsEnabled = false
         };
         menu.Items.Add(header);
@@ -859,7 +931,7 @@ public static class AvaloniaEditorExtensions
         {
             if (alt == unit) continue;
             var altCopy = alt; // capture
-            var item = new MenuItem { Header = $"Copy as [{alt}]" };
+            var item = new MenuItem { Header = L10n.T("Copy as [{0}]", alt) };
             item.Click += (_, _) =>
             {
                 if (!double.TryParse(tb.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var current)) return;

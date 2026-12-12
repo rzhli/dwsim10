@@ -20,6 +20,7 @@ using DWSIM.UnitOperations.UnitOperations.Auxiliary.Pipe;
 using Thickness = Avalonia.Thickness;
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using Pipe = DWSIM.UnitOperations.UnitOperations.Pipe;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -32,7 +33,7 @@ namespace DWSIM.UI.Desktop.Editors
     /// and diameters, with the standard pipe sizes and the elevation chart) and Thermal
     /// Profile (defined HTC, defined heat exchange or calculated HTC, each with its inputs).
     /// </summary>
-    public static class PipeEditor
+    public static partial class PipeEditor
     {
 
         private static readonly string[] Modes =
@@ -154,8 +155,7 @@ namespace DWSIM.UI.Desktop.Editors
                 (cb, e) => pipe.UseGlobalWeather = cb.IsChecked.GetValueOrDefault());
 
             panel.CreateAndAddDescriptionRow(
-                "If checked, DWSIM will use Flowsheet-defined weather conditions for ambient " +
-                "temperature, pressure and air (wind) speed.");
+                L10n.T("If checked, DWSIM will use Flowsheet-defined weather conditions for ambient temperature, pressure and air (wind) speed."));
 
             ApplyMode();
         }
@@ -236,7 +236,7 @@ namespace DWSIM.UI.Desktop.Editors
                         if (stream == null)
                         {
                             flowsheet.ShowMessage(
-                                "Pipe editor: embedded resource 'fittings.dat' not found. Only straight-tube sections will be selectable.",
+                                L10n.T("Pipe editor: embedded resource 'fittings.dat' not found. Only straight-tube sections will be selectable."),
                                 IFlowsheet.MessageType.Warning);
                             return;
                         }
@@ -253,7 +253,7 @@ namespace DWSIM.UI.Desktop.Editors
                 }
                 catch (Exception ex)
                 {
-                    flowsheet.ShowMessage("Pipe editor: failed to read fittings.dat - " + ex.Message,
+                    flowsheet.ShowMessage(L10n.T("Pipe editor: failed to read fittings.dat - {0}", ex.Message),
                         IFlowsheet.MessageType.GeneralError);
                 }
             }
@@ -262,7 +262,7 @@ namespace DWSIM.UI.Desktop.Editors
             /// The standard sizes, labelled as the Windows default diameter combo stores them:
             /// "XS / 80 / 80S (2.375 OD / 1.939 ID)".
             /// </summary>
-            private static List<(string Nominal, string Item, double DE, double DI)> StandardSizes()
+            internal static List<(string Nominal, string Item, double DE, double DI)> StandardSizes()
             {
                 var list = new List<(string Nominal, string Item, double DE, double DI)>();
                 try
@@ -311,6 +311,20 @@ namespace DWSIM.UI.Desktop.Editors
                     () => Restructure(list => list.Add(NewSection(list, list.Count)))));
                 actions.Children.Add(ActionButton("Remove All Sections", "Removes every section of the pipe.",
                     () => Restructure(list => list.Clear())));
+                actions.Children.Add(ActionButton("Draw in 2.5D...",
+                    "Draws the route of the pipe in a 2.5D view: legs on a cube grid, fittings on the points, elbows at the corners.",
+                    () => ShowRouteDesigner(pipe, fittings, materials, standardSizes, () =>
+                    {
+                        RebuildGrid();
+                        ShowStatus(true);
+                        UpdateChart();
+                        panel.OnAfterEdit?.Invoke();
+                    })));
+                // offered by the CAD Tools extension when it is loaded
+                if (DWSIM.GlobalSettings.Settings.ImportPipeIsometric != null)
+                    actions.Children.Add(ActionButton("Import from Isometric...",
+                        "Makes the profile from a piping isometric (PDF, picture or CAD drawing, one or several sheets) that the AI Assistant reads.",
+                        ImportIsometric));
                 panel.CreateAndAddControlRow(actions);
 
                 gridHost = new Border();
@@ -325,10 +339,7 @@ namespace DWSIM.UI.Desktop.Editors
                 panel.CreateAndAddControlRow(status);
 
                 panel.CreateAndAddDescriptionRow(
-                    "Fittings use the quantity, the material and the internal diameter only. For the " +
-                    "Fixed Delta-P fitting, enter the pressure drop (" + su.deltaP + ") in the internal " +
-                    "diameter field. Roughness and wall thermal conductivity are entered for User " +
-                    "Defined materials; the conductivity is an expression of T (K).");
+                    L10n.T("Fittings use the quantity, the material and the internal diameter only. For the Fixed Delta-P fitting, enter the pressure drop ({0}) in the internal diameter field. Roughness and wall thermal conductivity are entered for User Defined materials; the conductivity is an expression of T (K).", su.deltaP));
 
                 chart = new XYPlot { Height = 220 };
                 panel.CreateAndAddControlRow(chart);
@@ -338,6 +349,22 @@ namespace DWSIM.UI.Desktop.Editors
                 UpdateChart();
 
                 return panel;
+            }
+
+            /// <summary>Opens the CAD Tools isometric import for this pipe; the sections it writes replace the profile.</summary>
+            private void ImportIsometric()
+            {
+                var import = DWSIM.GlobalSettings.Settings.ImportPipeIsometric;
+                if (import == null) return;
+                flowsheet.RegisterSnapshot(SnapshotType.ObjectData, pipe);
+                import(flowsheet, pipe.Name, applied => Dispatcher.UIThread.Post(() =>
+                {
+                    if (!applied) return;
+                    RebuildGrid();
+                    ShowStatus(true);
+                    UpdateChart();
+                    panel.OnAfterEdit?.Invoke();
+                }));
             }
 
             private static Button ActionButton(string text, string tip, Action click)
@@ -480,6 +507,7 @@ namespace DWSIM.UI.Desktop.Editors
                 "Wall th. cond. (" + su.thermalConductivity + ")",
                 "Length (" + su.distance + ")",
                 "Elevation (" + su.distance + ")",
+                "Azimuth (deg)",
                 "External diameter (" + su.diameter + ")",
                 "Internal diameter (" + su.diameter + ")",
                 "Standard size",
@@ -618,7 +646,7 @@ namespace DWSIM.UI.Desktop.Editors
                         return true;
                     });
                 conductivity.TextAlignment = TextAlignment.Left;
-                ToolTip.SetTip(conductivity, "Expression of T (K), in " + su.thermalConductivity);
+                ToolTip.SetTip(conductivity, L10n.T("Expression of T (K), in {0}", su.thermalConductivity));
                 Place(grid, conductivity, 6, col);
 
                 // geometry: a fitting takes no length, elevation or external diameter
@@ -636,12 +664,22 @@ namespace DWSIM.UI.Desktop.Editors
                     return true;
                 }), 8, col);
 
+                // the direction in plan only places the route (the 2.5D designer); the calculation doesn't read it
+                var azimuth = Cell(sec.Azimuth.ToString("0.###", CultureInfo.CurrentCulture), straight, text =>
+                {
+                    if (!double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var v)) return false;
+                    Edit(() => sec.Azimuth = ((v % 360.0) + 360.0) % 360.0, false);
+                    return true;
+                });
+                ToolTip.SetTip(azimuth, "Direction in plan, degrees from +X towards +Y (east = 0, north = 90)");
+                Place(grid, azimuth, 9, col);
+
                 Place(grid, Cell(Format(cv.Convert("in", su.diameter, sec.DE)), straight, text =>
                 {
                     if (!UnitOpEditorRows.TryParse(text, out var v)) return false;
                     Edit(() => sec.DE = cv.Convert(su.diameter, "in", v), false);
                     return true;
-                }), 9, col);
+                }), 10, col);
 
                 // the Fixed Delta-P fitting keeps its pressure drop (SI) where the others keep
                 // the internal diameter, as the Windows editor stores it
@@ -652,8 +690,8 @@ namespace DWSIM.UI.Desktop.Editors
                         Edit(() => sec.DI = fixedDp ? cv.ConvertToSI(su.deltaP, v) : cv.Convert(su.diameter, "in", v), false);
                         return true;
                     });
-                if (fixedDp) ToolTip.SetTip(di, "Pressure drop (" + su.deltaP + ")");
-                Place(grid, di, 10, col);
+                if (fixedDp) ToolTip.SetTip(di, L10n.T("Pressure drop ({0})", su.deltaP));
+                Place(grid, di, 11, col);
 
                 // standard sizes, grouped by nominal diameter
                 var sizes = new Button
@@ -683,7 +721,7 @@ namespace DWSIM.UI.Desktop.Editors
                     menu.Items.Add(parent);
                 }
                 sizes.Flyout = menu;
-                Place(grid, sizes, 11, col);
+                Place(grid, sizes, 12, col);
 
                 // insert after / remove, as the Windows toolbar does on the current column
                 var buttons = new UniformGrid { Columns = 2, Margin = new Thickness(0, 2, 0, 2) };
@@ -697,7 +735,7 @@ namespace DWSIM.UI.Desktop.Editors
                     b.HorizontalContentAlignment = HorizontalAlignment.Center;
                     b.Margin = new Thickness(2, 0, 2, 0);
                 }
-                Place(grid, buttons, 12, col);
+                Place(grid, buttons, 13, col);
             }
 
             private double Rugosity(PipeSection sec)
@@ -808,8 +846,7 @@ namespace DWSIM.UI.Desktop.Editors
                 if (error == null)
                 {
                     var length = profile.Sections.Values.Where(IsStraight).Sum(s => s.Comprimento * s.Quantidade);
-                    status.Text = "Profile OK: " + profile.Sections.Count + " section(s), total length " +
-                                  Format(cv.ConvertFromSI(su.distance, length)) + " " + su.distance + ".";
+                    status.Text = L10n.T("Profile OK: {0} section(s), total length {1} {2}.", profile.Sections.Count, Format(cv.ConvertFromSI(su.distance, length)), su.distance);
                     status.Foreground = Brushes.Green;
                 }
                 else
@@ -837,8 +874,8 @@ namespace DWSIM.UI.Desktop.Editors
                 chart.Clear();
                 chart.XAxisTitle = "Length (" + su.distance + ")";
                 chart.YAxisTitle = "Elevation (" + su.distance + ")";
-                var line = chart.AddSeries("Profile", x, y);
-                var points = chart.AddSeries("Sections", x, y, scatter: true);
+                var line = chart.AddSeries(L10n.T("Profile"), x, y);
+                var points = chart.AddSeries(L10n.T("Sections"), x, y, scatter: true);
                 if (line != null) line.Color = Colors.SteelBlue;
                 if (points != null) points.Color = Colors.SteelBlue;
                 chart.InvalidateVisual();
@@ -991,7 +1028,7 @@ namespace DWSIM.UI.Desktop.Editors
             tAmb = panel.CreateAndAddValueUnitRow(pipe, "Ambient temperature", UnitOfMeasure.temperature,
                 profile.Temp_amb_definir, v => profile.Temp_amb_definir = v);
 
-            gradient = panel.CreateAndAddTextBoxRow(nf, "Ambient temperature gradient (" + gradientUnit + ")",
+            gradient = panel.CreateAndAddTextBoxRow(nf, L10n.T("Ambient temperature gradient ({0})", gradientUnit),
                 GradientFromSI(profile.AmbientTemperatureGradient), (tb, e) =>
                 {
                     if (UnitOpEditorRows.TryParse(tb.Text, out var v)) profile.AmbientTemperatureGradient = GradientToSI(v);
@@ -1019,7 +1056,7 @@ namespace DWSIM.UI.Desktop.Editors
             tAmb2 = panel.CreateAndAddValueUnitRow(pipe, "Ambient temperature", UnitOfMeasure.temperature,
                 profile.Temp_amb_estimar, v => profile.Temp_amb_estimar = v);
 
-            gradient2 = panel.CreateAndAddTextBoxRow(nf, "Ambient temperature gradient (" + gradientUnit + ")",
+            gradient2 = panel.CreateAndAddTextBoxRow(nf, L10n.T("Ambient temperature gradient ({0})", gradientUnit),
                 GradientFromSI(profile.AmbientTemperatureGradient_EstimateHTC), (tb, e) =>
                 {
                     if (UnitOpEditorRows.TryParse(tb.Text, out var v)) profile.AmbientTemperatureGradient_EstimateHTC = GradientToSI(v);
@@ -1052,7 +1089,7 @@ namespace DWSIM.UI.Desktop.Editors
                 });
 
             // the unit system resolves no unit list for thickness, so this one is a plain row
-            thickness = panel.CreateAndAddTextBoxRow(nf, "Insulation thickness (" + su.thickness + ")",
+            thickness = panel.CreateAndAddTextBoxRow(nf, L10n.T("Insulation thickness ({0})", su.thickness),
                 cv.ConvertFromSI(su.thickness, profile.Espessura), (tb, e) =>
                 {
                     if (UnitOpEditorRows.TryParse(tb.Text, out var v)) profile.Espessura = cv.ConvertToSI(su.thickness, v);
@@ -1100,8 +1137,7 @@ namespace DWSIM.UI.Desktop.Editors
                 (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) profile.SolarRadiationAbsorptionEfficiency = v; });
 
             panel.CreateAndAddDescriptionRow(
-                "The velocity is the air or water speed around the pipe; for a buried pipe it is the " +
-                "burial depth. The emissivity applies to pipes in air only.");
+                L10n.T("The velocity is the air or water speed around the pipe; for a buried pipe it is the burial depth. The emissivity applies to pipes in air only."));
 
             Enable();
             return panel;
@@ -1190,19 +1226,19 @@ namespace DWSIM.UI.Desktop.Editors
 
             grid.Columns.Add(new DataGridTextColumn
             {
-                Header = "Length/Depth (" + su.distance + ")",
+                Header = L10n.T("Length/Depth ({0})", su.distance),
                 Binding = new Binding("Length") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
                 Width = new DataGridLength(1, DataGridLengthUnitType.Star)
             });
             grid.Columns.Add(new DataGridTextColumn
             {
-                Header = "Ambient T (" + su.temperature + ")",
+                Header = L10n.T("Ambient T ({0})", su.temperature),
                 Binding = new Binding("Temperature") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
                 Width = new DataGridLength(1, DataGridLengthUnitType.Star)
             });
             grid.Columns.Add(new DataGridTextColumn
             {
-                Header = "Overall HTC (" + su.heat_transf_coeff + ")",
+                Header = L10n.T("Overall HTC ({0})", su.heat_transf_coeff),
                 Binding = new Binding("U") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
                 Width = new DataGridLength(1, DataGridLengthUnitType.Star)
             });

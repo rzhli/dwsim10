@@ -1,0 +1,4 @@
+# Fortgeschrittene Zustandsgleichungen
+
+Die fortgeschrittenen Stoffdatenpakete auf Basis von Zustandsgleichungen (Patel-Teja, Schmidt-Wenzel, PC-SAFT, vereinfachtes PC-SAFT, SAFT-VR Mie, SAFT-VRQ Mie und die Cubic-Plus-Association-Varianten PR-CPA und SRK-CPA) stellen analytische Ableitungen des logarithmischen Fugazitätskoeffizienten nach der Temperatur und nach den Stoffmengen direkt aus ihrer Formulierung der residualen Helmholtz-Energie bereit. Diese werden bei konstantem Druck und, für die Ableitung nach der Zusammensetzung, bei konstanter Temperatur und konstantem Druck gebildet. Die Ableitungen sind an dieselbe Schnittstelle für Ableitungen der K-Werte angeschlossen wie die nativen Stoffdatenpakete, sodass die Löser für Flash und Kolonnen sie automatisch verwenden. Die Mehrparameter-Referenzgleichungen sind Modelle für Reinstoffe, daher gelten Ableitungen nach der Zusammensetzung für sie nicht.
+

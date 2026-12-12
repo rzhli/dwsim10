@@ -628,6 +628,51 @@ namespace DWSIM.Engine.SmokeTests
             Assert.That(bottoms.OverallMoleFraction("Benzene"), Is.EqualTo(0.01).Within(1e-3));
         }
 
+        /// <summary>
+        /// When the feed carries non-key compounds on both sides of the keys, the shortcut column's products still close
+        /// the mass balance of every compound, and the mole fractions of each product add up to one.
+        /// </summary>
+        [Test]
+        public void TheShortcutColumnClosesTheBalanceWithNonKeys()
+        {
+            var names = new[] { "Propane", "N-butane", "N-pentane", "N-hexane", "N-heptane" };
+            var fs = FluentFlowsheet.Create("SC-NK").WithCompounds(names)
+                .WithPropertyPackage(PropertyPackages.PengRobinson);
+            var feed = fs.AddMaterialStream("Feed").At(60.0.Celsius(), 5.0.Bar())
+                .SetCompoundMolarFlow("Propane", 10.0).SetCompoundMolarFlow("N-butane", 30.0)
+                .SetCompoundMolarFlow("N-pentane", 30.0).SetCompoundMolarFlow("N-hexane", 20.0)
+                .SetCompoundMolarFlow("N-heptane", 10.0);
+            var distillate = fs.AddMaterialStream("Distillate");
+            var bottoms = fs.AddMaterialStream("Bottoms");
+            var qc = fs.AddEnergyStream("Q-cond");
+            var qb = fs.AddEnergyStream("Q-reb");
+
+            fs.AddShortcutColumn("T-1")
+                .ConnectFeed(feed, 0).ConnectProduct(distillate, 0).ConnectProduct(bottoms, 1)
+                .ConnectEnergyProduct(qc).ConnectEnergyFeed(qb, 1)
+                .WithKeys("N-butane", "N-pentane")
+                .WithLightKeyInBottoms(0.01)
+                .WithHeavyKeyInDistillate(0.01)
+                .WithRefluxRatio(5.0)
+                .WithPressures(5.0.Bar(), 5.0.Bar());
+
+            fs.Solve();
+
+            double F = feed.MolarFlowMolPerSecond, D = distillate.MolarFlowMolPerSecond, B = bottoms.MolarFlowMolPerSecond;
+            TestContext.WriteLine($"F {F:F6}, D {D:F6}, B {B:F6} mol/s");
+            Assert.That(D + B, Is.EqualTo(F).Within(1e-9 * F));
+            Assert.That(names.Sum(c => distillate.OverallMoleFraction(c)), Is.EqualTo(1.0).Within(1e-9));
+            Assert.That(names.Sum(c => bottoms.OverallMoleFraction(c)), Is.EqualTo(1.0).Within(1e-9));
+            foreach (var c in names)
+            {
+                double fc = F * feed.OverallMoleFraction(c);
+                double pc = D * distillate.OverallMoleFraction(c) + B * bottoms.OverallMoleFraction(c);
+                Assert.That(pc, Is.EqualTo(fc).Within(1e-9 * F), c);
+            }
+            Assert.That(bottoms.OverallMoleFraction("N-butane"), Is.EqualTo(0.01).Within(1e-6));
+            Assert.That(distillate.OverallMoleFraction("N-pentane"), Is.EqualTo(0.01).Within(1e-6));
+        }
+
         /// <summary>The tank takes the pressure drop given.</summary>
         [Test]
         public void TheTankBuilderSetsThePressureDrop()

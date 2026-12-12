@@ -102,7 +102,16 @@ Public Class Settings
     Public Shared Property CalculatorBusy As Boolean
     Public Shared Property ServerIPAddress As String = ""
     Public Shared Property ServerPort As Integer = 0
-    Public Shared Property CurrentCulture As String = "en"
+
+    ''' <summary>The old name of <see cref="UILanguage"/>; it reads and writes the same value.</summary>
+    Public Shared Property CurrentCulture As String
+        Get
+            Return UILanguage
+        End Get
+        Set(value As String)
+            UILanguage = value
+        End Set
+    End Property
 
     ''' <summary>
     ''' Set by the DWSIM Assistant extension when it loads: opens the assistant for a flowsheet and asks
@@ -112,11 +121,139 @@ Public Class Settings
     ''' </summary>
     Public Shared Property AskAssistant As Action(Of Object, String, String)
 
+    ''' <summary>
+    ''' Set by each interface when it starts: opens the New Simulation wizard of the interface over a flowsheet.
+    ''' The arguments are the window that owns the wizard and the flowsheet, and the task completes when the
+    ''' wizard closes. Extensions call it so that the user picks the compounds and the property package there.
+    ''' </summary>
+    Public Shared Property ShowNewSimulationWizard As Func(Of Object, Object, Tasks.Task)
+
+    ''' <summary>
+    ''' Set by the DWSIM Assistant extension when it loads: starts the assistant's servers for a
+    ''' flowsheet, when they aren't running yet, and returns the address of its chat (a ws:// URL on
+    ''' this computer that carries the session's token). It takes seconds the first time, so it must
+    ''' not run on the interface thread, and it throws when the assistant doesn't start. The DWSIM 3D
+    ''' window talks to the assistant through it.
+    ''' </summary>
+    Public Shared Property AssistantEndpoint As Func(Of Object, String)
+
+    ''' <summary>
+    ''' Set by the CAD Tools extension when it loads: opens the piping isometric import for a Pipe Segment.
+    ''' The arguments are the flowsheet, the name of the pipe segment, and what to run once the import
+    ''' closes (True when it wrote a hydraulic profile). The Pipe Segment editors offer "Import from
+    ''' Isometric" only while it is set.
+    ''' </summary>
+    Public Shared Property ImportPipeIsometric As Action(Of Object, String, Action(Of Boolean))
+
+    ''' <summary>
+    ''' Set by the Operator Training extension: runs an operation of the field operator of the 3D window
+    ''' (a valve turned by hand, a bypass, a valve only in the field) in the training session of a
+    ''' flowsheet, so that it goes into the session's journal. The arguments are the flowsheet and the
+    ''' operation as JSON (kind, target, value, writes, text, who); it returns True when it took the
+    ''' operation, and False when the flowsheet does not have a session, and DWSIM then applies it itself.
+    ''' </summary>
+    Public Shared Property FieldOperationHandler As Func(Of Object, String, Boolean)
+
+    ''' <summary>
+    ''' Set by the 3D window extension when it loads: opens the DWSIM 3D window of a flowsheet, or brings
+    ''' it to the front when it is open already. The arguments are the flowsheet and the object of the
+    ''' interface that shows it (the flowsheet view of the cross-platform interface, Nothing in the classic
+    ''' one). The flowsheet views show their "View in 3D" button only while it is set.
+    ''' </summary>
+    Public Shared Property Open3DView As Action(Of Object, Object)
+
+    ''' <summary>Set by the 3D window extension when it loads: whether the 3D window of a flowsheet is open.</summary>
+    Public Shared Property Is3DViewOpen As Func(Of Object, Boolean)
+
+    ''' <summary>
+    ''' [Misc] Show3DViewButton: whether the flowsheet views show the "View in 3D" button in the bottom
+    ''' right corner of the flowsheet. The user hides it from the button's own menu.
+    ''' </summary>
+    Public Shared Property Show3DViewButton As Boolean = True
+
+    ''' <summary>
+    ''' [Misc] Shown3DViewCallout: whether the note that presents the 3D window above the button was shown
+    ''' already. It shows only once.
+    ''' </summary>
+    Public Shared Property Shown3DViewCallout As Boolean = False
+
+    ''' <summary>
+    ''' [Misc] Viewer3DCompatibilityRenderer: whether DWSIM 3D opens with OpenGL (Godot's compatibility renderer)
+    ''' instead of Vulkan or Direct3D 12. The 3D window extension turns it on by itself when the window crashes
+    ''' at the start with the default renderer, which happens with some graphics drivers.
+    ''' </summary>
+    Public Shared Property Viewer3DCompatibilityRenderer As Boolean = False
+
+    ''' <summary>
+    ''' Set by the interface: keeps a setting that DWSIM changed by itself (the name of the property of this
+    ''' class), so it is still set the next time DWSIM starts.
+    ''' </summary>
+    Public Shared Property SettingChanged As Action(Of String)
+
+    ''' <summary>
+    ''' Set by the 3D window extension: whether a field operator is connected to the field station of a
+    ''' flowsheet. An operator training session then runs its clock in real time, since walking and turning
+    ''' a valve take the time they take.
+    ''' </summary>
+    Public Shared Property FieldStationActive As Func(Of Object, Boolean)
+
+    ''' <summary>
+    ''' Set by the 3D window extension: sends a radio message (flowsheet, text, who says it) from the board
+    ''' to the field operator connected to the field station of a flowsheet. The Operator Training
+    ''' extension calls it when the board operator or the instructor speaks on the radio.
+    ''' </summary>
+    Public Shared Property FieldRadioToField As Action(Of Object, String, String)
+
+    ''' <summary>
+    ''' Set by a digital twin extension: the twin's view of a flowsheet as JSON, for the 3D window, or
+    ''' Nothing when the flowsheet does not have a twin. The JSON holds the plant time, a status line and
+    ''' the tags compared with the model ("tags": id of the object the tag belongs to, label, plant and
+    ''' model values, units, residual in percent, quality).
+    ''' </summary>
+    Public Shared Property TwinValuesProvider As Func(Of Object, String)
+
+    ''' <summary>
+    ''' Set by a digital twin extension: the recent history of the plant and model values of the tags on an
+    ''' object (flowsheet, object id) as JSON ("series": label to [[time s, plant, model], ...]), or Nothing.
+    ''' </summary>
+    Public Shared Property TwinTrendProvider As Func(Of Object, String, String)
+
+    ''' <summary>
+    ''' Set by a digital twin extension: answers a request of the 3D window about the twin (flowsheet,
+    ''' request JSON with "type" twin.*) with a reply JSON, or Nothing when the flowsheet does not have a
+    ''' twin. The 3D link forwards these requests (values at a time, a field reading, the maintenance notes).
+    ''' </summary>
+    Public Shared Property TwinRequestHandler As Func(Of Object, String, String)
+
     Public Shared DefaultEditFormLocation As Integer = 8
 
     Public Shared SolverBreakOnException As Boolean = False
     Public Shared Property SelectedGPU As String = ""
-    Public Shared Property CultureInfo As String = "en"
+
+    ''' <summary>
+    ''' The language of the interface ("en", "pt-BR"...). It changes only the texts, never the culture
+    ''' of the numbers, and the interface applies it when it starts. The settings file keeps it in
+    ''' [Localization] UILanguage.
+    ''' </summary>
+    Public Shared Property UILanguage As String = "en"
+
+    ''' <summary>
+    ''' True when the user hasn't chosen a language: the interface then follows the language of
+    ''' the system, and the hosts set <see cref="UILanguage"/> to it when they start. The settings
+    ''' file keeps it in [Localization] FollowSystemLanguage.
+    ''' </summary>
+    Public Shared Property UILanguageFollowsSystem As Boolean = True
+
+    ''' <summary>The old name of <see cref="UILanguage"/>; it reads and writes the same value.</summary>
+    Public Shared Property CultureInfo As String
+        Get
+            Return UILanguage
+        End Get
+        Set(value As String)
+            UILanguage = value
+        End Set
+    End Property
+
     Public Shared Property InitializedCOPPM As Boolean = False
     Public Shared Property ExcelErrorHandlingMode As Integer = 0
     Public Shared Property ExcelFlashSettings As String = ""
@@ -172,6 +309,8 @@ Public Class Settings
     Public Shared Property OldUI As Boolean = True
 
 
+    ''' <summary>When an update check finds a newer release, offer to download and install it (otherwise
+    ''' only point to the release page).</summary>
     Public Shared AutomaticUpdates As Boolean = True
 
 
@@ -691,6 +830,18 @@ Public Class Settings
                 For Each key In cfg.Keys
                     target.Set(key, cfg.Get(key))
                 Next
+                ' a site file that pins the language with either of its two keys pins both
+                If String.Equals(cfg.Name, "Localization", StringComparison.OrdinalIgnoreCase) Then
+                    If cfg.Contains("UILanguage") Then
+                        target.Set("CultureInfo", cfg.Get("UILanguage"))
+                    ElseIf cfg.Contains("CultureInfo") Then
+                        target.Set("UILanguage", cfg.Get("CultureInfo"))
+                    End If
+                    ' a language that the site file pins doesn't follow the system, unless the file says so
+                    If (cfg.Contains("UILanguage") OrElse cfg.Contains("CultureInfo")) AndAlso Not cfg.Contains("FollowSystemLanguage") Then
+                        target.Set("FollowSystemLanguage", False)
+                    End If
+                End If
             Next
             SiteSettingsFile = path
         Catch ex As Exception
@@ -698,6 +849,34 @@ Public Class Settings
         End Try
 
     End Sub
+
+    ''' <summary>
+    ''' The language of the [Localization] section. This version writes the same value to UILanguage
+    ''' and to CultureInfo, so that the versions that read only CultureInfo keep working. When the
+    ''' two keys differ, an older version (which writes only CultureInfo) changed the language last,
+    ''' and CultureInfo wins.
+    ''' </summary>
+    Friend Shared Function ReadUILanguage(config As IniConfig) As String
+        Dim ui = If(config.Contains("UILanguage"), config.Get("UILanguage"), "")
+        Dim old = If(config.Contains("CultureInfo"), config.Get("CultureInfo"), "")
+        If old <> "" AndAlso old <> ui Then Return old
+        If ui <> "" Then Return ui
+        Return "en"
+    End Function
+
+    ''' <summary>
+    ''' Whether the [Localization] section follows the language of the system. When an older version
+    ''' changed the language last (the two keys differ), the user chose that language. A file without
+    ''' FollowSystemLanguage comes from a version that didn't offer the choice: its English is the
+    ''' language that nobody chose, and any other language was a choice.
+    ''' </summary>
+    Friend Shared Function ReadFollowsSystem(config As IniConfig, language As String) As Boolean
+        Dim ui = If(config.Contains("UILanguage"), config.Get("UILanguage"), "")
+        Dim old = If(config.Contains("CultureInfo"), config.Get("CultureInfo"), "")
+        If ui <> "" AndAlso old <> "" AndAlso old <> ui Then Return False
+        If config.Contains("FollowSystemLanguage") Then Return config.GetBoolean("FollowSystemLanguage", True)
+        Return String.IsNullOrWhiteSpace(language) OrElse language.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+    End Function
 
     Shared Sub LoadSettings(Optional ByVal configfile As String = "")
 
@@ -754,7 +933,8 @@ Public Class Settings
 
         If source.Configs("Localization") Is Nothing Then source.AddConfig("Localization")
 
-        CultureInfo = source.Configs("Localization").Get("CultureInfo", "en")
+        UILanguage = ReadUILanguage(source.Configs("Localization"))
+        UILanguageFollowsSystem = ReadFollowsSystem(source.Configs("Localization"), UILanguage)
 
         'ChemSepDatabasePath = source.Configs("Databases").Get("ChemSepDBPath", "")
         'ReplaceComps = source.Configs("Databases").GetBoolean("ReplaceComps", True)
@@ -788,6 +968,9 @@ Public Class Settings
         CurrentVersion = source.Configs("Misc").Get("CurrentVersion", "")
 
         InspectorEnabled = source.Configs("Misc").GetBoolean("InspectorEnabled", False)
+        Show3DViewButton = source.Configs("Misc").GetBoolean("Show3DViewButton", True)
+        Shown3DViewCallout = source.Configs("Misc").GetBoolean("Shown3DViewCallout", False)
+        Viewer3DCompatibilityRenderer = source.Configs("Misc").GetBoolean("Viewer3DCompatibilityRenderer", False)
         ClearInspectorHistoryOnNewCalculationRequest = source.Configs("Misc").GetBoolean("ClearInspectorHistoryOnNewCalculationRequest", True)
 
         EditorFontSize = source.Configs("Misc").GetInt("EditorFontSize", -1)
@@ -807,6 +990,8 @@ Public Class Settings
         EnableCustomTouchBar = source.Configs("Misc").GetBoolean("EnableCustomTouchBar", True)
 
         CheckForUpdates = source.Configs("Misc").GetBoolean("CheckForUpdates", True)
+
+        AutomaticUpdates = source.Configs("Misc").GetBoolean("AutoUpdate", True)
 
         'CloseFormsOnDeselecting = source.Configs("Misc").GetBoolean("CloseFormsOnDeselecting", True)
 
@@ -829,8 +1014,6 @@ Public Class Settings
         BackupFolder = source.Configs("Misc").Get("BackupFolder", "")
         UndoRedoRecalculateFlowsheet = source.Configs("Misc").GetBoolean("UndoRedoRecalculateFlowsheet", False)
 
-        ' the culture the interface starts in is the one the user picked last
-        CurrentCulture = CultureInfo
         'IgnoreCompoundPropertiesOnLoad = source.Configs("Misc").GetBoolean("IgnoreCompoundConstantPropertyDatainXMLFile", False)
 
         If source.Configs("OctaveBridge") Is Nothing Then source.AddConfig("OctaveBridge")
@@ -903,7 +1086,10 @@ Public Class Settings
 
         If source.Configs("Localization") Is Nothing Then source.AddConfig("Localization")
 
-        source.Configs("Localization").Set("CultureInfo", CultureInfo)
+        source.Configs("Localization").Set("UILanguage", UILanguage)
+        ' older versions read the language from CultureInfo
+        source.Configs("Localization").Set("CultureInfo", UILanguage)
+        source.Configs("Localization").Set("FollowSystemLanguage", UILanguageFollowsSystem)
 
         'source.Configs("Databases").Set("ChemSepDBPath", ChemSepDatabasePath)
         'source.Configs("Databases").Set("ReplaceComps", ReplaceComps)
@@ -935,6 +1121,9 @@ Public Class Settings
         source.Configs("Misc").Set("CurrentVersion", CurrentVersion)
 
         source.Configs("Misc").Set("InspectorEnabled", InspectorEnabled)
+        source.Configs("Misc").Set("Show3DViewButton", Show3DViewButton)
+        source.Configs("Misc").Set("Shown3DViewCallout", Shown3DViewCallout)
+        source.Configs("Misc").Set("Viewer3DCompatibilityRenderer", Viewer3DCompatibilityRenderer)
         source.Configs("Misc").Set("ClearInspectorHistoryOnNewCalculationRequest", ClearInspectorHistoryOnNewCalculationRequest)
 
         source.Configs("Misc").Set("EditorFontSize", EditorFontSize)
@@ -965,7 +1154,7 @@ Public Class Settings
         source.Configs("Misc").Set("UndoRedoRecalculateFlowsheet", UndoRedoRecalculateFlowsheet)
 
         'source.Configs("Misc").Set("CloseFormsOnDeselecting", CloseFormsOnDeselecting)
-        'source.Configs("Misc").Set("AutoUpdate", AutomaticUpdates)
+        source.Configs("Misc").Set("AutoUpdate", AutomaticUpdates)
 
         'source.Configs("Misc").Set("DefaultEditorLocation", DefaultEditorLocation)
         'source.Configs("Misc").Set("EnableMultipleObjectEditors", EnableMultipleObjectEditors)

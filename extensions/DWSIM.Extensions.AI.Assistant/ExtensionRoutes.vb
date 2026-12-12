@@ -91,6 +91,28 @@ Public Module ExtensionRoutes
 
     End Function
 
+    Private LastPeekScan As DateTime = DateTime.MinValue
+
+    ''' <summary>
+    ''' Asks an extender for one route the way a request would, for a caller that polls (the screen
+    ''' context): it doesn't scan the assemblies again on every call when the extender is missing,
+    ''' only every 30 s. Returns the JSON body, or Nothing when no extender answers the prefix.
+    ''' </summary>
+    Public Function Peek(fs As IFlowsheet, prefix As String, route As String) As String
+        Dim m As MethodInfo = Nothing
+        If Not Handlers.TryGetValue(prefix, m) Then
+            If Scanned AndAlso (DateTime.UtcNow - LastPeekScan).TotalSeconds < 30 Then Return Nothing
+            LastPeekScan = DateTime.UtcNow
+            Scan(force:=True)
+            If Not Handlers.TryGetValue(prefix, m) Then Return Nothing
+        End If
+        Try
+            Return CStr(m.Invoke(Nothing, New Object() {fs, "GET", route, "", Nothing}))
+        Catch
+            Return Nothing
+        End Try
+    End Function
+
     ''' <summary>The prefixes currently answered, for /api/check and diagnostics.</summary>
     Public Function Installed() As List(Of String)
         Scan(force:=True)
@@ -115,8 +137,10 @@ Public Module ExtensionRoutes
             For Each asm In AppDomain.CurrentDomain.GetAssemblies()
                 If asm.IsDynamic Then Continue For
                 Dim name = asm.GetName().Name
-                ' only extenders contribute; the engine and the frameworks are skipped for speed
-                If name.IndexOf("Extensions", StringComparison.OrdinalIgnoreCase) < 0 Then Continue For
+                ' only extenders and the unit operations of the extensions (DWSIM.UnitOperations.PipeNetwork,
+                ' say) contribute; the engine (DWSIM.UnitOperations itself) and the frameworks are skipped for speed
+                Dim unitOps = name.StartsWith("DWSIM.UnitOperations.", StringComparison.OrdinalIgnoreCase)
+                If name.IndexOf("Extensions", StringComparison.OrdinalIgnoreCase) < 0 AndAlso Not unitOps Then Continue For
                 If name.Equals("DWSIM.Extensions.AI.Assistant", StringComparison.OrdinalIgnoreCase) Then Continue For
                 Dim types As Type()
                 Try

@@ -1,0 +1,6 @@
+# Pré-aquecedor de Ciclones
+
+O Pré-aquecedor de Ciclones (*Cyclone Preheater*) é a torre de dutos ascendentes e ciclones acima do calcinador, com até seis estágios numerados a partir do topo. A farinha crua entra no duto ascendente do estágio 1, e o gás quente do calcinador (com a sua poeira) entra no duto ascendente do último estágio. Em cada duto ascendente, o gás e os sólidos atingem uma mesma temperatura; o ciclone abaixo dele envia a sua fração dos sólidos para o próximo duto ascendente, e o restante sobe com o gás como poeira.
+
+O bloco resolve o balanço de energia de cada estágio com a sua parcela da perda pela parede e do ar falso, e percorre os estágios de baixo para cima até que as temperaturas parem de mudar. A caulinita perde a sua água entre 450 e 600 °C e a magnesita calcina entre 550 e 750 °C, em proporção à temperatura do estágio. O carbonato de cálcio calcina apenas no estágio inferior, por uma fração definida (zero por padrão), porque o gás da torre contém mais de 30 % de CO2 e o mantém abaixo da sua temperatura de equilíbrio. Os resultados dão as temperaturas dos estágios, o gás de exaustão e a sua poeira, a fração de caulinita e de magnesita decomposta, o CO2 liberado e a base de clínquer (a farinha em base calcinada).
+

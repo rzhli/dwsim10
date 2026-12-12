@@ -11,8 +11,7 @@ internal static class HelpLinks
     /// <summary>The tutorials site language for the current culture (en or pt-BR).</summary>
     public static string Language()
     {
-        var culture = DWSIM.GlobalSettings.Settings.CultureInfo ?? "en";
-        return culture.StartsWith("pt", StringComparison.OrdinalIgnoreCase) ? "pt-BR" : "en";
+        return DWSIM.Automation.FluentAPI.Diagnostics.FindingExplanations.SiteLanguage(DWSIM.GlobalSettings.Settings.CultureInfo);
     }
 
     /// <summary>Makes F1 in the window open the page of the given tool (flowsheet-check, explain-result, mccabe-thiele, ...).</summary>

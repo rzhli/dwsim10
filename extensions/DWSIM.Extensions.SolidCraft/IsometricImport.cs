@@ -65,6 +65,10 @@ namespace DWSIM.Extensions.SolidCraft
         public Dictionary<string, string> TitleBlock = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public byte[] Overview;
 
+        /// <summary>The number of sheets the reading was joined from, and what the joining found (see <see cref="Merge"/>).</summary>
+        public int Sheets = 1;
+        public List<string> SheetWarnings = new List<string>();
+
         static string Str(JToken t) => t == null || t.Type == JTokenType.Null ? null : t.ToString().Trim();
 
         static double? Num(JToken t)
@@ -110,7 +114,83 @@ namespace DWSIM.Extensions.SolidCraft
             if (o["conditions"] is JObject c) foreach (var p in c.Properties()) if (Str(p.Value) is string v && v.Length > 0) r.Conditions[p.Name] = v;
             if (o["title_block"] is JObject tb) foreach (var p in tb.Properties()) if (Str(p.Value) is string v && v.Length > 0) r.TitleBlock[p.Name] = v;
             if (Str(o["overview"]) is string png && png.Length > 0) try { r.Overview = Convert.FromBase64String(png); } catch (FormatException) { }
+            if (o["sheets"] != null && o["sheets"].Type == JTokenType.Integer) r.Sheets = Math.Max(1, (int)o["sheets"]);
+            foreach (var t in (o["merge_warnings"] as JArray) ?? new JArray()) if (Str(t) is string v && v.Length > 0) r.SheetWarnings.Add(v);
             return r;
+        }
+
+        /// <summary>The sheet number and the number of sheets the title block writes ("2 of 3", "2/3", "FL. 02/03"); 0 when
+        /// it does not write them.</summary>
+        public int SheetNumber(out int total)
+        {
+            total = 0;
+            if (!TitleBlock.TryGetValue("sheet", out var s) || string.IsNullOrWhiteSpace(s)) return 0;
+            var m = Regex.Match(s, @"(\d+)\s*(?:of|de|/)\s*(\d+)", RegexOptions.IgnoreCase);
+            if (m.Success)
+            {
+                total = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+                return int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+            }
+            m = Regex.Match(s, @"\d+");
+            return m.Success ? int.Parse(m.Value, CultureInfo.InvariantCulture) : 0;
+        }
+
+        /// <summary>
+        /// Joins the readings of the sheets of one line (pages of a PDF, or several files) into one: the sheets go in the
+        /// order of their numbers when every sheet writes a different one, else in the order given; the legs follow one
+        /// another; the line number, size, material and start come from the first sheet that writes them and the end from
+        /// the last one. The joining warns when the sheets carry different line numbers or sizes, when a sheet ends away from
+        /// where the next one starts (both write their coordinates), and when a sheet is missing.
+        /// </summary>
+        public static IsoReading Merge(IList<IsoReading> sheets)
+        {
+            if (sheets == null || sheets.Count == 0) throw new ArgumentException("There are not any sheets to join.");
+            if (sheets.Count == 1) return sheets[0];
+            var nums = sheets.Select(r => r.SheetNumber(out _)).ToList();
+            var list = nums.All(n => n > 0) && nums.Distinct().Count() == nums.Count
+                ? sheets.Zip(nums, (r, n) => new { r, n }).OrderBy(x => x.n).Select(x => x.r).ToList() : sheets.ToList();
+            string First(Func<IsoReading, string> get) => list.Select(get).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? "";
+            var a = list[0]; var z = list[list.Count - 1];
+            var m = new IsoReading
+            {
+                Sheets = list.Count,
+                Source = string.Join("; ", list.Select(r => r.Source).Where(s => !string.IsNullOrEmpty(s)).Distinct()),
+                LineNumber = First(r => r.LineNumber), Size = First(r => r.Size), Schedule = First(r => r.Schedule), Material = First(r => r.Material),
+                From = First(r => r.From), To = list.Select(r => r.To).LastOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? "",
+                OuterDiameter = list.Select(r => r.OuterDiameter).FirstOrDefault(v => v.HasValue), Wall = list.Select(r => r.Wall).FirstOrDefault(v => v.HasValue),
+                StartE = a.StartE, StartN = a.StartN, StartEl = a.StartEl, EndE = z.EndE, EndN = z.EndN, EndEl = z.EndEl,
+                Overview = a.Overview,
+            };
+            foreach (var r in list)
+            {
+                m.Legs.AddRange(r.Legs);
+                m.Elevations.AddRange(r.Elevations.Where(x => !m.Elevations.Contains(x)));
+                m.Texts.AddRange(r.Texts.Where(x => !m.Texts.Contains(x)));
+                m.Notes.AddRange(r.Notes.Where(x => !m.Notes.Contains(x)));
+                m.Bom.AddRange(r.Bom);
+                foreach (var kv in r.Conditions) if (!m.Conditions.ContainsKey(kv.Key)) m.Conditions[kv.Key] = kv.Value;
+                foreach (var kv in r.TitleBlock) if (!m.TitleBlock.ContainsKey(kv.Key)) m.TitleBlock[kv.Key] = kv.Value;
+                m.SheetWarnings.AddRange(r.SheetWarnings);
+            }
+            m.TitleBlock.Remove("sheet");
+            string Norm(string s) => Regex.Replace((s ?? "").ToUpperInvariant(), @"[^A-Z0-9]", "");
+            var lines = list.Select(r => r.LineNumber).Where(s => !string.IsNullOrWhiteSpace(s)).GroupBy(Norm).Select(g => g.First()).ToList();
+            if (lines.Count > 1) m.SheetWarnings.Add("The sheets carry different line numbers (" + string.Join(", ", lines) + "); they were joined as one line.");
+            var sizes = list.Select(r => r.Size).Where(s => !string.IsNullOrWhiteSpace(s)).GroupBy(Norm).Select(g => g.First()).ToList();
+            if (sizes.Count > 1) m.SheetWarnings.Add("The size changes between the sheets (" + string.Join(", ", sizes) + "); the line takes the size of the first sheet.");
+            for (int i = 0; i + 1 < list.Count; i++)
+            {
+                var p = list[i]; var q = list[i + 1];
+                if (!(p.EndE.HasValue && p.EndN.HasValue && q.StartE.HasValue && q.StartN.HasValue)) continue;
+                double dz = p.EndEl.HasValue && q.StartEl.HasValue ? p.EndEl.Value - q.StartEl.Value : 0.0;
+                double gap = Math.Sqrt(Math.Pow(p.EndE.Value - q.StartE.Value, 2) + Math.Pow(p.EndN.Value - q.StartN.Value, 2) + dz * dz);
+                if (gap > 0.1)
+                    m.SheetWarnings.Add(string.Format(CultureInfo.InvariantCulture, "Sheet {0} ends {1:0.##} m away from where sheet {2} starts; check the order of the sheets.", i + 1, gap, i + 2));
+            }
+            int total = list.Select(r => { r.SheetNumber(out var t); return t; }).DefaultIfEmpty(0).Max();
+            if (total > list.Count) m.SheetWarnings.Add("The line runs over " + total + " sheets, and " + list.Count + " were read.");
+            if (nums.All(n => n == 0)) m.SheetWarnings.Add("The sheets do not write their numbers; they were joined in the order given.");
+            return m;
         }
 
         public string ToJson()
@@ -132,6 +212,7 @@ namespace DWSIM.Extensions.SolidCraft
                 ["texts"] = new JArray(Texts), ["notes"] = new JArray(Notes),
                 ["title_block"] = new JObject(TitleBlock.Select(kv => new JProperty(kv.Key, kv.Value))),
                 ["overview"] = Overview == null ? "" : Convert.ToBase64String(Overview),
+                ["sheets"] = Sheets, ["merge_warnings"] = new JArray(SheetWarnings),
             }.ToString();
         }
     }
@@ -229,6 +310,36 @@ namespace DWSIM.Extensions.SolidCraft
             return true;
         }
 
+        /// <summary>
+        /// The outside and inside diameters (inches) of a nominal size ("4", "1 1/2") in the pipe segment's table, for the
+        /// schedule given ("40", "STD", "80S"), or for STD when the size does not have it. The name is the row's own.
+        /// </summary>
+        public static bool PipeSize(string nps, string schedule, out double od, out double id, out string name)
+        {
+            od = id = 0; name = "";
+            var rows = PipeTable().Where(x => x.Nps == nps).ToList();
+            if (rows.Count == 0) return false;
+            var sch = (schedule ?? "").ToUpperInvariant().Replace("SCH", "").Replace(" ", "");
+            var row = rows.FirstOrDefault(x => sch.Length > 0 && (x.Name == sch || x.Schedule == sch || x.SSchedule == sch))
+                ?? rows.FirstOrDefault(x => x.Name == "STD") ?? rows[0];
+            od = row.Od; id = row.Id;
+            name = row.Name != "---" ? row.Name : "SCH " + (row.Schedule != "---" ? row.Schedule : row.SSchedule);
+            return true;
+        }
+
+        /// <summary>The schedules the pipe segment's table has for a nominal size, as <see cref="PipeSize"/> takes them.</summary>
+        public static List<string> Schedules(string nps)
+        {
+            var list = new List<string>();
+            foreach (var x in PipeTable().Where(x => x.Nps == nps))
+            {
+                // one name for each wall: the schedule number, else the stainless one, else STD, XS or XXS
+                var n = x.Schedule != "---" ? x.Schedule : x.SSchedule != "---" ? x.SSchedule : x.Name;
+                if (!string.IsNullOrEmpty(n) && n != "---" && !list.Contains(n)) list.Add(n);
+            }
+            return list;
+        }
+
         /// <summary>The nominal pipe size in inches as the pipe table writes it ("2", "1 1/2", "3/4"), from "2\"", "DN 50", "2 in", "1.5".</summary>
         public static string NominalSize(string size)
         {
@@ -296,10 +407,13 @@ namespace DWSIM.Extensions.SolidCraft
             }
             var material = Material(r.Material);
             var k = 1;
+            double azimuth = 0;
             for (var i = 0; i < r.Legs.Count; i++)
             {
                 var leg = r.Legs[i];
                 if (!leg.Include) continue;
+                // a vertical leg keeps the heading of the leg before it
+                if (Heading(leg.Direction, out var heading)) azimuth = heading;
                 if (leg.Length.HasValue && leg.Length.Value > 0)
                 {
                     var length = leg.Length.Value / 1000;
@@ -307,7 +421,7 @@ namespace DWSIM.Extensions.SolidCraft
                     list.Add(new PipeSection
                     {
                         Indice = k++, TipoSegmento = "Tubulaosimples", Quantidade = 1, Incrementos = Math.Max(5, Math.Min(50, (int)Math.Ceiling(length))),
-                        Material = material, Comprimento = length, Elevacao = rise, DE = de, DI = di,
+                        Material = material, Comprimento = length, Elevacao = rise, DE = de, DI = di, Azimuth = azimuth,
                     });
                 }
                 else issues.Add(new ImportIssue(ImportIssue.Levels.Error, "Leg " + (i + 1), "no length read; enter it"));
@@ -340,6 +454,8 @@ namespace DWSIM.Extensions.SolidCraft
         public static List<ImportIssue> Check(IsoReading r)
         {
             var issues = new List<ImportIssue>();
+            if (r.Sheets > 1) issues.Add(new ImportIssue(ImportIssue.Levels.Info, "", "the line was joined from " + r.Sheets + " sheets"));
+            foreach (var w in r.SheetWarnings) issues.Add(new ImportIssue(ImportIssue.Levels.Warning, "", w));
             var legs = r.Legs.Where(l => l.Include).ToList();
             if (legs.Count == 0) { issues.Add(new ImportIssue(ImportIssue.Levels.Error, "", "no legs read")); return issues; }
             var total = legs.Sum(l => l.Length ?? 0) / 1000;
@@ -397,18 +513,74 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var s in sections) { s.Indice = k; pipe.Profile.Sections.Add(k++, s); }
             pipe.Profile.Status = PipeEditorStatus.OK;
             if (sections.Count > 0) { pipe.Profile.DefaultMaterial = sections[0].Material; }
+            // the route starts where the sheet puts it, so that the 2.5D view and the 3D model draw it there
+            pipe.Profile.StartX = r.StartE ?? 0;
+            pipe.Profile.StartY = r.StartN ?? 0;
+            pipe.Profile.StartZ = r.StartEl ?? 0;
             try { fs.UpdateInterface(); } catch (Exception) { }
             return obj;
         }
 
-        /// <summary>Reads an isometric (image, PDF or CAD drawing) through the AI Assistant.</summary>
+        /// <summary>
+        /// Reads an isometric (image, PDF or CAD drawing) through the AI Assistant. Every page of a PDF is read as a sheet,
+        /// and several files can be given separated by semicolons; the sheets are joined into one line (see
+        /// <see cref="IsoReading.Merge"/>).
+        /// </summary>
         public static IsoReading Read(string file, CancellationToken ct, Action<string> step = null)
         {
-            var o = DrawingImportClient.ReadRaw(file, "iso", ct, step, out var overview);
-            var r = IsoReading.FromJson(o.ToString());
-            r.Source = file;
-            r.Overview = overview;
-            return r;
+            var files = Files(file);
+            if (files.Count == 0) throw new ArgumentException("Choose the isometric's file.");
+            var sheets = new List<IsoReading>();
+            foreach (var f in files)
+            {
+                int pages = 1;
+                for (int page = 0; page < pages; page++)
+                {
+                    int shown = page;
+                    Action<string> say = step == null ? null : (Action<string>)(msg => step(
+                        (files.Count > 1 ? Path.GetFileName(f) + (pages > 1 ? ", " : ": ") : "") + (pages > 1 ? "sheet " + (shown + 1) + " of " + pages + ": " : "") + msg));
+                    var o = DrawingImportClient.ReadRaw(f, "iso", page, ct, say, out var overview, out var n);
+                    if (page == 0) pages = n;
+                    var r = IsoReading.FromJson(o.ToString());
+                    r.Source = f;
+                    r.Overview = overview;
+                    sheets.Add(r);
+                }
+            }
+            return IsoReading.Merge(sheets);
+        }
+
+        /// <summary>The files a file box names: the file itself, or several separated by semicolons.</summary>
+        public static List<string> Files(string text)
+        {
+            var t = (text ?? "").Trim();
+            if (t.Length == 0) return new List<string>();
+            if (File.Exists(t)) return new List<string> { t };
+            return t.Split(';').Select(x => x.Trim().Trim('"')).Where(x => x.Length > 0).ToList();
+        }
+
+        /// <summary>True when the file box names files that all exist.</summary>
+        public static bool FilesExist(string text)
+        {
+            var f = Files(text);
+            return f.Count > 0 && f.All(File.Exists);
+        }
+
+        /// <summary>
+        /// The azimuth of a leg's direction on the sheet, degrees from east towards north (as the profile's sections keep
+        /// it): E 0, NE 45, N 90 and so on. False for a vertical leg or a direction that isn't a compass point.
+        /// </summary>
+        public static bool Heading(string direction, out double azimuth)
+        {
+            azimuth = 0;
+            var d = (direction ?? "").Trim().ToLowerInvariant().Replace("north", "n").Replace("south", "s").Replace("east", "e").Replace("west", "w");
+            if (d.Length == 0 || d == "up" || d == "down") return false;
+            double x = 0, y = 0;
+            if (d.Contains("n")) y = 1; if (d.Contains("s")) y = -1;
+            if (d.Contains("e")) x = 1; if (d.Contains("w")) x = -1;
+            if (x == 0 && y == 0) return false;
+            azimuth = (Math.Atan2(y, x) * 180 / Math.PI + 360) % 360;
+            return true;
         }
 
         /// <summary>
@@ -472,14 +644,24 @@ namespace DWSIM.Extensions.SolidCraft
 
         public static readonly string[] StepTexts =
         {
-            "Choose the piping isometric: an image, a PDF or a DXF/DWG drawing. The AI Assistant reads its route, size and material with the model set up in its settings.",
+            "Choose the piping isometric: an image, a PDF or a DXF/DWG drawing. When the line runs over several sheets, choose them all (or a PDF with a page per sheet), and they are joined into one line. The AI Assistant reads its route, size and material with the model set up in its settings.",
             "The line and its route leg by leg, from where it starts to where it ends. Correct the directions, lengths, rises and fittings; the sketch redraws the route as you go.",
             "The checks against the bill of materials and the elevations, and the sections the pipe segment gets. Choose the pipe segment and make its hydraulic profile.",
         };
 
         public static readonly string NewPipe = "(a new pipe segment)";
 
+        /// <summary>The tag of the pipe segment the import was opened for (from its editor); the last step offers it first.</summary>
+        public string Target = "";
+
         public IsometricImportSession(IFlowsheet fs) { Flowsheet = fs; }
+
+        /// <summary>The tag of the pipe segment with this name, or "" when there isn't one.</summary>
+        public static string TagOf(IFlowsheet fs, string pipeName)
+        {
+            if (string.IsNullOrEmpty(pipeName) || !fs.SimulationObjects.TryGetValue(pipeName, out var o)) return "";
+            return o.GraphicObject.ObjectType == ObjectType.Pipe ? o.GraphicObject.Tag : "";
+        }
 
         /// <summary>Reads the isometric on a worker thread, without touching the flowsheet; call <see cref="Propose"/> on the UI thread afterwards.</summary>
         public void Read(CancellationToken ct, Action<string> step) => Reading = IsometricImport.Read(File, ct, step);

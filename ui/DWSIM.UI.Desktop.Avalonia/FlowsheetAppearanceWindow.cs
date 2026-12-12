@@ -24,6 +24,7 @@ using Avalonia.Media;
 using DWSIM.Drawing.SkiaSharp;
 using DWSIM.Drawing.SkiaSharp.Appearance;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 using DWSIM.UI.Shared.Avalonia;
 using SkiaSharp;
 
@@ -143,7 +144,7 @@ public sealed class FlowsheetAppearanceWindow : Window
         _picker.ColorChanged += (_, _) => Apply();
         _picker2.ColorChanged += (_, _) => Apply();
 
-        var close = new Button { Content = "Close", MinWidth = UiScale.Size(90), IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, UiScale.Size(10), 0, 0) };
+        var close = new Button { Content = L10n.T("Close"), MinWidth = UiScale.Size(90), IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, UiScale.Size(10), 0, 0) };
         close.Classes.Add("dialog");
         close.Click += (_, _) => Close();
 

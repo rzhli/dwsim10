@@ -20,6 +20,7 @@ Imports System.Linq
 Imports System.Runtime.InteropServices
 Imports System.Threading.Tasks
 Imports DWSIM.Interfaces
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Starts and stops the two local servers behind the assistant: the flowsheet HTTP bridge on port
@@ -66,6 +67,33 @@ Friend Module ReportExportHelper
         End Get
     End Property
 
+    ' the languages the assistant page has, as its two-letter codes
+    Private ReadOnly AssistantLanguages As String() = {"en", "pt", "es", "zh", "fr", "de", "ru", "ar", "hi", "ja", "ko", "it"}
+
+    ''' <summary>
+    ''' The address of an assistant page (<paramref name="path"/> is "/" or "/settings") with the auth
+    ''' token. When the interface language of DWSIM is one the assistant has, the address also carries
+    ''' it as ui_lang, so that the page and the replies follow the language of DWSIM.
+    ''' </summary>
+    ''' <summary>
+    ''' Adds a description to the address of the assistant page, so that the page shows it in its message box
+    ''' (the welcome screen passes the process that the user described). An empty description keeps the address.
+    ''' </summary>
+    Friend Function WithPrompt(url As String, prompt As String) As String
+        If String.IsNullOrWhiteSpace(prompt) Then Return url
+        Return url & "&prompt=" & Uri.EscapeDataString(prompt)
+    End Function
+
+    Friend Function AssistantPageUrl(path As String) As String
+        Dim url = "http://localhost:5834" & path & "?token=" & AssistantToken
+        Dim lang = Global.DWSIM.Localization.L10n.Language
+        If Not String.IsNullOrEmpty(lang) Then
+            Dim code = lang.Split("-"c)(0).ToLowerInvariant()
+            If Array.IndexOf(AssistantLanguages, code) >= 0 Then url &= "&ui_lang=" & code
+        End If
+        Return url
+    End Function
+
     ''' <summary>Returns True when something is already listening on <paramref name="port"/>.</summary>
     Friend Function IsPortListening(port As Integer) As Boolean
         Try
@@ -91,14 +119,12 @@ Friend Module ReportExportHelper
             _ownedServer.Flowsheet = flowsheet
 
             If _ownedServer.Answers(1000) Then
-                flowsheet.ShowMessage("The flowsheet bridge on port 5002 was already running in " &
-                                      "this process; it now follows this simulation.",
+                flowsheet.ShowMessage(L10n.T("The flowsheet bridge on port 5002 was already running in this process; it now follows this simulation."),
                                       IFlowsheet.MessageType.Information)
                 Return
             End If
 
-            flowsheet.ShowMessage("The flowsheet bridge this process had on port 5002 stopped " &
-                                  "answering; starting it again.", IFlowsheet.MessageType.Warning)
+            flowsheet.ShowMessage(L10n.T("The flowsheet bridge this process had on port 5002 stopped answering; starting it again."), IFlowsheet.MessageType.Warning)
             Try
                 _ownedServer.StopServer()
             Catch
@@ -170,11 +196,13 @@ Friend Module ReportExportHelper
         ' even when the host never calls ReleaseResources (or when DWSIM crashes or is killed)
         JobObjectHelper.AssignToShutdownJob(_serverProcess)
 
-        ' poll up to 20 s for the server to become ready
+        ' poll for the server to become ready while its process is alive; the first start of the
+        ' single-file binary unpacks it (and macOS checks it), which can take well over 20 s
         Dim sw = System.Diagnostics.Stopwatch.StartNew()
-        While sw.ElapsedMilliseconds < 20000
+        While sw.ElapsedMilliseconds < 90000
             System.Threading.Thread.Sleep(500)
             If IsPortListening(5834) Then Return True
+            If _serverProcess.HasExited Then Return IsPortListening(5834)
         End While
         Return False
     End Function

@@ -26,6 +26,7 @@ using System.Windows.Forms;
 using AeroWizard;
 using DWSIM.ExtensionMethods;
 using DWSIM.Interfaces;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -37,10 +38,14 @@ namespace DWSIM.Extensions.SolidCraft
         WorkIndicator work;
         bool loading;
 
-        public IsometricImportWizard(IFlowsheet fs)
+        /// <summary>The pipe segment the last profile went into, null before one.</summary>
+        internal ISimulationObject Applied => session.Applied;
+
+        public IsometricImportWizard(IFlowsheet fs, string pipeTag = null)
         {
-            session = new IsometricImportSession(fs);
+            session = new IsometricImportSession(fs) { Target = pipeTag ?? "" };
             InitializeComponent();
+            if (session.Target != "") Text += " - " + session.Target;
         }
 
         private void IsometricImportWizard_Load(object sender, EventArgs e)
@@ -70,15 +75,16 @@ namespace DWSIM.Extensions.SolidCraft
 
         #region isometric
 
-        private void txtFile_TextChanged(object sender, EventArgs e) => btnRead.Enabled = File.Exists(txtFile.Text.Trim()) && reading == null;
+        private void txtFile_TextChanged(object sender, EventArgs e) => btnRead.Enabled = IsometricImport.FilesExist(txtFile.Text) && reading == null;
 
         private void btnBrowse_Click(object sender, EventArgs e)
         {
-            using (var d = new OpenFileDialog { Filter = "Isometrics (*.png, *.jpg, *.pdf, *.dxf, *.dwg)|" + string.Join(";", DrawingImportClient.Extensions.Select(x => "*" + x)) + "|All files|*.*" })
+            // a line drawn over several sheets: one PDF with a page per sheet, or a file per sheet
+            using (var d = new OpenFileDialog { Multiselect = true, Filter = "Isometrics (*.png, *.jpg, *.pdf, *.dxf, *.dwg)|" + string.Join(";", DrawingImportClient.Extensions.Select(x => "*" + x)) + "|All files|*.*" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
-                txtFile.Text = d.FileName;
-                ShowPreview(d.FileName);
+                txtFile.Text = string.Join("; ", d.FileNames);
+                ShowPreview(d.FileNames[0]);
             }
         }
 
@@ -96,6 +102,14 @@ namespace DWSIM.Extensions.SolidCraft
         private async void btnRead_Click(object sender, EventArgs e)
         {
             session.File = txtFile.Text.Trim();
+            if (CadTools.CADCraftMissingFor(session.File))
+            {
+                lblReadStatus.Text = CadTools.CADCraftMissingText;
+                if (MessageBox.Show(this, L10n.T("{0}Open the download page?", (CadTools.CADCraftMissingText + Environment.NewLine + Environment.NewLine)), Text,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    CadTools.OpenDownloadPage();
+                return;
+            }
             reading = new CancellationTokenSource();
             var token = reading.Token;
             SetBusy(true);
@@ -103,8 +117,8 @@ namespace DWSIM.Extensions.SolidCraft
             try
             {
                 var model = await work.Model(token, "an isometric");
-                if (model == null) { btnRead.Text = "Read with the local model"; return; }
-                btnRead.Text = "Read the isometric";
+                if (model == null) { btnRead.Text = L10n.T("Read with the local model"); return; }
+                btnRead.Text = L10n.T("Read the isometric");
                 await Task.Run(() => session.Read(token, s => BeginInvoke((Action)(() => { if (!token.IsCancellationRequested) work.Step(s); }))));
                 session.Propose();
                 work.Stop();
@@ -115,13 +129,13 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex) when (token.IsCancellationRequested || ex is OperationCanceledException)
             {
                 work.Stop();
-                lblReadStatus.Text = "Reading cancelled.";
+                lblReadStatus.Text = L10n.T("Reading cancelled.");
             }
             catch (Exception ex)
             {
                 work.Stop();
-                lblReadStatus.Text = "The isometric could not be read: " + ex.GetBaseException().Message + " (the details are in the flowsheet's log)";
-                session.Flowsheet.ShowMessage("Import Pipe Segment from Piping Isometric: " + ex, IFlowsheet.MessageType.GeneralError);
+                lblReadStatus.Text = L10n.T("The isometric could not be read: {0} (the details are in the flowsheet's log)", ex.GetBaseException().Message);
+                session.Flowsheet.ShowMessage(L10n.T("Import Pipe Segment from Piping Isometric: {0}", ex), IFlowsheet.MessageType.GeneralError);
             }
             finally
             {
@@ -139,7 +153,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         void SetBusy(bool busy)
         {
-            btnRead.Enabled = !busy && File.Exists(txtFile.Text.Trim());
+            btnRead.Enabled = !busy && IsometricImport.FilesExist(txtFile.Text);
             btnCancelRead.Enabled = busy;
             btnOpenReading.Enabled = !busy;
             btnSaveReading.Enabled = !busy && session.Reading != null;
@@ -171,10 +185,10 @@ namespace DWSIM.Extensions.SolidCraft
                 {
                     session.Open(File.ReadAllText(d.FileName));
                     txtFile.Text = session.File;
-                    lblReadStatus.Text = session.Reading.Legs.Count + " legs in the saved reading.";
+                    lblReadStatus.Text = L10n.T("{0} legs in the saved reading.", session.Reading.Legs.Count);
                     Loaded();
                 }
-                catch (Exception ex) { lblReadStatus.Text = "The reading could not be opened: " + ex.Message; }
+                catch (Exception ex) { lblReadStatus.Text = L10n.T("The reading could not be opened: {0}", ex.Message); }
             }
         }
 
@@ -182,7 +196,7 @@ namespace DWSIM.Extensions.SolidCraft
         {
             if (session.Reading == null) return;
             if (wizard.SelectedPage == wpRoute) TakeRoute();
-            using (var d = new SaveFileDialog { Filter = "Isometric readings (*.json)|*.json", FileName = Path.GetFileNameWithoutExtension(session.File) + " - reading.json" })
+            using (var d = new SaveFileDialog { Filter = "Isometric readings (*.json)|*.json", FileName = Path.GetFileNameWithoutExtension(IsometricImport.Files(session.File).FirstOrDefault() ?? "isometric") + " - reading.json" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 session.SaveReading(d.FileName);
@@ -339,7 +353,7 @@ namespace DWSIM.Extensions.SolidCraft
                 dgvChecks.Rows[k].DefaultCellStyle.ForeColor = i.Level == ImportIssue.Levels.Error ? Color.DarkRed : i.Level == ImportIssue.Levels.Warning ? Color.DarkGoldenrod : SystemColors.ControlText;
             }
             var targets = session.Targets();
-            var keep = session.Applied?.GraphicObject.Tag ?? cbTarget.SelectedItem as string;
+            var keep = session.Applied?.GraphicObject.Tag ?? cbTarget.SelectedItem as string ?? (session.Target != "" ? session.Target : null);
             cbTarget.Items.Clear();
             cbTarget.Items.AddRange(targets.Cast<object>().ToArray());
             cbTarget.SelectedItem = keep != null && targets.Contains(keep) ? keep : targets[0];
@@ -350,7 +364,7 @@ namespace DWSIM.Extensions.SolidCraft
                     s.TipoSegmento == "Tubulaosimples" ? s.Elevacao.ToString("0.000", CultureInfo.CurrentCulture) : "",
                     s.DE.ToString("0.###", CultureInfo.CurrentCulture) + " / " + s.DI.ToString("0.###", CultureInfo.CurrentCulture), s.Material);
             btnApply.Enabled = session.Sections.Count > 0 && !session.Issues.Any(i => i.Level == ImportIssue.Levels.Error);
-            lblSummary.Text = session.Sections.Count == 0 ? "No sections: correct the route first." : IsometricImport.Summary(session.Sections) +
+            lblSummary.Text = session.Sections.Count == 0 ? L10n.T("No sections: correct the route first.") : IsometricImport.Summary(session.Sections) +
                 (session.Issues.Any(i => i.Level == ImportIssue.Levels.Error) ? ". Correct the errors above first." : ".");
         }
 
@@ -360,9 +374,9 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 var obj = session.Apply(cbTarget.SelectedItem as string ?? IsometricImportSession.NewPipe);
                 FillPipe();
-                lblSummary.Text = "The hydraulic profile of " + obj.GraphicObject.Tag + " now has " + session.Sections.Count + " sections: " + IsometricImport.Summary(session.Sections) + ".";
+                lblSummary.Text = L10n.T("The hydraulic profile of {0} now has {1} sections: {2}.", obj.GraphicObject.Tag, session.Sections.Count, IsometricImport.Summary(session.Sections));
             }
-            catch (Exception ex) { lblSummary.Text = "The profile could not be made: " + ex.GetBaseException().Message; }
+            catch (Exception ex) { lblSummary.Text = L10n.T("The profile could not be made: {0}", ex.GetBaseException().Message); }
         }
 
         #endregion
@@ -371,9 +385,19 @@ namespace DWSIM.Extensions.SolidCraft
     /// <summary>Opens the isometric import in the Windows interface.</summary>
     internal static class IsometricImportPrompt
     {
-        internal static void Show(IFlowsheet fs)
+        internal static void Show(IFlowsheet fs) => Show(fs, null, null);
+
+        /// <summary>Opens the import for the pipe segment with this name (from its editor; null for any), and runs done
+        /// once it closes, with true when it wrote a hydraulic profile.</summary>
+        internal static void Show(IFlowsheet fs, string pipeName, Action<bool> done)
         {
-            using (var wizard = new IsometricImportWizard(fs)) wizard.ShowDialog(Form.ActiveForm);
+            bool applied;
+            using (var wizard = new IsometricImportWizard(fs, IsometricImportSession.TagOf(fs, pipeName)))
+            {
+                wizard.ShowDialog(Form.ActiveForm);
+                applied = wizard.Applied != null;
+            }
+            done?.Invoke(applied);
         }
     }
 }

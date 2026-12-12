@@ -30,6 +30,7 @@ Imports DWSIM.Thermodynamics
 Imports scaler = DotNumerics.Scaling.Scaler
 Imports DWSIM.MathOps
 Imports System.Globalization
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -429,6 +430,7 @@ Namespace Reactors
                     xv = tms.GetOverallComposition()
                 End If
                 Dim fugc = pp.DW_CalcFugCoeff(xv, T, P, PropertyPackages.State.Vapor)
+                Dim lnfugc As Double() = Nothing
                 For i = 0 To xv.Length - 1
                     t1 = DelGF(i)
                     If xv(i) > 0 Then
@@ -437,6 +439,12 @@ Namespace Reactors
                         t2 = Log(1.0E-20)
                     End If
                     t3 = Log(fugc(i) * P / P0)
+                    'exp(ln phi) overflows above ln phi = 709.8 (a compound near infinite dilution in an unlike liquid):
+                    'the logarithm then comes from the package
+                    If Double.IsInfinity(t3) Then
+                        If lnfugc Is Nothing Then lnfugc = pp.DW_CalcLnFugCoeff(xv, T, P, PropertyPackages.State.Vapor)
+                        t3 = lnfugc(i) + Log(P / P0)
+                    End If
                     gf += vfrac * xv(i) * (t1 + t2 + t3) * 8.314 * T
                 Next
             End If
@@ -446,6 +454,7 @@ Namespace Reactors
                     xv = tms.GetOverallComposition()
                 End If
                 Dim fugc = pp.DW_CalcFugCoeff(xv, T, P, PropertyPackages.State.Liquid)
+                Dim lnfugc As Double() = Nothing
                 For i = 0 To xv.Length - 1
                     t1 = DelGF(i)
                     If xv(i) > 0 Then
@@ -454,12 +463,19 @@ Namespace Reactors
                         t2 = Log(1.0E-20)
                     End If
                     t3 = Log(fugc(i) * P / P0)
+                    'exp(ln phi) overflows above ln phi = 709.8 (a compound near infinite dilution in an unlike liquid):
+                    'the logarithm then comes from the package
+                    If Double.IsInfinity(t3) Then
+                        If lnfugc Is Nothing Then lnfugc = pp.DW_CalcLnFugCoeff(xv, T, P, PropertyPackages.State.Liquid)
+                        t3 = lnfugc(i) + Log(P / P0)
+                    End If
                     gf += l1frac * xv(i) * (t1 + t2 + t3) * 8.314 * T
                 Next
             End If
             If l2frac > 0.0 Then
                 Dim xv = tms.GetPhaseComposition(4)
                 Dim fugc = pp.DW_CalcFugCoeff(xv, T, P, PropertyPackages.State.Liquid)
+                Dim lnfugc As Double() = Nothing
                 For i = 0 To xv.Length - 1
                     t1 = DelGF(i)
                     If xv(i) > 0 Then
@@ -468,6 +484,12 @@ Namespace Reactors
                         t2 = Log(1.0E-20)
                     End If
                     t3 = Log(fugc(i) * P / P0)
+                    'exp(ln phi) overflows above ln phi = 709.8 (a compound near infinite dilution in an unlike liquid):
+                    'the logarithm then comes from the package
+                    If Double.IsInfinity(t3) Then
+                        If lnfugc Is Nothing Then lnfugc = pp.DW_CalcLnFugCoeff(xv, T, P, PropertyPackages.State.Liquid)
+                        t3 = lnfugc(i) + Log(P / P0)
+                    End If
                     gf += l2frac * xv(i) * (t1 + t2 + t3) * 8.314 * T
                 Next
             End If
@@ -932,13 +954,13 @@ Namespace Reactors
         ''' <summary>Registers the dynamic properties for dynamic simulation mode.</summary>
         Public Overrides Sub CreateDynamicProperties()
 
-            AddDynamicProperty("Operating Pressure (Dynamics)", "Current Operating Pressure", 0, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Liquid Level", "Current Liquid Level", 0, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Volume", "Reactor Volume", 1, UnitOfMeasure.volume, 1.0.GetType())
-            AddDynamicProperty("Height", "Available Height for Liquid", 2, UnitOfMeasure.distance, 1.0.GetType())
-            AddDynamicProperty("Minimum Pressure", "Minimum Dynamic Pressure for this Unit Operation.", 101325, UnitOfMeasure.pressure, 1.0.GetType())
-            AddDynamicProperty("Initialize using Inlet Stream", "Initializes the Reactor's available space with information from the inlet stream, if the vessel content is null.", False, UnitOfMeasure.none, True.GetType())
-            AddDynamicProperty("Reset Contents", "Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream).", False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Operating Pressure (Dynamics)", L10n.T("Current Operating Pressure"), 0, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Liquid Level", L10n.T("Current Liquid Level"), 0, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Volume", L10n.T("Reactor Volume"), 1, UnitOfMeasure.volume, 1.0.GetType())
+            AddDynamicProperty("Height", L10n.T("Available Height for Liquid"), 2, UnitOfMeasure.distance, 1.0.GetType())
+            AddDynamicProperty("Minimum Pressure", L10n.T("Minimum Dynamic Pressure for this Unit Operation."), 101325, UnitOfMeasure.pressure, 1.0.GetType())
+            AddDynamicProperty("Initialize using Inlet Stream", L10n.T("Initializes the Reactor's available space with information from the inlet stream, if the vessel content is null."), False, UnitOfMeasure.none, True.GetType())
+            AddDynamicProperty("Reset Contents", L10n.T("Discards the current holdup at the next run step and builds it again as on a first run (see Initialize using Inlet Stream)."), False, UnitOfMeasure.none, True.GetType())
             RemoveDynamicProperty("Reset Content")
 
         End Sub
@@ -1146,6 +1168,92 @@ Namespace Reactors
 
         End Sub
 
+        ''' <summary>
+        ''' Finds the adiabatic outlet temperature from <paramref name="residual"/>, which minimises the Gibbs energy at
+        ''' the temperature it is given, flashes the product at that temperature and returns the energy balance divided
+        ''' by the product's heat capacity flow (K). The residual grows with the temperature at a slope of about one or
+        ''' more (the equilibrium shifts to take up heat as the temperature rises), so the iteration is a secant on it,
+        ''' kept inside the bracket once the residual has changed sign (regula falsi, Illinois); its first step is
+        ''' Newton's with the heat capacity of the product. Each step costs one minimisation. The last temperature
+        ''' evaluated is the one returned, so the composition the reactor holds belongs to it.
+        ''' </summary>
+        Private Function SolveAdiabaticTemperature(residual As Func(Of Double, Double), Tstart As Double) As Double
+
+            Const MaxStep As Double = 1500.0 ' K, the longest step taken without a bracket
+            Const TLow As Double = 50.0 ' K
+            Const TolT As Double = 0.01 ' K
+            Const MaxIter As Integer = 100
+
+            Dim Tc As Double = Tstart
+            Dim Fc As Double = residual(Tc)
+            Dim Tp As Double = Double.NaN, Fp As Double = Double.NaN
+
+            ' the cold end (residual below zero) and the hot end (above zero) of the bracket, with the residuals the
+            ' regula falsi uses (halved when the other end has moved twice in a row)
+            Dim hasLo, hasHi As Boolean
+            Dim Tlo, Flo, Thi, Fhi As Double
+            Dim lastSide As Integer = 0
+
+            For iter As Integer = 1 To MaxIter
+
+                FlowSheet.CheckStatus()
+
+                If Math.Abs(Fc) <= TolT Then Return Tc
+
+                If Fc < 0.0 Then
+                    Tlo = Tc : Flo = Fc : hasLo = True
+                    If lastSide = -1 AndAlso hasHi Then Fhi /= 2.0
+                    lastSide = -1
+                Else
+                    Thi = Tc : Fhi = Fc : hasHi = True
+                    If lastSide = 1 AndAlso hasLo Then Flo /= 2.0
+                    lastSide = 1
+                End If
+
+                Dim Tn As Double
+
+                If hasLo AndAlso hasHi Then
+                    If Math.Abs(Thi - Tlo) < TolT Then Return Tc
+                    Tn = (Tlo * Fhi - Thi * Flo) / (Fhi - Flo)
+                    If Not (Tn > Math.Min(Tlo, Thi) AndAlso Tn < Math.Max(Tlo, Thi)) Then Tn = (Tlo + Thi) / 2.0
+                Else
+                    If Not Double.IsNaN(Tp) AndAlso Fc <> Fp AndAlso Tc <> Tp Then
+                        Tn = Tc - Fc * (Tc - Tp) / (Fc - Fp)
+                    Else
+                        Tn = Tc - Fc
+                    End If
+                    ' the residual grows with the temperature: never step the other way
+                    If Math.Sign(Tn - Tc) <> -Math.Sign(Fc) Then Tn = Tc - Fc
+                    Tn = Tc + Math.Max(-MaxStep, Math.Min(MaxStep, Tn - Tc))
+                    Tn = Math.Max(TLow, Tn)
+                End If
+
+                If Math.Abs(Tn - Tc) < TolT * 0.01 Then Return Tc
+
+                ' if the minimisation fails at the new point, try halfway back towards the newest one
+                Dim Fn As Double, ok As Boolean = False
+                Dim lastError As Exception = Nothing
+                For attempt As Integer = 0 To 5
+                    Try
+                        Fn = residual(Tn)
+                        ok = True
+                        Exit For
+                    Catch ex As Exception
+                        lastError = ex
+                        Tn = (Tn + Tc) / 2.0
+                    End Try
+                Next
+                If Not ok Then Throw lastError
+
+                Tp = Tc : Fp = Fc
+                Tc = Tn : Fc = Fn
+
+            Next
+
+            Throw New Exception(L10n.T("The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K).", MaxIter, Math.Abs(Tc - Tp)))
+
+        End Function
+
         ''' <summary>Solves the Gibbs minimisation using IPOPT or simplex subject to elemental balance constraints.</summary>
         Public Sub Calculate_GibbsMin(Optional ByVal args As Object = Nothing)
 
@@ -1241,14 +1349,14 @@ Namespace Reactors
             For Each comp In ims.Phases(0).Compounds.Values
                 If comp.ConstantProperties.IG_Enthalpy_of_Formation_25C = 0.0 And comp.ConstantProperties.OriginalDB <> "ChemSep" Then
                     If Me.ComponentIDs.Contains(comp.Name) Then
-                        FlowSheet.ShowMessage(String.Format("Enthalpy of Formation data for compound '{0}' is missing or equal to 0.", comp.Name), IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("Enthalpy of Formation data for compound '{0}' is missing or equal to 0.", comp.Name), IFlowsheet.MessageType.Warning)
                         'Me.ComponentIDs.Remove(comp.Name)
                         'compremoved = True
                     End If
                 End If
                 If comp.ConstantProperties.IG_Gibbs_Energy_of_Formation_25C = 0.0 And comp.ConstantProperties.OriginalDB <> "ChemSep" Then
                     If Me.ComponentIDs.Contains(comp.Name) Then
-                        FlowSheet.ShowMessage(String.Format("Gibbs Energy of Formation data for compound '{0}' is missing or equal to 0.", comp.Name), IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("Gibbs Energy of Formation data for compound '{0}' is missing or equal to 0.", comp.Name), IFlowsheet.MessageType.Warning)
                         'Me.ComponentIDs.Remove(comp.Name)
                         'compremoved = True
                     End If
@@ -1310,12 +1418,14 @@ Namespace Reactors
             els = e
             comps = c
 
-            If e < 0 Then Throw New Exception("The Element Matrix is not defined.")
-            If c < 0 Then Throw New Exception("The list of reacting compounds is not defined.")
+            If c < 0 Then Throw New Exception(L10n.T("The list of reacting compounds is empty. Open the reactor's editor, go to the Compounds tab and check the compounds that take part in the equilibrium, so that DWSIM can build the element matrix from their formulas."))
+            If e < 0 Then Throw New Exception(L10n.T("The element matrix is empty because the reacting compounds don't have any elements in their formulas. Check the formulas of the compounds checked on the Compounds tab."))
 
             tms = ims.Clone()
             tms.DefinedFlow = FlowSpec.Mass
             tms.SetFlowsheet(ims.FlowSheet)
+            'the flashes inside the objective function run at the temperature being tried, whatever the inlet's specification
+            tms.SpecType = StreamSpec.Temperature_and_Pressure
 
             Dim ids = tms.Phases(0).Compounds.Keys.ToList()
 
@@ -1355,7 +1465,7 @@ Namespace Reactors
                     sum_e += N0(Me.ComponentIDs(j)) * Me.ElementMatrix(i, j)
                 Next
                 If sum_e < 1.0E-20 Then
-                    Throw New Exception("The Element Matrix is invalid. Check reacting components with zero flow at the reactor inlet.")
+                    Throw New Exception(L10n.T("The Element Matrix is invalid. Check reacting components with zero flow at the reactor inlet."))
                 End If
                 Me.TotalElements(i) = sum_e
             Next
@@ -1574,19 +1684,19 @@ Namespace Reactors
 
                             Catch ex As Exception
 
-                                If Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions Or
+                                'without a solution from the convergence assistant, a failed minimization stops here:
+                                'NFv would stay at zero and the outlet would be flashed at the last point the
+                                'objective function evaluated, which does not satisfy the element balance
+                                If (Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions Or
                                     Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Solutions Or
-                                    Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions_2Pass Then
+                                    Settings.AIAssistedConvergenceLevel = Settings.AIAssistedConvergenceMode.Provide_Initial_Estimates_and_Solutions_2Pass) AndAlso
+                                    estimate IsNot Nothing Then
 
-                                    If estimate IsNot Nothing Then
+                                    NFv = estimate.MixtureMolarFlows2
 
-                                        NFv = estimate.MixtureMolarFlows2
+                                Else
 
-                                    Else
-
-                                        Throw ex
-
-                                    End If
+                                    Throw
 
                                 End If
 
@@ -1648,19 +1758,21 @@ Namespace Reactors
 
                                     Me.DeltaQ = 0.0#
 
+                                    'the product is flashed at T and P, which is always defined; a PH flash of the
+                                    'composition found at a guess far from the answer can ask for a temperature that
+                                    'does not exist (an endothermic product at the inlet's enthalpy)
                                     ims.SetTemperature(T)
-                                    ims.SpecType = StreamSpec.Pressure_and_Enthalpy
-
-                                    'Products Enthalpy (kJ/kg * kg/s = kW)
-                                    Dim Hp = ims.Phases(0).Properties.enthalpy.GetValueOrDefault * ims.Phases(0).Properties.massflow.GetValueOrDefault
-
-                                    ims.SetMassEnthalpy((Hr0 + Qin - DHr) / W0)
-
+                                    ims.SpecType = StreamSpec.Temperature_and_Pressure
                                     ims.Calculate(True, True)
 
-                                    Qerror = T - ims.GetTemperature()
+                                    'Products Enthalpy (kJ/kg * kg/s = kW) and heat capacity flow (kW/K)
+                                    Dim Hp = ims.Phases(0).Properties.enthalpy.GetValueOrDefault * ims.Phases(0).Properties.massflow.GetValueOrDefault
+                                    Dim WCp = ims.Phases(0).Properties.heatCapacityCp.GetValueOrDefault * ims.Phases(0).Properties.massflow.GetValueOrDefault
+                                    If Not (WCp > 0.0) Then WCp = Math.Max(0.000001, Math.Abs(Hr0) * 0.001)
 
-                                    T = T / 2 + ims.GetTemperature() / 2
+                                    'the energy balance (kW), divided by the heat capacity flow so that the loop below
+                                    'works on a temperature: the product is that much hotter than the energy balance allows
+                                    Qerror = (Hp + DHr - Hr0 - Qin) / WCp
 
                                     Me.DeltaT = T - T0
 
@@ -1705,20 +1817,14 @@ Namespace Reactors
 
                             cnt += 1
 
-                            Return Qerror ^ 2
+                            Return Qerror
 
                         End Function
 
             If ReactorOperationMode = OperationMode.Adiabatic Then
-                Dim adberror As Double
-                Dim adbcount As Integer = 0
-                Do
-                    adberror = gfunc.Invoke(T)
-                    adbcount += 1
-                    If adbcount >= 100 Then
-                        Throw New Exception(String.Format("The adiabatic outlet temperature loop did not converge after {0} iterations (last temperature change: {1:F2} K).", adbcount, Math.Sqrt(adberror)))
-                    End If
-                Loop Until adberror <= 0.1
+                T = SolveAdiabaticTemperature(Function(Tx As Double) CDbl(gfunc.Invoke(Tx)), T)
+                ' the next run (a recycle pass) starts from this temperature instead of the inlet's
+                Tab = T
             Else
                 gfunc.Invoke(T)
             End If
@@ -2003,12 +2109,12 @@ Namespace Reactors
             For Each comp In ims.Phases(0).Compounds.Values
                 If comp.ConstantProperties.IG_Enthalpy_of_Formation_25C = 0.0 And comp.ConstantProperties.OriginalDB <> "ChemSep" Then
                     If FlowSheet IsNot Nothing Then
-                        FlowSheet.ShowMessage(String.Format("Enthalpy of Formation data for compound '{0}' is missing or equal to 0, may impact equilibrium/composition calculations.", comp.Name), IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("Enthalpy of Formation data for compound '{0}' is missing or equal to 0, may impact equilibrium/composition calculations.", comp.Name), IFlowsheet.MessageType.Warning)
                     End If
                 End If
                 If comp.ConstantProperties.IG_Gibbs_Energy_of_Formation_25C = 0.0 And comp.ConstantProperties.OriginalDB <> "ChemSep" Then
                     If FlowSheet IsNot Nothing Then
-                        FlowSheet.ShowMessage(String.Format("Gibbs Energy of Formation data for compound '{0}' is missing or equal to 0, may impact equilibrium/composition calculations.", comp.Name), IFlowsheet.MessageType.Warning)
+                        FlowSheet.ShowMessage(L10n.T("Gibbs Energy of Formation data for compound '{0}' is missing or equal to 0, may impact equilibrium/composition calculations.", comp.Name), IFlowsheet.MessageType.Warning)
                     End If
                 End If
             Next
@@ -2051,8 +2157,8 @@ Namespace Reactors
             els = e
             comps = c
 
-            If e < 0 Then Throw New Exception("The Element Matrix is not defined.")
-            If c < 0 Then Throw New Exception("The list of reacting compounds is not defined.")
+            If c < 0 Then Throw New Exception(L10n.T("The list of reacting compounds is empty. Open the reactor's editor, go to the Compounds tab and check the compounds that take part in the equilibrium, so that DWSIM can build the element matrix from their formulas."))
+            If e < 0 Then Throw New Exception(L10n.T("The element matrix is empty because the reacting compounds don't have any elements in their formulas. Check the formulas of the compounds checked on the Compounds tab."))
 
             tms = ims.Clone()
             tms.DefinedFlow = FlowSpec.Mass
@@ -2160,8 +2266,7 @@ Namespace Reactors
                 Dim lpstatus = MathEx.LinearProgramming.Simplex.Minimize(balance, totals, energies, resc)
 
                 If lpstatus <> MathEx.LinearProgramming.SimplexStatus.Optimal Then
-                    Throw New Exception("The element balance of this reactor doesn't have a non-negative solution (" &
-                                        lpstatus.ToString() & "). Check the compounds and the inlet stream.")
+                    Throw New Exception(L10n.T("The element balance of this reactor doesn't have a non-negative solution ({0}). Check the compounds and the inlet stream.", lpstatus.ToString()))
                 End If
 
                 'the linear problem solution consists of only 'e' molar flows higher than zero.
@@ -2371,6 +2476,7 @@ Namespace Reactors
 
                 Dim nsolv As New MathOps.MathEx.Optimization.NewtonSolver
                 nsolv.MaxIterations = MaximumInternalIterations
+                nsolv.UseShamanskii = True
                 nsolv.Tolerance = InternalTolerance
 
                 Dim s2 As New Simplex
@@ -3002,29 +3108,29 @@ Namespace Reactors
             Dim str As New Text.StringBuilder
 
             str.AppendLine("Reactor: " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
-            str.AppendLine("Calculation Parameters")
+            str.AppendLine(L10n.T("Calculation Parameters"))
             str.AppendLine()
-            str.AppendLine("    Calculation mode: " & ReactorOperationMode.ToString)
-            str.AppendLine("    Pressure drop: " & SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(numberformat, ci) & " " & su.deltaP)
+            str.AppendLine(("    " & L10n.T("Calculation mode: {0}", ReactorOperationMode.ToString)))
+            str.AppendLine(("    " & L10n.T("Pressure drop: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(numberformat, ci), su.deltaP)))
             str.AppendLine()
             str.AppendLine("Results")
             str.AppendLine()
             Select Case Me.ReactorOperationMode
                 Case OperationMode.Adiabatic
-                    str.AppendLine("    Outlet Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
+                    str.AppendLine(("    " & L10n.T("Outlet Temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci), su.temperature)))
                 Case OperationMode.Isothermic
-                    str.AppendLine("    Heat added/removed: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Heat added/removed: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
                 Case OperationMode.OutletTemperature
-                    str.AppendLine("    Outlet Temperature: " & SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci) & " " & su.temperature)
-                    str.AppendLine("    Heat added/removed: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci) & " " & su.heatflow)
+                    str.AppendLine(("    " & L10n.T("Outlet Temperature: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.temperature, Me.OutletTemperature).ToString(numberformat, ci), su.temperature)))
+                    str.AppendLine(("    " & L10n.T("Heat added/removed: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.DeltaQ.GetValueOrDefault).ToString(numberformat, ci), su.heatflow)))
             End Select
-            str.AppendLine("    Initial Gibbs Free Energy Value: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.InitialGibbsEnergy).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Final Gibbs Free Energy Value: " & SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.FinalGibbsEnergy).ToString(numberformat, ci) & " " & su.heatflow)
-            str.AppendLine("    Element Balance Residue: " & Me.ElementBalance.ToString("R"))
+            str.AppendLine(("    " & L10n.T("Initial Gibbs Free Energy Value: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.InitialGibbsEnergy).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Final Gibbs Free Energy Value: {0} {1}", SystemsOfUnits.Converter.ConvertFromSI(su.heatflow, Me.FinalGibbsEnergy).ToString(numberformat, ci), su.heatflow)))
+            str.AppendLine(("    " & L10n.T("Element Balance Residue: {0}", Me.ElementBalance.ToString("R"))))
             str.AppendLine()
-            str.AppendLine("Compound Conversions")
+            str.AppendLine(L10n.T("Compound Conversions"))
             str.AppendLine()
             For Each dbl As KeyValuePair(Of String, Double) In Me.ComponentConversions
                 If dbl.Value > 0.0# Then str.AppendLine("    " & dbl.Key & ": " & (dbl.Value * 100).ToString(numberformat, ci) & "%")
@@ -3041,50 +3147,50 @@ Namespace Reactors
 
             Dim list As New List(Of Tuple(Of ReportItemType, String()))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results Report for Gibbs Reactor '" & Me.GraphicObject.Tag + "'"}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {"Calculated successfully on " & LastUpdated.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Results Report for Gibbs Reactor '{0}'", Me.GraphicObject.Tag)}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.SingleColumn, New String() {L10n.T("Calculated successfully on {0}", LastUpdated.ToString)}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Calculation Parameters"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Calculation Parameters")}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn, New String() {"Calculation Mode", ReactorOperationMode.ToString}))
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn, New String() {"Pressure Drop", SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(nf), su.deltaP}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.DoubleColumn, New String() {L10n.T("Calculation Mode"), ReactorOperationMode.ToString}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn, New String() {L10n.T("Pressure Drop"), SystemsOfUnits.Converter.ConvertFromSI(su.pressure, Me.DeltaP.GetValueOrDefault).ToString(nf), su.deltaP}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Results"}))
 
             Select Case Me.ReactorOperationMode
                 Case OperationMode.Adiabatic
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.OutletTemperature.ConvertFromSI(su.temperature).ToString(nf), su.temperature}))
                 Case OperationMode.Isothermic
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Added/Removed",
+                            New String() {L10n.T("Heat Added/Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf), su.heatflow}))
                 Case OperationMode.OutletTemperature
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Outlet Temperature",
+                            New String() {L10n.T("Outlet Temperature"),
                             Me.OutletTemperature.ConvertFromSI(su.temperature).ToString(nf), su.temperature}))
                     list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                            New String() {"Heat Added/Removed",
+                            New String() {L10n.T("Heat Added/Removed"),
                             Me.DeltaQ.GetValueOrDefault.ConvertFromSI(su.heatflow).ToString(nf), su.heatflow}))
             End Select
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                    New String() {"Initial Gibbs Free Energy",
+                    New String() {L10n.T("Initial Gibbs Free Energy"),
                     InitialGibbsEnergy.ConvertFromSI(su.heatflow).ToString(nf),
                     su.enthalpy}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                    New String() {"Final Gibbs Free Energy",
+                    New String() {L10n.T("Final Gibbs Free Energy"),
                     FinalGibbsEnergy.ConvertFromSI(su.heatflow).ToString(nf),
                     su.enthalpy}))
 
             list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
-                    New String() {"Element Balance Residue",
+                    New String() {L10n.T("Element Balance Residue"),
                     ElementBalance.ToString("G"),
                     ""}))
 
-            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {"Compound Conversions"}))
+            list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.Label, New String() {L10n.T("Compound Conversions")}))
             For Each dbl As KeyValuePair(Of String, Double) In Me.ComponentConversions
                 If dbl.Value >= 0 Then list.Add(New Tuple(Of ReportItemType, String())(ReportItemType.TripleColumn,
                             New String() {dbl.Key,
@@ -3098,11 +3204,11 @@ Namespace Reactors
         ''' <summary>Returns a human-readable description of the specified property.</summary>
         Public Overrides Function GetPropertyDescription(p As String) As String
             If p.Equals("Calculation Mode") Then
-                Return "Select the calculation mode of this reactor."
+                Return L10n.T("Select the calculation mode of this reactor.")
             ElseIf p.Equals("Pressure Drop") Then
-                Return "Enter the desired pressure drop for this reactor."
+                Return L10n.T("Enter the desired pressure drop for this reactor.")
             ElseIf p.Equals("Outlet Temperature") Then
-                Return "If you chose 'Outlet Temperature' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated."
+                Return L10n.T("If you chose 'Outlet Temperature' as the calculation mode, enter the desired value. If you chose a different calculation mode, this parameter will be calculated.")
             Else
                 Return p
             End If

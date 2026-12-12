@@ -117,6 +117,40 @@ namespace DWSIM.Automation.FluentAPI
             return this;
         }
 
+        /// <summary>
+        /// Writes the report of the simulation as PDF, Word, Excel or HTML, by the extension of the
+        /// file name. Without a definition, the report has every section that applies to the
+        /// flowsheet. It returns what went wrong along the way, which is empty when all went well.
+        /// </summary>
+        public System.Collections.Generic.List<string> GenerateReport(string filepath, DWSIM.Reports.ReportDefinition definition = null)
+        {
+            return DWSIM.Reports.ReportGenerator.Generate(Inner, definition ?? CreateReportDefinition(), filepath);
+        }
+
+        /// <summary>Writes the report that the simulation saved under the given name.</summary>
+        public System.Collections.Generic.List<string> GenerateReport(string filepath, string definitionName)
+        {
+            var definition = DWSIM.Reports.ReportStore.Find(Inner, definitionName);
+            if (definition == null) throw new System.ArgumentException("The simulation does not have a report named '" + definitionName + "'.", nameof(definitionName));
+            return DWSIM.Reports.ReportGenerator.Generate(Inner, definition, filepath);
+        }
+
+        /// <summary>A report definition with every section that applies to the flowsheet, to adjust before <see cref="GenerateReport(string, DWSIM.Reports.ReportDefinition)"/>.</summary>
+        public DWSIM.Reports.ReportDefinition CreateReportDefinition()
+        {
+            return DWSIM.Reports.ReportGenerator.CreateDefault(Inner);
+        }
+
+        /// <summary>The report definitions saved in the simulation.</summary>
+        public System.Collections.Generic.List<DWSIM.Reports.ReportDefinition> ReportDefinitions => DWSIM.Reports.ReportStore.Load(Inner);
+
+        /// <summary>Saves a report definition in the simulation, in place of the one with the same name.</summary>
+        public Flowsheet SaveReportDefinition(DWSIM.Reports.ReportDefinition definition)
+        {
+            DWSIM.Reports.ReportStore.Put(Inner, definition);
+            return this;
+        }
+
         /// <summary>Performs natural layout on the flowsheet.</summary>
         public Flowsheet NaturalLayout()
         {
@@ -211,6 +245,39 @@ namespace DWSIM.Automation.FluentAPI
         {
             var so = ResolveByTag(tag);
             return new EnergyStreamBuilder(this, (EnergyStream)so);
+        }
+
+        /// <summary>
+        /// Removes the object tagged <paramref name="tag"/> from the flowsheet, as Delete does on the canvas: its
+        /// material and energy connections are cut first, the specs, adjusts and PID controllers that point at it are
+        /// released, and the object leaves the flowsheet. The streams it was connected to stay, so a block can be swapped
+        /// for another one on the same streams. Tables, texts and charts are found by their tag too.
+        /// </summary>
+        /// <example><code>
+        /// fs.Remove("MOLECULAR-SIEVE");
+        /// var sieve = fs.AddExternalUnitOperation("Zeolite Adsorber", "MOLECULAR-SIEVE");
+        /// </code></example>
+        /// <exception cref="KeyNotFoundException">There isn't an object with that tag.</exception>
+        public Flowsheet Remove(string tag)
+        {
+            var gobj = Inner.SimulationObjects.Values
+                .FirstOrDefault(o => string.Equals(o.GraphicObject?.Tag, tag, StringComparison.Ordinal))?.GraphicObject
+                ?? Inner.GraphicObjects.Values.FirstOrDefault(g => string.Equals(g.Tag, tag, StringComparison.Ordinal));
+            if (gobj == null)
+                throw new KeyNotFoundException($"There isn't an object with tag '{tag}'.");
+            Inner.DeleteSelectedObject(this, EventArgs.Empty, gobj, false, false);
+            return this;
+        }
+
+        /// <summary>
+        /// Cuts the connections between the object tagged <paramref name="fromTag"/> and the one tagged
+        /// <paramref name="toTag"/>, in either direction. Both objects stay in the flowsheet.
+        /// </summary>
+        /// <exception cref="KeyNotFoundException">One of the tags doesn't belong to a simulation object.</exception>
+        public Flowsheet Disconnect(string fromTag, string toTag)
+        {
+            Inner.DisconnectObjects(ResolveByTag(fromTag).GraphicObject, ResolveByTag(toTag).GraphicObject);
+            return this;
         }
 
         internal ISimulationObject ResolveByTag(string tag)

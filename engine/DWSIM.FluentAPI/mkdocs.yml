@@ -59,11 +59,11 @@ nav:
       - Installation: getting-started/installation.md
       - First Flowsheet (C#): getting-started/first-flowsheet-csharp.md
       - First Flowsheet (Python): getting-started/first-flowsheet-python.md
-      - Patron Activation: getting-started/patron-activation.md
   - API Reference:
       - Flowsheet: api/flowsheet.md
       - Drawing: api/drawing.md
       - CAD Imports: api/cad-imports.md
+      - 3D Plant (DWSIM 3D): api/plant-3d.md
       - Quantities & Units: api/quantities.md
       - Property Packages: api/property-packages.md
       - Streams: api/streams.md
@@ -83,6 +83,7 @@ nav:
       - External Catalog: api/external-catalog.md
       - Dynamic Simulation: api/dynamics.md
       - Diagnostics: api/diagnostics.md
+      - Simulation Reports: api/reports.md
   - Examples:
       - Overview: examples/index.md
       - 01 — Mixer: examples/01-mixer.md

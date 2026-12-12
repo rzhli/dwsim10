@@ -1,0 +1,3610 @@
+# Template of the DWSIM "extensions" texts. Written by tools/DWSIM.L10n; don't edit it by hand.
+msgid ""
+msgstr ""
+"Project-Id-Version: DWSIM extensions\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge on port 5002 was already running in this process; it now follows this simulation."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/AssistantServer.vb
+msgid "The flowsheet bridge this process had on port 5002 stopped answering; starting it again."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "Starting the DWSIM Assistant..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+#, csharp-format
+msgid "The assistant could not reach the simulation: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "AI Assistant for DWSIM"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Extension.vb
+msgid "DWSIM Assistant Settings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.AI.Assistant/Server.vb
+msgid "The flowsheet bridge is listening at http://localhost:5002/."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
+#, csharp-format
+msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+msgid "... (the flowsheet messages have all of it)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Finished in {0}. The flowsheet messages list what was saved."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "Cancelled after {0}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs
+#, csharp-format
+msgid "{0}: cancelled."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadJob.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Preparing..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The 3D model ({0}) was saved in SolidCraft after DWSIM last read the places of its items: items moved there since then are not in the drawings unless they are read first."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Items were also moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Nothing was moved in SolidCraft since DWSIM read the 3D model ({0}), but items were moved or resized in DWSIM, or the site changed, after it was exported: the drawings show the places DWSIM has, and the SolidCraft model shows them after the next export."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Open the drawing set when finished"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Open in {0} when finished"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "CADCraft is not installed on this computer. DWSIM uses it to make the drawings of the plant (PFD, P&ID, equipment, isometrics, data sheets and plot plan). Download and install it, or choose the folder that holds {0}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "SolidCraft is not installed on this computer. DWSIM uses it to build the 3D model of the plant. Download and install it, or choose the folder that holds {0}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not in this folder. If {1} is not installed, download and install it."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder, but DWSIM needs {2} {3} or newer: parts of the export may fail. Update {2}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} {1} found in this folder."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} found in this folder."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Download {0}..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "Line {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Output folder"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D Plant Model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Builds the 3D model of the flowsheet and saves it as a SolidCraft design, a STEP file, a picture, the line list, the material take-off and a web viewer."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Update 3D Plant Model Data"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sends the operating data of the solved flowsheet to the 3D model without building it again: to SolidCraft when the model is open there, otherwise into the saved design."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "3D model folder"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset 3D Plant Layout"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Forgets the places of the items kept with the simulation, so the next 3D model follows the flowsheet drawing again. The last design is kept aside, renamed."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Reset"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Process Flow Diagram"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram of the flowsheet with its stream table, saved as DXF, DWG, PDF and PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping and Instrumentation Diagram"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the P&ID of the flowsheet with line numbers, control loops, indicators, relief valves and a legend sheet, saved as DXF, DWG, PDF and PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Equipment Drawings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the general arrangement of each vessel, column, tank, exchanger, pump and compressor, one drawing each, saved as DXF, DWG, PDF and PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Piping Isometrics"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the isometric of each line of the 3D plant model with its line data, welds, spools and bill of materials, saved as DXF, DWG, PDF and PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Data Sheets"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Writes the data sheets of the equipment, the control loops and the local indicators, saved as DXF, DWG, PDF and PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plot Plan"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the plot plan of the 3D plant model with the equipment coordinates, the pipe rack, the site built in the 3D window (buildings, roads, paving, fences, trees and the contours of the ground) and the battery limit, saved as DXF, DWG, PDF and PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "All Drawings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Draws the process flow diagram, the P&ID, the equipment drawings, the piping isometrics, the data sheets and the plot plan into one folder, and binds their PDFs into one drawing set that opens with a drawing list."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Drawing file"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Items were moved or resized in DWSIM, or the site changed, after the model was exported: the update sends the data only, so export the 3D plant model again to bring those changes into SolidCraft."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "16 (draft)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "64 (SolidCraft default)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "4096 (final)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "about {0} on a recent graphics card"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front right"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, front left"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back left"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Isometric, back right"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Front elevation"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Side elevation"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Plan, from above"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not installed on this computer: download and install it from {1}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "DWSIM reads DXF and DWG drawings through CADCraft, which is not installed on this computer. Download and install CADCraft, or export the drawing as PDF or PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render Preview"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Render preview"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model of the flowsheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "SolidCraft could not render the preview: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Compact"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Medium"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Sparse"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "None (the layout of DWSIM)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} and {1} more"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} is not installed on this computer: download and install it, or choose the folder that holds {1}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} was not found in {1}: choose the folder that holds {2}, or download and install {0}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose where to save the output."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one line."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Choose at least one item."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "The drawing set is bound from the PDF files: tick PDF, or leave the drawing set out."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+msgid "Give the drawing a file name."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "The output path is not valid ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/CadTools.cs
+#, csharp-format
+msgid "{0} file from an earlier export will be replaced: {1}. Changes made to it in CADCraft or another CAD program are lost unless the old file is kept."
+msgid_plural "{0} files from an earlier export will be replaced: {1}. Changes made to them in CADCraft or another CAD program are lost unless the old files are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/DataSheets.cs
+#, csharp-format
+msgid "CADCraft: data sheet {0} of {1}, {2}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingImportClient.cs
+#, csharp-format
+msgid "Reading a DXF or DWG drawing needs CADCraft: download and install it from {0}, or export the drawing as PDF or PNG."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrawingSheets.cs
+#, csharp-format
+msgid "CADCraft: saving {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/EquipmentDrawings.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, {2}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export were moved to {1}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the files of the earlier export could not be moved ({1}); close them in CADCraft or the program that has them open, then export again."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D plant model with SolidCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Process flow diagram"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the process flow diagram with CADCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "P&ID"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the P&ID with CADCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Equipment drawings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the equipment with CADCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Piping isometrics"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the piping isometrics with CADCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheets"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Writing the data sheets with CADCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Plot plan"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing the plot plan with CADCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "All drawings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Drawing all the drawings with CADCraft..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: SolidCraft was not found, so the places of the items moved in the 3D model could not be read; the drawings use the places DWSIM has."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the 3D model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the places of the items moved in the last design"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the line list could not be written ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the web viewer could not be written ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} more clashes, listed in {1} - clashes.csv."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: move the items in SolidCraft and export again to clear the clashes; the new places are kept."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: left out {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "SolidCraft could not build the model: {0} The script is in {1}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the labels and the flow animation were left out: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the photorealistic picture could not be rendered: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement drawing could not be made: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the general arrangement was saved as PDF, but SolidCraft could not write its DXF: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} items and {1} lines saved to {2} (SolidCraft design, STEP, line list, material take-off{3}{4})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: line {0} passes through {1} ({2:0.##} m inside)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: lines {0} and {1} meet (they cut {2:0} mm into each other)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: line {0} passes through {1} of the site ({2:0.##} m inside)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} stands on {1} of the site."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} of the site overlap."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0} and {1} overlap ({2:0} mm)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the places of {0} items moved in SolidCraft are kept with the simulation; save it to keep them."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Building the 3D model data"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: items were moved or resized in DWSIM, or the site changed, after the model was exported; a data update does not move anything, so export the 3D plant model again to bring those changes into SolidCraft."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: reading the saved design"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the current flow asks for another size on {0} lines: {1}. They keep their drawn size in the model; export the model again to redraw them."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "the labels keep the values the model was exported with: export it again to have labels that follow the data"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Sending the data to SolidCraft"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the operating data of {0} items and lines were sent to the model open in SolidCraft"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "({0} not in the model: export it again)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}, and there is no exported model yet: use Export 3D Plant Model first."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "There is no exported 3D model in {0} yet: export it first."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "SolidCraft: writing the data into the saved design"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: {0}; the data were written into the saved model ({1}.sc)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the data could not be written ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "The data could not be written: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: left out {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} more drawing steps left out."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the P&ID: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the process flow diagram: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: {1} items and {2} lines on an {3} sheet ({4}), saved to {5} (DXF{6}{7}{8})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0}: the drawing is lettered in osifont, the free ISO 3098 font for CAD, which isn't installed on this computer, so CADCraft used its own lettering."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Install {0} to see it in CADCraft and in other CAD programs, then export again."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: left out {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the equipment: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Equipment drawings: {0} general arrangement drawings saved to {1} ({2})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: left out {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the isometrics: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Piping isometrics: {0} drawings saved to {1} ({2})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: left out {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not write the data sheets: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Data sheets: {0} sheets saved to {1} ({2})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "CADCraft could not draw the plot plan: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Plot plan: {0} items on a {1} sheet, saved to {2} ({3})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "Part {0} of {1}: {2}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Binding the drawing set"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set {0} has the drawing list and {1} drawings."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: the drawing set could not be bound ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "All drawings: {0} of {1} kinds of drawing saved to {2}{3}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI export: the model could not be written: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "DEXPI P&ID export: the model could not be written: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the layout follows the flowsheet drawing again; the last design was kept as {0}. Save the simulation to keep the change."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model: the layout follows the flowsheet drawing again. Save the simulation to keep the change."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "3D plant model: the layout was reset, but the last design could not be set aside ({0}); close it in SolidCraft before the next export."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} label shows the new values"
+msgid_plural "{0} labels show the new values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#, csharp-format
+msgid "{0} item not in it"
+msgid_plural "{0} items not in it"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgctxt "Menu/CAD Tools"
+msgid "CAD Tools"
+msgstr ""
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "GENERAL ARRANGEMENT"
+msgstr ""
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PIPING ISOMETRIC"
+msgstr ""
+
+#. the title block of the drawing, which stays in English like the rest of the drawing
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "PLOT PLAN"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "3D plant model and drawings of the flowsheet with SolidCraft and CADCraft"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export 3D Plant Model (SolidCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Update 3D Plant Model Data..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Process Flow Diagram (CADCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export P&ID (CADCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Equipment Drawings (CADCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Piping Isometrics (CADCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Data Sheets (CADCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export Plot Plan (CADCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export All Drawings (CADCraft)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Flowsheet from Drawing (PFD, P&ID)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI Process Model..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Export DEXPI P&ID Model..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Import Pipe Segment from Piping Isometric..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Set Equipment up from Data Sheet..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+msgid "Reset 3D Plant Layout..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PipingIsometrics.cs
+#, csharp-format
+msgid "CADCraft: drawing {0} of {1}, line {2}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlotPlan.cs
+msgid "CADCraft: drawing the plot plan"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the P&ID"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the process flow diagram"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/ProcessFlowDiagram.cs
+msgid "CADCraft: drawing the legend sheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: building the design and the STEP file"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: drawing the general arrangement (plan and elevations)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: adding the labels and the animations"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: taking the picture"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the photorealistic picture ({0} x {1}, {2} samples per pixel), {3}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "{0} (attempt {1}, without the commands that failed)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+msgid "SolidCraft: setting the view up"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
+#, csharp-format
+msgid "SolidCraft: rendering the preview ({0} x {1})"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Time: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
+#, csharp-format
+msgid "Elapsed: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Open Folder"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Drawing set"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Lines to draw"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Data sheets to write"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Items to draw"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Top of the pipe rack ({0})"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Smallest gap between items ({0})"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Keep the old files: move them to a \"Superseded\" folder first"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "Render time: {0}, longer on a slower one."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+#, csharp-format
+msgid "The folder that holds {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
+msgid "Drawings and pictures (DXF, DWG, PNG, JPEG, BMP)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The line clearance is not a number."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.cs
+#, csharp-format
+msgid "The logo was not found: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The top of the pipe rack is not a number."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The gap between items is not a number."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "The resolution is the width and the height in pixels, such as 2000 x 1250."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "Compact: the flowsheet's columns and rows, each as wide as its largest item. Medium: the same with room for access. Sparse: the flowsheet drawing scaled up."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawing"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Title block"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Photorealistic picture"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files from an earlier export"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "DWG"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PDF"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "PNG"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs
+msgid "One PDF with a drawing list"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Ticked: the ones selected in the flowsheet, or all of them when none is selected."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Read the places of the items moved in SolidCraft first"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Labels over the items"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Insulation"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Platforms and ladders"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Instruments"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Replay of the last dynamic run"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "glTF model (.glb, large)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "General arrangement drawing"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Site of the 3D window (buildings, walls, roads and paving)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render a photorealistic picture of the model (path tracing)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Preview the view (the 3D model saved last)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Defaults"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Document form..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.cs
+msgid "The logo for the title block"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.cs
+msgid "Replace"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment changes only when the changes are made on the last step."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+#, csharp-format
+msgid "{0} The download page was opened in the browser."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Checking the AI Assistant's model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The data sheet could not be read: {0} (the details are in the flowsheet's log)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "Set Equipment up from Data Sheet: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Data sheet readings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} values in the saved reading."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The reading could not be opened: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Make the new equipment"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make the ticked changes"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "This kind of equipment is not set up from a data sheet yet."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "A new {0} with its inlet and outlet streams, set up from the sheet."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "{0} of {1} changes ticked for {2}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+#, csharp-format
+msgid "The changes could not be made: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Set Equipment up from a Data Sheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Read the data sheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Open a saved reading..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Save the reading..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open the AI Assistant settings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "The equipment data sheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Read with the local model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "Reading cancelled."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "A saved data sheet reading"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs
+msgid "Save the data sheet reading"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing to report."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DataSheetImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "Making the changes and solving the flowsheet..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs
+#, csharp-format
+msgid "DEXPI P&ID export could not open: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DexpiPidExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DexpiPidExportPrompt.cs
+msgid "Export DEXPI P&ID Model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
+msgid "Remove this revision"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Project"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Revision and people"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contractor (field 18 of N-381)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Earlier revisions"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Footer of N-381"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Document form"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The drawings of the CAD tools and the reports of the Process Safety tools fill their forms from these fields. The reports can use the forms of Petrobras N-381 (Annex A) or the document header of ISO 7200; the drawings take the form of the standard chosen in the CAD tool."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DocumentFormWindow.cs
+msgid "Add a revision"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Nothing is added to the simulation until the flowsheet is built on the last step."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Detect"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Process flow diagram (PFD)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Piping and instrumentation diagram (P&ID)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Reading the DEXPI model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Matching the compounds and the property package"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The drawing could not be read: {0} (the details are in the flowsheet's log)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Drawing readings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "{0} items and {1} lines in the saved reading."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Mass flow ({0})"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Drawing: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The drawing's text does not tell the process."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Evidence: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "Confidence: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "The Simulation Wizard is not available here."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The Simulation Wizard could not be opened: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Update the flowsheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build the flowsheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Correct the errors on the earlier pages before building."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build; the warnings above are worth a look."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Ready to build."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The flowsheet could not be built: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+#, csharp-format
+msgid "The fit failed: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "Import Flowsheet from Drawing could not open: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+#, csharp-format
+msgid "DEXPI export could not open: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Import a Flowsheet from a Drawing"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Read the drawing"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "The PFD or P&ID"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "A saved drawing reading"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Save the reading"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Search the compound database"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "< Add"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Simulation Wizard..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Units of the drawing's values"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Set the items up from the stream table"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Use the drawing's units"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Solve and compare with the table"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Pipe segments for the sized lines"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Update the items with the same tags, add nothing"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit to the table"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid ""
+"Fit what the drawing does not give\n"
+"to the stream table:"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs
+msgid "Building the flowsheet..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Solving the flowsheet at the fitted values..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/DrawingImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs
+msgid "Export DEXPI Process Model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/FloatingEditor.cs
+#, csharp-format
+msgid "{0} - DWSIM"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The pipe segment changes only when the profile is put in it on the last step."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometrics"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The isometric could not be read: {0} (the details are in the flowsheet's log)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "Import Pipe Segment from Piping Isometric: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Isometric readings"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0} legs in the saved reading."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Straight pipe"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+msgid "No sections: correct the route first."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The hydraulic profile of {0} now has {1} sections: {2}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "The profile could not be made: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Read the isometric"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "The piping isometric"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "A saved isometric reading"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Save the isometric reading"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Add a leg"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Make the hydraulic profile"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
+msgid "Section | quantity | length (m) | rise (m) | OD / ID (in) | material"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+#, csharp-format
+msgid "The AI Assistant's model could not be read: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
+msgid "Asking the AI Assistant which model it reads with..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Program"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Installed in"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Download..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Open it when finished"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Line clearance (mm, 1 to 15)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Top of the pipe rack (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Plant layout"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Resolution (pixels)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Samples per pixel"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Render time"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Also save (DXF always)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawing set (one PDF with a drawing list)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Project number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Department"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Prepared by"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Area / unit"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Checked by"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Revision"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Approved by"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Revision description"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Logo (drawing or picture)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "View"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Drawings to make"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Files will be replaced"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "CAD Tools"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.Designer.cs
+msgid "Elapsed: 0 s"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs
+msgid "All files"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.cs
+#, csharp-format
+msgid "{0}Open the download page?"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Data sheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Choose the equipment data sheet: an image, a PDF or a DXF/DWG drawing. The AI Assistant reads its values with the model set up in its settings."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Values"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The values read, with the standard key each one stands for. Correct a value, a unit or a key, or clear the ones not to use."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Equipment"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "The equipment the sheet goes into, the operating case, and the changes it makes; tick the ones to make. The checks compare the sheet with itself and with the simulation."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The AI Assistant reads the drawing with the model chosen in its settings: choose one that reads images (a vision model, such as Claude, GPT-4o or Gemini)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Open a reading..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Label on the sheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Value as written"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Stands for"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Side"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Put the sheet in"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Operating case"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Make"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "What"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "Now"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs
+msgid "From the sheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DataSheetImportWizard.Designer.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Where"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Form of the reports"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Petrobras N-381"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "ISO 7200"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Company"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Client"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Change request"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Confidentiality"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Free field"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Logo"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Description of the revision"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contract"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Technical responsible"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Registration"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Contractor's number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The revisions before the current one, oldest first. The forms show them in the revision index (N-381 Figure A.1) and in the revision table of the drawings."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Rev."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "By"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Checked"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "Approved"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DocumentFormDialog.Designer.cs
+msgid "The footer of the first sheet and of the legend of N-381 (4.3.3). When it is empty, the forms take the text of the standard."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Choose the PFD or P&ID: an image, a PDF, a DXF/DWG drawing or one or more DEXPI models. The AI Assistant reads a drawing with the model set up in its settings, and dwsim-dexpi reads a DEXPI model."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The items read on the drawing. Correct the tags and what each one is; clear the ones not to build. The dots show where each item was found."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Lines"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The lines between the items, with the stream table's values. Correct where each line comes from and goes to; the sketch shows the connections."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The kind of process, inferred from the drawing's text, and the compounds, property package and units of the flowsheet."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Check and build"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "The checks on the reading. Build the flowsheet when there are no errors left; the items are set up from the stream table and the flowsheet is solved."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Build"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Drawn as"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "DWSIM object"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Stream / line"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "From"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "To"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "T"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Vapor fraction"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Kind of process"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Energy"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or line"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Fit what the drawing does not give to the stream table:"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/DrawingImportWizard.Designer.cs
+msgid "Item or stream"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Import a Pipe Segment from a Piping Isometric"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Isometric"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Choose the piping isometric: an image, a PDF or a DXF/DWG drawing. When the line runs over several sheets, choose them all (or a PDF with a page per sheet), and they are joined into one line. The AI Assistant reads its route, size and material with the model set up in its settings."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Route"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The line and its route leg by leg, from where it starts to where it ends. Correct the directions, lengths, rises and fittings; the sketch redraws the route as you go."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Pipe segment"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "The checks against the bill of materials and the elevations, and the sections the pipe segment gets. Choose the pipe segment and make its hydraulic profile."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Nominal size"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Outside diameter (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Wall (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "From / to"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Leg"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Direction"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (mm)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Fittings at the end (comma separated)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Put the route in"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Section"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Quantity"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Length (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "Rise (m)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/IsometricImportWizard.Designer.cs
+msgid "OD / ID (in)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "an opening must lie between 0 and 100 %"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no valve '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is moved by its controller; in the field, open its bypass"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} does not have a controller, so it does not have a bypass; turn the valve itself"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no field valve '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the field valve {0} acts on '{1}', which the flowsheet does not have"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "unknown field operation '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the operation: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a reading must be a number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "there is no gauge '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the reading: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+msgid "a radio message needs some text"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "the training session did not take the message: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
+#, csharp-format
+msgid "{0} is hot ({1} C): keep your hands off without gloves"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the window did not say hello with the right token"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password is not right"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the window speaks version {0}, DWSIM speaks {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "not a message: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this flowsheet doesn't have a digital twin"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks; it cannot {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "3D window"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the model file '{0}' was not found"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a plant model is being imported already"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not import {0}: {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is busy"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a plant model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model is not ready yet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Matching the plant model with the flowsheet..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not match the plant model: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no flowsheet object '{0}' to choose"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "there is no group '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown command '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be changed: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "pick the islands to cut"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the cut needs a point and a normal of the plane"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file is not found, so it cannot be cut"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model does not have those islands"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Cutting the plant model..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the model file changed; import it again"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plane does not cross those islands"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not cut the plant model: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the plant model could not be cut: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' was not found"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no prop '{0}' in the library"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a cost must be a number of 0 or more"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a height must lie between 0 and 500 m"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the prop could not be taken out of the library"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was taken out of the library."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a prop is being read already"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} is in My objects: {1} m by {2} m, {3} m high, {4} triangles."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It is a heavy model: close up, many copies of it slow the 3D window down (far away they show as pictures)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was changed."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the prop: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not change the prop: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plant model {0} changed; reading it again..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "Preparing {0}..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the plant model {0}: {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud file '{0}' was not found"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not read '{0}' as a point cloud; it reads {1} (export E57 from the scanner's program)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud is being indexed already"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The flowsheet has the point cloud {0} already."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file does not have any points"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud {0}: {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is not running"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the extraction needs the id of a point cloud"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the flowsheet does not have the point cloud '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud is not indexed on this computer yet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet has a plant model already, and the extraction would take its place; send replace to go on"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an extraction is running already"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the points..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Writing the class of each point..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The extraction of {0} was cancelled."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not find the plant in {0}: {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hidden volume is a box: its two corners, six lengths"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume needs a size along its three axes"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the box of a hidden volume is too far away"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a point cloud takes {0} hidden volumes at most; restore one first"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the point cloud does not have hidden volumes"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the point cloud does not have the hidden volume {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the tolerance of the clash list is a length from 0 to 5 m"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have a point cloud that is shown and indexed on this computer."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have new equipment or lines to test against the point cloud."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested has points of the cloud inside it (tolerance {0} mm)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not test the flowsheet against the point cloud: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the deviation map needs the id of a point cloud"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the deviation map could not be taken away: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the range of the deviation map is a length from 5 mm to 10 m"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is made against the flowsheet or the model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model of the flowsheet came from the cloud itself; compare with the flowsheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file of the plant model was not found"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a deviation map is being written already"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the plant model..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: reading the equipment of the flowsheet..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the plant model does not have triangles"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have equipment in the plant"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: measuring the distance of each point..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a click on the cloud needs the origin and the direction of its ray"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fit needs the point it starts from"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The flowsheet does not have that point cloud, or its cache is not made yet."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM could not read the point cloud: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place of a point cloud is three lengths and a turn"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point cloud cannot be moved that far"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object is made from a fitted cylinder or sphere"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted cylinder has two ends"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a fitted sphere has a centre"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a size must lie between {0} and {1} m"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the shape lies below the ground of the plant; move the point cloud first"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the object"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to give it a fit"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an elevation must lie between {0} and {1} m"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the sphere: {1} m across."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the sphere: {1} m across."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made from the cylinder: {1} m across, {2} m long."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the cylinder: {1} m across, {2} m long."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model does not size this kind of object, so it only took the place."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "It came from the flowsheet, so the 3D model took the size and the unit operation keeps its own."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The 3D model turns an item by quarter turns, so it does not lie along the scan."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flowsheet does not have a point cloud"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "find the plant in the point cloud first"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the extraction does not have the line '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a profile goes to a Pipe Segment or to a material stream"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the insulation is a thickness between 0 and 500 mm"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the line does not have a leg to make a profile from"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} and {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}, {7}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} was made in the place of {1} with the profile of {2}: {3} m of {4}, {5} m of rise, {6}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}, {6}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took the profile of {1}: {2} m of {3}, {4} m of rise, {5}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "Solve the flowsheet to see its pressure drop."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field does not have a shape for the object '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} does not keep any of the quantities that were accepted"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} did not take the field values"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} took from the field: {1}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the file changed since the flowsheet took it; remove the cloud and import it again"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts a field station"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "only the 3D window of DWSIM's computer starts the screens"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant can't be reached from this window"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a screen of the control room looks, selects and shows trends; it cannot {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a field station turns valves in the field, selects and looks; it cannot {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the opening is not a number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the reading is not a number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the position is not a number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} stands where the plant model puts it; clear its group in the review to move it"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of '{0}' is not a number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to place"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no size to take from the flowsheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the size of {0} is not a number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} cannot be sized"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to size"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to undo"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "there is nothing to redo"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no extension unit operation '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "this interface cannot add extension unit operations from the 3D view"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown object type '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM did not add a {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the ends must be objects of the flowsheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an object cannot connect to itself"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free outlet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free inlet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the stream"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a stream needs a unit operation at its other end"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "that nozzle of {0} is taken"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "an energy stream joins unit operations"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy outlet there"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} has no free energy inlet there"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM did not add the energy stream"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "both ends must be objects of the flowsheet"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no building '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to delete"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a tag cannot be empty"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "another object is already called {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown building '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "unknown site object '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a scale must lie between 0.1 and 10"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the place of the {0} is not a number"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the place lies too far away"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs points"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point is not a pair of numbers"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a point lies too far away"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an object of the site may have at most {0} points"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "a {0} needs two points apart"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "an area of {0} needs three points round at least 1 m2"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "nothing to build"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the rectangle must be four numbers: x0, y0, x1, y1"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "there is no object of the site '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the site is already made of objects"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the mascot's id and name may have at most 40 characters"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the terrain does not read"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a building of the site has no editor"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "DWSIM cannot open this editor from the 3D view"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant isn't installed in this DWSIM"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the DWSIM Assistant didn't give its address"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hazard.move needs an id and a place"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "nothing in DWSIM moves '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "DWSIM does not give the file '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the file '{0}' could not be sent: {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a port must be a whole number from 1024 to 65535"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the station must have at least 4 characters"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the field station could not start: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the port of the screens must be a whole number from 1024 to 65535"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the password of the screens must have at least 4 characters"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "the screens could not start: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The plane cut {0} new island off the model."
+msgid_plural "The plane cut {0} new islands off the model."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0}: {1} triangles in {2} part."
+msgid_plural "{0}: {1} triangles in {2} parts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The object that was tested is clear of the point cloud (tolerance {1} mm)."
+msgid_plural "The {0} objects that were tested are clear of the point cloud (tolerance {1} mm)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} of the {1} objects that were tested has points of the cloud inside (tolerance {2} mm)."
+msgid_plural "{0} of the {1} objects that were tested have points of the cloud inside (tolerance {2} mm)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} elbow"
+msgid_plural "{0} elbows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "{0} tee"
+msgid_plural "{0} tees"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+msgid "The W3D stream of the DWF file is not compressed as DWSIM expects."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "{0} shell DWSIM could not decode was left out."
+msgid_plural "{0} shells DWSIM could not decode were left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
+#, csharp-format
+msgid "Records DWSIM does not read were skipped {0} time ({1})."
+msgid_plural "Records DWSIM does not read were skipped {0} times ({1})."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file is cut short."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "The GLB file does not have a JSON chunk."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The glTF file uses {0}, which DWSIM cannot read. Export it again without mesh compression."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Points and lines of {0} were left out."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A primitive of {0} has indices out of range and was left out."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture could not be read: {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "A texture that is not PNG or JPEG was left out ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "Accessor {0} has a component type DWSIM does not read ({1})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+msgid "A sparse accessor was read without its sparse values."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/GltfReader.cs
+#, csharp-format
+msgid "The indices of accessor {0} have a type DWSIM does not read ({1})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The file is not an IFC file (it does not have a DATA section)."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+msgid "The IFC file does not have any element with a body DWSIM can draw."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} element that could not be drawn ({1}) was left out."
+msgid_plural "{0} elements that could not be drawn ({1}) were left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} item left out."
+msgid_plural "{0} {1} items left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} profile left out."
+msgid_plural "{0} {1} profiles left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/IfcReader.cs
+#, csharp-format
+msgid "{0} {1} curve left out."
+msgid_plural "{0} {1} curves left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects, {3} chosen."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "{0} equipment, {1} piping groups; {2} proposed for flowsheet objects."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "the group does not have a proposal"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+#, csharp-format
+msgid "unknown role '{0}'"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "join needs two groups or more of the model"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelAnalysis.cs
+msgid "split needs some of the group's islands, and not all of them"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "The model file was not found."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM reads STEP, IGES, Rhino and FreeCAD files through SolidCraft, and SolidCraft could not convert this one (or it is not installed). Download and install SolidCraft from {0} and set its folder in the options, or export the model as glTF (GLB), FBX or OBJ."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "DWSIM could not convert the FBX file. Open it in the program it came from and export it as glTF (GLB) or OBJ."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files. Export the model as glTF (GLB), FBX, OBJ, STL, PLY, IFC, STEP, IGES or 3D DWF."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelImporter.cs
+msgid "A continuous surface (a scan or a fused mesh) was split into regions at its creases; cut what stays together with a plane in the review."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} groups made by hand kept"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again: {1}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "The plant model {0} changed and was read again."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+msgid "Check the rest in the review."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} object kept its group"
+msgid_plural "{0} of {1} objects kept their groups"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ModelRevision.cs
+#, csharp-format
+msgid "{0} of {1} cut made again"
+msgid_plural "{0} of {1} cuts made again"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} was not found."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/ObjReader.cs
+#, csharp-format
+msgid "The texture {0} is not PNG or JPEG and was left out."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have a header."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file is cut short."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/StlPlyReader.cs
+#, csharp-format
+msgid "The PLY file has a property type DWSIM does not read ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0}\" {1} with {2} mm of insulation"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The pipe table does not have the size {0}\", so the wall is taken as 3 % of the diameter."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "The scan measured {0} mm, which is read as {1}; give the insulation thickness if it is another."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} m of the line were not seen by the scan and are taken as straight pipe."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "The line does not have a leg to make a profile from."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "There is no object '{0}' in the flowsheet."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "A profile goes to a Pipe Segment or to a material stream."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+msgid "DWSIM did not add the Pipe Segment."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.cs
+#, csharp-format
+msgid "{0} fitting on the line is not in the profile, because the scan does not tell a valve from a flange or a support."
+msgid_plural "{0} fittings on the line are not in the profile, because the scan does not tell a valve from a flange or a support."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "A tank keeps its volume, which is written from the diameter and the length."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudBridge.Equipment.cs
+msgid "The simulation does not keep a shell for this object, so the table is only to be read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the plant model."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "The point cloud does not have points within {0} mm of the equipment of the flowsheet."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the plant model: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudCheck.cs
+#, csharp-format
+msgid "{0} point within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgid_plural "{0} points within {1} mm of the equipment of the flowsheet: {2} mm away on average, and 95 % of them within {3} mm."
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+#, csharp-format
+msgid "Fitting pipes and shells ({0} found)..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Reading the points..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "The point cloud has too few points for an extraction."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding where the surfaces face..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding the ground..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Finding walls and platforms..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Putting the lines together..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtract.cs
+msgid "Gathering what is left into bodies..."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "The extraction found {0}, {1}, {2} ({3} m of pipe) and {4} in {5} s."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The file is not an extraction of a point cloud that this DWSIM reads."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The extraction did not find anything in the point cloud."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+msgid "The classes are written by the extraction that has just run."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} vessel"
+msgid_plural "{0} vessels"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} body"
+msgid_plural "{0} bodies"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} line"
+msgid_plural "{0} lines"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudExtraction.cs
+#, csharp-format
+msgid "{0} wall or platform"
+msgid_plural "{0} walls and platforms"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudFit.cs
+#, csharp-format
+msgid "{0} with {1} mm of insulation"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a cylinder. Click on the side of a pipe or of a shell."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a pipe. Click on the side of a straight stretch of the line."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a plane."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "The points round the click do not make a sphere."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudMeasure.cs
+msgid "DWSIM fits a cylinder, a line, a plane or a sphere."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud was made by another version of DWSIM."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The cache of the point cloud is cut short."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Reading the cloud"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "The point cloud does not have any point."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Done"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Counting the points"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Sorting the points"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudOctree.cs
+msgid "Indexing the points"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with colour."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0}: {1}, with intensity."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point from {1} scanner positions"
+msgid_plural "{0} points from {1} scanner positions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudScene.cs
+#, csharp-format
+msgid "{0} point"
+msgid_plural "{0} points"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/CloudStore.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The point cloud file was not found."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a field ({0}) whose range is upside down."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a point field ({0}) of a type DWSIM does not read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The file is not an E57 file."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has pages of {0} bytes, which DWSIM does not read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have its XML tree."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file is cut short in its XML tree."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "The E57 file does not have any scan."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+msgid "DWSIM did not find any point in the E57 file."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" does not have point coordinates and was left out."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file does not have the points of the scan \"{0}\" where it says they are."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet DWSIM does not read in the scan \"{0}\"."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a packet that does not fit the fields of the scan \"{0}\"."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The E57 file has a damaged packet in the scan \"{0}\"."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/E57Reader.cs
+#, csharp-format
+msgid "The scan \"{0}\" is cut short: {1} of its points are not in the file."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM does not read compressed LAS (LAZ) files yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files, which only the program that wrote them opens. Export the cloud as E57 from that program."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "DWSIM does not read {0} files as a point cloud. Export the cloud as E57, LAS, PTS, PTX, XYZ or PLY."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The file has a value type DWSIM does not read ({0})."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the file: it expects one point per line, as x y z and then the intensity and the colour."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file is cut short in the header of a scan."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PTX file has a scan header DWSIM does not read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "DWSIM did not find any point in the PTX file."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a LAS file."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file holds compressed points (LAZ), which DWSIM does not read yet. Save the cloud as LAS or E57 in the program it came from."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file has point format {0}, which DWSIM does not read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+#, csharp-format
+msgid "The LAS file says its points are {0} bytes long, which is too short for point format {1}."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is shorter than its header says; DWSIM read the points that are there."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The LAS file is cut short."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The file is not a PLY file."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have vertices."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list in its vertices, which DWSIM does not read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file does not have x, y and z in its vertices."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudReader.cs
+msgid "The PLY file has a list before its vertices, which DWSIM does not read."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/PointCloud/PointCloudWriter.cs
+msgid "DWSIM writes a point cloud as E57, LAS, PLY, PTS or XYZ."
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Line {0} ({1}, {2}), {3} to {4}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "{0} (site)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0} to {1}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream from {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+#, csharp-format
+msgid "Energy stream to {0}"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
+msgid "Energy stream"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D Designer/Viewer"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Record 3D Flyby Video (DWSIM 3D)"
+msgstr ""
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
+msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
+msgstr ""

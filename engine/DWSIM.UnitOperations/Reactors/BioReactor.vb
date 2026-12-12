@@ -32,6 +32,7 @@ Imports DWSIM.MathOps
 Imports DWSIM.UnitOperations.Streams
 Imports System.Collections.Generic
 Imports DWSIM.UI.Shared.Avalonia
+Imports DWSIM.Localization
 
 Namespace Reactors
 
@@ -381,7 +382,7 @@ Namespace Reactors
                 src.Execute(scope)
                 Return Convert.ToDouble(scope.GetVariable("mu"))
             Catch ex As Exception
-                FlowSheet.ShowMessage("BioReactor user kinetic script error: " & ex.Message, IFlowsheet.MessageType.GeneralError)
+                FlowSheet.ShowMessage(L10n.T("BioReactor user kinetic script error: {0}", ex.Message), IFlowsheet.MessageType.GeneralError)
                 Return 0.0
             End Try
 
@@ -773,19 +774,19 @@ Namespace Reactors
             Dim scheduled = OperatingMode = BioReactorMode.FedBatch AndAlso UseFeedSchedule
 
             If String.IsNullOrEmpty(BiomassCompound) Then
-                Throw New Exception("BioReactor: Biomass compound not selected.")
+                Throw New Exception(L10n.T("BioReactor: Biomass compound not selected."))
             End If
             If String.IsNullOrEmpty(SubstrateCompound) Then
-                Throw New Exception("BioReactor: Substrate compound not selected.")
+                Throw New Exception(L10n.T("BioReactor: Substrate compound not selected."))
             End If
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then
-                Throw New Exception("BioReactor: Inlet stream not connected.")
+                Throw New Exception(L10n.T("BioReactor: Inlet stream not connected."))
             End If
             If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then
-                Throw New Exception("BioReactor: Outlet stream not connected.")
+                Throw New Exception(L10n.T("BioReactor: Outlet stream not connected."))
             End If
             If Volume <= 0.0 Then
-                Throw New Exception("BioReactor: Working volume must be positive.")
+                Throw New Exception(L10n.T("BioReactor: Working volume must be positive."))
             End If
 
             Dim ims As MaterialStream =
@@ -815,9 +816,9 @@ Namespace Reactors
             Dim compounds = ims.Phases(0).Compounds
 
             If Not compounds.ContainsKey(BiomassCompound) Then _
-                Throw New Exception("BioReactor: Biomass compound '" & BiomassCompound & "' not present in stream.")
+                Throw New Exception(L10n.T("BioReactor: Biomass compound '{0}' not present in stream.", BiomassCompound))
             If Not compounds.ContainsKey(SubstrateCompound) Then _
-                Throw New Exception("BioReactor: Substrate compound '" & SubstrateCompound & "' not present in stream.")
+                Throw New Exception(L10n.T("BioReactor: Substrate compound '{0}' not present in stream.", SubstrateCompound))
 
             Dim biomass = compounds(BiomassCompound)
             Dim substrate = compounds(SubstrateCompound)
@@ -984,9 +985,7 @@ Namespace Reactors
             Dim cycleCharge As Double = Q_liquid * BatchDuration
             If OperatingMode <> BioReactorMode.Continuous AndAlso cycleCharge > 0.0 AndAlso Volume > 0.0 Then
                 If Abs(cycleCharge - Volume) / Volume > 0.05 Then
-                    FlowSheet.ShowMessage(String.Format(
-                        "BioReactor '{0}': the charge of one cycle (inlet volumetric flow x batch duration = {1:G5} m3) differs from the reactor volume ({2:G5} m3) by more than 5 %. The outlet keeps the mass flow of the inlet; change the volume, the batch duration or the feed so that they agree.",
-                        Me.GraphicObject.Tag, cycleCharge, Volume),
+                    FlowSheet.ShowMessage(L10n.T("BioReactor '{0}': the charge of one cycle (inlet volumetric flow x batch duration = {1:G5} m3) differs from the reactor volume ({2:G5} m3) by more than 5 %. The outlet keeps the mass flow of the inlet; change the volume, the batch duration or the feed so that they agree.", Me.GraphicObject.Tag, cycleCharge, Volume),
                         IFlowsheet.MessageType.Warning)
                 End If
             End If
@@ -1024,14 +1023,10 @@ Namespace Reactors
                 Dim regime = SolveChemostat(S0, X0, P0c, Q_liquid / Volume, T, P, S, X, Px, muAvg)
                 Select Case regime
                     Case "Washout"
-                        FlowSheet.ShowMessage(String.Format(
-                            "BioReactor '{0}': washout. The dilution rate Q/V ({1:G4} 1/h) is above the net growth rate the culture can reach at the feed substrate level, and the feed doesn't carry any cells, so the broth leaves with the feed composition.",
-                            Me.GraphicObject.Tag, Q_liquid / Volume * 3600.0),
+                        FlowSheet.ShowMessage(L10n.T("BioReactor '{0}': washout. The dilution rate Q/V ({1:G4} 1/h) is above the net growth rate the culture can reach at the feed substrate level, and the feed doesn't carry any cells, so the broth leaves with the feed composition.", Me.GraphicObject.Tag, Q_liquid / Volume * 3600.0),
                             IFlowsheet.MessageType.Warning)
                     Case "SubstrateLimited"
-                        FlowSheet.ShowMessage(String.Format(
-                            "BioReactor '{0}': the cells entering with the feed need more substrate for maintenance than the feed carries. The substrate is used up and the biomass only decays.",
-                            Me.GraphicObject.Tag),
+                        FlowSheet.ShowMessage(L10n.T("BioReactor '{0}': the cells entering with the feed need more substrate for maintenance than the feed carries. The substrate is used up and the biomass only decays.", Me.GraphicObject.Tag),
                             IFlowsheet.MessageType.Warning)
                 End Select
 
@@ -1432,19 +1427,19 @@ Namespace Reactors
 
             Dim scheduled = OperatingMode = BioReactorMode.FedBatch AndAlso UseFeedSchedule
             If String.IsNullOrEmpty(SubstrateCompound) Then
-                Throw New Exception("BioReactor (EH): Substrate (cellulose) compound not selected.")
+                Throw New Exception(L10n.T("BioReactor (EH): Substrate (cellulose) compound not selected."))
             End If
             If String.IsNullOrEmpty(ProductCompound) Then
-                Throw New Exception("BioReactor (EH): Product (glucose) compound not selected.")
+                Throw New Exception(L10n.T("BioReactor (EH): Product (glucose) compound not selected."))
             End If
             If Not Me.GraphicObject.InputConnectors(0).IsAttached Then
-                Throw New Exception("BioReactor (EH): Inlet stream not connected.")
+                Throw New Exception(L10n.T("BioReactor (EH): Inlet stream not connected."))
             End If
             If Not Me.GraphicObject.OutputConnectors(0).IsAttached Then
-                Throw New Exception("BioReactor (EH): Outlet stream not connected.")
+                Throw New Exception(L10n.T("BioReactor (EH): Outlet stream not connected."))
             End If
             If Volume <= 0.0 Then
-                Throw New Exception("BioReactor (EH): Working volume must be positive.")
+                Throw New Exception(L10n.T("BioReactor (EH): Working volume must be positive."))
             End If
 
             Dim ims As MaterialStream =
@@ -1474,9 +1469,9 @@ Namespace Reactors
             Dim compounds = ims.Phases(0).Compounds
 
             If Not compounds.ContainsKey(SubstrateCompound) Then _
-                Throw New Exception("BioReactor (EH): Cellulose compound '" & SubstrateCompound & "' not present in stream.")
+                Throw New Exception(L10n.T("BioReactor (EH): Cellulose compound '{0}' not present in stream.", SubstrateCompound))
             If Not compounds.ContainsKey(ProductCompound) Then _
-                Throw New Exception("BioReactor (EH): Glucose compound '" & ProductCompound & "' not present in stream.")
+                Throw New Exception(L10n.T("BioReactor (EH): Glucose compound '{0}' not present in stream.", ProductCompound))
 
             Dim cell = compounds(SubstrateCompound)
             Dim glu = compounds(ProductCompound)
@@ -1819,13 +1814,13 @@ Namespace Reactors
         ''' <summary>Returns the description string for this reactor type.</summary>
         ''' <returns>A description string identifying this reactor type.</returns>
         Public Overrides Function GetDisplayDescription() As String
-            Return "Bioreactor with built-in kinetics or a Script Manager model"
+            Return L10n.T("Bioreactor with built-in kinetics or a Script Manager model")
         End Function
 
         ''' <summary>Returns the display name for this reactor type.</summary>
         ''' <returns>The name string for this reactor type.</returns>
         Public Overrides Function GetDisplayName() As String
-            Return "BioReactor"
+            Return L10n.T("BioReactor")
         End Function
 
         ''' <summary>Gets a value indicating whether this reactor is compatible with mobile interfaces. Always <c>False</c>.</summary>
@@ -1846,11 +1841,11 @@ Namespace Reactors
 
             Dim str As New Text.StringBuilder
             str.AppendLine("BioReactor:  " & Me.GraphicObject.Tag)
-            str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+            str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
             str.AppendLine()
             str.AppendLine("Configuration")
             str.AppendLine("    Mode: " & OperatingMode.ToString)
-            str.AppendLine("    Kinetic Model: " & KineticModel.ToString)
+            str.AppendLine(("    " & L10n.T("Kinetic Model: {0}", KineticModel.ToString)))
             str.AppendLine("    Aerobic: " & IsAerobic.ToString)
             str.AppendLine("    Biomass: " & BiomassCompound)
             str.AppendLine("    Substrate: " & SubstrateCompound)
@@ -1861,8 +1856,8 @@ Namespace Reactors
                 AppendFeedScheduleReport(str, ci)
             End If
             str.AppendLine()
-            str.AppendLine("Kinetic Parameters")
-            str.AppendLine("    mu_max: " & MuMax_h.ToString(numberformat, ci) & " 1/h")
+            str.AppendLine(L10n.T("Kinetic Parameters"))
+            str.AppendLine(("    " & L10n.T("mu_max: {0} 1/h", MuMax_h.ToString(numberformat, ci))))
             str.AppendLine("    Ks:     " & Ks_gL.ToString(numberformat, ci) & " g/L")
             str.AppendLine("    Y_XS:   " & YieldXS.ToString(numberformat, ci))
             str.AppendLine("    Y_PS:   " & YieldPS.ToString(numberformat, ci))
@@ -1870,7 +1865,7 @@ Namespace Reactors
             str.AppendLine("    kd:     " & DeathRate_h.ToString(numberformat, ci) & " 1/h")
             str.AppendLine()
             If KineticModel = BioKineticModel.EnzymaticHydrolysis Then
-                str.AppendLine("Enzymatic Hydrolysis Parameters")
+                str.AppendLine(L10n.T("Enzymatic Hydrolysis Parameters"))
                 str.AppendLine("    Cellulose (Substrate):    " & SubstrateCompound)
                 str.AppendLine("    Glucose (Product):        " & ProductCompound)
                 If HemicelluloseCompound <> "" Then str.AppendLine("    Hemicellulose:            " & HemicelluloseCompound)
@@ -1880,30 +1875,30 @@ Namespace Reactors
                 str.AppendLine("    k2 (hemicellulose):       " & EH_k2_Lgh.ToString(numberformat, ci) & " L/(g.h)")
                 str.AppendLine("    K_G (glucose inhibition): " & EH_KG_glucose_gL.ToString(numberformat, ci) & " g/L")
                 str.AppendLine("    K_X (xylose inhibition):  " & EH_KX_xylose_gL.ToString(numberformat, ci) & " g/L")
-                str.AppendLine("    Enzyme loading (default): " & EH_EnzymeLoading_gL.ToString(numberformat, ci) & " g/L")
+                str.AppendLine(("    " & L10n.T("Enzyme loading (default): {0} g/L", EH_EnzymeLoading_gL.ToString(numberformat, ci))))
                 str.AppendLine()
                 str.AppendLine("Results")
-                str.AppendLine("    Residual Cellulose [S]:   " & Result_S_gL.ToString(numberformat, ci) & " g/L")
+                str.AppendLine(("    " & L10n.T("Residual Cellulose [S]:   {0} g/L", Result_S_gL.ToString(numberformat, ci))))
                 str.AppendLine("    Glucose [P]:              " & Result_P_gL.ToString(numberformat, ci) & " g/L")
             Else
                 str.AppendLine("Results")
                 str.AppendLine("    Biomass [X]:  " & Result_X_gL.ToString(numberformat, ci) & " g/L")
                 str.AppendLine("    Substrate [S]: " & Result_S_gL.ToString(numberformat, ci) & " g/L")
                 str.AppendLine("    Product [P]:  " & Result_P_gL.ToString(numberformat, ci) & " g/L")
-                str.AppendLine("    Avg mu:       " & Result_Mu_h.ToString(numberformat, ci) & " 1/h")
+                str.AppendLine(("    " & L10n.T("Avg mu:       {0} 1/h", Result_Mu_h.ToString(numberformat, ci))))
                 str.AppendLine("    OUR:          " & Result_OUR_gLh.ToString(numberformat, ci) & " g O2/L/h")
-                str.AppendLine("    CER:          " & Result_CER_gLh.ToString(numberformat, ci) & " g CO2/L/h")
+                str.AppendLine(("    " & L10n.T("CER:          {0} g CO2/L/h", Result_CER_gLh.ToString(numberformat, ci))))
                 str.AppendLine("    RQ:           " & Result_RQ.ToString(numberformat, ci))
             End If
             If OperatingMode = BioReactorMode.FedBatch Then
                 str.AppendLine("    Final working volume: " & Result_WorkingVolume_m3.ToString(numberformat, ci) & " m3")
             End If
             str.AppendLine()
-            str.AppendLine("Thermal Balance")
+            str.AppendLine(L10n.T("Thermal Balance"))
             str.AppendLine("    Mode:              " & ThermalMode.ToString)
-            str.AppendLine("    Metabolic heat:    " & Result_Q_metabolic_kW.ToString(numberformat, ci) & " kW")
-            str.AppendLine("    Net heat duty:     " & Result_Q_duty_kW.ToString(numberformat, ci) & " kW  (+ heating / - cooling)")
-            str.AppendLine("    Outlet temperature:" & Result_OutletTemperature_K.ToString(numberformat, ci) & " K")
+            str.AppendLine(("    " & L10n.T("Metabolic heat:    {0} kW", Result_Q_metabolic_kW.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Net heat duty:     {0} kW  (+ heating / - cooling)", Result_Q_duty_kW.ToString(numberformat, ci))))
+            str.AppendLine(("    " & L10n.T("Outlet temperature:{0} K", Result_OutletTemperature_K.ToString(numberformat, ci))))
             Return str.ToString()
 
         End Function

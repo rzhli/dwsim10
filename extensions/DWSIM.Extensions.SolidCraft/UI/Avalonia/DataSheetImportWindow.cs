@@ -30,6 +30,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DWSIM.Interfaces;
 using DWSIM.UI.Shared.Avalonia;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -69,7 +70,7 @@ namespace DWSIM.Extensions.SolidCraft
             Height = 780;
             frame = new WizardFrame(() => Close(), DataSheetImportSession.Steps, DataSheetImportSession.StepTexts,
                 new Control[] { SheetPage(), ValuesPage(), EquipmentPage() },
-                "The equipment changes only when the changes are made on the last step.")
+                L10n.T("The equipment changes only when the changes are made on the last step."))
             {
                 Ready = () => session.Reading != null && reading == null,
                 // the edits on the values page are taken when it is left, forwards or back
@@ -135,7 +136,7 @@ namespace DWSIM.Extensions.SolidCraft
             var picked = await Storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "The equipment data sheet",
-                FileTypeFilter = new[] { new FilePickerFileType("Data sheets (*.pdf, *.png, *.jpg, *.dxf, *.dwg)") { Patterns = DrawingImportClient.Extensions.Select(x => "*" + x).ToArray() }, FilePickerFileTypes.All }
+                FileTypeFilter = new[] { new FilePickerFileType(L10n.T("Data sheets") + " (*.pdf, *.png, *.jpg, *.dxf, *.dwg)") { Patterns = DrawingImportClient.Extensions.Select(x => "*" + x).ToArray() }, FilePickerFileTypes.All }
             });
             var path = picked.FirstOrDefault()?.TryGetLocalPath();
             if (path == null) return;
@@ -151,10 +152,16 @@ namespace DWSIM.Extensions.SolidCraft
         async Task Read()
         {
             session.File = (file.Text ?? "").Trim();
+            if (CadTools.CADCraftMissingFor(session.File))
+            {
+                readStatus.Text = L10n.T("{0} The download page was opened in the browser.", CadTools.CADCraftMissingText);
+                CadTools.OpenDownloadPage();
+                return;
+            }
             reading = new CancellationTokenSource();
             var token = reading.Token;
             SetBusy(true);
-            work.Start("Checking the AI Assistant's model");
+            work.Start(L10n.T("Checking the AI Assistant's model"));
             try
             {
                 var model = await work.Model(token, "a data sheet");
@@ -175,8 +182,8 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception ex)
             {
                 work.Stop();
-                readStatus.Text = "The data sheet could not be read: " + ex.GetBaseException().Message + " (the details are in the flowsheet's log)";
-                session.Flowsheet.ShowMessage("Set Equipment up from Data Sheet: " + ex, IFlowsheet.MessageType.GeneralError);
+                readStatus.Text = L10n.T("The data sheet could not be read: {0} (the details are in the flowsheet's log)", ex.GetBaseException().Message);
+                session.Flowsheet.ShowMessage(L10n.T("Set Equipment up from Data Sheet: {0}", ex), IFlowsheet.MessageType.GeneralError);
             }
             finally
             {
@@ -214,7 +221,7 @@ namespace DWSIM.Extensions.SolidCraft
             var picked = await Storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "A saved data sheet reading",
-                FileTypeFilter = new[] { new FilePickerFileType("Data sheet readings (*.json)") { Patterns = new[] { "*.json" } } }
+                FileTypeFilter = new[] { new FilePickerFileType(L10n.T("Data sheet readings") + " (*.json)") { Patterns = new[] { "*.json" } } }
             });
             var path = picked.FirstOrDefault()?.TryGetLocalPath();
             if (path == null) return;
@@ -222,10 +229,10 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 session.Open(File.ReadAllText(path));
                 file.Text = session.File;
-                readStatus.Text = session.Reading.Fields.Count + " values in the saved reading.";
+                readStatus.Text = L10n.T("{0} values in the saved reading.", session.Reading.Fields.Count);
                 Loaded();
             }
-            catch (Exception ex) { readStatus.Text = "The reading could not be opened: " + ex.Message; }
+            catch (Exception ex) { readStatus.Text = L10n.T("The reading could not be opened: {0}", ex.Message); }
         }
 
         async Task SaveReading()
@@ -236,7 +243,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 Title = "Save the data sheet reading",
                 SuggestedFileName = Path.GetFileNameWithoutExtension(session.File) + " - reading.json",
-                FileTypeChoices = new[] { new FilePickerFileType("Data sheet readings (*.json)") { Patterns = new[] { "*.json" } } }
+                FileTypeChoices = new[] { new FilePickerFileType(L10n.T("Data sheet readings") + " (*.json)") { Patterns = new[] { "*.json" } } }
             });
             var path = picked?.TryGetLocalPath();
             if (path != null) session.SaveReading(path);
@@ -380,10 +387,10 @@ namespace DWSIM.Extensions.SolidCraft
             Show(session.Issues);
             var supported = DataSheetImport.Supported(session.Reading.EquipmentType);
             apply.IsEnabled = supported && (session.Target == null || session.Changes.Count > 0);
-            apply.Content = session.Target == null ? "Make the new equipment" : "Make the ticked changes";
-            summary.Text = !supported ? "This kind of equipment is not set up from a data sheet yet." :
-                session.Target == null ? "A new " + session.Reading.EquipmentType.Replace("_", " ") + " with its inlet and outlet streams, set up from the sheet." :
-                session.Changes.Count(c => c.Use) + " of " + session.Changes.Count + " changes ticked for " + session.Target.GraphicObject.Tag + ".";
+            apply.Content = session.Target == null ? L10n.T("Make the new equipment") : L10n.T("Make the ticked changes");
+            summary.Text = !supported ? L10n.T("This kind of equipment is not set up from a data sheet yet.") :
+                session.Target == null ? L10n.T("A new {0} with its inlet and outlet streams, set up from the sheet.", session.Reading.EquipmentType.Replace("_", " ")) :
+                L10n.T("{0} of {1} changes ticked for {2}.", session.Changes.Count(c => c.Use), session.Changes.Count, session.Target.GraphicObject.Tag);
         }
 
         void Show(IEnumerable<ImportIssue> list)
@@ -419,7 +426,7 @@ namespace DWSIM.Extensions.SolidCraft
                 target.SelectedItem = session.Target.GraphicObject.Tag;
                 loading = false;
             }
-            catch (Exception ex) { summary.Text = "The changes could not be made: " + ex.GetBaseException().Message; }
+            catch (Exception ex) { summary.Text = L10n.T("The changes could not be made: {0}", ex.GetBaseException().Message); }
             finally
             {
                 apply.IsEnabled = true;

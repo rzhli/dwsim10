@@ -1,0 +1,6 @@
+# Lampiran: Turunan Termodinamika Analitik
+
+Perhitungan flash yang rigorus dan solver kolom rigorus berbasis Newton membangun matriks Jacobian pada setiap iterasi. Elemen Jacobian tersebut adalah turunan dari nilai K kesetimbangan (dan entalpi fasa) terhadap temperatur dan komposisi fasa. Secara historis, DWSIM memperoleh turunan ini dengan beda hingga, yaitu mengganggu setiap variabel dan mengevaluasi ulang paket properti. Lampiran ini memberikan turunan bentuk tertutup (analitik) yang kini telah diimplementasikan. Turunan analitik bersifat eksak dan mulus, sedangkan beda hingga membawa galat pemotongan dan pembulatan serta menambah banyak evaluasi properti ekstra. Penggantian ini meningkatkan kecepatan sekaligus ketangguhan konvergensi, terutama pada sistem yang kaku dengan rentang titik didih lebar.
+
+Model properti dasar (ekspresi fugasitas dan koefisien aktivitas itu sendiri) bersifat standar dan telah banyak dipublikasikan. Namun turunannya yang dijabarkan secara lengkap tersebar, tidak lengkap, atau tidak ada pada referensi yang lazim, dan sulit serta rawan galat jika harus direkonstruksi. Tujuan lampiran ini adalah menuliskannya secara eksplisit, dengan notasi yang digunakan di dalam DWSIM, agar dapat dibaca berdampingan dengan kode sumber, diverifikasi, dan dipakai ulang oleh siapa pun yang memperluas simulator ini.
+

@@ -58,7 +58,7 @@ namespace DWSIM.Engine.SmokeTests
         // starting point drifted far enough, and a temperature sweep came out as a staircase
         // (96.0 % from 411 to 444 C, then 92.0 % to 500 C, then 84.2 % ...). The reactor now resets such
         // tolerances on load, and the sweep is smooth and monotonic.
-        // https://github.com/DanWBR/dwsim10/issues/79
+        // https://github.com/DanWBR/dwsim11/issues/79
         [Test]
         public void TheSulfurDioxideConversionFallsSmoothlyWithTemperature()
         {
@@ -106,6 +106,22 @@ namespace DWSIM.Engine.SmokeTests
             reactor.Calculate();
             Assert.That(reactor.InternalLoopTolerance, Is.EqualTo(1e-6));
             Assert.That(reactor.ExternalLoopTolerance, Is.EqualTo(0.05));
+        }
+
+        // A new reactor starts at an internal tolerance of 1e-7: at 1e-3 the outlet stayed up to a few 1e-3
+        // mole fraction away from equilibrium, at the same cost. A saved reactor keeps the value of its file.
+        // https://github.com/DanWBR/dwsim11/issues/170
+        [Test]
+        public void ANewReactorHasTheTightToleranceAndASavedOneKeepsItsOwn()
+        {
+            var fresh = new Reactor_Equilibrium();
+            Assert.That(fresh.InternalLoopTolerance, Is.EqualTo(1e-7));
+            Assert.That(fresh.ExternalLoopTolerance, Is.EqualTo(0.01));
+
+            var saved = new Reactor_Equilibrium { InternalLoopTolerance = 0.001 };
+            var loaded = new Reactor_Equilibrium();
+            loaded.LoadData(saved.SaveData());
+            Assert.That(loaded.InternalLoopTolerance, Is.EqualTo(0.001));
         }
     }
 }

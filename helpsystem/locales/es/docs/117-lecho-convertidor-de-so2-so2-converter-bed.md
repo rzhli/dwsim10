@@ -1,0 +1,6 @@
+# Lecho convertidor de SO2 (*SO2 Converter Bed*)
+
+El lecho convierte $\ce{SO2 + 1/2 O2 -> SO3}$ adiabáticamente hasta que el gas estaría en equilibrio a un número fijado de kelvins por encima de su temperatura de salida. Por eso, una aproximación de 0 K es un lecho en equilibrio, y una aproximación mayor deja más $\ce{SO2}$. La constante de equilibrio es la correlación de Eklund tal como la dan Zaker et al. \[9\], $\ln K_{p} = -11.24 + 11818.055/T$ en atm$^{-1/2}$, o el ajuste de van’t Hoff de las tablas JANAF, $\ln K_{p} = -11.2564 + 11846.93/T$. Las dos concuerdan dentro del 2 % por encima de 700 K. El calor de reacción proviene de las entalpías de formación de los compuestos, y el gas se calienta unos 3 K por punto porcentual de conversión cuando el gas tiene 11 % de $\ce{SO2}$.
+
+El lecho informa sus temperaturas de entrada y de salida, el $\ce{SO2}$ convertido, la conversión de equilibrio a la temperatura de salida, $K_{p}$, el calor liberado, el diámetro a la velocidad del gas fijada y el volumen de catalizador. Advierte cuando el gas entra por debajo de la temperatura a la que el catalizador empieza a actuar (410 °C, o 380 °C para un catalizador promovido con cesio) y cuando sale por encima de 630 °C.
+

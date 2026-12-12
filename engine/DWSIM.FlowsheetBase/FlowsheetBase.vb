@@ -31,6 +31,7 @@ Imports SkiaSharp
 Imports System.Text.RegularExpressions
 Imports System.Xml
 Imports DWSIM.ExtensionMethods
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' Abstract base class for all DWSIM flowsheet implementations.
@@ -440,6 +441,12 @@ Imports DWSIM.ExtensionMethods
 
         RegisterSnapshot(SnapshotType.ObjectAddedOrRemoved)
 
+        'one deletion is one undo step: the disconnections below would each register a snapshot of their own, and a
+        'single Undo would then restore the flowsheet halfway through the deletion
+        _snapshotSuspendCount += 1
+
+        Try
+
         If Not gobj Is Nothing Then
 
             Dim namesel As String = gobj.Name
@@ -552,6 +559,10 @@ Imports DWSIM.ExtensionMethods
 
         End If
 
+        Finally
+            _snapshotSuspendCount -= 1
+        End Try
+
     End Sub
 
     ''' <summary>Displays a form or panel within the flowsheet's docking area. Must be implemented by the concrete UI host.</summary>
@@ -621,7 +632,8 @@ Imports DWSIM.ExtensionMethods
 
     ''' <summary>
     ''' Looks up a localised string by key, searching flowsheet string resources first, then property name resources.
-    ''' Falls back to the original key if no translation is found.
+    ''' Falls back to the original key if no translation is found. The text comes in the language of
+    ''' the interface when the catalogs (locales/*.po) carry it, and in English otherwise.
     ''' </summary>
     ''' <param name="text">The resource key or property path to translate.</param>
     ''' <returns>The localised string, or <paramref name="text"/> if no translation exists.</returns>
@@ -630,6 +642,19 @@ Imports DWSIM.ExtensionMethods
         If _translatefunction IsNot Nothing Then
             Return _translatefunction.Invoke(text)
         End If
+
+        Return GetTranslatedString(text, Global.DWSIM.Localization.L10n.Current)
+
+    End Function
+
+    ''' <summary>
+    ''' Looks up a string by key in the English resources and translates it with the translator of
+    ''' a language: "Strings/&lt;key&gt;" for the flowsheet strings, "Properties/&lt;key&gt;" for the
+    ''' property names. A text that isn't a key is an English text (one of a plug-in, for example), and
+    ''' it is translated as it is, so that a plug-in can translate its texts through IFlowsheet without
+    ''' a reference to DWSIM.Localization (DWSIM 10 gives the text back unchanged).
+    ''' </summary>
+    Private Function GetTranslatedString(text As String, translator As Global.DWSIM.Localization.Translator) As String
 
         If rm Is Nothing Then
             rm = New Resources.ResourceManager("DWSIM.FlowsheetBase.Strings", Assembly.GetExecutingAssembly())
@@ -642,7 +667,7 @@ Imports DWSIM.ExtensionMethods
         Dim ttext As String = rm.GetString(text, Globalization.CultureInfo.InvariantCulture)
 
         If Not ttext Is Nothing AndAlso Not ttext.Equals(text) Then
-            Return ttext
+            Return translator.Key("Strings/" + text, ttext)
         Else
             If prm Is Nothing Then
                 prm = New Resources.ResourceManager("DWSIM.FlowsheetBase.Properties", Assembly.GetExecutingAssembly())
@@ -651,24 +676,28 @@ Imports DWSIM.ExtensionMethods
                 If text.Split("/"c).Length = 2 Then
                     Dim prop As String = text.Split("/"c)(0)
                     Dim ttext2 As String = prm.GetString(prop, Globalization.CultureInfo.InvariantCulture)
-                    If ttext2 Is Nothing Then Return text Else Return ttext2 + " / " + text.Split("/"c)(1)
+                    If ttext2 Is Nothing Then Return translator.T(text) Else Return translator.Key("Properties/" + prop, ttext2) + " / " + text.Split("/"c)(1)
                 Else
                     Dim ttext2 As String = prm.GetString(text, Globalization.CultureInfo.InvariantCulture)
-                    If ttext2 Is Nothing Then Return text Else Return ttext2
+                    If ttext2 Is Nothing Then Return translator.T(text) Else Return translator.Key("Properties/" + text, ttext2)
                 End If
             Catch ex As Exception
-                Return text
+                Return translator.T(text)
             End Try
         End If
 
     End Function
 
-    ''' <summary>Overload that ignores <paramref name="locale"/> and delegates to <see cref="GetTranslatedString(String)"/>.</summary>
+    ''' <summary>
+    ''' Looks up a string by key and translates it into <paramref name="locale"/> ("en", "pt-BR"...),
+    ''' whatever the language of the interface is. An empty locale means the language of the interface.
+    ''' </summary>
     ''' <param name="text">The resource key or property path to translate.</param>
-    ''' <param name="locale">Unused; reserved for future locale-aware lookup.</param>
+    ''' <param name="locale">The language of the text.</param>
     ''' <returns>The localised string.</returns>
     Public Function GetTranslatedString(text As String, locale As String) As String Implements IFlowsheet.GetTranslatedString
-        Return GetTranslatedString(text)
+        If String.IsNullOrEmpty(locale) Then Return GetTranslatedString(text)
+        Return GetTranslatedString(text, Global.DWSIM.Localization.L10n.For(locale))
     End Function
 
     ''' <summary>Gets or sets the dictionary of all graphic objects currently placed on the flowsheet surface, keyed by unique ID.</summary>
@@ -1070,6 +1099,8 @@ Imports DWSIM.ExtensionMethods
                 ' name and add it through the External path, like the Windows interface does
                 Dim euo As Interfaces.IExternalUnitOperation = ExternalUnitOperations.Values.FirstOrDefault(
                     Function(u) u.Name = typename OrElse u.Description = typename OrElse DirectCast(u, Interfaces.ISimulationObject).GetDisplayName() = typename)
+                ' the English description while the interface is in another language, or the other way round
+                If euo Is Nothing Then euo = SharedClasses.Utility.FindExternalUnitOperation(ExternalUnitOperations.Values, typename)
 
                 If euo IsNot Nothing Then
                     Dim inst = DirectCast(Activator.CreateInstance(euo.GetType()), Interfaces.IExternalUnitOperation)
@@ -1390,7 +1421,14 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.External
 
-                Dim myNode As New ExternalUnitOperationGraphic(mpx, mpy, 50, 50)
+                ' the block's own preferred size, as the classic surface does
+                Dim pw As Integer = 40, ph As Integer = 40
+                Dim pso = TryCast(uoobj, Interfaces.ISimulationObject)
+                If pso IsNot Nothing Then
+                    If pso.GetPreferredGraphicObjectWidth() > 0 Then pw = CInt(pso.GetPreferredGraphicObjectWidth())
+                    If pso.GetPreferredGraphicObjectHeight() > 0 Then ph = CInt(pso.GetPreferredGraphicObjectHeight())
+                End If
+                Dim myNode As New ExternalUnitOperationGraphic(mpx, mpy, pw, ph)
                 myNode.Tag = uoobj.Prefix + objindex
                 If tag <> "" Then myNode.Tag = tag
                 gObj = myNode
@@ -1408,7 +1446,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Switch
 
-                Dim myGobj As New SwitchGraphic(mpx, mpy, 50, 50)
+                Dim myGobj As New SwitchGraphic(mpx, mpy, 50, 40)
                 myGobj.Tag = "SW-" + objindex
                 If tag <> "" Then myGobj.Tag = tag
                 gObj = myGobj
@@ -1482,7 +1520,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.LevelGauge
 
-                Dim myGobj As New LevelGaugeGraphic(mpx, mpy, 50, 70)
+                Dim myGobj As New LevelGaugeGraphic(mpx, mpy, 40, 70)
                 myGobj.Tag = "LG-" + objindex
                 If tag <> "" Then myGobj.Tag = tag
                 gObj = myGobj
@@ -1524,7 +1562,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.OT_Adjust
 
-                Dim myNode As New AdjustGraphic(mpx, mpy, 50, 50)
+                Dim myNode As New AdjustGraphic(mpx, mpy, 20, 20)
                 myNode.LineWidth = 2
                 myNode.Fill = True
                 myNode.Tag = "C-" + objindex
@@ -1540,7 +1578,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.OT_Spec
 
-                Dim myNode As New SpecGraphic(mpx, mpy, 50, 50)
+                Dim myNode As New SpecGraphic(mpx, mpy, 20, 20)
                 myNode.LineWidth = 2
                 myNode.Fill = True
                 myNode.Tag = "SP-" + objindex
@@ -1556,7 +1594,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.OT_InformationCarrier
 
-                Dim myNode As New InformationCarrierGraphic(mpx, mpy, 50, 50)
+                Dim myNode As New InformationCarrierGraphic(mpx, mpy, 20, 20)
                 myNode.LineWidth = 2
                 myNode.Fill = True
                 myNode.Tag = "IC-" + objindex
@@ -1572,7 +1610,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.OT_Recycle
 
-                Dim myNode As New RecycleGraphic(mpx, mpy, 50, 50)
+                Dim myNode As New RecycleGraphic(mpx, mpy, 20, 20)
                 myNode.LineWidth = 2
                 myNode.Fill = True
                 myNode.Tag = "R-" + objindex
@@ -1588,7 +1626,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.OT_EnergyRecycle
 
-                Dim myNode As New EnergyRecycleGraphic(mpx, mpy, 50, 50)
+                Dim myNode As New EnergyRecycleGraphic(mpx, mpy, 20, 20)
                 myNode.LineWidth = 2
                 myNode.Fill = True
                 myNode.Tag = "ER-" + objindex
@@ -1604,7 +1642,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.NodeIn, ObjectType.Mixer
 
-                Dim myNode As New MixerGraphic(mpx, mpy, 50, 50)
+                Dim myNode As New MixerGraphic(mpx, mpy, 20, 20)
                 myNode.LineWidth = 2
                 myNode.Fill = True
                 myNode.Tag = "MIX-" + objindex
@@ -1620,7 +1658,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.NodeOut, ObjectType.Splitter
 
-                Dim myNodeo As New SplitterGraphic(mpx, mpy, 50, 50)
+                Dim myNodeo As New SplitterGraphic(mpx, mpy, 20, 20)
                 myNodeo.LineWidth = 2
                 myNodeo.Fill = True
                 myNodeo.Tag = "SPL-" + objindex
@@ -1637,7 +1675,10 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Pump
 
-                Dim myPump As New PumpGraphic(mpx, mpy, 50, 50)
+                Dim myPump As New PumpGraphic(mpx, mpy, 25, 25)
+                If FlowsheetOptions.FlowsheetColorTheme = 2 Then
+                    myPump.SetSize(New SKSize(40, 40))
+                End If
                 myPump.LineWidth = 2
                 myPump.Fill = True
                 myPump.Tag = "PUMP-" + objindex
@@ -1672,6 +1713,9 @@ Imports DWSIM.ExtensionMethods
             Case ObjectType.Vessel
 
                 Dim myVessel As New VesselGraphic(mpx, mpy, 50, 50)
+                If FlowsheetOptions.FlowsheetColorTheme = 2 Then
+                    myVessel.SetSize(New SKSize(70, 60))
+                End If
                 myVessel.LineWidth = 2
                 myVessel.Fill = True
                 myVessel.Tag = "V-" + objindex
@@ -1723,7 +1767,10 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Compressor
 
-                Dim myComp As New CompressorGraphic(mpx, mpy, 50, 50)
+                Dim myComp As New CompressorGraphic(mpx, mpy, 25, 25)
+                If FlowsheetOptions.FlowsheetColorTheme = 2 Then
+                    myComp.SetSize(New SKSize(50, 50))
+                End If
                 myComp.LineWidth = 2
                 myComp.Fill = True
                 myComp.Tag = "C-" + objindex
@@ -1740,7 +1787,10 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Expander
 
-                Dim myComp As New TurbineGraphic(mpx, mpy, 50, 50)
+                Dim myComp As New TurbineGraphic(mpx, mpy, 25, 25)
+                If FlowsheetOptions.FlowsheetColorTheme = 2 Then
+                    myComp.SetSize(New SKSize(50, 50))
+                End If
                 myComp.LineWidth = 2
                 myComp.Fill = True
                 myComp.Tag = "X-" + objindex
@@ -1756,7 +1806,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Cooler
 
-                Dim myCool As New CoolerGraphic(mpx, mpy, 50, 50)
+                Dim myCool As New CoolerGraphic(mpx, mpy, 25, 25)
                 myCool.LineWidth = 2
                 myCool.Fill = True
                 myCool.Tag = "CL-" + objindex
@@ -1773,7 +1823,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Heater
 
-                Dim myHeat As New HeaterGraphic(mpx, mpy, 50, 50)
+                Dim myHeat As New HeaterGraphic(mpx, mpy, 25, 25)
                 myHeat.LineWidth = 2
                 myHeat.Fill = True
                 myHeat.Tag = "HT-" + objindex
@@ -1790,7 +1840,10 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Pipe
 
-                Dim myPipe As New PipeSegmentGraphic(mpx, mpy, 50, 50)
+                Dim myPipe As New PipeSegmentGraphic(mpx, mpy, 50, 10)
+                If FlowsheetOptions.FlowsheetColorTheme = 2 Then
+                    myPipe.SetSize(New SKSize(50, 20))
+                End If
                 myPipe.LineWidth = 2
                 myPipe.Fill = True
                 myPipe.Tag = "PIPE-" + objindex
@@ -1807,8 +1860,11 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.Valve
 
-                Dim myValve As New ValveGraphic(mpx, mpy, 50, 50)
+                Dim myValve As New ValveGraphic(mpx, mpy, 20, 20)
                 Dim myPipe As New PipeSegmentGraphic(mpx, mpy, 50, 10)
+                If FlowsheetOptions.FlowsheetColorTheme = 2 Then
+                    myValve.SetSize(New SKSize(30, 30))
+                End If
                 myValve.LineWidth = 2
                 myValve.Fill = True
                 myValve.Tag = "VALVE-" + objindex
@@ -1907,7 +1963,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.RCT_PFR
 
-                Dim myRpfr As New PFRGraphic(mpx, mpy, 50, 50)
+                Dim myRpfr As New PFRGraphic(mpx, mpy, 70, 20)
                 myRpfr.LineWidth = 2
                 myRpfr.Fill = True
                 myRpfr.Tag = "PFR-" + objindex
@@ -1924,7 +1980,10 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.HeatExchanger
 
-                Dim myHeatExchanger As New HeatExchangerGraphic(mpx, mpy, 50, 50)
+                Dim myHeatExchanger As New HeatExchangerGraphic(mpx, mpy, 30, 30)
+                If FlowsheetOptions.FlowsheetColorTheme = 2 Then
+                    myHeatExchanger.SetSize(New SKSize(60, 60))
+                End If
                 myHeatExchanger.LineWidth = 2
                 myHeatExchanger.Fill = True
                 myHeatExchanger.Tag = "HX-" + objindex
@@ -1941,7 +2000,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.ShortcutColumn
 
-                Dim mySC As New ShortcutColumnGraphic(mpx, mpy, 50, 50)
+                Dim mySC As New ShortcutColumnGraphic(mpx, mpy, 144, 180)
                 mySC.LineWidth = 2
                 mySC.Fill = True
                 mySC.Tag = "SCOL-" + objindex
@@ -1957,7 +2016,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.DistillationColumn
 
-                Dim mySC As New RigorousColumnGraphic(mpx, mpy, 50, 50)
+                Dim mySC As New RigorousColumnGraphic(mpx, mpy, 144, 180)
                 mySC.LineWidth = 2
                 mySC.Fill = True
                 mySC.Tag = "DCOL-" + objindex
@@ -1974,7 +2033,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.AbsorptionColumn
 
-                Dim mySC As New AbsorptionColumnGraphic(mpx, mpy, 50, 50)
+                Dim mySC As New AbsorptionColumnGraphic(mpx, mpy, 144, 180)
                 mySC.LineWidth = 2
                 mySC.Fill = True
                 mySC.Tag = "ABS-" + objindex
@@ -2040,7 +2099,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.OrificePlate
 
-                Dim myOPL As New OrificePlateGraphic(mpx, mpy, 50, 50)
+                Dim myOPL As New OrificePlateGraphic(mpx, mpy, 25, 25)
                 myOPL.LineWidth = 2
                 myOPL.Fill = True
                 myOPL.Tag = "OP-" + objindex
@@ -2057,7 +2116,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.CustomUO
 
-                Dim myCUO As New ScriptGraphic(mpx, mpy, 50, 50)
+                Dim myCUO As New ScriptGraphic(mpx, mpy, 25, 25)
                 myCUO.LineWidth = 2
                 myCUO.Fill = True
                 myCUO.Tag = "CUSTOM-" + objindex
@@ -2074,7 +2133,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.ExcelUO
 
-                Dim myEUO As New SpreadsheetGraphic(mpx, mpy, 50, 50)
+                Dim myEUO As New SpreadsheetGraphic(mpx, mpy, 25, 25)
                 myEUO.LineWidth = 2
                 myEUO.Fill = True
                 myEUO.Tag = "SHEET-" + objindex
@@ -2091,7 +2150,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.FlowsheetUO
 
-                Dim myEUO As New FlowsheetGraphic(mpx, mpy, 50, 50)
+                Dim myEUO As New FlowsheetGraphic(mpx, mpy, 25, 25)
                 myEUO.LineWidth = 2
                 myEUO.Fill = True
                 myEUO.Tag = "FS-" + objindex
@@ -2108,7 +2167,7 @@ Imports DWSIM.ExtensionMethods
 
             Case ObjectType.CapeOpenUO
 
-                Dim myCUO As New CAPEOPENGraphic(mpx, mpy, 50, 50)
+                Dim myCUO As New CAPEOPENGraphic(mpx, mpy, 40, 40)
                 myCUO.LineWidth = 2
                 myCUO.Fill = True
                 myCUO.Tag = "CO-" + objindex
@@ -2131,7 +2190,7 @@ Imports DWSIM.ExtensionMethods
             Case ObjectType.RCT_GibbsReaktoro
 
                 Dim fsobj = New Reactor_ReaktoroGibbs()
-                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 50, 50)
+                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 40, 40)
                 grobj.Tag = "RGIBBSR-" + objindex
                 If tag <> "" Then grobj.Tag = tag
                 gObj = grobj
@@ -2147,7 +2206,7 @@ Imports DWSIM.ExtensionMethods
             Case ObjectType.WindTurbine
 
                 Dim fsobj = New WindTurbine()
-                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 50, 50)
+                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 40, 40)
                 grobj.Tag = "WT-" + objindex
                 If tag <> "" Then grobj.Tag = tag
                 gObj = grobj
@@ -2163,7 +2222,7 @@ Imports DWSIM.ExtensionMethods
             Case ObjectType.HydroelectricTurbine
 
                 Dim fsobj = New HydroelectricTurbine()
-                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 50, 50)
+                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 40, 40)
                 grobj.Tag = "HYT-" + objindex
                 If tag <> "" Then grobj.Tag = tag
                 gObj = grobj
@@ -2179,7 +2238,7 @@ Imports DWSIM.ExtensionMethods
             Case ObjectType.PEMFuelCell
 
                 Dim fsobj = New PEMFC_Amphlett()
-                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 50, 50)
+                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 40, 40)
                 grobj.Tag = "PEMFC-" + objindex
                 If tag <> "" Then grobj.Tag = tag
                 gObj = grobj
@@ -2195,7 +2254,7 @@ Imports DWSIM.ExtensionMethods
             Case ObjectType.SolarPanel
 
                 Dim fsobj = New SolarPanel()
-                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 50, 50)
+                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 40, 40)
                 grobj.Tag = "SP-" + objindex
                 If tag <> "" Then grobj.Tag = tag
                 gObj = grobj
@@ -2211,7 +2270,7 @@ Imports DWSIM.ExtensionMethods
             Case ObjectType.WaterElectrolyzer
 
                 Dim fsobj = New WaterElectrolyzer()
-                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 50, 50)
+                Dim grobj As New ExternalUnitOperationGraphic(mpx, mpy, 40, 40)
                 grobj.Tag = "WELEC-" + objindex
                 If tag <> "" Then grobj.Tag = tag
                 gObj = grobj
@@ -2229,10 +2288,6 @@ Imports DWSIM.ExtensionMethods
         If Not gObj Is Nothing Then
             gObj.Flowsheet = Me
             gObj.Owner = SimulationObjects(gObj.Name)
-            'Apply the size tier once at creation, before positioning ports or adding streams.
-            'Saved layouts and subsequent manual resizing retain their explicit dimensions.
-            Dim symbolScale = GraphicObjectSizing.GetScale(type, gObj.Owner.ObjectClass, gObj.Owner.GetType().FullName)
-            gObj.SetSize(New SKSize(CInt(gObj.Width * symbolScale), CInt(gObj.Height * symbolScale)))
             gObj.PositionConnectors()
             'External unit operations are identified by the graphic's description when the
             'file is loaded back; only Draw() sets it, so a headless save leaves it empty
@@ -2741,7 +2796,7 @@ Imports DWSIM.ExtensionMethods
             End If
 
         Catch ex As Exception
-            excs.Add(New Exception("Error Loading Flowsheet Settings", ex))
+            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Settings"), ex))
         End Try
 
         If xdoc.Element("DWSIM_Simulation_Data").Element("DynamicProperties") IsNot Nothing Then
@@ -2768,6 +2823,9 @@ Imports DWSIM.ExtensionMethods
                                 Dim ptype As Type = assembly1.GetType(proptype)
                                 Dim propval = Newtonsoft.Json.JsonConvert.DeserializeObject(xel.Element("Data").Value, ptype)
                                 DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = propval
+                            ElseIf proptype = "System.String" Then
+                                ' the runtime may keep System.String in an assembly whose name is not part of the type name
+                                DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = Newtonsoft.Json.JsonConvert.DeserializeObject(Of String)(xel.Element("Data").Value)
                             End If
                         Catch ex As Exception
                         End Try
@@ -2776,7 +2834,7 @@ Imports DWSIM.ExtensionMethods
 
             Catch ex As Exception
 
-                excs.Add(New Exception("Error Loading Dynamic Properties", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Dynamic Properties"), ex))
 
             End Try
 
@@ -2800,7 +2858,7 @@ Imports DWSIM.ExtensionMethods
                 Options.SelectedComponents(xel.Element("Name").Value).LoadData(xel.Elements.ToList)
             Next
         Catch ex As Exception
-            excs.Add(New Exception("Error Loading Compound Information", ex))
+            excs.Add(New Exception(L10n.T("Error Loading Compound Information"), ex))
         End Try
 
         data = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages").Elements.ToList
@@ -2815,7 +2873,7 @@ Imports DWSIM.ExtensionMethods
                     If AvailablePropertyPackages.ContainsKey(thermockey) Then
                         obj = AvailablePropertyPackages(thermockey).ReturnInstance(xel.Element("Type").Value)
                     Else
-                        Throw New Exception("The ThermoC bridge library was not found. Please download and install it in order to run this simulation.")
+                        Throw New Exception(L10n.T("The ThermoC bridge library was not found. Please download and install it in order to run this simulation."))
                     End If
                 Else
                     Dim ppkey As String = xel.Element("ComponentName").Value
@@ -2827,10 +2885,11 @@ Imports DWSIM.ExtensionMethods
                             ptype = ptype.Replace("PengRobinson", "PengRobinson1978")
                         End If
                         If ppkey.Contains("Seawater") Then ppkey = "Seawater IAPWS-08"
-                        If AvailablePropertyPackages.ContainsKey(ppkey) Then
-                            obj = AvailablePropertyPackages(ppkey).ReturnInstance(ptype)
+                        Dim registered = PropertyPackage.FindRegistered(AvailablePropertyPackages, ppkey, ptype)
+                        If registered IsNot Nothing Then
+                            obj = registered.ReturnInstance(ptype)
                         Else
-                            Throw New Exception("The " & ppkey & " Property Package library was not found. Please download and install it in order to run this simulation.")
+                            Throw New Exception(L10n.T("The {0} Property Package library was not found. Please download and install it in order to run this simulation.", ppkey))
                         End If
                     End If
                 End If
@@ -2840,7 +2899,7 @@ Imports DWSIM.ExtensionMethods
                 obj.Flowsheet = Me
                 Options.PropertyPackages.Add(obj.UniqueID, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Property Package Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Property Package Information"), ex))
             End Try
         Next
 
@@ -2856,8 +2915,9 @@ Imports DWSIM.ExtensionMethods
                     obj = New MaterialStream()
                 Else
                     Dim uokey As String = xel.Element("ComponentDescription").Value
-                    If ExternalUnitOperations.ContainsKey(uokey) Then
-                        obj = ExternalUnitOperations(uokey).ReturnInstance(xel.Element("Type").Value)
+                    Dim registered = SharedClasses.Utility.FindExternalUnitOperation(ExternalUnitOperations.Values, uokey)
+                    If registered IsNot Nothing Then
+                        obj = registered.ReturnInstance(xel.Element("Type").Value)
                     Else
                         obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
                     End If
@@ -2891,7 +2951,7 @@ Imports DWSIM.ExtensionMethods
                 End If
                 objlist.Add(obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
             End Try
         Next
 
@@ -2911,7 +2971,7 @@ Imports DWSIM.ExtensionMethods
                 obj.LoadData(xel.Elements.ToList)
                 Options.ReactionSets.Add(obj.ID, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Reaction Set Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Reaction Set Information"), ex))
             End Try
         Next
 
@@ -2923,7 +2983,7 @@ Imports DWSIM.ExtensionMethods
                 obj.LoadData(xel.Elements.ToList)
                 Options.Reactions.Add(obj.ID, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Reaction Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Reaction Information"), ex))
             End Try
         Next
 
@@ -2949,7 +3009,7 @@ Imports DWSIM.ExtensionMethods
             Try
                 DirectCast(DynamicsManager, ICustomXMLSerialization).LoadData(data)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Dynamics Manager Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Dynamics Manager Information"), ex))
             End Try
 
         End If
@@ -2964,7 +3024,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     OptimizationCollection.Add(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Optimization Case Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Optimization Case Information"), ex))
                 End Try
             Next
 
@@ -2980,7 +3040,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     SensAnalysisCollection.Add(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Sensitivity Analysis Case Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Sensitivity Analysis Case Information"), ex))
                 End Try
             Next
 
@@ -3003,7 +3063,7 @@ Imports DWSIM.ExtensionMethods
                         FlowsheetOptions.PetroleumAssays.Add(obj.Name, obj)
                     End If
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Petroleum Assay Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Petroleum Assay Information"), ex))
                 End Try
             Next
 
@@ -3022,7 +3082,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     Scripts.Add(obj.ID, obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Script Item Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Script Item Information"), ex))
                 End Try
                 i += 1
             Next
@@ -3042,7 +3102,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     Charts.Add(obj.ID, obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Chart Item Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Chart Item Information"), ex))
                 End Try
                 i += 1
             Next
@@ -3062,7 +3122,7 @@ Imports DWSIM.ExtensionMethods
                     obj.LoadData(xel.Elements.ToList)
                     ParticleSizeDistributions.Add(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading PSD Item Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading PSD Item Information"), ex))
                 End Try
                 i += 1
             Next
@@ -3094,13 +3154,13 @@ Imports DWSIM.ExtensionMethods
                 'throw errors
                 Throw New AggregateException(excs)
             Else
-                ShowMessage("Some errors where found while parsing the XML file. The simulation might not work as expected. Please read the subsequent messages for more details.", IFlowsheet.MessageType.GeneralError)
+                ShowMessage(L10n.T("Some errors where found while parsing the XML file. The simulation might not work as expected. Please read the subsequent messages for more details."), IFlowsheet.MessageType.GeneralError)
                 For Each ex As Exception In excs
                     ShowMessage(ex.Message.ToString & ": " & ex.InnerException.ToString, IFlowsheet.MessageType.GeneralError)
                 Next
             End If
         Else
-            ShowMessage("Data loaded successfully.", IFlowsheet.MessageType.Information)
+            ShowMessage(L10n.T("Data loaded successfully."), IFlowsheet.MessageType.Information)
         End If
 
     End Sub
@@ -3446,7 +3506,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Graphic Objects"), ex))
             End Try
         Next
 
@@ -3483,7 +3543,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
             End Try
         Next
 
@@ -3529,7 +3589,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
             End Try
         Next
         For Each kv In portNames
@@ -3578,7 +3638,7 @@ Imports DWSIM.ExtensionMethods
                     End If
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Flowsheet Graphic Objects"), ex))
             End Try
         Next
 
@@ -3591,7 +3651,7 @@ Imports DWSIM.ExtensionMethods
             Try
                 SimulationObjects.Add(obj.Name, obj)
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
             End Try
         Next
 
@@ -3647,7 +3707,7 @@ Imports DWSIM.ExtensionMethods
                     DirectCast(so, CapeOpenUO).UpdatePortsFromConnectors()
                 End If
             Catch ex As Exception
-                excs.Add(New Exception("Error Loading Unit Operation Connection Information", ex))
+                excs.Add(New Exception(L10n.T("Error Loading Unit Operation Connection Information"), ex))
             End Try
         Next
 
@@ -3840,7 +3900,7 @@ Imports DWSIM.ExtensionMethods
         Try
             Process.Start(New ProcessStartInfo(url) With {.UseShellExecute = True})
         Catch ex As Exception
-            ShowMessage(title & ": open " & url, IFlowsheet.MessageType.Information)
+            ShowMessage(L10n.T("{0}: open {1}", title, url), IFlowsheet.MessageType.Information)
         End Try
 
     End Sub
@@ -3928,9 +3988,9 @@ Imports DWSIM.ExtensionMethods
         For Each scr As Script In Scripts.Values
             If scr.Linked And scr.LinkedEventType = sourceevent And scr.LinkedObjectType = sourceobj And scr.LinkedObjectName = sourceobjname Then
                 If scr.LinkedObjectName <> "" Then
-                    ShowMessage("Running script '" & scr.Title & "' for event '" & scr.LinkedEventType.ToString & "', linked to '" & SimulationObjects(scr.LinkedObjectName).GraphicObject.Tag & "'...", IFlowsheet.MessageType.Information)
+                    ShowMessage(L10n.T("Running script '{0}' for event '{1}', linked to '{2}'...", scr.Title, scr.LinkedEventType.ToString, SimulationObjects(scr.LinkedObjectName).GraphicObject.Tag), IFlowsheet.MessageType.Information)
                 Else
-                    ShowMessage("Running script '" & scr.Title & "' for event '" & scr.LinkedEventType.ToString & "'", IFlowsheet.MessageType.Information)
+                    ShowMessage(L10n.T("Running script '{0}' for event '{1}'", scr.Title, scr.LinkedEventType.ToString), IFlowsheet.MessageType.Information)
                 End If
                 ExecuteScript(scr, Function() Settings.CalculatorStopRequested, Nothing)
             End If
@@ -4484,7 +4544,7 @@ Label_00CC:
             source.Execute(scope)
         Catch ex As Exception
             Dim ops As ExceptionOperations = engine.GetService(Of ExceptionOperations)()
-            ShowMessage("Error running script: " & ops.FormatException(ex).ToString, IFlowsheet.MessageType.GeneralError)
+            ShowMessage(L10n.T("Error running script: {0}", ops.FormatException(ex).ToString), IFlowsheet.MessageType.GeneralError)
         Finally
             engine.Runtime.Shutdown()
             engine = Nothing
@@ -4549,7 +4609,7 @@ Label_00CC:
 
                 Catch ex As Exception
 
-                    ShowMessage("Error running script: " & ex.Message.ToString, IFlowsheet.MessageType.GeneralError)
+                    ShowMessage(L10n.T("Error running script: {0}", ex.Message.ToString), IFlowsheet.MessageType.GeneralError)
 
                 Finally
 
@@ -4606,7 +4666,7 @@ Label_00CC:
 
                 Catch ex As Exception
 
-                    ShowMessage("Error running script: " & ex.ToString, IFlowsheet.MessageType.GeneralError)
+                    ShowMessage(L10n.T("Error running script: {0}", ex.ToString), IFlowsheet.MessageType.GeneralError)
 
                 Finally
 
@@ -4736,9 +4796,9 @@ Label_00CC:
         ' the same compound from two databases (same CAS number): the first one loaded
         If matches.Count > 1 AndAlso matches.Select(Function(k) AvailableCompounds(k).CAS_Number).Distinct().Count() = 1 Then Return AvailableCompounds(matches(0))
         If matches.Count > 1 Then
-            Throw New KeyNotFoundException(String.Format("Compound '{0}' matches {1}; give the name exactly as listed.", name, String.Join(", ", matches)))
+            Throw New KeyNotFoundException(L10n.T("Compound '{0}' matches {1}; give the name exactly as listed.", name, String.Join(", ", matches)))
         End If
-        Throw New KeyNotFoundException(String.Format("Compound '{0}' isn't in the compound database.", name))
+        Throw New KeyNotFoundException(L10n.T("Compound '{0}' isn't in the compound database.", name))
     End Function
 
     Public Function GetPropertyPackage(name As String) As IPropertyPackage Implements IFlowsheet.GetPropertyPackage
@@ -5306,9 +5366,12 @@ Label_00CC:
 
 #Region "    Snapshots"
 
+    'above zero while an operation that registered its own snapshot runs the steps that would register more
+    Private _snapshotSuspendCount As Integer = 0
+
     Public Sub RegisterSnapshot(stype As SnapshotType, Optional obj As ISimulationObject = Nothing) Implements IFlowsheet.RegisterSnapshot
 
-        If Options.EnabledUndoRedo Then
+        If Options.EnabledUndoRedo AndAlso _snapshotSuspendCount = 0 Then
 
             Dim sdata = GetSnapshot(stype, obj)
             UndoStack.Push(New Tuple(Of SnapshotType, XDocument)(stype, sdata))
@@ -5613,7 +5676,7 @@ Label_00CC:
                         'not carry the flag, and this UI expects the snapshot stack to work
                         Options.EnabledUndoRedo = True
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading Flowsheet Settings", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Flowsheet Settings"), ex))
                     End Try
 
                 End If
@@ -5624,7 +5687,10 @@ Label_00CC:
 
                     'graphic objects
 
+                    'the surface draws its own list, so it is rebuilt together with the dictionary: otherwise a restored
+                    'object isn't drawn and the connectors of the replaced objects stay on the canvas as orphan lines
                     GraphicObjects.Clear()
+                    FlowsheetSurface.DrawingObjects.Clear()
 
                     For Each xel As XElement In data
                         Try
@@ -5676,9 +5742,10 @@ Label_00CC:
                                 End If
                                 obj.Flowsheet = Me
                                 GraphicObjects.Add(obj.Name, obj)
+                                FlowsheetSurface.DrawingObjects.Add(obj)
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Graphic Objects"), ex))
                         End Try
                     Next
 
@@ -5705,7 +5772,7 @@ Label_00CC:
                                 End If
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
                         End Try
                     Next
 
@@ -5759,7 +5826,7 @@ Label_00CC:
                                 End If
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
                         End Try
                     Next
                     For Each kv In portNames
@@ -5804,7 +5871,7 @@ Label_00CC:
                                                Try
                                                    Options.SelectedComponents(xel.Element("Name").Value).LoadData(xel.Elements.ToList)
                                                Catch ex As Exception
-                                                   excs.Add(New Exception("Error Loading Compound Information", ex))
+                                                   excs.Add(New Exception(L10n.T("Error Loading Compound Information"), ex))
                                                End Try
                                            End Sub)
 
@@ -5836,6 +5903,9 @@ Label_00CC:
                                         Dim ptype As Type = assembly1.GetType(proptype)
                                         Dim propval = Newtonsoft.Json.JsonConvert.DeserializeObject(xel.Element("Data").Value, ptype)
                                         DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = propval
+                                    ElseIf proptype = "System.String" Then
+                                        ' the runtime may keep System.String in an assembly whose name is not part of the type name
+                                        DirectCast(ExtraProperties, IDictionary(Of String, Object))(propname) = Newtonsoft.Json.JsonConvert.DeserializeObject(Of String)(xel.Element("Data").Value)
                                     End If
                                 Catch ex As Exception
                                 End Try
@@ -5844,7 +5914,7 @@ Label_00CC:
 
                     Catch ex As Exception
 
-                        excs.Add(New Exception("Error Loading Dynamic Properties", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Dynamic Properties"), ex))
 
                     End Try
 
@@ -5876,8 +5946,9 @@ Label_00CC:
                                     If ppkey.Contains("1978") And ptype.Contains("PengRobinsonPropertyPackage") Then
                                         ptype = ptype.Replace("PengRobinson", "PengRobinson1978")
                                     End If
-                                    If AvailablePropertyPackages.ContainsKey(ppkey) Then
-                                        obj = AvailablePropertyPackages(ppkey).ReturnInstance(ptype)
+                                    Dim registered = Global.DWSIM.Thermodynamics.PropertyPackages.PropertyPackage.FindRegistered(AvailablePropertyPackages, ppkey, ptype)
+                                    If registered IsNot Nothing Then
+                                        obj = registered.ReturnInstance(ptype)
                                     End If
                                 End If
                             End If
@@ -5887,7 +5958,7 @@ Label_00CC:
                             obj.Flowsheet = Me
                             Options.PropertyPackages.Add(obj.UniqueID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Property Package Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Property Package Information"), ex))
                         End Try
                     Next
 
@@ -5922,8 +5993,9 @@ Label_00CC:
                                 reused = True
                             Else
                                 Dim uokey As String = xel.Element("ComponentDescription").Value
-                                If AvailableExternalUnitOperations.ContainsKey(uokey) Then
-                                    obj = AvailableExternalUnitOperations(uokey).ReturnInstance(xel.Element("Type").Value)
+                                Dim registered = SharedClasses.Utility.FindExternalUnitOperation(AvailableExternalUnitOperations.Values, uokey)
+                                If registered IsNot Nothing Then
+                                    obj = registered.ReturnInstance(xel.Element("Type").Value)
                                 Else
                                     obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
                                 End If
@@ -5957,7 +6029,7 @@ Label_00CC:
                             End If
                             objlist.Add(obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
                         End Try
                     Next
 
@@ -5968,7 +6040,7 @@ Label_00CC:
                             Dim id = obj.Name
                             SimulationObjects.Add(id, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
                         End Try
                     Next
 
@@ -6005,7 +6077,7 @@ Label_00CC:
                                 DirectCast(so, CapeOpenUO).UpdatePortsFromConnectors()
                             End If
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Unit Operation Connection Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Unit Operation Connection Information"), ex))
                         End Try
                     Next
 
@@ -6025,7 +6097,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Options.ReactionSets.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Reaction Set Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Reaction Set Information"), ex))
                         End Try
                     Next
 
@@ -6039,7 +6111,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Options.Reactions.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Reaction Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Reaction Information"), ex))
                         End Try
                     Next
 
@@ -6052,7 +6124,7 @@ Label_00CC:
                     Try
                         DirectCast(DynamicsManager, ICustomXMLSerialization).LoadData(data)
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading Dynamics Manager Information", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Dynamics Manager Information"), ex))
                     End Try
 
                 End If
@@ -6070,7 +6142,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Scripts.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Script Item Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Script Item Information"), ex))
                         End Try
                         i += 1
                     Next
@@ -6090,7 +6162,7 @@ Label_00CC:
                             obj.LoadData(xel.Elements.ToList)
                             Charts.Add(obj.ID, obj)
                         Catch ex As Exception
-                            excs.Add(New Exception("Error Loading Chart Item Information", ex))
+                            excs.Add(New Exception(L10n.T("Error Loading Chart Item Information"), ex))
                         End Try
                         i += 1
                     Next
@@ -6219,20 +6291,24 @@ Label_00CC:
         If Options.EnabledUndoRedo AndAlso UndoStack.Count > 0 Then
             Dim xdata = UndoStack.Pop()
             Options.EnabledUndoRedo = False
-            Dim current As XDocument = Nothing
-            If xdata.Item1 = SnapshotType.ObjectData Then
-                Dim objID = GetSnapshotObjectID(xdata.Item2)
-                current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
-            Else
-                current = GetSnapshot(xdata.Item1)
-            End If
-            If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
-            RestoreSnapshot(xdata.Item2, xdata.Item1)
-            RebuildFlowsheetSurfaceFromObjects()
-            UpdateInterface()
-            UpdateOpenEditForms()
-            Options.EnabledUndoRedo = True
-            RedoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            'an exception in the restore must not leave Undo/Redo switched off for the rest of the session
+            Try
+                Dim current As XDocument = Nothing
+                If xdata.Item1 = SnapshotType.ObjectData Then
+                    Dim objID = GetSnapshotObjectID(xdata.Item2)
+                    current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
+                Else
+                    current = GetSnapshot(xdata.Item1)
+                End If
+                If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
+                RestoreSnapshot(xdata.Item2, xdata.Item1)
+                RebuildFlowsheetSurfaceFromObjects()
+                UpdateInterface()
+                UpdateOpenEditForms()
+                RedoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            Finally
+                Options.EnabledUndoRedo = True
+            End Try
         End If
 
     End Sub
@@ -6242,20 +6318,23 @@ Label_00CC:
         If Options.EnabledUndoRedo AndAlso RedoStack.Count > 0 Then
             Dim xdata = RedoStack.Pop()
             Options.EnabledUndoRedo = False
-            Dim current As XDocument = Nothing
-            If xdata.Item1 = SnapshotType.ObjectData Then
-                Dim objID = GetSnapshotObjectID(xdata.Item2)
-                current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
-            Else
-                current = GetSnapshot(xdata.Item1)
-            End If
-            If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
-            RestoreSnapshot(xdata.Item2, xdata.Item1)
-            RebuildFlowsheetSurfaceFromObjects()
-            UpdateInterface()
-            UpdateOpenEditForms()
-            Options.EnabledUndoRedo = True
-            UndoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            Try
+                Dim current As XDocument = Nothing
+                If xdata.Item1 = SnapshotType.ObjectData Then
+                    Dim objID = GetSnapshotObjectID(xdata.Item2)
+                    current = GetSnapshot(SnapshotType.ObjectData, SimulationObjects(objID))
+                Else
+                    current = GetSnapshot(xdata.Item1)
+                End If
+                If xdata.Item1 = SnapshotType.ObjectAddedOrRemoved Or xdata.Item1 = SnapshotType.All Then CloseOpenEditForms()
+                RestoreSnapshot(xdata.Item2, xdata.Item1)
+                RebuildFlowsheetSurfaceFromObjects()
+                UpdateInterface()
+                UpdateOpenEditForms()
+                UndoStack.Push(New Tuple(Of SnapshotType, XDocument)(xdata.Item1, current))
+            Finally
+                Options.EnabledUndoRedo = True
+            End Try
         End If
 
     End Sub
@@ -6497,183 +6576,207 @@ Label_00CC:
 
     End Sub
 
+    ''' <summary>Copies the selected objects to the clipboard, with their data, property packages and compounds.</summary>
     Sub CopyObjects()
 
         Try
-
-            Dim xdoc As New XDocument()
-            Dim xel As XElement
-
-            Dim ppackages As New List(Of String)
-
-            Dim ci As CultureInfo = CultureInfo.InvariantCulture
-
-            xdoc.Add(New XElement("DWSIM_Simulation_Data"))
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("SimulationObjects"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects")
-
-            For Each so As SharedClasses.UnitOperations.BaseClass In SimulationObjects.Values
-                If so.GraphicObject.Selected Then
-                    xel.Add(New XElement("SimulationObject", {so.SaveData().ToArray()}))
-                    If TypeOf so Is Streams.MaterialStream Then
-                        If Not ppackages.Contains(DirectCast(so, Streams.MaterialStream).PropertyPackage.Name) Then
-                            ppackages.Add(DirectCast(so, Streams.MaterialStream).PropertyPackage.Name)
-                        End If
-                    ElseIf TypeOf so Is UnitOpBaseClass Then
-                        If Not ppackages.Contains(DirectCast(so, UnitOpBaseClass).PropertyPackage.Name) Then
-                            ppackages.Add(DirectCast(so, UnitOpBaseClass).PropertyPackage.Name)
-                        End If
-                    End If
-                End If
-            Next
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("GraphicObjects"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects")
-
-            For Each go As GraphicObject In FlowsheetSurface.DrawingObjects
-                If Not go.IsConnector And go.Selected Then xel.Add(New XElement("GraphicObject", go.SaveData().ToArray()))
-            Next
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("PropertyPackages"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages")
-
-            For Each pp In Options.PropertyPackages
-                Dim createdms As Boolean = False
-                If pp.Value.CurrentMaterialStream Is Nothing Then
-                    Dim ms As New Streams.MaterialStream("", "", Me, pp.Value)
-                    AddCompoundsToMaterialStream(ms)
-                    pp.Value.CurrentMaterialStream = ms
-                    createdms = True
-                End If
-                xel.Add(New XElement("PropertyPackage", {New XElement("ID", pp.Key),
-                                                            pp.Value.SaveData().ToArray()}))
-                If createdms Then pp.Value.CurrentMaterialStream = Nothing
-            Next
-
-            xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("Compounds"))
-            xel = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds")
-
-            For Each cp As ConstantProperties In Options.SelectedComponents.Values
-                xel.Add(New XElement("Compound", cp.SaveData().ToArray()))
-            Next
-
-            SetClipboardText(xdoc.ToString())
-
+            SetClipboardText(GetObjectsXml())
         Catch ex As Exception
-
         End Try
 
     End Sub
 
+    ''' <summary>
+    ''' The objects as the clipboard carries them: their simulation data and drawings, the property packages and the
+    ''' compounds of the flowsheet. With names, those objects; without, the selected ones.
+    ''' </summary>
+    Public Function GetObjectsXml(Optional names As IEnumerable(Of String) = Nothing) As String
+
+        Dim chosen As HashSet(Of String) = If(names Is Nothing, Nothing, New HashSet(Of String)(names))
+        Dim Picked = Function(so As ISimulationObject) If(chosen Is Nothing, so.GraphicObject IsNot Nothing AndAlso so.GraphicObject.Selected, chosen.Contains(so.Name))
+
+        Dim xdoc As New XDocument()
+        Dim xel As XElement
+
+        xdoc.Add(New XElement("DWSIM_Simulation_Data"))
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("SimulationObjects"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects")
+
+        Dim graphics As New HashSet(Of String)
+        For Each so As SharedClasses.UnitOperations.BaseClass In SimulationObjects.Values
+            If Picked(so) Then
+                xel.Add(New XElement("SimulationObject", {so.SaveData().ToArray()}))
+                If so.GraphicObject IsNot Nothing Then graphics.Add(so.GraphicObject.Name)
+            End If
+        Next
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("GraphicObjects"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects")
+
+        For Each go As GraphicObject In FlowsheetSurface.DrawingObjects
+            If Not go.IsConnector AndAlso graphics.Contains(go.Name) Then xel.Add(New XElement("GraphicObject", go.SaveData().ToArray()))
+        Next
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("PropertyPackages"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages")
+
+        For Each pp In Options.PropertyPackages
+            Dim createdms As Boolean = False
+            If pp.Value.CurrentMaterialStream Is Nothing Then
+                Dim ms As New Streams.MaterialStream("", "", Me, pp.Value)
+                AddCompoundsToMaterialStream(ms)
+                pp.Value.CurrentMaterialStream = ms
+                createdms = True
+            End If
+            xel.Add(New XElement("PropertyPackage", {New XElement("ID", pp.Key),
+                                                        pp.Value.SaveData().ToArray()}))
+            If createdms Then pp.Value.CurrentMaterialStream = Nothing
+        Next
+
+        xdoc.Element("DWSIM_Simulation_Data").Add(New XElement("Compounds"))
+        xel = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds")
+
+        For Each cp As ConstantProperties In Options.SelectedComponents.Values
+            xel.Add(New XElement("Compound", cp.SaveData().ToArray()))
+        Next
+
+        Return xdoc.ToString()
+
+    End Function
+
+    ''' <summary>Pastes the objects on the clipboard (copied with <see cref="CopyObjects"/>) next to where they were.</summary>
     Sub PasteObjects(Optional ByVal addundo As Boolean = True)
+
+        Try
+            PasteObjectsXml(GetClipboardText())
+        Catch ex As Exception
+        End Try
+
+    End Sub
+
+    ''' <summary>
+    ''' Adds copies of the objects in <paramref name="xml"/> (from <see cref="GetObjectsXml"/>), moved by
+    ''' <paramref name="shift"/>, with their data, and selects them. A tag the flowsheet already has gets "_copy". A
+    ''' property package the flowsheet already has is used as it is; one from another flowsheet comes in as a copy,
+    ''' tagged "(C)". Returns the new objects.
+    ''' </summary>
+    Public Function PasteObjectsXml(xml As String, Optional shift As Integer = 40) As List(Of ISimulationObject)
+
+        Dim pasted As New List(Of ISimulationObject)
 
         Dim pkey As String = New Random().Next().ToString & "_"
 
-        Dim ci As CultureInfo = CultureInfo.InvariantCulture
-
         Dim excs As New Concurrent.ConcurrentBag(Of Exception)
 
-        Try
+        Dim xdoc As XDocument = XDocument.Parse(xml)
 
-            Dim xdoc As XDocument = XDocument.Parse(GetClipboardText())
+        Dim data As List(Of XElement) = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects").Elements.ToList
 
-            Dim data As List(Of XElement) = xdoc.Element("DWSIM_Simulation_Data").Element("GraphicObjects").Elements.ToList
+        AddGraphicObjects(data, excs, pkey, shift, True)
 
-            AddGraphicObjects(data, excs, pkey, 40, True)
+        Dim pp As New PropertyPackages.RaoultPropertyPackage()
 
-            Dim pp As New PropertyPackages.RaoultPropertyPackage()
+        data = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds").Elements.ToList
 
-            data = xdoc.Element("DWSIM_Simulation_Data").Element("Compounds").Elements.ToList
+        Dim complist As New List(Of ConstantProperties)
 
-            Dim complist As New List(Of ConstantProperties)
+        For Each xel As XElement In data
+            Dim obj As New ConstantProperties
+            obj.LoadData(xel.Elements.ToList)
+            complist.Add(obj)
+        Next
 
-            For Each xel As XElement In data
-                Dim obj As New ConstantProperties
+        For Each comp In complist
+            If Not AvailableCompounds.ContainsKey(comp.Name) Then
+                AvailableCompounds.Add(comp.Name, comp)
+                AddCompound(comp.Name)
+            End If
+        Next
+
+        ' the property package of each pasted object: the flowsheet's own when it has it (a paste within the same
+        ' flowsheet), else a copy of the one that came with the objects
+        Dim ppmap As New Dictionary(Of String, String)
+
+        data = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages").Elements.ToList
+
+        For Each xel As XElement In data
+            Try
+                Dim id = xel.Element("ID")?.Value
+                If id IsNot Nothing AndAlso Options.PropertyPackages.ContainsKey(id) Then
+                    ppmap(id) = id
+                    Continue For
+                End If
+                Dim obj As Thermodynamics.PropertyPackages.PropertyPackage = pp.ReturnInstance(xel.Element("Type").Value)
                 obj.LoadData(xel.Elements.ToList)
-                complist.Add(obj)
-            Next
+                Dim original = obj.UniqueID
+                obj.UniqueID = pkey & obj.UniqueID
+                obj.Tag = obj.Tag & " (C)"
+                obj.Flowsheet = Me
+                Me.Options.PropertyPackages.Add(obj.UniqueID, obj)
+                ppmap(original) = obj.UniqueID
+                If id IsNot Nothing Then ppmap(id) = obj.UniqueID
+            Catch ex As Exception
+                excs.Add(New Exception(L10n.T("Error Loading Property Package Information"), ex))
+            End Try
+        Next
 
-            For Each comp In complist
-                If Not AvailableCompounds.ContainsKey(comp.Name) Then
-                    AvailableCompounds.Add(comp.Name, comp)
-                    AddCompound(comp.Name)
-                End If
-            Next
+        data = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects").Elements.ToList
 
-            data = xdoc.Element("DWSIM_Simulation_Data").Element("PropertyPackages").Elements.ToList
+        FlowsheetSurface.SelectedObject = Nothing
+        FlowsheetSurface.SelectedObjects.Clear()
 
-            For Each xel As XElement In data
-                Try
-                    Dim obj As Thermodynamics.PropertyPackages.PropertyPackage = pp.ReturnInstance(xel.Element("Type").Value)
-                    obj.LoadData(xel.Elements.ToList)
-                    obj.UniqueID = pkey & obj.UniqueID
-                    obj.Tag = obj.Tag & " (C)"
-                    obj.Flowsheet = Me
-                    Me.Options.PropertyPackages.Add(obj.UniqueID, obj)
-                Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Property Package Information", ex))
-                End Try
-            Next
+        Dim objlist As New Concurrent.ConcurrentBag(Of ISimulationObject)
 
-            data = xdoc.Element("DWSIM_Simulation_Data").Element("SimulationObjects").Elements.ToList
+        For Each xel As XElement In data
+            Dim id As String = pkey & xel.<Name>.Value
+            Dim obj As SharedClasses.UnitOperations.BaseClass = Nothing
+            If xel.Element("Type").Value.Contains("MaterialStream") Then
+                obj = pp.ReturnInstance(xel.Element("Type").Value)
+            Else
+                obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
+            End If
+            Dim gobj As GraphicObject = (From go As GraphicObject In
+                                FlowsheetSurface.DrawingObjects Where go.Name = id).SingleOrDefault
+            If gobj Is Nothing Then Continue For
+            obj.GraphicObject = gobj
+            gobj.Owner = obj
+            obj.SetFlowsheet(Me)
+            obj.LoadData(xel.Elements.ToList)
+            If TypeOf obj Is Streams.MaterialStream Then
+                For Each phase As BaseClasses.Phase In DirectCast(obj, Streams.MaterialStream).Phases.Values
+                    For Each c As ConstantProperties In Options.SelectedComponents.Values
+                        If Not phase.Compounds.ContainsKey(c.Name) Then phase.Compounds.Add(c.Name, New Compound(c.Name, "") With {.ConstantProperties = c})
+                        phase.Compounds(c.Name).ConstantProperties = c
+                    Next
+                Next
+            End If
+            Dim mapped As String = Nothing
+            If TypeOf obj Is Streams.MaterialStream Then
+                Dim ms = DirectCast(obj, Streams.MaterialStream)
+                If ppmap.TryGetValue(ms._ppid, mapped) Then ms.PropertyPackage = Me.Options.PropertyPackages(mapped)
+            ElseIf TypeOf obj Is UnitOpBaseClass Then
+                Dim uo = DirectCast(obj, UnitOpBaseClass)
+                If uo._ppid <> "" AndAlso ppmap.TryGetValue(uo._ppid, mapped) Then uo.PropertyPackage = Me.Options.PropertyPackages(mapped)
+            End If
+            objlist.Add(obj)
+        Next
 
-            FlowsheetSurface.SelectedObject = Nothing
-            FlowsheetSurface.SelectedObjects.Clear()
+        pp.Dispose()
+        pp = Nothing
 
-            Dim objlist As New Concurrent.ConcurrentBag(Of ISimulationObject)
+        AddSimulationObjects(objlist, excs)
 
-            Dim compoundstoremove As New List(Of String)
+        For Each obj In objlist
+            If FlowsheetSurface.SelectedObject Is Nothing Then FlowsheetSurface.SelectedObject = obj.GraphicObject
+            FlowsheetSurface.SelectedObjects.Add(obj.Name, obj.GraphicObject)
+            pasted.Add(obj)
+        Next
 
-            For Each xel As XElement In data
-                Dim id As String = pkey & xel.<Name>.Value
-                Dim obj As SharedClasses.UnitOperations.BaseClass = Nothing
-                If xel.Element("Type").Value.Contains("MaterialStream") Then
-                    obj = pp.ReturnInstance(xel.Element("Type").Value)
-                Else
-                    obj = UnitOperations.Resolver.ReturnInstance(xel.Element("Type").Value)
-                End If
-                Dim gobj As GraphicObject = (From go As GraphicObject In
-                                    FlowsheetSurface.DrawingObjects Where go.Name = id).SingleOrDefault
-                obj.GraphicObject = gobj
-                gobj.Owner = obj
-                obj.SetFlowsheet(Me)
-                If Not gobj Is Nothing Then
-                    obj.LoadData(xel.Elements.ToList)
-                    If TypeOf obj Is Streams.MaterialStream Then
-                        For Each phase As BaseClasses.Phase In DirectCast(obj, Streams.MaterialStream).Phases.Values
-                            For Each c As ConstantProperties In Options.SelectedComponents.Values
-                                If Not phase.Compounds.ContainsKey(c.Name) Then phase.Compounds.Add(c.Name, New Compound(c.Name, "") With {.ConstantProperties = c})
-                                phase.Compounds(c.Name).ConstantProperties = c
-                            Next
-                        Next
-                    End If
-                End If
-                If TypeOf obj Is Streams.MaterialStream Then
-                    DirectCast(obj, Streams.MaterialStream).PropertyPackage = Me.Options.PropertyPackages(pkey & DirectCast(obj, Streams.MaterialStream)._ppid)
-                ElseIf TypeOf obj Is UnitOpBaseClass Then
-                    If DirectCast(obj, UnitOpBaseClass)._ppid <> "" Then
-                        DirectCast(obj, UnitOpBaseClass).PropertyPackage = Me.Options.PropertyPackages(pkey & DirectCast(obj, UnitOpBaseClass)._ppid)
-                    End If
-                End If
-                objlist.Add(obj)
-            Next
+        Return pasted
 
-            pp.Dispose()
-            pp = Nothing
+    End Function
 
-            AddSimulationObjects(objlist, excs)
-
-            For Each obj In objlist
-                If FlowsheetSurface.SelectedObject Is Nothing Then FlowsheetSurface.SelectedObject = obj.GraphicObject
-                FlowsheetSurface.SelectedObjects.Add(obj.Name, obj.GraphicObject)
-            Next
-
-        Catch ex As Exception
-
-        End Try
-
-    End Sub
 
     Public Sub RestoreLastSuccessfulSolutionState() Implements IFlowsheet.RestoreLastSuccessfulSolutionState
 

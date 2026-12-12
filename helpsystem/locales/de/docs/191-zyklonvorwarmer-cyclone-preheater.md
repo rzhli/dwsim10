@@ -1,0 +1,6 @@
+# Zyklonvorwärmer (*Cyclone Preheater*)
+
+Der Zyklonvorwärmer ist der Turm aus Steigleitungen und Zyklonen über dem Kalzinator, mit bis zu sechs Stufen, von oben nummeriert. Das Rohmehl tritt in die Steigleitung von Stufe 1 ein, und das heiße Gas des Kalzinators (mit seinem Staub) tritt in die Steigleitung der letzten Stufe ein. In jeder Steigleitung erreichen das Gas und die Feststoffe eine Temperatur; der darunterliegende Zyklon schickt seinen Anteil der Feststoffe nach unten zur nächsten Steigleitung, und der Rest steigt als Staub mit dem Gas auf.
+
+Der Block löst die Wärmebilanz jeder Stufe mit ihrem Anteil am Wandverlust und an der Falschluft, wobei er die Stufen von unten nach oben durchläuft, bis sich die Temperaturen nicht mehr ändern. Kaolinit verliert sein Wasser zwischen 450 und 600 °C, und Magnesit kalziniert zwischen 550 und 750 °C, im Verhältnis zur Stufentemperatur. Das Calciumcarbonat kalziniert nur in der untersten Stufe, mit einem festgelegten Anteil (standardmäßig null), weil das Gas des Turms mehr als 30 % CO2 enthält und es unter seiner Gleichgewichtstemperatur hält. Die Ergebnisse geben die Stufentemperaturen, das Abgas und seinen Staub, den Anteil des zersetzten Kaolinits und Magnesits, das freigesetzte CO2 und die Klinkerbasis (das Mehl auf geglühter Basis) an.
+

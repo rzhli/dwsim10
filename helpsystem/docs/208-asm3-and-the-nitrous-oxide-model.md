@@ -1,0 +1,4 @@
+# ASM3 and the nitrous oxide model
+
+The Activated Sludge Bioreactor can run ASM3 (Gujer et al. 2000, as the Lund group codes it) and ASM2d with the NDHA nitrous oxide model of Domingo-Félez and Smets, as the WEST Models Guide describes it. In the N2O model nitrification runs in two steps, by ammonia oxidising bacteria through hydroxylamine and by nitrite oxidising bacteria, and the heterotrophs denitrify in four steps through nitrite, NO and $\ce{N2O}$. The aeration strips NO and $\ce{N2O}$, and the block reports the emission and the emission factor beside the IPCC 2019 estimate. The printed matrix doesn’t close COD, alkalinity and solids in 17 rows, so the block uses the exact matrix, which closes COD, N, P and charge. The NDHA defaults come from one calibration and give 5 to 8 % of the influent nitrogen as $\ce{N2O}$ in BSM1, at the high end of plant measurements, so the parameters need a calibration against plant data before the emission is used.
+

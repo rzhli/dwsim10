@@ -1,0 +1,6 @@
+# Préchauffeur à cyclones
+
+Le Préchauffeur à cyclones (*Cyclone Preheater*) est la tour de conduits montants et de cyclones au-dessus du calcinateur, avec jusqu’à six étages numérotés à partir du haut. La farine crue entre dans le conduit montant de l’étage 1, et le gaz chaud du calcinateur (avec ses poussières) entre dans le conduit montant du dernier étage. Dans chaque conduit montant, le gaz et les solides atteignent une même température ; le cyclone situé en dessous envoie sa part des solides vers le conduit montant suivant, et le reste remonte avec le gaz sous forme de poussières.
+
+Le bloc résout le bilan thermique de chaque étage avec sa part de la perte par la paroi et de l’air parasite, en balayant les étages de bas en haut jusqu’à ce que les températures cessent de varier. La kaolinite perd son eau entre 450 et 600 °C et la magnésite se calcine entre 550 et 750 °C, proportionnellement à la température de l’étage. Le carbonate de calcium ne se calcine que dans l’étage du bas, selon une part fixée (zéro par défaut), parce que le gaz de la tour contient plus de 30 % de CO2 et le maintient en dessous de sa température d’équilibre. Les résultats donnent les températures des étages, le gaz d’échappement et ses poussières, la part de kaolinite et de magnésite décomposée, le CO2 libéré et la base clinker (la farine sur une base calcinée).
+

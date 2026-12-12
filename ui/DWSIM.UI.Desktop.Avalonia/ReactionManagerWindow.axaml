@@ -9,7 +9,7 @@
   <DockPanel Margin="8" LastChildFill="True">
 
     <Button DockPanel.Dock="Bottom" Name="BtnClose" Classes="dialog"
-            Content="Close" Width="80" IsCancel="True"
+            Content="Close" MinWidth="80" IsCancel="True"
             HorizontalAlignment="Right" Margin="0,8,0,0" />
 
     <Grid ColumnDefinitions="*,4,1.4*">

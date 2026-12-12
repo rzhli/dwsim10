@@ -53,22 +53,7 @@ namespace DWSIM.Engine.SmokeTests
         [Test]
         public void TheGibbsReactorMatchesTheNativeSolver()
         {
-            var folder = TestContext.CurrentContext.TestDirectory;
-
-            while (folder != null && !Directory.Exists(Path.Combine(folder, "tests", "flowsheets")))
-            {
-                folder = Path.GetDirectoryName(folder);
-            }
-
-            Assert.That(folder, Is.Not.Null, "could not find tests/flowsheets above the test directory");
-
-            var path = Path.Combine(folder, "tests", "flowsheets", Sample);
-
-            Assert.That(File.Exists(path), Sample + " is not in tests/flowsheets");
-
-            var flowsheet = new DWSIM.DynamicRunner.Flowsheet(null, null);
-            flowsheet.Init();
-            flowsheet.LoadFromXML(System.Xml.Linq.XDocument.Load(path));
+            var flowsheet = LoadSample();
 
             var errors = flowsheet.SolveFlowsheet2();
 
@@ -112,6 +97,78 @@ namespace DWSIM.Engine.SmokeTests
                 Assert.That(x, Is.EqualTo(fraction).Within(FractionTolerance),
                             compound + " leaves the reactor at a different fraction than the native solver gave");
             }
+        }
+
+        /// <summary>
+        /// In adiabatic mode, the steam reformer of the sample takes up heat until the gas has cooled to where the
+        /// equilibrium stops it. The Gibbs reactor and the Equilibrium reactor of the same sample take the same feed, so
+        /// they reach the same outlet temperature, and the Gibbs reactor's energy balance closes.
+        /// </summary>
+        [Test]
+        public void TheAdiabaticGibbsReactorMatchesTheEquilibriumReactor()
+        {
+            var flowsheet = LoadSample();
+
+            dynamic gibbs = flowsheet.SimulationObjects.Values.First(o => o.GetType().Name == "Reactor_Gibbs");
+            dynamic equilibrium = flowsheet.SimulationObjects.Values.First(o => o.GetType().Name == "Reactor_Equilibrium");
+
+            // both start from the feed temperature, 1000 K, where the products of the Gibbs minimisation hold more
+            // enthalpy than the feed brings in at any temperature (a PH flash of them has no answer)
+            gibbs.ReactorOperationMode = DWSIM.UnitOperations.Reactors.OperationMode.Adiabatic;
+            gibbs.OutletTemperature = 1000.0;
+            equilibrium.ReactorOperationMode = DWSIM.UnitOperations.Reactors.OperationMode.Adiabatic;
+            equilibrium.OutletTemperature = 1000.0;
+
+            var errors = flowsheet.SolveFlowsheet2();
+
+            Assert.That(errors, Is.Empty,
+                        "the solver reported: " + string.Join("; ", errors.Select(e => e.Message)));
+
+            double Tg = OutletTemperature(flowsheet, gibbs);
+            double Te = OutletTemperature(flowsheet, equilibrium);
+
+            TestContext.WriteLine("adiabatic outlet: Gibbs {0:F3} K, Equilibrium {1:F3} K", Tg, Te);
+
+            Assert.That(Tg, Is.LessThan(900.0), "the endothermic reforming did not cool the gas");
+            Assert.That(Tg, Is.EqualTo(Te).Within(0.05));
+
+            // the same reactor at that outlet temperature takes no heat
+            gibbs.ReactorOperationMode = DWSIM.UnitOperations.Reactors.OperationMode.OutletTemperature;
+            gibbs.OutletTemperature = Tg;
+            gibbs.Calculate();
+
+            TestContext.WriteLine("duty at the adiabatic temperature: {0:F4} kW", (double)gibbs.DeltaQ);
+
+            Assert.That((double)gibbs.DeltaQ, Is.EqualTo(0.0).Within(0.05));
+        }
+
+        private static double OutletTemperature(DWSIM.DynamicRunner.Flowsheet flowsheet, dynamic reactor)
+        {
+            string name = reactor.GraphicObject.OutputConnectors[0].AttachedConnector.AttachedTo.Name;
+            dynamic stream = flowsheet.SimulationObjects[name];
+            return stream.Phases[0].Properties.temperature;
+        }
+
+        private static DWSIM.DynamicRunner.Flowsheet LoadSample()
+        {
+            var folder = TestContext.CurrentContext.TestDirectory;
+
+            while (folder != null && !Directory.Exists(Path.Combine(folder, "tests", "flowsheets")))
+            {
+                folder = Path.GetDirectoryName(folder);
+            }
+
+            Assert.That(folder, Is.Not.Null, "could not find tests/flowsheets above the test directory");
+
+            var path = Path.Combine(folder, "tests", "flowsheets", Sample);
+
+            Assert.That(File.Exists(path), Sample + " is not in tests/flowsheets");
+
+            var flowsheet = new DWSIM.DynamicRunner.Flowsheet(null, null);
+            flowsheet.Init();
+            flowsheet.LoadFromXML(System.Xml.Linq.XDocument.Load(path));
+
+            return flowsheet;
         }
     }
 }

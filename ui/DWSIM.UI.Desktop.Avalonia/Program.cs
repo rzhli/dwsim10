@@ -34,11 +34,28 @@ class Program
         // keeps that path on an encoding the runtime knows.
         PrepareTextEncodings();
 
-        // Tool extensions can reference property packages before a flowsheet exists.
-        // Enable the shared extenders/unitops/ppacks resolver before loading the main window.
-        DWSIM.Automation.FluentAPI.Flowsheet.RegisterAssemblyResolver();
+        // an extension may need an assembly from another extension folder (the asphaltene tools need
+        // the asphaltene package in ppacks, which loads after the extensions)
+        ExtensionAssemblyResolver.Install();
+
+        // a second DWSIM an extension started to work without any window (a digital twin's forecast)
+        var workerExit = 0;
+        if (DWSIM.SharedClasses.HeadlessWorker.TryRun(ref workerExit))
+        {
+            Environment.Exit(workerExit);
+            return;
+        }
+
+        if (args.Length > 0 && args[0] == "--nrtl-regression")
+        {
+            Environment.ExitCode = NrtlRegressionCommand.Run(args);
+            return;
+        }
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+
+        // an update downloaded in this session is installed now that the windows are closed
+        DWSIM.SharedClasses.UpdateCheck.RunPendingInstaller();
     }
 
     [System.Runtime.CompilerServices.MethodImpl(

@@ -4,6 +4,7 @@ Imports System.Net
 Imports System.Text
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' A single simulation published in the DWSIM Case Library
@@ -38,6 +39,16 @@ Public Class CaseLibraryFlowsheet
                 If Not CaseLibraryFlowsheets.HasAssembly(PatreonAssemblies(i)) Then missing.Add(PatreonComponents(i))
             Next
             Return missing
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' True when DWSIM is already the Patreon Edition (DWSIM.Support is there) and still lacks a component
+    ''' of the case, so the case came with a newer version.
+    ''' </summary>
+    Public Shared ReadOnly Property NeedsNewerVersion As Boolean
+        Get
+            Return CaseLibraryFlowsheets.HasAssembly("DWSIM.Support")
         End Get
     End Property
 
@@ -175,7 +186,7 @@ Public Class CaseLibraryFlowsheets
         Catch
         End Try
 
-        Throw New Exception("The Case Library could not be reached: " & String.Join("; ", errors) & ".")
+        Throw New Exception(L10n.T("The Case Library could not be reached: {0}.", String.Join("; ", errors)))
 
     End Function
 
@@ -280,7 +291,7 @@ Public Class CaseLibraryFlowsheets
                 Next
             End If
             ' this DWSIM lacks what the case needs: say so in the list
-            If fs.MissingComponents.Count > 0 Then fs.DisplayName &= "  [needs DWSIM Patreon Edition]"
+            If fs.MissingComponents.Count > 0 Then fs.DisplayName &= "  " & If(CaseLibraryFlowsheet.NeedsNewerVersion, L10n.T("[needs a newer DWSIM Patreon Edition]"), L10n.T("[needs DWSIM Patreon Edition]"))
 
             list.Add(fs)
 
@@ -321,8 +332,16 @@ Public Class CaseLibraryFlowsheets
         Dim ext = Path.GetExtension(downloadUrl)
         If String.IsNullOrEmpty(ext) Then ext = ".dwxmz"
 
-        Dim fpath As String = Path.Combine(Path.GetTempPath(),
-                                           "DWSIM_CaseLibrary_" & Guid.NewGuid().ToString("N") & ext)
+        ' the file keeps its name from the library, so the loading message and the window title show it;
+        ' a folder of its own keeps two downloads of the same case apart
+        Dim fname As String = Uri.UnescapeDataString(Path.GetFileName(target.AbsolutePath))
+        If String.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(fname)) OrElse fname.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 Then
+            fname = "Case Library" & ext
+        End If
+        If String.IsNullOrEmpty(Path.GetExtension(fname)) Then fname &= ext
+        Dim folder As String = Path.Combine(Path.GetTempPath(), "DWSIM_CaseLibrary_" & Guid.NewGuid().ToString("N"))
+        Directory.CreateDirectory(folder)
+        Dim fpath As String = Path.Combine(folder, fname)
 
         Dim request = DirectCast(WebRequest.Create(target), HttpWebRequest)
         request.Method = "GET"

@@ -5,6 +5,7 @@ Imports System.IO.Compression
 Imports System.Linq
 Imports System.Text.RegularExpressions
 Imports System.Xml
+Imports DWSIM.Localization
 
 ''' <summary>
 ''' What the welcome screens show about a simulation file without loading it: the name, author and
@@ -62,6 +63,19 @@ Public Class FlowsheetFileInfo
     ''' <summary>Something the user must know before opening it (a Case Library case this DWSIM can't open), or empty.</summary>
     Public Property Warning As String = ""
 
+    ''' <summary>The equipment the 3D window placed (key SolidCraftLayout of the extra properties).</summary>
+    Public Property Placed3DItems As Integer
+
+    ''' <summary>The objects of the site built round the plant in the 3D window (key Plant3DSite).</summary>
+    Public Property Site3DObjects As Integer
+
+    ''' <summary>True when the file carries the 3D model of the plant: the arrangement the 3D window saved or a site built round it.</summary>
+    Public ReadOnly Property Has3DModel As Boolean
+        Get
+            Return Placed3DItems > 0 OrElse Site3DObjects > 0
+        End Get
+    End Property
+
     Private Shared ReadOnly Cache As New ConcurrentDictionary(Of String, FlowsheetFileInfo)(StringComparer.OrdinalIgnoreCase)
 
     ''' <summary>
@@ -75,20 +89,22 @@ Public Class FlowsheetFileInfo
         If Cache.TryGetValue(key, cached) Then Return cached
 
         Dim info As New FlowsheetFileInfo With {.Title = item.Title}
-        info.ExtraDetails.Add(New KeyValuePair(Of String, String)("Category", item.Category))
+        info.ExtraDetails.Add(New KeyValuePair(Of String, String)(L10n.T("Category"), item.Category))
 
         Try
             Dim slash = item.DownloadUrl.LastIndexOf("/"c)
             Dim readme = CaseLibraryFlowsheets.DownloadString(item.DownloadUrl.Substring(0, slash + 1) & "README.md")
             ParseReadme(readme, info)
         Catch ex As Exception
-            info.ErrorMessage = "The case description couldn't be downloaded (" & ex.Message & ")."
+            info.ErrorMessage = L10n.T("The case description couldn't be downloaded ({0}).", ex.Message)
         End Try
 
         info.PatreonComponents.AddRange(item.PatreonComponents)
         Dim missing = item.MissingComponents
         If missing.Count > 0 Then
-            info.Warning = "This case needs DWSIM Patreon Edition (" & String.Join(", ", missing) & ") and doesn't open here."
+            info.Warning = If(CaseLibraryFlowsheet.NeedsNewerVersion,
+                L10n.T("This case needs a newer DWSIM Patreon Edition ({0}) and doesn't open here.", String.Join(", ", missing)),
+                L10n.T("This case needs DWSIM Patreon Edition ({0}) and doesn't open here.", String.Join(", ", missing)))
         End If
 
         Try
@@ -108,9 +124,9 @@ Public Class FlowsheetFileInfo
         Dim add = Sub(k As String, v As String)
                       If Not String.IsNullOrWhiteSpace(v) Then info.ExtraDetails.Add(New KeyValuePair(Of String, String)(k, v.Trim()))
                   End Sub
-        add("Institution", item.Institution)
-        add("Built with DWSIM", item.DWSIMVersion)
-        add("Reference", item.Reference)
+        add(L10n.T("Institution"), item.Institution)
+        add(L10n.T("Built with DWSIM"), item.DWSIMVersion)
+        add(L10n.T("Reference"), item.Reference)
         Return info
     End Function
 
@@ -144,7 +160,7 @@ Public Class FlowsheetFileInfo
                     Select Case name.ToLowerInvariant()
                         Case "contributor" : info.Author = value
                         Case "category", "language"
-                        Case "dwsim version" : info.ExtraDetails.Add(New KeyValuePair(Of String, String)("Built with DWSIM", value))
+                        Case "dwsim version" : info.ExtraDetails.Add(New KeyValuePair(Of String, String)(L10n.T("Built with DWSIM"), value))
                         Case Else : info.ExtraDetails.Add(New KeyValuePair(Of String, String)(name, value))
                     End Select
                 End If
@@ -169,7 +185,7 @@ Public Class FlowsheetFileInfo
     Public Shared Function Read(path As String) As FlowsheetFileInfo
 
         Dim fi As New FileInfo(path)
-        If Not fi.Exists Then Return New FlowsheetFileInfo With {.FilePath = path, .ErrorMessage = "The file doesn't exist."}
+        If Not fi.Exists Then Return New FlowsheetFileInfo With {.FilePath = path, .ErrorMessage = L10n.T("The file doesn't exist.")}
 
         Dim cached As FlowsheetFileInfo = Nothing
         If Cache.TryGetValue(path, cached) AndAlso cached.SizeBytes = fi.Length AndAlso cached.LastModified = fi.LastWriteTime Then
@@ -187,7 +203,7 @@ Public Class FlowsheetFileInfo
                         ReadXml(fs, info)
                     End Using
                 Case Else
-                    info.ErrorMessage = "Details aren't available for this kind of file."
+                    info.ErrorMessage = L10n.T("Details aren't available for this kind of file.")
             End Select
         Catch ex As Exception
             info.ErrorMessage = ex.Message
@@ -203,7 +219,7 @@ Public Class FlowsheetFileInfo
         Using za = ZipFile.OpenRead(path)
             Dim xmlEntry = za.Entries.FirstOrDefault(Function(e) e.Name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
             If xmlEntry Is Nothing Then
-                info.ErrorMessage = "The file doesn't contain a simulation."
+                info.ErrorMessage = L10n.T("The file doesn't contain a simulation.")
                 Return
             End If
             Try
@@ -213,7 +229,7 @@ Public Class FlowsheetFileInfo
             Catch ex As InvalidDataException
                 ' entries written with a password can't be opened without it
                 info.IsPasswordProtected = True
-                info.ErrorMessage = "The file is protected with a password."
+                info.ErrorMessage = L10n.T("The file is protected with a password.")
                 Return
             End Try
             Dim png = za.Entries.FirstOrDefault(Function(e) e.Name.Equals(PreviewEntryName, StringComparison.OrdinalIgnoreCase))
@@ -276,6 +292,13 @@ Public Class FlowsheetFileInfo
                                                         Dim n As String = Nothing
                                                         If fields.TryGetValue("Name", n) AndAlso n <> "" Then info.Compounds.Add(n)
                                                     End Sub, "Name")
+                    Case "DynamicProperties"
+                        ReadChildren(r, "Property", Sub(fields)
+                                                        Dim n As String = Nothing, d As String = Nothing
+                                                        If Not fields.TryGetValue("Name", n) OrElse Not fields.TryGetValue("Data", d) Then Return
+                                                        If n = "SolidCraftLayout" Then info.Placed3DItems = Count3D(d, "")
+                                                        If n = "Plant3DSite" Then info.Site3DObjects = Count3D(d, "items")
+                                                    End Sub, "Name", "Data")
                     Case Else
                         r.Skip()
                 End Select
@@ -326,6 +349,14 @@ Public Class FlowsheetFileInfo
         If pt <> "" AndAlso pt <> "Unspecified" Then
             info.ProcessType = Regex.Replace(pt, "(?<=[a-z])(?=[A-Z])", " ")
             info.ProcessType = info.ProcessType.Substring(0, 1) & info.ProcessType.Substring(1).ToLowerInvariant()
+            ' the five process types of the simulation metadata
+            Select Case info.ProcessType
+                Case "Physical separation" : info.ProcessType = L10n.T("Physical separation")
+                Case "Chemical separation" : info.ProcessType = L10n.T("Chemical separation")
+                Case "Transformation" : info.ProcessType = L10n.T("Transformation")
+                Case "Transportation" : info.ProcessType = L10n.T("Transportation")
+                Case "Refrigeration cycle" : info.ProcessType = L10n.T("Refrigeration cycle")
+            End Select
         End If
         info.ProcessDescription = If(md.Element("ProcessDescription")?.Value, "").Trim()
         info.KeyCompounds = items("KeyCompounds")
@@ -396,6 +427,41 @@ Public Class FlowsheetFileInfo
         End While
     End Sub
 
+    ''' <summary>
+    ''' The number of entries of a 3D property: its data is the JSON text of the property, written as a
+    ''' JSON string. The layout is an object keyed by item and the site an object with an "items" list
+    ''' (a list on its own in files saved before).
+    ''' </summary>
+    Private Shared Function Count3D(data As String, listName As String) As Integer
+        Try
+            Dim tok = Newtonsoft.Json.Linq.JToken.Parse(data)
+            If tok.Type = Newtonsoft.Json.Linq.JTokenType.String Then tok = Newtonsoft.Json.Linq.JToken.Parse(tok.ToObject(Of String)())
+            If listName <> "" AndAlso tok.Type = Newtonsoft.Json.Linq.JTokenType.Object Then tok = tok(listName)
+            If tok Is Nothing Then Return 0
+            Select Case tok.Type
+                Case Newtonsoft.Json.Linq.JTokenType.Object : Return DirectCast(tok, Newtonsoft.Json.Linq.JObject).Count
+                Case Newtonsoft.Json.Linq.JTokenType.Array : Return DirectCast(tok, Newtonsoft.Json.Linq.JArray).Count
+            End Select
+        Catch
+        End Try
+        Return 0
+    End Function
+
+    ''' <summary>The badges shown under the title: "3D model" when the file carries one.</summary>
+    Public Function Badges() As List(Of String)
+        Dim list As New List(Of String)
+        If Has3DModel Then list.Add(L10n.T("3D model"))
+        Return list
+    End Function
+
+    ''' <summary>What the 3D model holds, for the badge's tooltip.</summary>
+    Public Function Model3DDescription() As String
+        Dim parts As New List(Of String)
+        If Placed3DItems > 0 Then parts.Add(L10n.N("{0} item placed in the 3D window", "{0} items placed in the 3D window", Placed3DItems, Placed3DItems))
+        If Site3DObjects > 0 Then parts.Add(L10n.N("{0} site object", "{0} site objects", Site3DObjects, Site3DObjects))
+        Return String.Join(Sep, parts)
+    End Function
+
     Private Shared Function PackageName(model As String, tag As String) As String
         model = If(model, "").Trim()
         tag = If(tag, "").Trim()
@@ -429,8 +495,8 @@ Public Class FlowsheetFileInfo
     Public Function Subtitle() As String
         Dim parts As New List(Of String)
         If Not String.IsNullOrWhiteSpace(Author) Then parts.Add(Author)
-        If SavedOn.HasValue Then parts.Add("saved " & FormatDate(SavedOn.Value))
-        If SavedFromClassicUI.HasValue Then parts.Add(If(SavedFromClassicUI.Value, "Classic UI", "Cross-Platform UI"))
+        If SavedOn.HasValue Then parts.Add(L10n.T("saved {0}", FormatDate(SavedOn.Value)))
+        If SavedFromClassicUI.HasValue Then parts.Add(If(SavedFromClassicUI.Value, L10n.T("Classic UI"), L10n.T("Cross-Platform UI")))
         Return String.Join(Sep, parts)
     End Function
 
@@ -440,37 +506,37 @@ Public Class FlowsheetFileInfo
         Dim list As New List(Of DetailSection)
 
         If ExtraDetails.Count > 0 Then
-            list.Add(New DetailSection With {.Header = "About", .Facts = ExtraDetails.Where(Function(kv) Not String.IsNullOrWhiteSpace(kv.Value)).ToList()})
+            list.Add(New DetailSection With {.Header = L10n.T("About"), .Facts = ExtraDetails.Where(Function(kv) Not String.IsNullOrWhiteSpace(kv.Value)).ToList()})
         End If
 
         If PatreonComponents.Count > 0 Then
-            list.Add(New DetailSection With {.Header = "Patreon Edition components", .Items = PatreonComponents.ToList()})
+            list.Add(New DetailSection With {.Header = L10n.T("Patreon Edition components"), .Items = PatreonComponents.ToList()})
         End If
 
-        If ProcessType <> "" Then list.Add(New DetailSection With {.Header = "Process", .Items = New List(Of String) From {ProcessType}})
-        If KeyCompounds.Count > 0 Then list.Add(New DetailSection With {.Header = "Key compounds", .Items = KeyCompounds.ToList()})
-        If KeyReactants.Count > 0 Then list.Add(New DetailSection With {.Header = "Reactants", .Items = KeyReactants.ToList()})
-        If KeyProducts.Count > 0 Then list.Add(New DetailSection With {.Header = "Products", .Items = KeyProducts.ToList()})
+        If ProcessType <> "" Then list.Add(New DetailSection With {.Header = L10n.T("Process"), .Items = New List(Of String) From {ProcessType}})
+        If KeyCompounds.Count > 0 Then list.Add(New DetailSection With {.Header = L10n.T("Key compounds"), .Items = KeyCompounds.ToList()})
+        If KeyReactants.Count > 0 Then list.Add(New DetailSection With {.Header = L10n.T("Reactants"), .Items = KeyReactants.ToList()})
+        If KeyProducts.Count > 0 Then list.Add(New DetailSection With {.Header = L10n.T("Products"), .Items = KeyProducts.ToList()})
 
         If PropertyPackages.Count > 0 Then
             list.Add(New DetailSection With {
-                .Header = If(PropertyPackages.Count > 1, "Property packages", "Property package"),
+                .Header = L10n.N("Property package", "Property packages", PropertyPackages.Count),
                 .Items = PropertyPackages.GroupBy(Function(n) n).Select(Function(g) If(g.Count() > 1, g.Key & "  " & ChrW(215) & g.Count().ToString(), g.Key)).ToList()})
         End If
 
         If Compounds.Count > 0 Then
             Dim shown = Compounds.Take(24).ToList()
-            If Compounds.Count > shown.Count Then shown.Add("+" & (Compounds.Count - shown.Count).ToString() & " more")
-            list.Add(New DetailSection With {.Header = "Compounds (" & Compounds.Count.ToString() & ")", .Items = shown})
+            If Compounds.Count > shown.Count Then shown.Add(L10n.T("+{0} more", Compounds.Count - shown.Count))
+            list.Add(New DetailSection With {.Header = L10n.T("Compounds ({0})", Compounds.Count), .Items = shown})
         End If
 
         Dim objects As New List(Of String)
-        If MaterialStreams > 0 Then objects.Add(Plural(MaterialStreams, "material stream"))
-        If EnergyStreams > 0 Then objects.Add(Plural(EnergyStreams, "energy stream"))
+        If MaterialStreams > 0 Then objects.Add(L10n.N("{0} material stream", "{0} material streams", MaterialStreams, MaterialStreams))
+        If EnergyStreams > 0 Then objects.Add(L10n.N("{0} energy stream", "{0} energy streams", EnergyStreams, EnergyStreams))
         For Each kv In ObjectCounts
-            objects.Add(If(kv.Value > 1, kv.Key & "  " & ChrW(215) & kv.Value.ToString(), kv.Key))
+            objects.Add(If(kv.Value > 1, L10n.T(kv.Key) & "  " & ChrW(215) & kv.Value.ToString(), L10n.T(kv.Key)))
         Next
-        If objects.Count > 0 Then list.Add(New DetailSection With {.Header = "Flowsheet", .Items = objects})
+        If objects.Count > 0 Then list.Add(New DetailSection With {.Header = L10n.T("Flowsheet"), .Items = objects})
 
         Return list
 
@@ -480,8 +546,8 @@ Public Class FlowsheetFileInfo
     Public Function FooterLines() As List(Of String)
         Dim lines As New List(Of String)
         If FilePath = "" Then Return lines
-        lines.Add(Path.GetFileName(FilePath) & Sep & FormatSize(SizeBytes) & Sep & "modified " & FormatDate(LastModified))
-        If BuildVersion <> "" Then lines.Add("Saved with DWSIM " & BuildVersion.Trim())
+        lines.Add(Path.GetFileName(FilePath) & Sep & FormatSize(SizeBytes) & Sep & L10n.T("modified {0}", FormatDate(LastModified)))
+        If BuildVersion <> "" Then lines.Add(L10n.T("Saved with DWSIM {0}", BuildVersion.Trim()))
         lines.Add(Path.GetDirectoryName(FilePath))
         Return lines
     End Function
@@ -491,10 +557,6 @@ Public Class FlowsheetFileInfo
 
     Private Shared Function FormatDate(d As Date) As String
         Return d.ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture)
-    End Function
-
-    Private Shared Function Plural(n As Integer, noun As String) As String
-        Return n.ToString() & " " & noun & If(n = 1, "", "s")
     End Function
 
     ''' <summary>The simulation name, or the file name without extension when the simulation doesn't have one.</summary>

@@ -1,0 +1,6 @@
+# Anlagenweite Physikochemie
+
+Neunundzwanzig Komponenten tragen die Ionen (Calcium, Magnesium, Kalium, Natrium, Chlorid, zwei- und dreiwertiges Eisen, Aluminium), dreizehn Mineralien (Calcit, Aragonit, amorphe und kristalline Calciumphosphate, Struvit, Newberyit, Magnesit, K-Struvit, Eisensulfid, Vivianit und Aluminiumphosphat), die wasserhaltigen Eisen(III)-oxide und elementaren Schwefel. Die Speziation folgt dem physikochemischen Modul von Flores-Alsina et al. (2015) mit den Konstanten von minteq.v4, idealen, Davies- oder WATEQ-Debye-Hückel-Aktivitäten und der Alkalinität als Schluss der Ladungsbilanz. Die Mineralien fallen mit den Raten von Flores-Alsina et al. (2016) aus und lösen sich auf.
+
+Die Stromanalyse gibt dann den pH-Wert, die Ionenstärke und die Sättigungsindizes an. Der **Fällungsreaktor** (*Chemical Precipitation Reactor*) bildet Struvit-Kristallisatoren, $\ce{CO2}$-Stripper und Kalk- oder Metallsalzreaktoren ab. Der Bioreaktor kann den pH-Wert jedes Beckens mit $\ce{CO2}$-Strippen und, als zweite Option, die Mineralien berechnen; er kann auch Eisen(III)-chlorid oder -sulfat dosieren, dessen wasserhaltige Eisen(III)-oxide Phosphat nach dem Modell von Solon (2017) binden. Der Faulbehälter kann die ADM1-Ladungsbilanz durch die vollständige Speziation mit den Mineralien und der Reduktion der Eisen(III)-oxide ersetzen.
+

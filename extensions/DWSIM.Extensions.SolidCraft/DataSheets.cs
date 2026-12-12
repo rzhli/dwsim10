@@ -25,6 +25,7 @@ using DWSIM.Interfaces.Enums;
 using DWSIM.Interfaces.Enums.GraphicObjects;
 using Newtonsoft.Json.Linq;
 using Converter = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -107,7 +108,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 foreach (var sheet in sheets)
                 {
-                    CadJob.Report(string.Format(CultureInfo.InvariantCulture, "CADCraft: data sheet {0} of {1}, {2}", sheets.IndexOf(sheet) + 1, sheets.Count, sheet.Tag));
+                    CadJob.Report(L10n.T("CADCraft: data sheet {0} of {1}, {2}", sheets.IndexOf(sheet) + 1, sheets.Count, sheet.Tag));
                     try
                     {
                         var file = Draw(session, sheet, Path.Combine(outputFolder, name + " - DS " + Safe(sheet.Tag)), style, titleFor(sheet.Kind, sheet.Subtitle, sheet.Number), temp);
@@ -904,17 +905,17 @@ namespace DWSIM.Extensions.SolidCraft
             DrawingSheets.Margins(style, out var ml, out var mo);
             var size = SheetSize.For(style).First();
             DrawingSheets.TitleBlock(style, out var titleHeight);
-            var rightX = size.Width - mo - DrawingSheets.TitleWidth;
+            var rightX = size.Width - mo - DrawingSheets.TitleWidthOf(style);
             var columns = new[]
             {
                 (X: ml + 5, W: rightX - 10 - (ml + 5), Top: size.Height - mo - 5, Bottom: mo + 5),
-                (X: rightX, W: DrawingSheets.TitleWidth, Top: size.Height - mo - 5, Bottom: mo + titleHeight + 5)
+                (X: rightX, W: DrawingSheets.TitleWidthOf(style), Top: size.Height - mo - 5, Bottom: mo + titleHeight + 5)
             };
 
             File.Delete(outputBase + ".dxf");
             if (session.Tool("new_drawing", new JObject { ["metric"] = true }, "new drawing for " + sheet.Tag) == null) return null;
             void C(string n, JObject p) => session.Execute(n, p);
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (ln, lw) in new[] { ("TABLE", 0.25), ("BORDER", 0.7), ("TITLE", 0.35) })
                 C("layer.new", new JObject { ["name"] = ln, ["color"] = "white", ["linetype"] = "Continuous", ["lineweight"] = lw });
             C("layout.new", new JObject { ["name"] = "DS", ["viewport"] = false });
@@ -939,7 +940,7 @@ namespace DWSIM.Extensions.SolidCraft
                 ["attribs"] = JObject.FromObject(DrawingSheets.Attributes(title, size, style))
             });
             var logo = DrawingSheets.Logo(style, size.Width - mo, mo, "TITLE_LOGO");
-            if (logo != null) C("insert", logo);
+            if (logo != null) C(DrawingSheets.LogoCommand(logo), logo);
 
             C("tablestyle", new JObject { ["name"] = "DS", ["textHeight"] = TextHeight, ["margin"] = 0.8, ["current"] = true });
             foreach (var cs in new[] { "Title", "Header", "Data" })

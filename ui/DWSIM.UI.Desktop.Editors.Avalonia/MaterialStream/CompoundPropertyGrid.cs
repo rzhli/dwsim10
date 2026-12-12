@@ -8,6 +8,7 @@ using DWSIM.ExtensionMethods;
 using DWSIM.Interfaces;
 
 using cv = DWSIM.SharedClasses.SystemsOfUnits.Converter;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -113,7 +114,7 @@ namespace DWSIM.UI.Desktop.Editors
             var rows = new List<Row>();
 
             var units = UnitsOf(_property);
-            _valueColumn.Header = string.IsNullOrEmpty(units) ? "Property" : "Property (" + units + ")";
+            _valueColumn.Header = string.IsNullOrEmpty(units) ? L10n.T("Property") : L10n.T("Property ({0})", units);
 
             if (phase?.Compounds == null)
             {

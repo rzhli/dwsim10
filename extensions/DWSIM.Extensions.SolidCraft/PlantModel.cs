@@ -81,6 +81,13 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>A SolidCraft library look (starter.metal.*) used instead of the colour.</summary>
         public string Look;
 
+        /// <summary>
+        /// How the 3D window paints a liquid surface: "calm", "mixed", "aerated", "carriers", "float",
+        /// "oil", "pond", "clear", "anaerobic", or "uvlamp" for the glow of a lamp bank; null for a
+        /// solid of plain colour.
+        /// </summary>
+        public string Effect;
+
         /// <summary>The physical material (mass, bill of materials); null leaves the default.</summary>
         public string Material = "Steel";
 
@@ -263,6 +270,13 @@ namespace DWSIM.Extensions.SolidCraft
         public string Tag;
         public string Description;
 
+        /// <summary>
+        /// What the 3D window adds to the item's body: "fired" for a fired heater (smoke from the
+        /// stack, a glow at the burners), "flare" (a flame) or "coolingtower" (a plume of steam);
+        /// null for none.
+        /// </summary>
+        public string Style;
+
         /// <summary>Centre of the item on the ground, in world coordinates.</summary>
         public Vec3 Origin;
 
@@ -278,6 +292,15 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>Lines that belong to the item (a column's overhead line), in local coordinates.</summary>
         public List<PipeRun> InternalPipes = new List<PipeRun>();
+
+        /// <summary>
+        /// The item is drawn along a real route (a pipe segment along its hydraulic profile): its geometry comes from
+        /// the profile, so the 3D window can't stretch it to another size.
+        /// </summary>
+        public bool Routed;
+
+        /// <summary>Where the inlet and outlet lines join an item that sets its own nozzles (item frame); null to place them on the envelope.</summary>
+        public ItemPort Inlet, Outlet;
 
         /// <summary>A point node (a recycle block) has no solids: lines only pass through it.</summary>
         public bool Visible => Parts.Count > 0;
@@ -300,6 +323,16 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>A transmitter or an indicator: placed at its measuring point on every export.</summary>
         public bool IsInstrument;
+
+        /// <summary>
+        /// The size the unit operation gives the item (see <see cref="ItemSize"/>: length, width and
+        /// height of the envelope in the item's own frame, mm), before a size kept in the 3D window
+        /// replaces it; zero when the item cannot be sized (a point node).
+        /// </summary>
+        public Vec3 NaturalSize;
+
+        /// <summary>The item has the size kept in the 3D window (<see cref="PlantSizes"/>) instead of the unit operation's.</summary>
+        public bool SizeKept;
 
         /// <summary>
         /// Turns the item about its origin by quarter turns: parts, the column's own lines and the
@@ -330,7 +363,11 @@ namespace DWSIM.Extensions.SolidCraft
                 }
             }
             foreach (var run in InternalPipes)
+            {
                 for (var i = 0; i < run.Path.Count; i++) run.Path[i] = run.Path[i].TurnedZ(Rotation);
+                for (var i = 0; i < run.Flanges.Count; i++)
+                    run.Flanges[i] = Tuple.Create(run.Flanges[i].Item1.TurnedZ(Rotation), run.Flanges[i].Item2.TurnedZ(Rotation));
+            }
             if (odd)
             {
                 var fx = FootprintX;
@@ -346,6 +383,8 @@ namespace DWSIM.Extensions.SolidCraft
     /// <summary>A pipe between two nozzles, or from a nozzle to the battery limit.</summary>
     public class PipeRun
     {
+        /// <summary>The name (id) of the material stream the line carries; null for an item's own line.</summary>
+        public string Name;
         public string Tag;
         public string Phase;
         public string Size;
@@ -356,6 +395,9 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>Mean velocity in the line, m/s (0 when the stream has no flow).</summary>
         public double Velocity;
+
+        /// <summary>The share of the section and the velocity of each phase in the line.</summary>
+        public PhaseFlow Flow;
 
         /// <summary>Where the line comes from and goes to: an item's tag, or "battery limit".</summary>
         public string From = "battery limit", To = "battery limit";
@@ -372,6 +414,20 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>Operating conditions of the stream, saved as properties of the line.</summary>
         public Dictionary<string, string> Properties = new Dictionary<string, string>();
+
+        /// <summary>
+        /// The stream's composition, mol %: the compounds from <see cref="CompositionMinimum"/> up,
+        /// largest first and at most <see cref="CompositionCount"/>; the rest, when there is any, as
+        /// <see cref="OtherCompounds"/>.
+        /// </summary>
+        public List<KeyValuePair<string, double>> Composition = new List<KeyValuePair<string, double>>();
+
+        public const double CompositionMinimum = 0.1;
+        public const int CompositionCount = 10;
+        public const string OtherCompounds = "Other compounds";
+
+        /// <summary>The name of a compound's property on the line (SolidCraft lists properties by name, so the prefix keeps them together).</summary>
+        public static string CompositionKey(string compound) => "Composition: " + compound + " (mol %)";
 
         /// <summary>The 3D label along the line; null for none.</summary>
         public string Label;
@@ -403,7 +459,16 @@ namespace DWSIM.Extensions.SolidCraft
         public double X0, X1, Y0, Width, Top;
 
         public const double BayLength = 6000;
-        public const double BeamHeight = 250;
+
+        /// <summary>
+        /// The steel, by its standard names (BS EN 10210-2 hollow sections, BS 4-1 parallel flange
+        /// channels), and the mass of each per metre, kg/m, as SolidCraft works it out at 7850 kg/m3.
+        /// </summary>
+        public const string ColumnProfile = "SHS 200x200x8", CrossBeamProfile = "PFC 260x90x35", SideBeamProfile = "PFC 200x90x30";
+        public const double ColumnMass = 47.7, CrossBeamMass = 34.8, SideBeamMass = 29.7;
+
+        /// <summary>The depth of the cross beams, which carry the lines on their top.</summary>
+        public const double BeamHeight = 260;
     }
 
     public class PlantModel
@@ -416,8 +481,30 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>The pipe rack, when a line runs on it.</summary>
         public PipeRack Rack;
 
+        /// <summary>
+        /// The access lanes through a compact plant, kept clear of equipment: (true, x0, x1) for a lane
+        /// along Y between those X, (false, y0, y1) for a lane along X. Lines cross them overhead.
+        /// </summary>
+        public List<Tuple<bool, double, double>> AccessLanes = new List<Tuple<bool, double, double>>();
+
+        /// <summary>
+        /// The supports of the lines that run overhead off the rack: the top of the post under the
+        /// lowest line it holds (mm), and the direction the lines run there (X, Y), with the width of
+        /// the crossbar under them as Z (mm).
+        /// </summary>
+        public List<Tuple<Vec3, Vec3>> Supports = new List<Tuple<Vec3, Vec3>>();
+
+        /// <summary>The simulation's compounds, so a data update can clear the ones a line no longer carries.</summary>
+        public List<string> Compounds = new List<string>();
+
         /// <summary>What the export draws.</summary>
         public ExportOptions Options = new ExportOptions();
+
+        /// <summary>
+        /// The site built in the 3D window (buildings, roads, paving, walls), when the export reads
+        /// it (<see cref="SitePlan.Load"/>): the clash check and the SolidCraft model take it in.
+        /// </summary>
+        public List<SiteObject> Site = new List<SiteObject>();
 
         /// <summary>mm of plot plan per unit of canvas, and the canvas point placed at the world origin.</summary>
         public double Scale, CanvasOriginX, CanvasOriginY;

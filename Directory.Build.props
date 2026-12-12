@@ -57,9 +57,9 @@
   -->
 
   <PropertyGroup>
-    <Version>10.3.0</Version>
-    <AssemblyVersion>10.3.0.0</AssemblyVersion>
-    <FileVersion>10.3.0.0</FileVersion>
+    <Version>11.0.1</Version>
+    <AssemblyVersion>11.0.1.0</AssemblyVersion>
+    <FileVersion>11.0.1.0</FileVersion>
   </PropertyGroup>
 
   <!-- Package identity, for the projects that are published to a feed. -->
@@ -71,7 +71,7 @@
     <Copyright>Copyright 2008-2026 Daniel Wagner Oliveira de Medeiros and contributors</Copyright>
     <PackageProjectUrl>https://dwsim.org</PackageProjectUrl>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/DanWBR/dwsim10</RepositoryUrl>
+    <RepositoryUrl>https://github.com/DanWBR/dwsim11</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>

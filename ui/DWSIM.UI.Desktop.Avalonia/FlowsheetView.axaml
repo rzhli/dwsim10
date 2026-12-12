@@ -135,6 +135,7 @@
         <MenuItem Header="Show _Log Panel"         Name="MenuShowResults" />
         <MenuItem Header="Show _Watch Panel"       Name="MenuShowWatch" />
         <MenuItem Header="Show _Sub-Toolbar"       Name="MenuShowSubToolbar" />
+        <MenuItem Header="Show the _3D View Button" Name="MenuShow3DButton" ToggleType="CheckBox" />
         <Separator />
         <MenuItem Header="Close All Opened _Editors" Name="MenuCloseAllEditors" />
         <Separator />

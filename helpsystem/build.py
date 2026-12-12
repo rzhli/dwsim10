@@ -2,8 +2,8 @@
 DWSIM User Guide → MkDocs Material help system.
 
 Pipeline:
-    1. Parse user_guide_revised.lyx directly into LaTeX (no lyx CLI)
-    2. Flatten \\include{...} for the 13 external .tex files
+    1. Parse user_guide.lyx directly into LaTeX (no lyx CLI)
+    2. Flatten \\include{...} for the external .tex files
     3. Expand custom macros (\\CRm, \\SIidx, \\Ksp)
     4. Run pandoc: LaTeX -> Markdown
     5. Split Markdown into one file per top-level section
@@ -12,6 +12,7 @@ Pipeline:
     8. Generate mkdocs.yml nav
 
 Run:  python build.py
+      python build.py --lang pt-BR --src <translated sources>   (a translation: see README.md)
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -38,30 +40,134 @@ OUTPUT_DIR = Path(__file__).resolve().parent
 SOURCE_DIR = Path(os.environ.get(
     "DWSIM_GUIDE_SRC",
     r"C:\Users\danie\OneDrive\Arquivos DWSIM\DWSIM 6.x+ Release\docs\user_guide"))
-LYX_FILE = SOURCE_DIR / "User_Guide.lyx"
 
-INCLUDED_TEX = [
-    "convergence_enhancer",
-    "tea_lca_extensions",
-    "zeolite_adsorber_model",
-    "copper_bed_mercury_adsorber_model",
-    "pipe_network_model",
-    "restriction_orifice_model",
-    "advanced_heat_exchanger_model",
-    "vapor_compression_chiller_model",
-    "additional_unit_operations",
-    "refining_unit_operations_model",
-    "model_descriptions",
-    "thermopack_model_descriptions",
-    "corrosion_scaling_manual",
-    "column_internals_model",
-    "distillation_curves_model",
-]
+
+def _lyx_file() -> Path:
+    # the guide is user_guide.lyx; the name is compared exactly on Linux
+    for name in ("user_guide.lyx", "User_Guide.lyx"):
+        if (SOURCE_DIR / name).exists():
+            return SOURCE_DIR / name
+    return SOURCE_DIR / "user_guide.lyx"
+
+
+LYX_FILE = _lyx_file()
 
 PANDOC = os.environ.get("PANDOC", r"C:\Program Files\Pandoc\pandoc.exe")
 BUILD_DIR = OUTPUT_DIR / "build"
 DOCS_DIR = OUTPUT_DIR / "docs"
 DIST_DIR = OUTPUT_DIR / "dist" / "dwsim-help"  # offline-shippable output
+MKDOCS_YML = OUTPUT_DIR / "mkdocs.yml"
+# The scripts and fonts that the offline bundle downloads, kept between builds.
+VENDOR_CACHE = OUTPUT_DIR / "build" / "vendor"
+
+# Languages. English is the source: its pages are in docs/ and its config is mkdocs.yml. A translated
+# guide (--lang, built from the translated LyX sources that DWSIM_Private/scripts/user_guide writes)
+# keeps its pages in locales/<lang>/docs and its config in mkdocs.<lang>.yml. It has no images of its
+# own: the build copies its pages and the English images, scripts and styles to build/<lang>/docs,
+# which MkDocs reads, and the offline bundle goes to dist/dwsim-help.<lang>.
+SOURCE_LANGUAGE = "en"
+LANG = SOURCE_LANGUAGE
+LABELS = {
+    "en": {
+        "site_name": "DWSIM User Guide",
+        "site_description": "User guide for the DWSIM open-source chemical process simulator",
+        "home": "Home", "overview": "Overview",
+        "dark": "Switch to dark mode", "light": "Switch to light mode",
+        "FIG": "Figure", "TAB": "Table", "EQ": "Equation",
+    },
+    "pt-BR": {
+        "site_name": "Guia do Usuário do DWSIM",
+        "site_description": "Guia do usuário do DWSIM, o simulador de processos químicos de código aberto",
+        "home": "Início", "overview": "Visão geral",
+        "dark": "Mudar para o modo escuro", "light": "Mudar para o modo claro",
+        "FIG": "Figura", "TAB": "Tabela", "EQ": "Equação",
+    },
+    "es": {
+        "site_name": "Guía del Usuario de DWSIM",
+        "site_description": "Guía del usuario de DWSIM, el simulador de procesos químicos de código abierto",
+        "home": "Inicio", "overview": "Descripción general",
+        "dark": "Cambiar al modo oscuro", "light": "Cambiar al modo claro",
+        "FIG": "Figura", "TAB": "Tabla", "EQ": "Ecuación",
+    },
+    "de": {
+        "site_name": "DWSIM Benutzerhandbuch",
+        "site_description": "Benutzerhandbuch von DWSIM, dem Open-Source-Prozesssimulator für die Chemie",
+        "home": "Startseite", "overview": "Übersicht",
+        "dark": "Zum dunklen Modus wechseln", "light": "Zum hellen Modus wechseln",
+        "FIG": "Abbildung", "TAB": "Tabelle", "EQ": "Gleichung",
+    },
+    "fr": {
+        "site_name": "Guide de l'utilisateur de DWSIM",
+        "site_description": "Guide de l'utilisateur de DWSIM, le simulateur de procédés chimiques open source",
+        "home": "Accueil", "overview": "Vue d'ensemble",
+        "dark": "Passer au mode sombre", "light": "Passer au mode clair",
+        "FIG": "Figure", "TAB": "Tableau", "EQ": "Équation",
+    },
+    "id": {
+        "site_name": "Panduan Pengguna DWSIM",
+        "site_description": "Panduan pengguna DWSIM, simulator proses kimia sumber terbuka",
+        "home": "Beranda", "overview": "Ikhtisar",
+        "dark": "Beralih ke mode gelap", "light": "Beralih ke mode terang",
+        "FIG": "Gambar", "TAB": "Tabel", "EQ": "Persamaan",
+    },
+    "ru": {
+        "site_name": "Руководство пользователя DWSIM",
+        "site_description": "Руководство пользователя DWSIM, симулятора химико-технологических процессов с открытым исходным кодом",
+        "home": "Главная", "overview": "Обзор",
+        "dark": "Переключиться на тёмную тему", "light": "Переключиться на светлую тему",
+        "FIG": "Рисунок", "TAB": "Таблица", "EQ": "Уравнение",
+    },
+    "zh-CN": {
+        "site_name": "DWSIM 用户指南",
+        "site_description": "DWSIM 用户指南，开源化工过程模拟器",
+        "home": "首页", "overview": "概述",
+        "dark": "切换到深色模式", "light": "切换到浅色模式",
+        "FIG": "图", "TAB": "表", "EQ": "式",
+    },
+    "zh-TW": {
+        "site_name": "DWSIM 使用者指南",
+        "site_description": "DWSIM 使用者指南，開源化工製程模擬器",
+        "home": "首頁", "overview": "概述",
+        "dark": "切換到深色模式", "light": "切換到淺色模式",
+        "FIG": "圖", "TAB": "表", "EQ": "式",
+    },
+}
+
+# The language codes of MkDocs Material, where they differ from the codes of DWSIM.
+THEME_LANGUAGE = {"zh-CN": "zh", "zh-TW": "zh-TW"}
+
+
+def label(key: str) -> str:
+    return LABELS.get(LANG, LABELS[SOURCE_LANGUAGE]).get(key, LABELS[SOURCE_LANGUAGE][key])
+
+
+def configure_language(lang: str) -> None:
+    """Points the build at a translated guide (see LABELS above)."""
+    global LANG, BUILD_DIR, DOCS_DIR, DIST_DIR, MKDOCS_YML
+    LANG = lang
+    if lang == SOURCE_LANGUAGE:
+        return
+    if lang not in LABELS:
+        print(f"  ! {lang} has no labels in build.py; the nav and the captions use the English ones")
+    BUILD_DIR = OUTPUT_DIR / "build" / lang
+    DOCS_DIR = OUTPUT_DIR / "locales" / lang / "docs"
+    DIST_DIR = OUTPUT_DIR / "dist" / f"dwsim-help.{lang}"
+    MKDOCS_YML = OUTPUT_DIR / f"mkdocs.{lang}.yml"
+
+
+def stage_language_docs() -> Path:
+    """Writes build/<lang>/docs: the pages of the language with the English images, scripts and styles."""
+    stage = BUILD_DIR / "docs"
+    if stage.exists():
+        _rmtree(stage)
+    stage.mkdir(parents=True)
+    english = OUTPUT_DIR / "docs"
+    for entry in english.iterdir():
+        if entry.is_dir():
+            shutil.copytree(entry, stage / entry.name)
+    for md in DOCS_DIR.glob("*.md"):
+        shutil.copy2(md, stage / md.name)
+    return stage
 
 # Where the dwsim-assistant Python project keeps its RAG corpus on the
 # build machine. Used by --install-assistant-knowledge to push freshly
@@ -1143,7 +1249,7 @@ _LATEX_PREAMBLE = r"""\documentclass{article}
 
 
 def step_flatten_includes(latex: str) -> str:
-    print(f"[2/8] Flattening {len(INCLUDED_TEX)} \\include directives")
+    print(f"[2/8] Flattening {latex.count(chr(92) + 'include{')} \\include directives")
     def _read(name: str) -> str:
         p = SOURCE_DIR / f"{name}.tex"
         if not p.exists():
@@ -1341,6 +1447,9 @@ def step_pandoc_to_md(latex: str) -> str:
         print(f"  - pandoc emitted {len(warn_lines)} warning lines")
     with open(md_path, encoding="utf-8") as f:
         md = f.read()
+    # A \subparagraph comes out as a level-7 heading, which Markdown doesn't have: the page would
+    # show "# Title" as an h6. Level 6 is the deepest one.
+    md = re.sub(r"^#{7,} ", "###### ", md, flags=re.MULTILINE)
     print(f"  - markdown length: {len(md):,} chars")
     return md
 
@@ -1430,9 +1539,12 @@ def step_split_sections(md: str) -> tuple[list[dict], dict[str, tuple[str, str]]
 
 
 def _slug_filename(nav_idx: int, title: str) -> str:
+    # accents go, so that a translated title gives a plain name ("Introdução" -> "introducao")
+    title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode("ascii")
     slug = re.sub(r"[^a-zA-Z0-9]+", "-", title.lower()).strip("-")
     slug = slug[:50]
-    return f"{nav_idx:02d}-{slug}.md"
+    # a title in Chinese has no Latin letters left, and the page keeps only its number
+    return f"{nav_idx:02d}-{slug}.md" if slug else f"{nav_idx:02d}.md"
 
 
 def _rmtree(path: Path) -> None:
@@ -1466,6 +1578,12 @@ def step_copy_images() -> list[Path]:
                 _rmtree(dest)
             shutil.copytree(sub, dest)
             copied.append(dest)
+    # The pages name every image with a lower-case extension (step_rewrite_paths_and_refs), so the
+    # files get one too; otherwise the prune deletes imagens16/0009.PNG, which the pages call 0009.png.
+    for d in copied:
+        for f in d.rglob("*"):
+            if f.is_file() and f.suffix != f.suffix.lower():
+                f.rename(f.with_suffix(f.suffix.lower()))
     print(f"  - copied {len(copied)} image directories")
     return copied
 
@@ -1730,7 +1848,7 @@ def step_number_targets(sections: list[dict]) -> None:
     match nothing on the site; a link to a section shows the section's title, a
     link to a figure, table or equation on another page also names that page."""
     print("[opt] Numbering figures, tables and equations")
-    kinds = {"FIG": "Figure", "TAB": "Table", "EQ": "Equation"}
+    kinds = {k: label(k) for k in ("FIG", "TAB", "EQ")}
     numbers: dict[tuple[str, str], str] = {}
     titles: dict[tuple[str, str], str] = {}
     page_titles: dict[str, str] = {}
@@ -1817,7 +1935,7 @@ def step_write_section_files(sections: list[dict]) -> None:
 def step_write_mkdocs_yml(sections: list[dict]) -> None:
     print("[8/8] Generating mkdocs.yml")
     nav_lines = []
-    nav_lines.append("  - Home: index.md")
+    nav_lines.append(f"  - {_yaml_str(label('home'))}: index.md")
 
     # Group sections by their LyX `\part{...}`. Each Part becomes a YAML
     # nav group containing its sections; sections with no Part stay flat.
@@ -1832,30 +1950,36 @@ def step_write_mkdocs_yml(sections: list[dict]) -> None:
         if is_part_page:
             # A Part heading that also has its own body — open a new group and
             # add the page itself as the group's index/overview entry.
-            nav_lines.append(f"  - {_yaml_str(s['title'])}:")
-            nav_lines.append(f"    - Overview: {fname}")
+            nav_lines.append(f"  - {_yaml_str(_nav_title(s['title']))}:")
+            nav_lines.append(f"    - {_yaml_str(label('overview'))}: {fname}")
             current_part = s["title"]
             continue
 
         if part:
             # Section under a Part. Open the group lazily on first child.
             if part != current_part:
-                nav_lines.append(f"  - {_yaml_str(part)}:")
+                nav_lines.append(f"  - {_yaml_str(_nav_title(part))}:")
                 current_part = part
-            nav_lines.append(f"    - {_yaml_str(s['title'])}: {fname}")
+            nav_lines.append(f"    - {_yaml_str(_nav_title(s['title']))}: {fname}")
         else:
-            nav_lines.append(f"  - {_yaml_str(s['title'])}: {fname}")
+            nav_lines.append(f"  - {_yaml_str(_nav_title(s['title']))}: {fname}")
             current_part = None
 
-    yml = f"""site_name: DWSIM User Guide
-site_description: User guide for the DWSIM open-source chemical process simulator
-docs_dir: docs
-site_dir: site
+    if LANG == SOURCE_LANGUAGE:
+        docs_dir, site_dir, language = "docs", "site", ""
+    else:
+        # the pages of a language are read from build/<lang>/docs, which stage_language_docs writes
+        docs_dir, site_dir = f"build/{LANG}/docs", f"site/{LANG}"
+        language = f"  language: {THEME_LANGUAGE.get(LANG, LANG)}\n"
+    yml = f"""site_name: {_yaml_str(label('site_name'))}
+site_description: {_yaml_str(label('site_description'))}
+docs_dir: {docs_dir}
+site_dir: {site_dir}
 use_directory_urls: true
 
 theme:
   name: material
-  font: false                # disable Google Fonts; use system Helvetica Neue
+{language}  font: false                # disable Google Fonts; use system Helvetica Neue
   features:
     - navigation.instant
     - navigation.tracking
@@ -1873,14 +1997,14 @@ theme:
       accent: indigo
       toggle:
         icon: material/brightness-7
-        name: Switch to dark mode
+        name: {_yaml_str(label('dark'))}
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: indigo
       accent: indigo
       toggle:
         icon: material/brightness-4
-        name: Switch to light mode
+        name: {_yaml_str(label('light'))}
 
 plugins:
   - search
@@ -1910,8 +2034,14 @@ extra_javascript:
 nav:
 {chr(10).join(nav_lines)}
 """
-    with open(OUTPUT_DIR / "mkdocs.yml", "w", encoding="utf-8") as f:
+    with open(MKDOCS_YML, "w", encoding="utf-8") as f:
         f.write(yml)
+
+
+def _nav_title(s: str) -> str:
+    """A title for the navigation, which shows text and not Markdown: a translated title writes the
+    English name of an interface element in italics ("Interfaz clásica (*Classic UI*)")."""
+    return re.sub(r"(\*{1,3})([^*]+?)\1", r"\2", s)
 
 
 def _yaml_str(s: str) -> str:
@@ -2189,6 +2319,30 @@ def _clean_for_embedding(text: str) -> str:
     return text
 
 
+def _vendor_file(url: str, rel_path: str, timeout: int) -> bool:
+    """Puts dist/<rel_path> in place from the cache in build/vendor, and downloads it into the cache
+    first when the cache doesn't have it, so that a build downloads each file once."""
+    import urllib.request
+    out = DIST_DIR / rel_path
+    cached = VENDOR_CACHE / rel_path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not (cached.exists() and cached.stat().st_size > 0):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = resp.read()
+        except Exception as e:
+            print(f"  ! failed to fetch {url}: {e}")
+            return False
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(data)
+        print(f"  - downloaded: {rel_path} ({len(data)/1024:.1f} kB)")
+    else:
+        print(f"  - cached: {rel_path}")
+    shutil.copy2(cached, out)
+    return True
+
+
 def step_bundle_fonts() -> None:
     """Download Inter (SIL OFL, free) into dist/assets/vendor/fonts/ and emit
     a CSS @font-face block. Helvetica Neue itself is proprietary and can't be
@@ -2216,17 +2370,7 @@ def step_bundle_fonts() -> None:
     }
 
     for fname in files:
-        out = fonts_dir / fname
-        if out.exists() and out.stat().st_size > 0:
-            print(f"  - cached: {fname}")
-            continue
-        try:
-            req = urllib.request.Request(base + fname, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                out.write_bytes(resp.read())
-            print(f"  - downloaded: {fname} ({out.stat().st_size/1024:.1f} kB)")
-        except Exception as e:
-            print(f"  ! failed to fetch {fname}: {e}")
+        if not _vendor_file(base + fname, f"assets/vendor/fonts/{fname}", 20):
             return
 
     # Emit a CSS file with @font-face declarations and override the Material
@@ -2297,18 +2441,7 @@ def step_localize_cdn_assets() -> None:
     ]
 
     for url, rel_path, _pattern in targets:
-        out = DIST_DIR / rel_path
-        out.parent.mkdir(parents=True, exist_ok=True)
-        if out.exists() and out.stat().st_size > 0:
-            print(f"  - cached: {rel_path}")
-            continue
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                out.write_bytes(resp.read())
-            print(f"  - downloaded: {rel_path} ({out.stat().st_size/1024:.1f} kB)")
-        except Exception as e:
-            print(f"  ! failed to fetch {url}: {e}")
+        if not _vendor_file(url, rel_path, 15):
             print("    (run again with internet to populate local cache)")
             return
 
@@ -2491,6 +2624,42 @@ def step_inject_offline_search() -> None:
     print(f"  - injected search shim into {n_pages} pages")
 
 
+def step_drop_unused_files() -> None:
+    """Delete the source maps of the theme, because only the browser's developer tools read them.
+    search/search_index.json stays: the theme fetches it when the bundle is served over HTTP."""
+    removed = [p for p in DIST_DIR.rglob("*.map") if p.is_file()]
+    freed = sum(p.stat().st_size for p in removed)
+    for p in removed:
+        p.unlink()
+    print(f"  - removed {len(removed)} unused files ({freed/1024/1024:.1f} MB)")
+
+
+def step_share_english_images() -> None:
+    """A translated bundle points its pages at the images of the English bundle and drops its own
+    copy, because the translations use the English images. The bundles are installed side by side
+    (docs/dwsim-help and docs/dwsim-help.<lang>), so "../dwsim-help/images/" reaches them."""
+    english = OUTPUT_DIR / "dist" / "dwsim-help" / "images"
+    own = DIST_DIR / "images"
+    if not own.exists():
+        return
+    # every image of the translation must be in the English bundle, or the page would lose it
+    if english.exists():
+        missing = [p.relative_to(own) for p in own.rglob("*") if p.is_file() and not (english / p.relative_to(own)).exists()]
+        if missing:
+            print(f"  ! {len(missing)} images are not in the English bundle; keeping the images of {LANG}")
+            return
+    n = 0
+    for html in DIST_DIR.glob("*.html"):
+        text = html.read_text(encoding="utf-8")
+        new = text.replace(' src="images/', ' src="../dwsim-help/images/')
+        if new != text:
+            html.write_text(new, encoding="utf-8")
+            n += 1
+    freed = sum(p.stat().st_size for p in own.rglob("*") if p.is_file())
+    _rmtree(own)
+    print(f"  - {n} pages use ../dwsim-help/images ({freed/1024/1024:.1f} MB not copied)")
+
+
 def step_build_portable() -> None:
     """Build a `file://`-friendly static help bundle into dist/dwsim-help/.
 
@@ -2500,16 +2669,25 @@ def step_build_portable() -> None:
     DWSIM installer.
     """
     print("[opt] Building portable bundle for shipping")
-    portable_yml = OUTPUT_DIR / "mkdocs.portable.yml"
-    base_yml = (OUTPUT_DIR / "mkdocs.yml").read_text(encoding="utf-8")
+    if LANG == SOURCE_LANGUAGE:
+        portable_yml = OUTPUT_DIR / "mkdocs.portable.yml"
+    else:
+        # next to mkdocs.yml, because MkDocs reads docs_dir relative to the config (not in git)
+        portable_yml = OUTPUT_DIR / f"mkdocs.portable.{LANG}.yml"
+        stage_language_docs()
+    base_yml = MKDOCS_YML.read_text(encoding="utf-8")
     # Force flat HTML filenames and pin site_dir to dist/.
     portable = re.sub(r"^use_directory_urls: .*$", "use_directory_urls: false", base_yml, flags=re.MULTILINE)
     # Relative to the config file (OUTPUT_DIR), so the generated file is portable across machines/CI.
-    portable = re.sub(r"^site_dir: .*$", "site_dir: dist/dwsim-help", portable, flags=re.MULTILINE)
+    portable = re.sub(r"^site_dir: .*$", f"site_dir: {DIST_DIR.relative_to(OUTPUT_DIR).as_posix()}", portable, flags=re.MULTILINE)
     # Strip features that require a real HTTP origin (XHR/fetch is blocked
     # under file://, which leaves the layout half-rendered).
     portable = re.sub(r"^\s*-\s*navigation\.instant\s*$\n?", "", portable, flags=re.MULTILINE)
     portable = re.sub(r"^\s*-\s*navigation\.tracking\s*$\n?", "", portable, flags=re.MULTILINE)
+    # Write into each page only the navigation that the page shows. With navigation.expand every page
+    # carries the whole tree of about 270 pages, which is 70 % of the HTML of the bundle; with
+    # navigation.prune a closed section is a link to its first page. The two features exclude each other.
+    portable = re.sub(r"^(\s*-\s*)navigation\.expand\s*$", r"\1navigation.prune", portable, flags=re.MULTILINE)
     # Add Material's built-in `offline` plugin — it inlines the search index
     # into a <script> tag so search works under file:// without any custom shim.
     # Must come AFTER `search:` in the plugins list (which we already have).
@@ -2557,7 +2735,24 @@ def main():
                          "replacing any existing .md files there.")
     ap.add_argument("--skip-convert", action="store_true",
                     help="Skip the LyX->Markdown conversion; only run shrink/portable on existing docs/")
+    ap.add_argument("--lang", default=SOURCE_LANGUAGE,
+                    help="Build a translated guide: its pages go to locales/<lang>/docs and its bundle to "
+                         "dist/dwsim-help.<lang> (see LABELS)")
+    ap.add_argument("--src",
+                    help="Folder of the LyX sources (default: DWSIM_GUIDE_SRC); for a translation, the folder "
+                         "that guide_l10n.py build wrote")
     args = ap.parse_args()
+
+    global SOURCE_DIR, LYX_FILE
+    if args.src:
+        SOURCE_DIR = Path(args.src)
+        LYX_FILE = _lyx_file()
+    configure_language(args.lang)
+    translated = args.lang != SOURCE_LANGUAGE
+    if translated:
+        # the images, the RAG corpus of the assistant and the shrinking belong to the English build
+        args.shrink_images = False
+        args.install_assistant_knowledge = False
 
     if args.ship:
         args.shrink_images = True
@@ -2579,11 +2774,13 @@ def main():
 
         md = step_pandoc_to_md(latex)
         sections, label_map = step_split_sections(md)
-        step_copy_images()
+        if not translated:
+            step_copy_images()
         step_rewrite_paths_and_refs(sections, label_map)
         step_number_targets(sections)
         step_write_section_files(sections)
-        step_prune_unreferenced_images()
+        if not translated:
+            step_prune_unreferenced_images()
         step_write_mkdocs_yml(sections)
 
     if args.shrink_images:
@@ -2592,13 +2789,21 @@ def main():
         step_build_portable()
         step_localize_cdn_assets()
         step_bundle_fonts()
-        step_export_assistant_knowledge()
+        step_drop_unused_files()
+        if translated:
+            step_share_english_images()
+        else:
+            step_export_assistant_knowledge()
     if args.install_assistant_knowledge:
         step_install_assistant_knowledge()
 
     print()
     print("Done. Next:")
-    print("  mkdocs serve              # local preview (pretty URLs)")
+    if translated:
+        stage_language_docs()
+        print(f"  mkdocs serve -f {MKDOCS_YML.name}   # local preview (pretty URLs)")
+    else:
+        print("  mkdocs serve              # local preview (pretty URLs)")
     if args.portable:
         print(f"  start {DIST_DIR / 'index.html'}   # open shippable bundle")
 

@@ -1,6 +1,6 @@
 ==================================================
 DWSIM - Open Source Process Simulator
-Version 10.3.0
+Version 11.0.1
 Copyright (c) 2017-2026 Daniel Wagner and contributors
 Copyright (c) 2008-2016 Daniel Wagner, Gregor Reichert, Gustavo Leon
 ==================================================
@@ -37,7 +37,168 @@ Desktop application (self-contained, no .NET runtime installation required):
 VERSION HISTORY / CHANGELOG
 ==================================================
 
-The full changelog including souce code changes can be viewed at https://github.com/DanWBR/dwsim10/commits/windows
+The full changelog including souce code changes can be viewed at https://github.com/DanWBR/dwsim11/commits/windows
+
+Version 11.0.1
+
+- [NEW] DWSIM 3D with OpenGL: the "Use OpenGL in DWSIM 3D" setting in the Options window (classic) and in the Preferences (cross-platform), and DWSIM switches to OpenGL by itself when the 3D window closes in its first 90 s
+- [NEW] What's New window: opens the release notes in the interface language, with 11.0.1 and 11.0.0 translated into the eight languages
+- [CHG] Cross-Platform interface: the drop-down lists of the editors widen to fit their longest option, up to 320 px
+- [FIX] DWSIM 3D crashed as soon as it opened on some Intel UHD Graphics drivers: DWSIM reopens the window with OpenGL and keeps that choice, so the override file isn't needed any more
+- [FIX] Flowsheets with the Wind Turbine, Solar Panel, PEM Fuel Cell, Water Electrolyzer, Reaktoro Gibbs Reactor and the other engine unit operations failed to load when the interface was in another language
+- [FIX] Classic interface: translated labels covered their fields in about 50 editors and panels
+- [FIX] Classic interface: the extensions tab of the Options window didn't scroll, so the bottom of the SolidCraft group was cut off at 200 %
+- [FIX] Cross-Platform interface: drop-down lists showed translated options in the box and in the open list
+- [FIX] Cross-Platform interface: the editors showed the compound Water and other names that match an interface text translated
+- [FIX] Cross-Platform interface: the status line of the editors wasn't translated and cut off the date of the last calculation
+- [FIX] Plus process blocks (pulp and paper, wastewater, alumina, cement, fertilizers and the others): parameter names, sections, results, ports and help showed in English in every language, and a long help pushed the classic editor's tabs out of view
+- [FIX] Classic interface: some message boxes showed in English, such as the offer to open the DWSIM Assistant settings and the database installation messages
+- [FIX] Classic interface: the taskbar showed the generic Windows icon while DWSIM started and loaded a simulation
+- [FIX] Classic interface: a long translation of the Patreon notice ran under the buttons on its right
+- [FIX] Case Library: DWSIM showed an internal temporary file name while a case loaded and in the window title
+
+Version 11.0.0
+
+- [NEW] DWSIM 3D (CAD Tools > 3D Designer/Viewer): the flowsheet as a 3D plant that stays in step with the simulation, in both interfaces and on Windows, Linux and macOS, sized from the equipment results, with day and night, weather, operators on rounds, maintenance crews, flyby videos and a person who walks the plant, turns hand valves and reads local gauges
+- [NEW] DWSIM 3D site builder: buildings, roads, fences, trees, vehicles, safety items and utilities around the plant, whose costs and materials can feed the Techno-Economic Analysis and the Life Cycle Assessment, and which the plot plan, the SolidCraft model and the clash check of the CAD tools take in
+- [NEW] DWSIM 3D plant model import: a 3D model of the plant from a plant design program (3D DWF or DWFX), IFC, glTF, OBJ, STL, PLY or FBX, or STEP, IGES, Rhino and FreeCAD through SolidCraft, shown in the place of the equipment
+- [NEW] DWSIM 3D in dynamic mode: liquid levels, valve openings, running machines and burner glow on the equipment, and with a digital twin the plant and model values of each object with their residuals
+- [NEW] Plant View, Plant Designer and Flare in 3D (Plus): the pipe network shown and drawn on the plant in 3D, and the flare stack at its real size in the DWSIM 3D window with its flame and the radiation over the plant
+- [NEW] Field operator in the Operator Training Simulator (Plus): a second trainee walks the plant in the DWSIM 3D window, turns hand valves, reads local gauges and talks to the board operator on a radio
+- [NEW] Digital Twin (Plus): a dynamic flowsheet that follows a running plant over OPC UA, with equipment health, data reconciliation that finds a faulty instrument, real-time optimization in advisory mode, a historian, forecasts and writes within limits, and a service that serves read-only 3D screens to the control room
+- [NEW] Digital Twin in the DWSIM 3D window (Plus): the suspect instrument and the optimum shown on the plant, field rounds to a local gauge whose reading goes into the reconciliation, a time bar from the history to the forecast, maintenance work orders from the health trends, alarms that take the view to the instrument, --focus for control-room screens, and the live flare
+- [NEW] Digital Twin training exercises (Plus): Training exercise... on the History tab turns a period of the plant's history into an Operator Training scenario that starts from the twin's copy of the model and plays back the recorded inputs and hidden faults
+- [NEW] Process Safety menu (Plus): a HAZOP study that takes its nodes, causes and safeguards from the flowsheet, and a Preliminary Hazard Analysis (PrHA) of releases, fires, explosions and clouds shown over the plant in the DWSIM 3D window, with the risk contours and the F-N curve of the plant
+- [NEW] Occupational health study and risk map in the PrHA (Plus): work points and exposure groups proposed from the 3D plant, noise map and daily doses, fugitive emissions and chemical exposure, heat stress, ergonomics of the manual valves, a risk inventory under the Brazilian, international or US standards, and the risk map of the plant with its A3 poster
+- [NEW] Export 3D Plant Model: a general arrangement drawing (plan and two elevations, item tags, title block) is drawn in SolidCraft and saved as PDF
+- [NEW] Export 3D Plant Model: optional glTF model of the plant (.glb)
+- [NEW] Download and install of new versions (Options in the classic interface, Preferences in the cross-platform one): when the startup check finds a newer version, DWSIM offers to download the installer of its edition and platform, checks it against the checksum of the release and installs it when DWSIM closes; the installer wizard on Windows, the new DWSIM.app over the installed one on macOS, the Debian package with the system password dialog on Linux, and DWSIM starts again on macOS and Linux; a portable copy opens the release page
+- [NEW] Sulfuric Acid (H2O-H2SO4-SO3) property package (Plus): water, sulfuric acid and sulfur trioxide from dilute acid to oleum, with H2SO4, H2O and SO3 in the vapour at their equilibrium and the heats of absorption and dilution in the enthalpy
+- [NEW] Strong Acid Tower (Plus): drying tower and SO3 absorbers on theoretical stages with adiabatic flashes, reporting the SO3 absorbed, the acid strengths, the acid cooler duty and the dew point of the gas
+- [NEW] SO2 Converter Bed (Plus): adiabatic vanadium catalyst bed that converts SO2 to SO3 up to a set approach to equilibrium
+- [NEW] Sulfur-burning double contact sulfuric acid plant in the Case Library, tutorial A13 and a User Guide part on the sulfuric acid tools
+- [NEW] Vegetable Oils (NRTL) property package (Plus): soybean oil, miscella, meal, hexane and water vapours and the refining streams, with NRTL pairs fitted to open data, the density, heat capacity and viscosity of soybean oil, and a three-phase flash that keeps the meal solids solid
+- [NEW] Soybean compounds in the additional compounds folder: meal protein, sugars, fibre and ash, squalene, tocopherols, sitosterol, linoleic and linolenic acid with corrected vapor pressures, phosphatides, soaps, refining chemicals and bleaching earth
+- [NEW] Soybean Stream Analysis (Plus): reads and writes seed, meal, miscella, crude oil and refined oil streams in the quantities of a crushing plant and a refinery (oil, protein, hexane, free fatty acids, iodine value, phosphorus, soap, tocopherols)
+- [NEW] Percolation Extractor, Desolventizer-Toaster and Meal Dryer-Cooler (Plus): hexane extraction of oilseed flakes on ideal stages, desolventizing and toasting with sparge steam, and drying and cooling of the meal with air
+- [NEW] Oil Degummer, Caustic Neutralizer, Oil Bleacher and Oil Deodorizer (Plus): water or acid degumming, caustic neutralization with washing and the heats of reaction, bleaching with a Freundlich isotherm, and steam stripping on cross-flow trays or counter-current stages with the trans fatty acids formed
+- [NEW] Soybean crushing plant with an oil refinery in the Case Library, tutorial A14 and a User Guide part on the soybean tools
+- [NEW] Corn compounds in the additional compounds folder: corn starch, protein and ash, corn dextrins, maltotriose and succinic acid, with carbohydrate enthalpies that give the measured heat of starch hydrolysis
+- [NEW] Sugar Solutions package (Plus): corn mashes, beers and stillages, with maltose, maltotriose and dextrins as dissolved solids, starch, protein and fibre as solids, and the Corn Stream Analysis quantities as stream properties
+- [NEW] Corn Stream Analysis (Plus): reads and writes corn, mash, liquefact, beer, stillage, syrup, wet cake and DDG streams in the quantities of a dry-grind plant (solids, starch, DE, ethanol g/L and % v/v, oil, protein, fibre), with ten presets
+- [NEW] Starch Liquefaction, SSF Fermenter and DDG Rotary Drum Dryer (Plus): jet cook and liquefaction to a set DE, simultaneous saccharification and fermentation in batch or cascade, and direct-fired drying of wet cake and syrup into DDG
+- [NEW] Corn-only dry-grind ethanol plant in the Case Library, tutorial A15 and a User Guide part on the corn ethanol tools
+- [NEW] Orange juice compounds in the additional compounds folder: d-limonene, alpha-pinene, myrcene, valencene, linalool, ethyl butyrate, citric acid, the juice non-sugars and the pulp solids
+- [NEW] Sugar Solutions package (Plus): orange juices, with citric acid and the juice non-sugars fitted to the water activity of citric acid and the boiling point rise of orange juice, the aroma compounds as Henry solutes, and the Orange Juice Stream Analysis quantities as stream properties
+- [NEW] Orange Juice Stream Analysis (Plus): reads and writes fruit, juice, FCOJ, essence, oil, emulsion, peel residue and pellet streams in the quantities of a juice plant (Brix, acidity, ratio, insoluble solids, recoverable oil, aroma), with nine presets
+- [NEW] TASTE Evaporator, Essence Recovery and Peel Oil Recovery (Plus): multiple-effect juice evaporation to a set Brix with preheaters, pasteurization and condensate flash, distillation of the first effect condensate into the water phase essence and the essence oil, and cold-pressed peel oil with a d-limonene stripper
+- [NEW] Orange juice plant in the Case Library, tutorial A16 and a User Guide part on the orange juice tools
+- [NEW] Ethanol Dehydration Reactor and Caustic Wash Tower (Plus): fixed bed dehydration of ethanol to ethylene on alumina as an adiabatic bed, an isothermal bed or a heated multitubular reactor, with by-products, the inhibition by fusel propanols and pellet effectiveness factors; and caustic washing of CO2 on stages with the carbonate speciation of the caustic
+- [NEW] Green ethylene plant in the Case Library, tutorial A17 and a User Guide part on the green ethylene tools
+- [NEW] Fertilizer compounds in the additional compounds folder: fluorapatite, hydroxyapatite, calcium sulfate hemihydrate, orthophosphoric acid, fluorosilicic acid, biuret, ammonium nitrate and silicon tetrafluoride
+- [NEW] Urea (Synthesis Loop) and Urea (Recirculation and Finishing) property packages (Plus): ammonia, CO2, water, urea and biuret with the carbamate speciated internally, for the HP loop at 140 to 200 bar and for the recirculation and the evaporators, with urea crystallization
+- [NEW] Phosphoric Acid (H3PO4-H2O) and Ammonium Nitrate (NH4NO3-H2O) property packages (Plus): wet-process acid and its slurries up to 85 % H3PO4, and ammonium nitrate from the dilute solution to the melt and the prills, with the NH3 and HNO3 of its dissociation in the vapour
+- [NEW] Urea Reactor, Urea Stripper and Prill Tower (Plus): stirred tanks in series with the kinetics of carbamate dehydration and biuret, counter-current stripping stages heated by steam, and prilling of urea or ammonium nitrate melts with air
+- [NEW] Phosphoric Acid Digester, Phosphogypsum Filter and AN Neutralizer (Plus): attack of phosphate rock to the dihydrate or the hemihydrate with the fluorine split and a vacuum flash cooler option, counter-current washing of the gypsum cake, and neutralisation of ammonia with nitric acid with the steam, its nitrogen losses and the margin to crystallization
+- [NEW] Urea CO2 stripping plant and phosphoric acid dihydrate plant in the Case Library, tutorial A18 on an ammonium nitrate plant and a User Guide part on the fertilizer tools
+- [NEW] Chlor-alkali compounds in the additional compounds folder: hypochlorous acid, sodium hypochlorite, sodium bisulfite and magnesium hydroxide (brucite)
+- [NEW] Chlor-Alkali (NaCl-NaOH-H2O) property package (Plus): brine and caustic soda with the Pitzer model of Lach (2015) for the water activity and the salt solubility, enthalpies from the NBS dilution enthalpies and measured specific heats, halite precipitation and chlorine by Henry's law
+- [NEW] Membrane Electrolyzer (Plus): the cell room of a membrane chlor-alkali plant with the current efficiency, the water transport, the oxygen and chlorate from the hydroxide that crosses back, a k-factor or a detailed cell voltage, the energy per t of chlorine and the heat balance
+- [NEW] Membrane chlor-alkali plant in the Case Library, tutorial A19 on a chlor-alkali cell room and a User Guide part on the chlor-alkali tools
+- [NEW] Cement and lime compounds in the additional compounds folder: limestone, magnesite, dolomite, periclase, the clinker phases C3S, C2S, C3A, C4AF and C2F, and petroleum coke
+- [NEW] Cyclone Preheater, Calciner, Rotary Kiln and Grate Cooler (Plus): the kiln line of a dry-process cement plant, with the stage temperatures of the preheater, the calcination of the hot meal, the clinker phases by Bogue with LSF, SM and AM, the secondary and tertiary air, and fuel flows from the heat balance
+- [NEW] Dry-process cement clinker plant in the Case Library, tutorial A20 on a cement kiln line and a User Guide part on the cement and lime tools
+- [NEW] Wastewater compounds in the additional compounds folder: the fractions of the IWA activated sludge models and of the BSM2 digester interfaces, the nitrogen species and bacteria of the nitrous oxide and deammonification models, and the ions, minerals and ferric oxides of the plant-wide physico-chemistry, in the units a laboratory reports
+- [NEW] Wastewater Stream Analysis (Plus): COD, BOD5, the nitrogen and phosphorus forms, TSS, alkalinity, pH, the saturation indices and the fecal coliforms of any stream, checked against CONAMA 430/2011 and the BSM1 limits
+- [NEW] Wastewater Influent, Activated Sludge Bioreactor, Secondary and Primary Clarifiers, Sludge Thickener, Sludge Dewatering and Sludge Digester (ADM1) (Plus): the BSM1 and BSM2 plants with ASM1, ASM2d, ASM3 and the NDHA nitrous oxide model, DO and nitrate PI loops with the BSM sensor classes, MBR and oxidation ditch options, the pH of every tank, iron dosing, and the BSM influent files and generator in dynamic mode
+- [NEW] UASB Reactor, Trickling Filter, Stabilization Pond, API Oil-Water Separator, Dissolved Air Flotation, Chemical Dosing, pH Neutralization, Equalization Tank, Tertiary Filter, Chlorine Contact and UV Disinfection (Plus): the anaerobic route of Brazilian sewage plants, industrial pretreatment and the polishing and disinfection of the effluent
+- [NEW] Moving Bed and Membrane Aerated Biofilm Reactors, Sequencing Batch Reactor, Deammonification Reactor and Chemical Precipitation Reactor (Plus): one-dimensional biofilms, batch cycles with aerobic granular sludge, sidestream partial nitritation and anammox, and struvite, CO2 stripping and lime or metal-salt reactors
+- [NEW] Wastewater Sensor, Effluent Quality Monitor, Biogas Holder, Biogas CHP Engine, Biogas Boiler and Biogas Flare (Plus): online sensors and samplers, the benchmark indices over a time window, and electricity and heat from the digester gas
+- [NEW] Activated Sludge Designer (Plus): design of an activated sludge plant by ATV-DVWK-A 131, Metcalf and Eddy or NBR 12209, which Apply writes into the bioreactor
+- [NEW] Uncertainty and Calibration (Plus): Monte Carlo with Latin hypercube sampling, and parameter estimation against steady-state cases or dynamic time series, on any flowsheet
+- [NEW] Wastewater rows in the Techno-Economic Analysis and the Life Cycle Assessment, with the N2O and methane of the treatment and the credits for the electricity and heat of the biogas
+- [NEW] Seventeen wastewater plants in the Case Library, from BSM1 and BSM2 to UASB sewage plants, industrial effluents, MBBR with deammonification, SBR, MBR and BSM2 with phosphorus and iron, tutorials A21 to A23 and a User Guide part on the wastewater tools
+- [NEW] Simulation wizard: urea, sulfuric acid, phosphoric acid, chlor-alkali, cement clinker, green ethylene, soybean crushing and refining, orange juice concentrate and corn ethanol processes, with the Case Library plants as ready-made simulations
+- [NEW] Simulation Report (Results menu, both interfaces): a report built from sections (flow diagram, basis, stream table, equipment, mass and energy balance, profiles and curves, utilities, sensitivity, optimization, dynamics and diagnostics) with cover, table of contents, preview, templates, branding and a font of your choice, written as PDF, Word, Excel, HTML, CSV or text; it replaces the old results report
+- [NEW] Simulation Report (Plus): sections for the HAZOP, LOPA and MOC studies (Premium) and for the Techno-Economic Analysis and the Life Cycle Assessment (Premium+) of the flowsheet
+- [NEW] FluentAPI and MCP server: Flowsheet.GenerateReport and the dwsim_report_options and dwsim_report_generate tools write the simulation report
+- [NEW] AI assistant in the DWSIM 3D window: the Ask button or Shift+Enter asks about the selected item, and F12 opens a chat panel that talks to the same assistant as DWSIM
+- [NEW] AI assistant: routes a pipe from directions in words, with an elbow at each new corner, lists its fittings and draws a picture of the route
+- [NEW] Interface languages: both interfaces, the Plus extensions, the reports, the AI assistant and DWSIM 3D in Portuguese (Brazil), Spanish, German, Simplified and Traditional Chinese, Russian, French and Indonesian (machine translations except Portuguese); DWSIM starts in the system language until the user picks one
+- [NEW] Welcome screen (both interfaces): Start Page, Recent Files, Examples and Cases and Learn pages; twelve cards with pictures drawn in DWSIM 3D, each opening a short wizard that builds the flowsheet and opens the tool (new or dynamic simulation, drawing or simulator import, AI assistant, depressurization, flare network, fire water, process safety, integrated production, digital twin, operator training, compounds and data); samples and Case Library together, with filters by industry, study and source; membership level badges and locks; the full name of the Patreon Edition
+- [NEW] Recycle: Anderson, Global Anderson and Automatic acceleration methods, listed in the Recycle editors of both interfaces
+- [NEW] Recycle: a convergence log that reports the rate, the passes still needed and the noise floor of a loop, with an option to stop at the noise floor
+- [NEW] Rigorous columns: initial estimates predicted from earlier converged solutions (secant, nearest neighbour or both), solved again from the default estimates when a prediction fails
+- [NEW] New Simulation wizard (both interfaces): starting point (blank, process of the catalog, ready-made example or AI assistant), process, compounds, suggested reactions, recommended property packages, and units and options; Cancel leaves the simulation as it was
+- [NEW] Dynamics Wizard (both interfaces): sizes separators, tanks and valves from the steady state, adds the pressure, level and interface loops, sets the pressure or flow specification of feeds and products, and runs a short test after applying the changes
+- [NEW] Pipe Network Report (Plus, Tools menu of the network designer): summary, diagram, one data table for each kind of block, streams on the connections, profiles of each pipe segment and continuous profiles along paths of several pipe segments, in the report window, with export to PDF, Word, Excel, HTML, CSV and text
+- [NEW] PID controller: ratio, split-range and on-off modes, set on a Modes page of the Cross-Platform editor and through the Fluent API (contributed by Spogis)
+- [CHG] Recycle, Global Broyden: the tear vector now carries each compound's flow and is scaled, so the flowsheet's flow and composition converge too; flowsheets saved on Global Broyden converge in a different number of passes than before; Broyden starts its matrix over when a step is more than 100 times longer than the residual
+- [CHG] Equilibrium Reactor: a new reactor starts with an internal loop tolerance of 1e-7 (it was 1e-3, which left the outlet up to a few 1e-3 mole fraction away from equilibrium at the same cost); files saved before keep their tolerances and their results
+- [CHG] Update check at startup: reads the latest published release of the running edition on GitHub (open edition or Patreon Edition), skips release candidates and shows its list of changes; opens the release page when download and install is off
+- [CHG] Help and Tutorials site: the forum links point to the GitHub Discussions
+- [CHG] Bayer, Pulp, Sugar and Soybean Stream Analysis: Copy table puts the table of the stream on the clipboard, Export... writes it to a CSV or tab-separated text file, and Export all streams... writes one table with a column for each material stream
+- [CHG] Classic version on Windows: doesn't install the native libraries left over from the earlier cross-platform interface (GTK runtime with OpenSSL 1.1.1g and 3.4.0, zlib 1.2.11, Python 3.8 and 3.12) nor 7-Zip 16.00, which DWSIM didn't use and security scanners reported as outdated
+- [CHG] OPC client and Operator Training OPC UA server: OPC Foundation stack 1.5.378 in place of 1.4.363; the classic version doesn't install ASP.NET Core 2.2 anymore, and the OPC client connects over opc.tcp only
+- [CHG] Bayer, Pulp, Sugar and Soybean Stream Analysis: flows of 100,000 and more show as whole numbers instead of exponent notation
+- [CHG] Update 3D Plant Model Data: the labels in the 3D model show the new temperatures and pressures (models exported from 11.0.0 on)
+- [CHG] Sugar Solutions package: the yeast biomass compounds are insoluble solids instead of NRTL liquids
+- [CHG] Export 3D Plant Model: the labels are flat lettering, which takes a second to build where solid lettering took over a minute, and halves the design file
+- [CHG] 3D plant model: each line carries the composition of its stream in mol %, in SolidCraft, the web viewer and the line list
+- [CHG] Update 3D Plant Model Data: a line whose size the current flow changes keeps its drawn size, with the new size in its data and a message
+- [CHG] 3D plant model: the pipe rack uses standard steel sections (SHS columns, PFC beams), listed with their mass in the material take-off
+- [CHG] Drawings: the title block logo can be a PNG, JPEG or BMP picture
+- [CHG] CAD Tools: when SolidCraft or CADCraft is not installed, the window shows a link to the download page (getartcraft.com/apps), and the DXF and DWG imports and the messages about the missing program name the page too
+- [CHG] Chlorine: critical pressure 79.914 bar (IUPAC) and acentric factor 0.090, so Peng-Robinson gives its vapour pressure within 0.9 % from 240 to 380 K
+- [CHG] Evaporator Train: a Boiling point option takes the bubble point of the property package instead of the black liquor boiling point rise
+- [CHG] Calcium Oxide, Silicon Dioxide (Quartz) and Iron(III) Oxide (Hematite): heat capacities fitted to the Robie and Hemingway tables up to 1800 K
+- [CHG] Lime Kiln: burns limestone and dolomite as well as lime mud, with lime dust and the heat rate and CO2 per tonne of lime
+- [CHG] Life Cycle Assessment: the CO2 of a mined limestone or dolomite and of the cement raw meal counts as a process emission
+- [CHG] Sensitivity Analysis and Optimization: the results of the last run are saved in the simulation file
+- [CHG] Material stream editor (classic interface): the unit lists next to the temperature, pressure, flows, enthalpy and entropy explain in a tooltip that they set the unit of the number you typed, which DWSIM converts to the units of the flowsheet
+- [CHG] Object palette and simulation wizard: new Wastewater Treatment, Fertilizers and Inorganics, and Power and Utilities industries, and Alumina and Minerals is now Minerals and Cement
+- [CHG] AI-Assisted Convergence Enhancer: the extension was removed, and flashes and reactors converge with their own methods
+- [CHG] Naphtali-Sandholm columns and Gibbs reactor: the Newton solver reuses the evaluation at the accepted point and keeps the matrix for a few steps (Shamanskii steps)
+- [CHG] Fluent API guide: all sixteen examples run as printed in Python, C# and VB.NET
+- [CHG] AI assistant: it checks the supporter key that DWSIM passes to it when it starts, so it offers the Azure model without the key being entered in its settings
+- [FIX] SRK and the Peng-Robinson family: a fugacity coefficient that overflowed came back as infinity and failed the flash or the Gibbs reactor
+- [FIX] PT flash: a two-phase split that didn't add up to the feed was returned with a mass balance error; it is now solved again with three phases
+- [FIX] Conversion reactor: parallel reactions that asked for more of a compound than the feed had gave it a negative outlet flow
+- [FIX] Gibbs reactor: a failed minimization could finish without an error
+- [FIX] Heater and Cooler editors: with the vapor fraction basis set to kg/kg the calculation type still read Outlet Vapor Mole Fraction
+- [FIX] Pipe Network: a source or sink block without its stream stopped the solve with a missing key error
+- [FIX] Case Library: in the Patreon Edition, a case that needs a newer Patreon Edition was marked as needing the Patreon Edition
+- [FIX] Immiscible water flash: when steam made up most of the vapour, the organic liquid was solved at the total pressure and kept most of its solvent
+- [FIX] Three-phase flash: an answer of vapour and nearly pure water dropped the third phase, so water and hexane at 100 C and 5 bar stayed a vapour above the vapor pressure of hexane
+- [FIX] Heat of vaporization of additional compounds with an equation and of ChemSep compounds without one, and the CAPE-OPEN heat of vaporization at the normal boiling point
+- [FIX] Bayer, Pulp, Sugar and Soybean Stream Analysis: the windows showed the default window icon
+- [FIX] 3D plant model picture: with SolidCraft 0.40 and later the render environment step failed and the metal parts came out nearly black; the picture is now lit by a sky, and the camera frames the plant to fill the picture
+- [FIX] PH flash with solids: a liquid just below its bubble point could fail and leave the fail-safe calculation, which drops the solids, to return a hot vapour with the wrong enthalpy (a mixer of cake and syrup at 108 C gave 338 C)
+- [FIX] Drawings: the revision and status of the CAD settings replaced the ones of the document in the title block (a fire water drawing of revision A came out as revision 0)
+- [FIX] PFR: when the reactions ran on the liquid or the vapour of a two-phase stream and the flash left that phase with slightly more of a compound than the whole stream, every volume step added the difference to the outlet, so the products came out above the reactants consumed and the duty carried the excess
+- [FIX] Flowsheet: in the dark theme, the property table that shows when the pointer rests on an object had a white panel behind light text
+- [FIX] Drawings: when the document's revision differed from the CAD settings, the revision table took the description of the settings ("ORIGINAL ISSUE"); the fire water documents now have their own revision description. The ISO title block also cut identification numbers longer than 24 characters
+- [FIX] PC-SAFT: when the flowsheet listed a compound without PC-SAFT parameters, every PC-SAFT stream failed, also the ones that didn't carry it, so a PC-SAFT section couldn't share the flowsheet with a section that uses another package for that compound (elemental sulfur in a Claus unit next to an acid gas absorber)
+- [FIX] Shortcut Claus SRU: when the combustion air carried no Oxygen, for example because it was given as the Air compound, the unit recovered no sulfur and didn't report an error; it now stops with a message that explains how to specify the air
+- [FIX] Claus SRU, FCC, Coker, Hydrocracker, HDS, Reformer, Isomerization, Alkylation and Blender editors: the Outlet Ports grid offered only material streams, so an energy port such as Waste Heat couldn't be connected from the grid and didn't show the energy stream attached to it; an energy port now lists the energy streams, and the column is headed Stream
+- [FIX] Standard property packages: a compound marked as always solid went to the liquid phase in a mixture and took a liquid enthalpy (a calcite, C3S and nitrogen stream at 1000 K came out 3 % low in Peng-Robinson and 69 % low in Raoult's Law)
+- [FIX] Undo/Redo (cross-platform interface): when you undid the deletion of a connected object, only its connector lines came back and stayed on the canvas without an owner, and Undo/Redo could stop working for the rest of the session; Undo now restores the object with its connections in one step
+- [FIX] Life Cycle Assessment: the contribution analysis counted the raw materials twice, once in the row of their feed stream and once in an Upstream (Raw Materials) row, so the shares added up to more than 100 %; the dominant category of each row is now picked from the normalized impacts
+- [FIX] Techno-Economic Analysis: the product stream chosen in the settings was ignored, so every product stream without a price of its own was sold at the product selling price, the by-products and the bottoms included; the selling price now applies to the chosen product stream only
+- [FIX] Equilibrium Reactor with Use Previous Solution: a solve that the previous solution led nowhere could run for minutes without returning; the reactor now stops a loop that doesn't make progress and solves again from the default estimates
+- [FIX] Vapour-liquid PT flash with an equation of state (nested loops and inside-out): a gas with a little water (0.44 % water, 55 % nitrogen, Peng-Robinson, 30.65 bar) came out all vapour below 40 C although it is below its water dew point; the flash now tests such a vapour for stability and finds the water-rich liquid (discussion #173)
+- [FIX] Phase envelope of a single compound with Peng-Robinson or SRK: near the critical point the bubble line took the enthalpy of the vapour, so on a P-h diagram it ran into the dew line some bar below the critical point (3.9 bar for propane), and the dew line went past Tc; the saturation pressure now comes from the equation of state, and both lines meet at its critical point
+- [FIX] Adiabatic Equilibrium and Gibbs reactors: a shift bed of an ammonia plant stopped at an extent of 0.0074 mol/s instead of about 81 and other beds took a minute for a wrong answer; both reactors now solve the reactions at a fixed temperature inside a secant loop on the energy balance
+- [FIX] Shortcut column: the products didn't close the mass balance, because their compositions came from the previous pass of the distillate loop (2.7e-3 mol/s of benzene lost in a hydrodealkylation column)
+- [FIX] UNIQUAC: a compound that a stream didn't carry got an invalid (NaN) activity coefficient; it now takes its value at infinite dilution
+- [FIX] Compounds loaded from JSON files (addcomps folder and FluentAPI) were marked as User compounds whatever database the file named
+- [FIX] Compound Creator: a ChemSep or KDB compound imported from JSON kept its liquid density coefficients in kmol/m3, although DWSIM reads those of a User compound in kg/m3
+- [FIX] Valve in dynamic mode with a flow specification: the other pressure comes from the full valve equation, choked flow included, so it matches the steady state (new valve option, off for valves of older files)
+- [FIX] Valve in a Kv or Cv mode at the choked-flow limit: the outlet pressure is the pressure at which the flow chokes, with a warning, where the calculation could stop with a capacity error
+- [FIX] Pipe Network profile plots: the distance ran one increment too far for each section of a pipe, so a path of 8900 m ended at 9120 m
+- [FIX] PID controller under a cascade master: a run wrote the computed setpoint over the setpoint entered for the slave, which kept it after the run and in the saved file
+- [FIX] Cross-Platform interface: an extension built on a property package failed to load, as the asphaltene tools did
+- [FIX] AI assistant: DWSIM reported that the server didn't start when its first start took longer than 20 s
 
 Version 10.3.0
 

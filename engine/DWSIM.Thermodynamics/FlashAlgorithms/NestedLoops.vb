@@ -25,6 +25,7 @@ Imports IronPython.Runtime.Operations
 Imports MathNet.Numerics
 Imports System.Linq
 Imports DWSIM.ExtensionMethods
+Imports DWSIM.Localization
 
 Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
@@ -170,8 +171,7 @@ Namespace PropertyPackages.Auxiliary.FlashAlgorithms
 
                             Else
 
-                                Throw New Exception(String.Format("{0}: Unable to calculate PT Flash with P = {1} and T = {2}, molar fractions = {3}",
-                                    PP.ComponentName, P, T, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                                Throw New Exception(L10n.T("{0}: Unable to calculate PT Flash with P = {1} and T = {2}, molar fractions = {3}", PP.ComponentName, P, T, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                             End If
 
@@ -750,7 +750,12 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
             Dim n As Integer = Vz.Length - 1
 
             Dim split As Boolean = V > 0.0# AndAlso V < 1.0#
-            If Not split AndAlso Not PP.AUX_CheckTrivial(Ki, 0.1, Vz) Then Return Nothing
+            'an all-vapour result on K values away from unity is also tested when the feed is below its dew point
+            'on those K values: natural gas with 0.44 % water and 55 % nitrogen (Peng-Robinson, 30.65 bar) lost
+            'its water-rich liquid below 40 C, where the loop drifted to a hydrocarbon-rich liquid that vanished,
+            'and ended as vapour with sum(z/K) = 2.27 at 35 C
+            If Not split AndAlso Not PP.AUX_CheckTrivial(Ki, 0.1, Vz) AndAlso
+                Not (V >= 1.0# AndAlso EOSDewSum(Vz, Ki, T, P, PP) > 1.0#) Then Return Nothing
 
             'single compounds, solids and salts are left to the existing code
             If PP.AUX_IS_SINGLECOMP(Vz) Then Return Nothing
@@ -1044,8 +1049,8 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 If Double.IsNaN(e1 + e2) Then
 
                     Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashError") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
 
                 ElseIf Math.Abs(e3) < 0.000001 And ecount > 0 Then
@@ -1135,8 +1140,8 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
                 If Double.IsNaN(V) Then
                     Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashTPVapFracError") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
                 If ecount > maxit_e Then
@@ -1157,8 +1162,8 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                     End Try
                     If rd IsNot Nothing Then Return rd
                     Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt2") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -1370,15 +1375,13 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
                             Else
 
-                                Throw New Exception(String.Format("{0}: Unable to calculate PH Flash with P = {1} and H = {2}, molar fractions = {3}",
-                                    PP.ComponentName, P, H, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                                Throw New Exception(L10n.T("{0}: Unable to calculate PH Flash with P = {1} and H = {2}, molar fractions = {3}", PP.ComponentName, P, H, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                             End If
 
                         Else
 
-                            Throw New Exception(String.Format("{0}: Unable to calculate PH Flash with P = {1} and H = {2}, molar fractions = {3}",
-                                    PP.ComponentName, P, H, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                            Throw New Exception(L10n.T("{0}: Unable to calculate PH Flash with P = {1} and H = {2}, molar fractions = {3}", PP.ComponentName, P, H, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                         End If
 
@@ -1418,7 +1421,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 trigger = hres.SolidPhase
             End If
 
-            If PP.ForcedSolids.Count > 0 Then trigger = False
+            If PP.EffectiveForcedSolids(Vz).Count > 0 Then trigger = False
 
             If Me.FlashSettings(Interfaces.Enums.FlashSetting.NL_FastMode) = False Or
                 PP.AUX_IS_SINGLECOMP(Phase.Mixture) Or trigger Then
@@ -1501,15 +1504,13 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
                     Else
 
-                        Throw New Exception(String.Format("{0}: Unable to calculate PS Flash with P = {1} and S = {2}, molar fractions = {3}",
-                                    PP.ComponentName, P, S, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                        Throw New Exception(L10n.T("{0}: Unable to calculate PS Flash with P = {1} and S = {2}, molar fractions = {3}", PP.ComponentName, P, S, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                     End If
 
                 Else
 
-                    Throw New Exception(String.Format("{0}: Unable to calculate PS Flash with P = {1} and S = {2}, molar fractions = {3}",
-                                    PP.ComponentName, P, S, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                    Throw New Exception(L10n.T("{0}: Unable to calculate PS Flash with P = {1} and S = {2}, molar fractions = {3}", PP.ComponentName, P, S, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                 End If
 
@@ -1537,7 +1538,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 trigger = hres.SolidPhase
             End If
 
-            If PP.ForcedSolids.Count > 0 Then trigger = False
+            If PP.EffectiveForcedSolids(Vz).Count > 0 Then trigger = False
 
             If Me.FlashSettings(Interfaces.Enums.FlashSetting.NL_FastMode) = False Or
                 PP.AUX_IS_SINGLECOMP(Phase.Mixture) Or trigger Then
@@ -1718,9 +1719,9 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
                 If Double.IsNaN(fx) Then
                     IObj2?.Close()
-                    Dim ex As New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    Dim ex As New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2109,7 +2110,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                     'an interval that closes on a jump of the enthalpy holds no root: the bubble and dew points
                     'were no pair of this feed
                     If bracketed AndAlso Vhi - Vlo < 0.000001 AndAlso Math.Abs(H1) > 0.01 Then
-                        Throw New Exception("PH Flash [NL]: Invalid result: the enthalpy isn't met at any vapour fraction between the bubble and dew points (P = " & P & " Pa).")
+                        Throw New Exception(L10n.T("PH Flash [NL]: Invalid result: the enthalpy isn't met at any vapour fraction between the bubble and dew points (P = {0} Pa).", P))
                     End If
                     IObj?.Paragraphs.Add(String.Format("Enthalpy Error (Spec - Calculated): {0}", H1))
                 Loop Until Abs(H1) < itol Or ecount > maxitEXT
@@ -2117,9 +2118,9 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 T = resultFlash(1)
 
                 If T <= Tmin Or T >= Tmax Or ecount > maxitEXT Then
-                    Dim ex As New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    Dim ex As New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2142,7 +2143,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                     H2 = Hf - PP.DW_CalcEnthalpy(Vz, T2, P, State.Vapor)
                     T = T1 + (T2 - T1) * (0 - H1) / (H2 - H1)
                     If T < 0 Then
-                        Throw New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
+                        Throw New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
                     End If
                     IObj?.Paragraphs.Add(String.Format("Updated Temperature estimate: {0} K", T))
                     IObj?.SetCurrent()
@@ -2160,9 +2161,9 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 Next
 
                 If T <= Tmin Or T >= Tmax Or ecount > maxitEXT Then
-                    Dim ex As New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    Dim ex As New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2177,11 +2178,20 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 ecount = 0
                 Dim hres = PerformHeuristicsTest(Vz, Tref, P, PP)
                 If hres.SolidPhase Then
+                    'the error at the start temperature: Hb belongs to the bubble point
                     T = Tref
+                    IObj?.SetCurrent()
+                    H1 = Herror("PT", T, P, Vz, PP, False, Nothing)(0)
                 Else
                     T = Tb
+                    H1 = Hb
                 End If
-                H1 = Hb
+                'The temperatures where the error is positive (too cold) and negative (too hot). The answer can sit
+                'a few hundredths of a kelvin below the bubble point, where the enthalpy jumps: a secant step over
+                'the jump lands on the two-phase side and the next one comes back, so the steps that leave the
+                'bracket bisect it instead.
+                Dim Tlo As Double = Double.NaN, Thi As Double = Double.NaN
+                If H1 > 0 Then Tlo = T Else Thi = T
                 Do
                     ecount += 1
                     T1 = T
@@ -2192,21 +2202,35 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                     Vy = herrfunc(4)
                     Vx1 = herrfunc(5)
                     Ki = Vy.DivideY(Vx1)
+                    If H2 > 0 Then
+                        If Double.IsNaN(Tlo) OrElse T2 > Tlo Then Tlo = T2
+                    ElseIf H2 < 0 Then
+                        If Double.IsNaN(Thi) OrElse T2 < Thi Then Thi = T2
+                    End If
                     T = T1 + (T2 - T1) * (0 - H1) / (H2 - H1)
+                    If Not Double.IsNaN(Tlo) AndAlso Not Double.IsNaN(Thi) AndAlso Tlo < Thi AndAlso
+                        (Double.IsNaN(T) OrElse T <= Tlo OrElse T >= Thi) Then
+                        T = 0.5 * (Tlo + Thi)
+                    End If
                     If T < 0 Then
-                        Throw New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
+                        Throw New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
                     End If
                     IObj?.Paragraphs.Add(String.Format("Updated Temperature estimate: {0} K", T))
                     IObj?.SetCurrent()
                     resultFlash = Herror("PT", T, P, Vz, PP, True, Ki)
                     H1 = resultFlash(0)
+                    If H1 > 0 Then
+                        If Double.IsNaN(Tlo) OrElse T > Tlo Then Tlo = T
+                    ElseIf H1 < 0 Then
+                        If Double.IsNaN(Thi) OrElse T < Thi Then Thi = T
+                    End If
                     IObj?.Paragraphs.Add(String.Format("Enthalpy Error (Spec - Calculated): {0}", H1))
                 Loop Until Abs(H1) < itol Or ecount > maxitEXT
 
                 If T <= Tmin Or T >= Tmax Or ecount > maxitEXT Then
-                    Dim ex As New Exception("PH Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    Dim ex As New Exception(L10n.T("PH Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2217,7 +2241,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 'partial vaporization.
                 Dim tmp As Object
                 Dim hres = PerformHeuristicsTest(Vz, T, P, PP)
-                Dim totalsolids = PP.ForcedSolids.Count
+                Dim totalsolids = PP.EffectiveForcedSolids(Vz).Count
                 For Each cp In PP.DW_GetConstantProperties()
                     totalsolids += Convert.ToInt32(cp.IsSolid)
                 Next
@@ -2411,9 +2435,9 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
                 If Double.IsNaN(fx) Then
                     IObj2?.Close()
-                    Dim ex As New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", x1.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    Dim ex As New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", x1.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2752,7 +2776,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                     'an interval that closes on a jump of the entropy holds no root: the bubble and dew points
                     'were no pair of this feed
                     If bracketed AndAlso Vhi - Vlo < 0.000001 AndAlso Math.Abs(S1) > 0.01 Then
-                        Throw New Exception("PS Flash [NL]: Invalid result: the entropy isn't met at any vapour fraction between the bubble and dew points (P = " & P & " Pa).")
+                        Throw New Exception(L10n.T("PS Flash [NL]: Invalid result: the entropy isn't met at any vapour fraction between the bubble and dew points (P = {0} Pa).", P))
                     End If
                     IObj?.Paragraphs.Add(String.Format("Entropy Error (Spec - Calculated): {0}", S1))
                 Loop Until Abs(S1) < itol Or ecount > maxitEXT
@@ -2777,7 +2801,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                     S2 = Sf - PP.DW_CalcEntropy(Vz, T2, P, State.Vapor)
                     T = T1 + (T2 - T1) * (0 - S1) / (S2 - S1)
                     If T < 0 Then
-                        Throw New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
+                        Throw New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
                     End If
                     IObj?.Paragraphs.Add(String.Format("Updated Temperature estimate: {0} K", T))
                     IObj?.SetCurrent()
@@ -2795,9 +2819,9 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 Next
 
                 If T <= Tmin Or T >= Tmax Then
-                    Dim ex As New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    Dim ex As New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2823,7 +2847,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                     Ki = Vy.DivideY(Vx1)
                     T = T1 + (T2 - T1) * (0 - S1) / (S2 - S1)
                     If T < 0 Then
-                        Throw New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
+                        Throw New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
                     End If
                     IObj?.Paragraphs.Add(String.Format("Updated Temperature estimate: {0} K", T))
                     IObj?.SetCurrent()
@@ -2842,9 +2866,9 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 Next
 
                 If T <= Tmin Or T >= Tmax Then
-                    Dim ex As New Exception("PS Flash [NL]: Invalid result: Temperature did not converge." & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                    ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                    ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                    Dim ex As New Exception(L10n.T("PS Flash [NL]: Invalid result: Temperature did not converge.{0}", String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString())))
+                    ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                    ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                     Throw ex
                 End If
 
@@ -2993,8 +3017,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
                             Else
 
-                                Throw New Exception(String.Format("{0}: Unable to calculate TV Flash with T = {1} and VF = {2}, molar fractions = {3}",
-                                    PP.ComponentName, T, V, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                                Throw New Exception(L10n.T("{0}: Unable to calculate TV Flash with T = {1} and VF = {2}, molar fractions = {3}", PP.ComponentName, T, V, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                             End If
 
@@ -3383,7 +3406,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                         End Try
                     Next
                 End If
-                If unconfirmed OrElse (IsRestart AndAlso Double.IsNaN(P)) Then Throw New Exception("TV Flash [NL]: didn't find a bubble point (the result at P = " & P & " Pa is not a saturation point).")
+                If unconfirmed OrElse (IsRestart AndAlso Double.IsNaN(P)) Then Throw New Exception(L10n.T("TV Flash [NL]: didn't find a bubble point (the result at P = {0} Pa is not a saturation point).", P))
 
             Else
 
@@ -3557,13 +3580,13 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
             If ecount > maxit_e Then
                 Dim ex As New Exception(Calculator.GetLocalString("PropPack_FlashMaxIt2") & String.Format(" (T = {0} K, P = {1} Pa, MoleFracs = {2})", T.ToString("N2"), P.ToString("N2"), Vz.ToArrayString()))
-                ex.Data.Add("DetailedDescription", "The Flash Algorithm was unable to converge to a solution.")
-                ex.Data.Add("UserAction", "Try another Property Package and/or Flash Algorithm.")
+                ex.Data.Add("DetailedDescription", L10n.T("The Flash Algorithm was unable to converge to a solution."))
+                ex.Data.Add("UserAction", L10n.T("Try another Property Package and/or Flash Algorithm."))
                 Throw ex
             End If
 
-            If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception("TV Flash [NL]: Invalid result: converged to the trivial solution (P = " & P & " ).")
-            If SaturationPointRejected(Vz, T, P, V, Vx, Vy, PP) Then Throw New Exception("TV Flash [NL]: Invalid result: the feed doesn't have an incipient phase at P = " & P & " Pa (not a saturation point).")
+            If PP.AUX_CheckTrivial(Ki, 0.01, Vz) Then Throw New Exception(L10n.T("TV Flash [NL]: Invalid result: converged to the trivial solution (P = {0} ).", P))
+            If SaturationPointRejected(Vz, T, P, V, Vx, Vy, PP) Then Throw New Exception(L10n.T("TV Flash [NL]: Invalid result: the feed doesn't have an incipient phase at P = {0} Pa (not a saturation point).", P))
 
             WriteDebugInfo("TV Flash [NL]: Converged in " & ecount & " iterations. Time taken: " & dt.TotalMilliseconds & " ms.")
 
@@ -3937,7 +3960,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
             'fails outright, since the ideal-solution fallback below would put Raoult's law in its place. The
             'bubble and dew points of the azeotrope interpolation keep the earlier acceptance.
             If Not AcceptStalledSaturationPoint AndAlso Not CalculatingAzeotrope AndAlso result.Count > 1 AndAlso SaturationPointRejected(Vz, result(4), P, V, result(2), result(3), PP) Then
-                Throw New Exception("PV Flash [NL]: Invalid result: the feed doesn't have an incipient phase at T = " & result(4) & " K (not a saturation point).")
+                Throw New Exception(L10n.T("PV Flash [NL]: Invalid result: the feed doesn't have an incipient phase at T = {0} K (not a saturation point).", result(4)))
             End If
 
             'Nor is a result between the bubble and dew points that is no two-phase state of the model.
@@ -3980,15 +4003,13 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
                     Else
 
-                        Throw New Exception(String.Format("{0}: Unable to calculate PV Flash with P = {1} and VF = {2}, molar fractions = {3}",
-                                    PP.ComponentName, P, V, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                        Throw New Exception(L10n.T("{0}: Unable to calculate PV Flash with P = {1} and VF = {2}, molar fractions = {3}", PP.ComponentName, P, V, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                     End If
 
                 Else
 
-                    Throw New Exception(String.Format("{0}: Unable to calculate PV Flash with P = {1} and VF = {2}, molar fractions = {3}",
-                                    PP.ComponentName, P, V, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
+                    Throw New Exception(L10n.T("{0}: Unable to calculate PV Flash with P = {1} and VF = {2}, molar fractions = {3}", PP.ComponentName, P, V, Vz.ToArrayString(PP.RET_VNAMES(), "G3")))
 
                 End If
 
@@ -5533,7 +5554,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
 
             If V > 0.0 And V < 1.0 Then
 
-                Throw New Exception("This procedure is for calculation of saturation points only (V = 0 or V = 1).")
+                Throw New Exception(L10n.T("This procedure is for calculation of saturation points only (V = 0 or V = 1)."))
 
             End If
 
@@ -5849,7 +5870,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 Dim tmp As Object() = Me.Flash_PV(Vz, P, X, 0.0#, PP, ReuseKi, Ki)
                 T = tmp(4)
                 Dim hres = PerformHeuristicsTest(Vz, T, P, PP)
-                Dim totalsolids = PP.ForcedSolids.Count
+                Dim totalsolids = PP.EffectiveForcedSolids(Vz).Count
                 Dim cprops = PP.DW_GetConstantProperties()
                 For i = 0 To cprops.Count - 1
                     totalsolids += Convert.ToInt32(cprops(i).IsSolid)
@@ -5966,7 +5987,7 @@ out:        WriteDebugInfo("PT Flash [NL]: Converged in " & ecount & " iteration
                 Dim tmp = Me.Flash_PV(Vz, P, X, 0.0#, PP, ReuseKi, Ki)
                 T = tmp(4)
                 Dim hres = PerformHeuristicsTest(Vz, T, P, PP)
-                If hres.SolidPhase And Not PP.ForcedSolids.Count > 0 Then
+                If hres.SolidPhase And Not PP.EffectiveForcedSolids(Vz).Count > 0 Then
                     tmp = New NestedLoopsSLE().Flash_PV(Vz, P, X, T, PP, ReuseKi, Ki)
                 End If
                 L1 = tmp(0)

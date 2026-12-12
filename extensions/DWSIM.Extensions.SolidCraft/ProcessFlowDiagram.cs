@@ -27,6 +27,7 @@ using DWSIM.Interfaces.Enums.GraphicObjects;
 using Newtonsoft.Json.Linq;
 using Converter = DWSIM.SharedClasses.SystemsOfUnits.Converter;
 using ObjectType = DWSIM.Interfaces.Enums.GraphicObjects.ObjectType;
+using DWSIM.Localization;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -50,6 +51,22 @@ namespace DWSIM.Extensions.SolidCraft
             /// <summary>The lines that kept the flowsheet's route because the items left no clear way.</summary>
             public int Unrouted;
             public List<string> Failed = new List<string>();
+        }
+
+        /// <summary>
+        /// A set of items and lines drawn in a colour of their own, heavier than the rest (a HAZOP
+        /// node, for example). The names are the objects' names in the flowsheet, and the colour
+        /// is "r,g,b". With a label, the first item of the set gets it in a circle of the same
+        /// colour (the number of the node).
+        /// </summary>
+        public class Highlight
+        {
+            public HashSet<string> Objects = new HashSet<string>(StringComparer.Ordinal);
+            public string Color = "232,89,12";
+            public string Layer = "HIGHLIGHT";
+            public string Label;
+            /// <summary>The item (its name) the label goes at; the first item of the set drawn when it is not given.</summary>
+            public string LabelObject;
         }
 
         enum Symbol { None, PassThrough, Node, VesselV, VesselH, Tank, Column, Pump, Compressor, Expander, Heater, Cooler, Exchanger, AirCooler, Valve, Relief, Reactor, Cstr, Pfr, Filter, Separator, Generic }
@@ -99,7 +116,11 @@ namespace DWSIM.Extensions.SolidCraft
         /// control loops with their transmitters, controllers and control valves, the local
         /// indicators and the relief valves).
         /// </summary>
-        public static Result Export(IFlowsheet fs, string cadcraftFolder, string outputBase, DrawingStyle style, TitleData title, bool pid = false)
+        public static Result Export(IFlowsheet fs, string cadcraftFolder, string outputBase, DrawingStyle style, TitleData title, bool pid = false, Highlight highlight = null)
+            => Export(fs, cadcraftFolder, outputBase, style, title, pid, highlight == null ? null : new[] { highlight });
+
+        /// <summary>The diagram with several sets of items in their own colours (all the nodes of a study, for example).</summary>
+        public static Result Export(IFlowsheet fs, string cadcraftFolder, string outputBase, DrawingStyle style, TitleData title, bool pid, IList<Highlight> highlights)
         {
             var result = new Result();
             var layout = pid ? "PID" : "PFD";
@@ -146,7 +167,7 @@ namespace DWSIM.Extensions.SolidCraft
                 groups = Groups(table.Count > 0 ? table[0].Length - 1 : 0, perGroup);
                 var tableHeight = groups.Count * table.Count * RowHeight + (groups.Count - 1) * 4;
                 var widest = groups.Count == 0 ? 0 : LabelWidth + groups.Max(g => g.Length) * ColumnWidth;
-                var beside = ix0 + widest <= size.Width - other - DrawingSheets.TitleWidth - 8;
+                var beside = ix0 + widest <= size.Width - other - DrawingSheets.TitleWidthOf(style) - 8;
                 var bottom = beside ? Math.Max(titleHeight, tableHeight) : titleHeight + 6 + tableHeight;
                 tableTop = other + (beside ? Math.Max(titleHeight, tableHeight) : bottom);
                 areaX0 = left + 8; areaX1 = size.Width - other - 8;
@@ -168,12 +189,23 @@ namespace DWSIM.Extensions.SolidCraft
             // layers: line weights of ISO 128 for the process lines and the symbols
             C("linetype", new JObject { ["load"] = "*" });
             // ISO 3098 lettering (osifont), or CADCraft's own where it is not installed
-            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.Font, ["current"] = true });
+            C("style", new JObject { ["name"] = DrawingSheets.TextStyle, ["font"] = DrawingSheets.FontOf(style), ["current"] = true });
             foreach (var (name, lt, lw) in new[] { ("EQUIPMENT", "Continuous", 0.5), ("PROCESS", "Continuous", 0.5), ("UTILITY", "DASHED", 0.35),
                 ("INSTRUMENT", "Continuous", 0.25), ("SIGNAL", "DASHED", 0.25),
                 ("STREAMNUMBER", "Continuous", 0.25), ("TEXT", "Continuous", 0.25), ("TABLE", "Continuous", 0.25), ("BORDER", "Continuous", 0.7), ("TITLE", "Continuous", 0.35), ("VIEWPORT", "Continuous", 0.0) })
                 C("layer.new", new JObject { ["name"] = name, ["color"] = "white", ["linetype"] = lt, ["lineweight"] = lw });
             C("ltscale", new JObject { ["scale"] = 0.5 });
+            var marks = (highlights ?? new Highlight[0]).Where(h => h != null && h.Objects.Count > 0).ToList();
+            var marked = marks.Count > 0;
+            var layerNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var m in marks)
+            {
+                if (!layerNames.Add(m.Layer)) { m.Layer = m.Layer + "-" + layerNames.Count; layerNames.Add(m.Layer); }
+                C("layer.new", new JObject { ["name"] = m.Layer, ["color"] = m.Color, ["linetype"] = "Continuous", ["lineweight"] = 0.9 });
+            }
+            Highlight MarkOf(IGraphicObject go) => go?.Name == null ? null : marks.FirstOrDefault(m => m.Objects.Contains(go.Name));
+            string LayerOf(IGraphicObject go, string normal) => MarkOf(go)?.Layer ?? normal;
+            var labelled = new HashSet<Highlight>();
 
             // the routes: the shortest with horizontal and vertical segments only that keep clear
             // of the items, from nozzle to nozzle (the flowsheet's own route where the items leave
@@ -237,11 +269,20 @@ namespace DWSIM.Extensions.SolidCraft
                 var file = Path.Combine(temp, "u" + n + ".dxf");
                 d.Save(file);
                 var block = BlockName(u.Go.Tag, used);
-                C("layer.current", new JObject { ["name"] = "EQUIPMENT" });
+                C("layer.current", new JObject { ["name"] = LayerOf(u.Go, "EQUIPMENT") });
                 C("insert", new JObject { ["name"] = block, ["file"] = file.Replace('\\', '/'), ["at"] = A(c) }, u.Go.Tag);
 
+                // the label of a marked set (a node number) in a circle at the top left of its first item
+                var nodeMark = MarkOf(u.Go);
+                if (nodeMark != null && !string.IsNullOrEmpty(nodeMark.Label) && (string.IsNullOrEmpty(nodeMark.LabelObject) || nodeMark.LabelObject == u.Obj.Name) && labelled.Add(nodeMark))
+                {
+                    var at = new Pt(Math.Round(c.X - w / 2 - 4, 2), Math.Round(c.Y + h / 2 + 4, 2));
+                    C("circle", new JObject { ["center"] = A(at), ["radius"] = 3.2 }, u.Go.Tag + " node label");
+                    C("text", new JObject { ["at"] = A(at), ["text"] = nodeMark.Label, ["height"] = 3.0, ["justify"] = "MC" }, u.Go.Tag + " node label");
+                }
+
                 // nozzles: from the icon's connection points to the outline of the symbol
-                C("layer.current", new JObject { ["name"] = "PROCESS" });
+                C("layer.current", new JObject { ["name"] = LayerOf(u.Go, "PROCESS") });
                 foreach (var cp in Connectors(u.Go).Where(p => p.IsAttached && Drawn(p, u.Go, lines)))
                 {
                     var p = At(cp, u.Go);
@@ -327,7 +368,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 var p = routes[l];
                 if (p.Count < 2) continue;
-                C("layer.current", new JObject { ["name"] = l.Energy ? "UTILITY" : "PROCESS" });
+                C("layer.current", new JObject { ["name"] = LayerOf(l.Icon, l.Energy ? "UTILITY" : "PROCESS") });
                 C("pline", new JObject { ["vertices"] = new JArray(p.Select(A)) }, "stream " + l.Tag);
                 if (l.ArrowAtEnd) Arrow(cmds, p[p.Count - 2], p[p.Count - 1], l.Tag);
 
@@ -420,14 +461,15 @@ namespace DWSIM.Extensions.SolidCraft
                 }
             }
 
-            if (pid) DrawInstruments(fs, cmds, units, lines, routes, actuated, outline, itemBoxes, textBoxes, tight, T, k);
+            if (pid) DrawInstruments(fs, cmds, units, lines, routes, actuated, outline, itemBoxes, textBoxes, tight, T, k,
+                id => marks.FirstOrDefault(m => m.Objects.Contains(id)), labelled);
 
             // the sheet: border and zones, title block, stream table and the viewport on the diagram
             C("layout.new", new JObject { ["name"] = layout, ["viewport"] = false });
             C("pagesetup", new JObject
             {
                 ["layout"] = layout, ["device"] = "CADCraft PDF", ["width"] = sheet.Width, ["height"] = sheet.Height, ["landscape"] = true,
-                ["margins"] = new JArray(0, 0, 0, 0), ["plotArea"] = "layout", ["scale"] = 1, ["lineweights"] = true, ["plotStyleTable"] = "monochrome.ctb"
+                ["margins"] = new JArray(0, 0, 0, 0), ["plotArea"] = "layout", ["scale"] = 1, ["lineweights"] = true, ["plotStyleTable"] = marked ? "default.ctb" : "monochrome.ctb"
             });
             C("layout.set", new JObject { ["name"] = layout });
             C("pspace", new JObject());
@@ -445,7 +487,7 @@ namespace DWSIM.Extensions.SolidCraft
                 ["attribs"] = JObject.FromObject(DrawingSheets.Attributes(title, sheet, style))
             }, "the title block");
             var logo = DrawingSheets.Logo(style, sheet.Width - mo, mo, "TITLE_LOGO");
-            if (logo != null) C("insert", logo);
+            if (logo != null) C(DrawingSheets.LogoCommand(logo), logo);
 
             if (table.Count > 0)
             {
@@ -456,7 +498,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
 
             File.Delete(outputBase + ".dxf");
-            CadJob.Report(pid ? "CADCraft: drawing the P&ID" : "CADCraft: drawing the process flow diagram");
+            CadJob.Report(pid ? L10n.T("CADCraft: drawing the P&ID") : L10n.T("CADCraft: drawing the process flow diagram"));
             using (var session = new CADCraftSession(cadcraftFolder))
             {
                 if (session.Tool("new_drawing", new JObject { ["metric"] = true }, "new drawing") == null)
@@ -499,7 +541,7 @@ namespace DWSIM.Extensions.SolidCraft
 
                 if (pid)
                 {
-                    CadJob.Report("CADCraft: drawing the legend sheet");
+                    CadJob.Report(L10n.T("CADCraft: drawing the legend sheet"));
                     try
                     {
                         Legend(session, outputBase, style, title, units, actuated,

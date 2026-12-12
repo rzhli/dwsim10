@@ -1,0 +1,4 @@
+# SBR-Reaktor und aerober Granulatschlamm
+
+Der **SBR-Reaktor** (*Sequencing Batch Reactor*) führt einen oder mehrere Reaktoren durch einen Zyklus aus bis zu acht Phasen (Füllen, Reagieren, Absetzen, Abziehen, Ruhen und die Pfropfenstromzufuhr des aeroben Granulat- schlamms) mit ASM1, ASM2d oder ASM3 in einem Volumen, das sich mit dem Füllen und dem Abziehen ändert. Die Belüftung kann stoppen, wenn das Ammonium oder das Nitrat unter einen Grenzwert fällt, und der Abzug kann ein Schlammalter halten. Granula sind Kugeln, deren Profil dem sphärischen Biofilm folgt. Im stationären Zustand bestimmt der Block den periodischen Zustand des Zyklus durch Newton-Schießen, und im dynamischen Modus laufen die Reaktoren ihre Zyklen versetzt. Er stimmt auf 0.03 % mit einem unabhängigen Python-Modell eines SBR mit vier Reaktoren überein.
+

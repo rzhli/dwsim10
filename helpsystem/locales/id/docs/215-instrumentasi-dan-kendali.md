@@ -1,0 +1,6 @@
+# Instrumentasi dan Kendali
+
+Bioreaktor Lumpur Aktif (*Activated Sludge Bioreactor*) memuat loop kendali benchmark IWA di dalam persamaannya sendiri, sehingga berjalan pada kecepatan proses sementara integrator mempertahankan langkah 15 menit. Pengendali PI dengan anti-windup dapat menjaga DO suatu tangki melalui KLa-nya (dengan respons aerasi dua lag) dan nitrat suatu tangki melalui recycle internal. Setiap loop membaca tangkinya melalui sensor kelas BSM (ideal, A, B0, B1, C0, C1, dan D), dengan derau opsional, dan aliran buangan dapat menjaga umur lumpur. Pada keadaan tunak, seluruh loop tertutup diselesaikan, sehingga pengendali berada pada set point-nya; keadaan tunak loop tertutup BSM1 pada Lampiran 5 keluar dalam 0.002 %.
+
+**Sensor Air Limbah** (*Wastewater Sensor*) membaca besaran suatu aliran sebagai sensor daring atau sebagai sampler komposit, dan pengendali PID dapat memakai pembacaannya. **Monitor Kualitas Efluen** (*Effluent Quality Monitor*) mengambil sampel efluen pada setiap langkah dan mengevaluasi jendela waktu seperti yang dilakukan benchmark: rata-rata, EQ, persentil, waktu di atas batas, dan, jika bioreaktor dipilih, AE, PE, ME, SP, dan OCI. Melalui berkas cuaca BSM1, loop tertutup sesuai dengan model Python independen dalam 0.2 % pada setiap rata-rata dan indeks.
+

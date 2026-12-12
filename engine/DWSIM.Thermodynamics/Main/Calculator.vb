@@ -4,6 +4,7 @@ Imports Cudafy
 Imports Cudafy.Host
 Imports System.Threading
 Imports DWSIM.GlobalSettings
+Imports DWSIM.Localization
 
 Public Class Calculator
 
@@ -30,7 +31,9 @@ Public Class Calculator
         If text <> "" Then
 
             Dim retstr As String = _ResourceManager.GetString(text, Culture)
-            If retstr Is Nothing Then Return text Else Return retstr
+            If retstr Is Nothing Then Return text
+            ' the English text, translated when the catalogs (locales/*.po) carry it
+            Return Global.DWSIM.Localization.L10n.Key("Thermodynamics/" + text, retstr)
 
         Else
 
@@ -44,8 +47,8 @@ Public Class Calculator
         If Settings.EnableParallelProcessing Then
             GlobalSettings.Settings.EnableParallelProcessing = False
             Dim ex As New InvalidOperationException(GetLocalString("ParallelPInvokeError"))
-            ex.Data.Add("DetailedDescription", "This calculation will use a native (C++/FORTRAN) library which doesn't support multithreading, that is, cannot do multiple calculations at once.")
-            ex.Data.Add("UserAction", "Go to the Global Settings Panel, disable the CPU Parallel Acceleration and try again.")
+            ex.Data.Add("DetailedDescription", L10n.T("This calculation will use a native (C++/FORTRAN) library which doesn't support multithreading, that is, cannot do multiple calculations at once."))
+            ex.Data.Add("UserAction", L10n.T("Go to the Global Settings Panel, disable the CPU Parallel Acceleration and try again."))
             Throw ex
         End If
 

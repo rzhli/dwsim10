@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DWSIM.Interfaces;
 using DWSIM.Interfaces.Enums;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Avalonia;
 
@@ -200,7 +201,7 @@ public sealed class ResultsViewerPanel : DockPanel
     {
         if (_flowsheet == null) return;
 
-        _lblLastCalc.Text = "Last successful flowsheet calculation: " + DateTime.Now.ToString("HH:mm:ss");
+        _lblLastCalc.Text = L10n.T("Last successful flowsheet calculation: {0}", DateTime.Now.ToString("HH:mm:ss"));
 
         var selected = (_lbObjects.SelectedItem as ListBoxItem)?.Tag as string;
 
@@ -288,7 +289,7 @@ public sealed class ResultsViewerPanel : DockPanel
         }
         catch (Exception ex)
         {
-            _txtResults.Text = "Could not write the report: " + ex.Message;
+            _txtResults.Text = L10n.T("Could not write the report: {0}", ex.Message);
         }
     }
 
@@ -344,12 +345,12 @@ public sealed class ResultsViewerPanel : DockPanel
         try
         {
             File.WriteAllText(path, BuildTable(','), Encoding.UTF8);
-            _flowsheet?.ShowMessage("Results exported to " + Path.GetFileName(path) + ".",
+            _flowsheet?.ShowMessage(L10n.T("Results exported to {0}.", Path.GetFileName(path)),
                 IFlowsheet.MessageType.Information);
         }
         catch (Exception ex)
         {
-            _flowsheet?.ShowMessage("Could not export the results: " + ex.Message,
+            _flowsheet?.ShowMessage(L10n.T("Could not export the results: {0}", ex.Message),
                 IFlowsheet.MessageType.GeneralError);
         }
     }

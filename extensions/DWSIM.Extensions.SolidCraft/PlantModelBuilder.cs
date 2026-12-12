@@ -33,19 +33,22 @@ namespace DWSIM.Extensions.SolidCraft
     /// on the canvas, and each material stream becomes a pipe between the nozzles of the items it
     /// connects, sized for a typical velocity of its phase.
     /// </summary>
-    public static class PlantModelBuilder
+    public static partial class PlantModelBuilder
     {
         public static PlantModel Build(IFlowsheet fs, string name, IDictionary<string, Placement> layout = null, ExportOptions options = null)
         {
-            var model = new PlantModel { Name = name, Options = options ?? new ExportOptions() };
+            var model = new PlantModel { Name = name, Options = options ?? new ExportOptions(), Compounds = fs.SelectedCompounds.Keys.ToList() };
             Options = model.Options;
             var byGraphic = new Dictionary<string, EquipmentItem>();
+            var placements = new Dictionary<EquipmentItem, Placement>();
             ControlledValves = Instruments.ControlledValves(fs);
+            // the sizes kept in the 3D window replace the ones the unit operations give
+            var sizes = PlantSizes.Load(fs);
 
             foreach (var obj in fs.SimulationObjects.Values.OrderBy(o => o.GraphicObject?.Tag))
             {
                 var go = obj.GraphicObject;
-                if (go == null || IsSkipped(go.ObjectType)) continue;
+                if (go == null || IsSkipped(go.ObjectType) || IsLogicalExtension(obj)) continue;
 
                 EquipmentItem item;
                 try
@@ -66,20 +69,36 @@ namespace DWSIM.Extensions.SolidCraft
                 item.CanvasY = go.Y + go.Height / 2.0;
                 if (item.FootprintX <= 0) item.FootprintX = item.Envelope.HalfX;
                 if (item.FootprintY <= 0) item.FootprintY = item.Envelope.HalfY;
+                item.NaturalSize = SizeOf(item);
+                ItemSize kept;
+                if (item.NaturalSize.X > 0 && sizes.TryGetValue(obj.Name, out kept))
+                {
+                    Stretch(item, kept);
+                    item.SizeKept = true;
+                    item.Properties["Size in the 3D model (m)"] = Fmt(kept.L / 1000, "0.##") + " x " + Fmt(kept.W / 1000, "0.##") + " x " + Fmt(kept.H / 1000, "0.##");
+                }
 
                 // an item placed in SolidCraft before keeps its place and turn
-                if (layout != null && layout.TryGetValue(obj.Name, out var placed))
-                {
-                    item.Turn(placed.Rot);
-                    item.Origin = new Vec3(placed.X, placed.Y, placed.Z);
-                    item.Placed = true;
-                }
+                if (layout != null && layout.TryGetValue(obj.Name, out var placed)) placements.Add(item, placed);
 
                 model.Equipment.Add(item);
                 byGraphic[go.Name] = item;
             }
 
-            Layout(model);
+            // The compact layout packs the items into the flowsheet's columns and rows, so the
+            // unplaced items are packed together with the placed ones, as if none had a place. That
+            // way, when the user moves one item, the others stay where they stood. When every item
+            // has a place, the layout only maps the stream icons, as before.
+            if (placements.Count == model.Equipment.Count)
+            {
+                PlaceSaved(placements);
+                Layout(model);
+            }
+            else
+            {
+                Layout(model);
+                PlaceSaved(placements);
+            }
 
             foreach (var item in model.Equipment)
             {
@@ -88,6 +107,7 @@ namespace DWSIM.Extensions.SolidCraft
                     p.Tag = item.Tag + " " + p.Tag;
                     p.From = p.To = item.Tag;
                     p.Path = p.Path.Select(v => v + item.Origin).ToList();
+                    p.Flanges = p.Flanges.Select(f => Tuple.Create(f.Item1 + item.Origin, f.Item2)).ToList();
                     model.Pipes.Add(p);
                 }
             }
@@ -102,6 +122,7 @@ namespace DWSIM.Extensions.SolidCraft
                     var run = RouteStream(model, byGraphic, obj as IMaterialStream, go, index);
                     if (run != null)
                     {
+                        run.Name = obj.Name;
                         model.Pipes.Add(run);
                         index++;
                     }
@@ -121,7 +142,9 @@ namespace DWSIM.Extensions.SolidCraft
                 }
 
             LayOutRack(model);
+            BridgeLowLines(model);
             model.Pipes.RemoveAll(r => r.Path.Count < 2);
+            PlaceSupports(model);
 
             // the hydraulics along each route, kept with the line in SolidCraft too
             foreach (var run in model.Pipes)
@@ -180,7 +203,7 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>What the build in progress draws.</summary>
         [ThreadStatic] static ExportOptions Options;
 
-        static EquipmentItem CreateItem(ISimulationObject obj, ObjectType type, List<string> warnings)
+        internal static EquipmentItem CreateItem(ISimulationObject obj, ObjectType type, List<string> warnings)
         {
             var tag = obj.GraphicObject.Tag;
 
@@ -225,6 +248,7 @@ namespace DWSIM.Extensions.SolidCraft
                         if (type == ObjectType.Heater && q > 5000)
                         {
                             var fired = EquipmentTemplates.FiredHeater(Clamp(Math.Pow(q / 10000, 1.0 / 3), 0.7, 2.5));
+                            fired.Style = "fired";
                             Describe(fired, "Duty (kW)", q, false);
                             return fired;
                         }
@@ -305,6 +329,12 @@ namespace DWSIM.Extensions.SolidCraft
                             var ds = Clamp(1.3 * dt * Math.Sqrt(n) + 100, 300, 6000);
                             item = EquipmentTemplates.VerticalVessel(ds, Clamp(l, 1000, 30000), 2000 + ds / 2, EquipmentTemplates.Reactor, 0.5);
                         }
+                        else if (dt > 1500)
+                        {
+                            // one tube wider than a pipe is a vessel; a wide reactor given as one tube stays within the vessel sizes
+                            var dv = Clamp(dt, 300, 6000);
+                            item = EquipmentTemplates.VerticalVessel(dv, Clamp(l, 1000, 30000), 2000 + dv / 2, EquipmentTemplates.Reactor, 0.5);
+                        }
                         else
                         {
                             item = EquipmentTemplates.PipeSpool(Math.Max(50, dt), Clamp(l, 1000, 30000), EquipmentTemplates.Reactor);
@@ -330,9 +360,120 @@ namespace DWSIM.Extensions.SolidCraft
                         return item;
                     }
 
+                case ObjectType.CapeOpenUO:
+                    if (IsCapeOpenColumn(obj)) return CapeOpenColumn(obj, tag, warnings);
+                    return FromFamily(obj, type, tag, warnings);
+
                 default:
-                    return Generic(obj, warnings);
+                    return SelfDrawn(obj, tag, warnings) ?? FromFamily(obj, type, tag, warnings);
             }
+        }
+
+        /// <summary>
+        /// A unit operation that draws itself, such as a pipe network: it has a method
+        /// BuildPlant3DModel() that returns a <see cref="PlantModel"/> of its own (mm, centred on
+        /// it, the ground at zero), and this method finds it by reflection, so the extension does
+        /// not need this one to load. The model's items become the solids of one item and its lines
+        /// become the item's own lines, so they move and turn with the item and nothing in them is
+        /// edited here: the extension's editor changes them. Null when the operation doesn't draw
+        /// itself or has nothing to draw.
+        /// </summary>
+        static EquipmentItem SelfDrawn(ISimulationObject obj, string tag, List<string> warnings)
+        {
+            var method = obj?.GetType().GetMethod("BuildPlant3DModel", Type.EmptyTypes);
+            if (method == null) return null;
+            PlantModel own;
+            try { own = method.Invoke(obj, null) as PlantModel; }
+            catch (Exception ex)
+            {
+                warnings.Add(tag + ": its own 3D model failed (" + (ex.InnerException?.Message ?? ex.Message) + "); drawn as a block.");
+                return null;
+            }
+            if (own == null || own.Equipment.Count == 0 && own.Pipes.Count == 0) return null;
+
+            var item = new EquipmentItem();
+            foreach (var e in own.Equipment)
+                foreach (var p in e.Parts)
+                    item.Parts.Add(p.Moved(e.Origin));
+            foreach (var r in own.Pipes)
+                if (r.Path != null && r.Path.Count > 1) item.InternalPipes.Add(r);
+
+            // the box round the solids and the lines, for the layout and the nozzles
+            double x0 = double.MaxValue, x1 = double.MinValue, y0 = double.MaxValue, y1 = double.MinValue, top = 0;
+            void Take(Vec3 v, double r)
+            {
+                x0 = Math.Min(x0, v.X - r); x1 = Math.Max(x1, v.X + r);
+                y0 = Math.Min(y0, v.Y - r); y1 = Math.Max(y1, v.Y + r);
+                top = Math.Max(top, v.Z + r);
+            }
+            foreach (var p in item.Parts)
+                Take(p.Point, Math.Max(Math.Max(p.Diameter, p.Height), Math.Max(p.SizeX, Math.Max(p.SizeY, p.SizeZ))) / 2);
+            foreach (var r in item.InternalPipes)
+                foreach (var v in r.Path)
+                    Take(v, r.OuterDiameter / 2);
+            if (x0 > x1) return null;
+            item.Envelope = new Envelope
+            {
+                Kind = EnvelopeKind.Box,
+                HalfX = Math.Max(Math.Abs(x0), Math.Abs(x1)),
+                HalfY = Math.Max(Math.Abs(y0), Math.Abs(y1)),
+                ZBottom = 0,
+                ZTop = Math.Max(top, 1000)
+            };
+            item.FootprintX = (x1 - x0) / 2;
+            item.FootprintY = (y1 - y0) / 2;
+            item.FootprintOffsetX = (x0 + x1) / 2;
+            item.FootprintOffsetY = (y0 + y1) / 2;
+            item.Properties["Own 3D model"] = own.Equipment.Count + " items, " + item.InternalPipes.Count + " lines (read-only; its editor changes them)";
+            return item;
+        }
+
+        /// <summary>A CAPE-OPEN unit that is a column: ChemSep, or one whose name or description says column.</summary>
+        static bool IsCapeOpenColumn(ISimulationObject obj)
+        {
+            var info = (obj as CapeOpenUO)?._seluo;
+            if (info == null) return false;
+            var text = (info.TypeName + " " + info.Name + " " + info.Description).ToLowerInvariant();
+            return text.Contains("chemsep") || text.Contains("column") || text.Contains("distill") || text.Contains("absorber");
+        }
+
+        /// <summary>
+        /// A CAPE-OPEN column (ChemSep) as a tower. Its stages are not published to DWSIM, so the
+        /// diameter comes from the feed: a vapour traffic of 1.5 times the molar feed at the mean feed
+        /// temperature and pressure, through the F-factor of <see cref="ColumnDiameterFromVapor"/>; the
+        /// height is that of 25 stages, the diameter is at least 1 m (a small trayed column), and the
+        /// column gets a condenser and a reboiler.
+        /// </summary>
+        static EquipmentItem CapeOpenColumn(ISimulationObject obj, string tag, List<string> warnings)
+        {
+            const double R = 8.314, mw = 0.05;
+            double n = 0, t = 0, p = 0;
+            foreach (var s in InletStreams(obj))
+            {
+                var f = Finite(s.GetMolarFlow());
+                if (f <= 0) continue;
+                n += f;
+                t += f * Finite(s.GetTemperature());
+                p += f * Finite(s.GetPressure());
+            }
+            double d = 1500;
+            if (n > 0 && t > 0 && p > 0)
+            {
+                t /= n;
+                p /= n;
+                var q = 1.5 * n * R * t / p;
+                var rho = p * mw / (R * t);
+                d = Clamp(Math.Sqrt(4 * (q * Math.Sqrt(rho) / 2 / 0.85) / Math.PI), 1.0, 6) * 1000;
+            }
+            const int stages = 25;
+            var h = Math.Max(stages * 600 + 2000, 3 * d);
+            var item = EquipmentTemplates.VerticalVessel(d, h, 3000, EquipmentTemplates.ColumnShell, 0.5);
+            EquipmentTemplates.AddColumnAuxiliaries(item, d, true, true);
+            if (Options == null || Options.Platforms) EquipmentTemplates.AddPlatforms(item, d);
+            Describe(item, "Diameter (mm)", d, true);
+            Describe(item, "Height T/T (mm)", h, true);
+            warnings.Add(tag + ": CAPE-OPEN column drawn from its feed (25 stages, vapour 1.5 times the feed).");
+            return item;
         }
 
         /// <summary>
@@ -341,7 +482,8 @@ namespace DWSIM.Extensions.SolidCraft
         /// drum washer), a flat tank when its diameter is larger than its height (a thickener), a box
         /// when it gives a plan area and a height without a diameter (a boiler), a vertical vessel when
         /// it gives a diameter, a height or a volume, and otherwise a block. With a number of sections
-        /// above one, the item is a train of that many identical bodies.
+        /// above one, the item is a train of that many identical bodies. Null when it doesn't publish a
+        /// size.
         /// </summary>
         static EquipmentItem Generic(ISimulationObject obj, List<string> warnings)
         {
@@ -385,7 +527,7 @@ namespace DWSIM.Extensions.SolidCraft
                     Describe(item, "Height (mm)", h, false);
                 }
             }
-            if (item == null) return EquipmentTemplates.Block(2000, 2000, 2500);
+            if (item == null) return null;
             if (v > 0) Describe(item, "Volume (m3)", v, false);
             if (n > 1) Train(item, Math.Min(n, 64), Options?.LayoutKind == PlantLayoutKind.Compact);
             return item;
@@ -604,6 +746,8 @@ namespace DWSIM.Extensions.SolidCraft
 
         static EquipmentItem CreatePipeSegment(Pipe pipe)
         {
+            var routed = RoutedPipeSegment(pipe);
+            if (routed != null) return routed;
             double od = 168.3, length = 0;
             if (pipe?.Profile?.Sections != null)
             {
@@ -623,7 +767,7 @@ namespace DWSIM.Extensions.SolidCraft
         /// The operating conditions of an item, from its first outlet stream (its first inlet when it
         /// has none): saved as properties and shown on its label.
         /// </summary>
-        static void AddOperatingData(EquipmentItem item, ISimulationObject obj)
+        internal static void AddOperatingData(EquipmentItem item, ISimulationObject obj)
         {
             item.Label = item.Tag;
             var go = obj.GraphicObject;
@@ -641,6 +785,32 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         static string Fmt(double x, string format) => x.ToString(format, CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// The stream's overall composition on the line, mol %, as <see cref="PipeRun.Composition"/>
+        /// and one property per compound (largest first), with the compounds below the minimum or
+        /// past the count added up as other compounds.
+        /// </summary>
+        static void AddComposition(PipeRun run, IMaterialStream ms)
+        {
+            var fractions = ms.Phases[0].Compounds.Values
+                .Select(c => new KeyValuePair<string, double>(c.Name, 100 * Finite(c.MoleFraction.GetValueOrDefault())))
+                .Where(c => c.Value > 0)
+                .OrderByDescending(c => c.Value)
+                .ToList();
+            var shown = fractions.Where(c => c.Value >= PipeRun.CompositionMinimum).Take(PipeRun.CompositionCount).ToList();
+            var other = fractions.Sum(c => c.Value) - shown.Sum(c => c.Value);
+            run.Composition = shown;
+            foreach (var c in shown) run.Properties[PipeRun.CompositionKey(c.Key)] = Percent(c.Value);
+            if (other >= 0.001)
+            {
+                run.Composition.Add(new KeyValuePair<string, double>(PipeRun.OtherCompounds, other));
+                run.Properties[PipeRun.CompositionKey(PipeRun.OtherCompounds)] = Percent(other);
+            }
+        }
+
+        /// <summary>A percentage with three significant figures or so: 82.1, 9.34, 0.215.</summary>
+        static string Percent(double x) => Fmt(x, x >= 10 ? "0.0" : x >= 1 ? "0.00" : "0.000");
 
         static void Describe(EquipmentItem item, string key, double value, bool estimated)
         {
@@ -692,7 +862,7 @@ namespace DWSIM.Extensions.SolidCraft
             return q;
         }
 
-        static PipeRun SizePipe(IMaterialStream ms, string tag)
+        internal static PipeRun SizePipe(IMaterialStream ms, string tag)
         {
             double q = 0, vf = 0;
             if (ms != null)
@@ -735,6 +905,31 @@ namespace DWSIM.Extensions.SolidCraft
                 run.Properties["Volumetric flow (m3/h)"] = Fmt(q * 3600, "0.###");
                 run.Properties["Vapor fraction"] = Fmt(vf, "0.####");
                 run.Properties["Velocity (m/s)"] = Fmt(run.Velocity, "0.##");
+                run.Flow = PhaseFlow.Of(ms, size.ID);
+                if (run.Flow.Flows)
+                {
+                    run.Properties["Phases"] = run.Flow.Description;
+                    var phases = (run.Flow.Gas > 0 ? 1 : 0) + (run.Flow.Liquid + run.Flow.HeavyLiquid > 0 ? 1 : 0) + (run.Flow.Solid > 0 ? 1 : 0);
+                    if (phases > 1)
+                    {
+                        if (run.Flow.Gas > 0)
+                        {
+                            run.Properties["Gas holdup"] = Fmt(run.Flow.Gas, "0.###");
+                            run.Properties["Gas velocity (m/s)"] = Fmt(run.Flow.GasVelocity, "0.##");
+                        }
+                        if (run.Flow.Liquid + run.Flow.HeavyLiquid > 0)
+                        {
+                            run.Properties["Liquid holdup"] = Fmt(run.Flow.Liquid + run.Flow.HeavyLiquid, "0.###");
+                            run.Properties["Liquid velocity (m/s)"] = Fmt(run.Flow.LiquidVelocity, "0.##");
+                        }
+                        if (run.Flow.Solid > 0)
+                        {
+                            run.Properties["Solid holdup"] = Fmt(run.Flow.Solid, "0.####");
+                            run.Properties["Solid velocity (m/s)"] = Fmt(run.Flow.SolidVelocity, "0.##");
+                        }
+                    }
+                }
+                AddComposition(run, ms);
                 if (p > 0) run.Label += "  " + Fmt(t, "0.#") + " °C  " + Fmt(p, "0.##") + " bar";
 
                 // the fluid for the line hydraulics: homogeneous density from the flows, and the
@@ -1011,7 +1206,7 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>World position and outward direction of the nozzle for a connector of an icon.</summary>
-        static void Nozzle(EquipmentItem item, IGraphicObject go, IConnectionPoint cp, int index, int count, bool output, out Vec3 position, out Vec3 direction)
+        internal static void Nozzle(EquipmentItem item, IGraphicObject go, IConnectionPoint cp, int index, int count, bool output, out Vec3 position, out Vec3 direction)
         {
             double u = double.NaN, v = double.NaN;
             if (go.Width > 0 && go.Height > 0)
@@ -1033,6 +1228,14 @@ namespace DWSIM.Extensions.SolidCraft
                 if (go.FlippedH) u = 1 - u;
                 if (go.FlippedV) v = 1 - v;
             }
+            // an item drawn along its route takes its lines at the route's ends (the energy stream still uses the envelope)
+            var port = cp.Type == DWSIM.Interfaces.Enums.GraphicObjects.ConType.ConEn ? null : (output ? item.Outlet : item.Inlet);
+            if (port != null)
+            {
+                position = item.Origin + port.At.TurnedZ(item.Rotation);
+                direction = port.Direction.TurnedZ(item.Rotation);
+                return;
+            }
             item.Envelope.Locate(u, v, out var local, out direction);
             position = item.Origin + local.TurnedZ(item.Rotation);
             direction = direction.TurnedZ(item.Rotation);
@@ -1047,16 +1250,36 @@ namespace DWSIM.Extensions.SolidCraft
         /// flowsheet's columns and rows, each as wide as its largest item), or sparse (the flowsheet
         /// drawing scaled up).
         /// </summary>
+        /// <summary>Gives the items with a saved place their turn and their place.</summary>
+        static void PlaceSaved(Dictionary<EquipmentItem, Placement> placements)
+        {
+            foreach (var kv in placements)
+            {
+                kv.Key.Turn(kv.Value.Rot);
+                kv.Key.Origin = new Vec3(kv.Value.X, kv.Value.Y, kv.Value.Z);
+                kv.Key.Placed = true;
+            }
+        }
+
         static void Layout(PlantModel model)
         {
             var gap = model.Options.ItemGap * 1000;
             switch (model.Options.LayoutKind)
             {
-                case PlantLayoutKind.Compact: Packed(model, gap); break;
-                case PlantLayoutKind.Medium: Packed(model, 3 * gap + 3000); break;
+                case PlantLayoutKind.Compact: Packed(model, Math.Max(gap, Walkway), true); break;
+                case PlantLayoutKind.Medium: Packed(model, 3 * gap + 3000, false); break;
                 default: Scaled(model, gap); break;
             }
         }
+
+        /// <summary>The least clear space between two items of a compact plant (mm): people, and a forklift, reach every item.</summary>
+        const double Walkway = 3000;
+
+        /// <summary>The width of the access lanes through a compact plant (mm), for a fire truck or a mobile crane.</summary>
+        const double AccessLane = 6000;
+
+        /// <summary>A compact plant gets one access lane each way per this length of plant (mm), and none under <see cref="LaneFrom"/>.</summary>
+        const double LaneEvery = 40000, LaneFrom = 25000;
 
         /// <summary>Canvas distance under which two items count as one column (or one row) of the flowsheet.</summary>
         const double SameLine = 20;
@@ -1067,7 +1290,7 @@ namespace DWSIM.Extensions.SolidCraft
         /// wide as the largest item in it plus <paramref name="gap"/>. Items that share a column
         /// and a row stand side by side. Stream icons map between the columns and rows.
         /// </summary>
-        static void Packed(PlantModel model, double gap)
+        static void Packed(PlantModel model, double gap, bool slide)
         {
             var items = model.Equipment.Where(e => !e.Placed).ToList();
             if (items.Count == 0) { Scaled(model, gap); return; }
@@ -1120,6 +1343,29 @@ namespace DWSIM.Extensions.SolidCraft
                 }
             }
 
+            // compact: the grid leaves most of its cells empty on a large flowsheet, so the items
+            // slide toward the middle, along X and then along Y, until they meet the items they
+            // overlap across; the columns and rows the streams map through follow them
+            if (slide && items.Count > 1)
+            {
+                // small steps on both axes in turn, so the plant shrinks in both and keeps its shape;
+                // the gap is at least a walkway, so the free space between the items is a network of
+                // aisles that reaches every one of them
+                for (var pass = 0; pass < 14; pass++)
+                {
+                    Slide(items, gap, true, 0.15);
+                    Slide(items, gap, false, 0.15);
+                }
+                // and access lanes across the plant, each way
+                model.AccessLanes.Clear();
+                Lanes(model, items, true);
+                Lanes(model, items, false);
+                for (var c = 0; c < colCentre.Length; c++)
+                    colCentre[c] = items.Where((e, i) => col[i] == c).Average(e => e.FootprintCentre.X);
+                for (var r = 0; r < rowCentre.Length; r++)
+                    rowCentre[r] = items.Where((e, i) => row[i] == r).Average(e => e.FootprintCentre.Y);
+            }
+
             // the canvas to plot plan map for the stream icons: through the column and row centres,
             // and on past the outer ones
             double Mean(List<int> index, IEnumerable<double> pos, int k) => pos.Where((p, i) => index[i] == k).Average();
@@ -1134,6 +1380,255 @@ namespace DWSIM.Extensions.SolidCraft
             model.Scale = spanX > 1 ? totalX / spanX : 15;
             model.CanvasOriginX = (items.Min(e => e.CanvasX) + items.Max(e => e.CanvasX)) / 2;
             model.CanvasOriginY = (items.Min(e => e.CanvasY) + items.Max(e => e.CanvasY)) / 2;
+        }
+
+        /// <summary>
+        /// Slides the items toward the middle of the plant along X (or Y), the ones nearest the
+        /// middle first: each one stops <paramref name="gap"/> short of the items that it overlaps
+        /// across (along the other axis) and that lie on its way, so no item passes another and none
+        /// moves away from the middle. An item moves at most <paramref name="step"/> of its distance
+        /// to the middle.
+        /// </summary>
+        static void Slide(List<EquipmentItem> items, double gap, bool alongX, double step)
+        {
+            double C(EquipmentItem e) => alongX ? e.FootprintCentre.X : e.FootprintCentre.Y;
+            double H(EquipmentItem e) => alongX ? e.FootprintX : e.FootprintY;
+            double OC(EquipmentItem e) => alongX ? e.FootprintCentre.Y : e.FootprintCentre.X;
+            double OH(EquipmentItem e) => alongX ? e.FootprintY : e.FootprintX;
+            var settled = new List<EquipmentItem>();
+            foreach (var e in items.OrderBy(e => Math.Abs(C(e))).ToList())
+            {
+                var c = C(e);
+                var target = 0.0;
+                foreach (var o in settled)
+                {
+                    if (Math.Abs(OC(o) - OC(e)) >= OH(o) + OH(e) + gap) continue;
+                    if (c >= 0 && C(o) < c) target = Math.Max(target, C(o) + H(o) + gap + H(e));
+                    else if (c < 0 && C(o) > c) target = Math.Min(target, C(o) - H(o) - gap - H(e));
+                }
+                var moved = c >= 0 ? Math.Min(c, Math.Max(target, c * (1 - step))) : Math.Max(c, Math.Min(target, c * (1 - step)));
+                var d = Math.Round(moved - c);
+                if (d != 0) e.Origin = e.Origin + (alongX ? new Vec3(d, 0, 0) : new Vec3(0, d, 0));
+                settled.Add(e);
+            }
+        }
+
+        /// <summary>
+        /// Opens access lanes <see cref="AccessLane"/> wide across the plant: lanes along Y spread
+        /// over the plant's width when <paramref name="acrossX"/>, else lanes along X spread over its
+        /// depth, one per <see cref="LaneEvery"/> (none on a plant smaller than <see cref="LaneFrom"/>).
+        /// Each lane goes where the fewest items stand across it, near its even place; the items on
+        /// either side move apart, and an item that stood across the lane moves wholly to the side of
+        /// its centre.
+        /// </summary>
+        static void Lanes(PlantModel model, List<EquipmentItem> items, bool acrossX)
+        {
+            double Lo(EquipmentItem e) => acrossX ? e.FootprintCentre.X - e.FootprintX : e.FootprintCentre.Y - e.FootprintY;
+            double Hi(EquipmentItem e) => acrossX ? e.FootprintCentre.X + e.FootprintX : e.FootprintCentre.Y + e.FootprintY;
+            var min = items.Min(Lo);
+            var max = items.Max(Hi);
+            var extent = max - min;
+            if (extent < LaneFrom) return;
+            var n = Math.Max(1, (int)Math.Floor(extent / LaneEvery));
+            var lanes = new List<double>();
+            for (var k = 1; k <= n; k++)
+            {
+                var even = min + extent * k / (n + 1);
+                var reach = extent / (2.0 * (n + 1));
+                var best = even;
+                var fewest = int.MaxValue;
+                for (var p = even - reach; p <= even + reach; p += 500)
+                {
+                    var across = items.Count(e => Lo(e) < p && Hi(e) > p);
+                    if (across < fewest || across == fewest && Math.Abs(p - even) < Math.Abs(best - even))
+                    {
+                        fewest = across;
+                        best = p;
+                    }
+                }
+                lanes.Add(best);
+            }
+            // which side of each lane every item is on, for the lane's band once they have moved
+            var right = lanes.Select(p => items.Where(e => (Lo(e) + Hi(e)) / 2 >= p).ToList()).ToList();
+            foreach (var e in items)
+            {
+                var c = (Lo(e) + Hi(e)) / 2;
+                double shift = 0;
+                foreach (var p in lanes)
+                    shift += c >= p ? AccessLane / 2 + Math.Max(0, p - Lo(e)) : -(AccessLane / 2 + Math.Max(0, Hi(e) - p));
+                shift = Math.Round(shift);
+                if (shift != 0) e.Origin = e.Origin + (acrossX ? new Vec3(shift, 0, 0) : new Vec3(0, shift, 0));
+            }
+            for (var k = 0; k < lanes.Count; k++)
+            {
+                var r = right[k];
+                var left = items.Except(r).ToList();
+                if (r.Count == 0 || left.Count == 0) continue;
+                model.AccessLanes.Add(Tuple.Create(acrossX, left.Max(Hi), r.Min(Lo)));
+            }
+        }
+
+        /// <summary>Clear height under a line that crosses a walkway (mm), above the 2.1 m minimum headroom.</summary>
+        const double Headroom = 2500;
+
+        /// <summary>Clear height under a line that crosses an access lane (mm), for a fire truck or a crane.</summary>
+        const double LaneHeadroom = 5000;
+
+        /// <summary>
+        /// Lines off the rack (between neighbouring items, and out to the battery limit) are routed
+        /// at nozzle height, across the walkways and lanes between the items. Every stretch that runs
+        /// flat below <see cref="Headroom"/> for more than 0.5 m goes up on a pipe bridge: the line
+        /// rises at the start of the stretch, crosses at the bridge height (<see cref="Headroom"/>
+        /// clear, or <see cref="LaneHeadroom"/> where it crosses an access lane) and drops at its end.
+        /// The legs into the nozzles stay as they are, and a battery-limit end stays up, with its
+        /// blind flange.
+        /// </summary>
+        static void BridgeLowLines(PlantModel model)
+        {
+            foreach (var run in model.Pipes)
+            {
+                if (run.OnRack || run.From == run.To || run.Path == null || run.Path.Count < 2) continue;
+                var nozzleAtStart = run.From != "battery limit";
+                var nozzleAtEnd = run.To != "battery limit";
+                // the simplified path joins the leg out of a nozzle to the run in line with it: the
+                // leg (the stub length) is split off again, so only the run beyond it goes up
+                var p = new List<Vec3>(run.Path);
+                var stub = Math.Max(800, 4 * run.OuterDiameter);
+                if (nozzleAtStart) SplitLeg(p, 0, 1, stub);
+                if (nozzleAtEnd) SplitLeg(p, p.Count - 1, p.Count - 2, stub);
+                var first = nozzleAtStart ? 1 : 0;
+                var last = nozzleAtEnd ? p.Count - 2 : p.Count - 1;
+                var cover = run.OuterDiameter / 2 + run.Insulation;
+                var output = new List<Vec3>();
+                for (var k = 0; k < first; k++) output.Add(p[k]);
+                var i = first;
+                var changed = false;
+                while (i <= last)
+                {
+                    var j = i;
+                    while (j + 1 <= last && Math.Abs(p[j + 1].Z - p[i].Z) < 1) j++;
+                    double length = 0;
+                    for (var k = i; k < j; k++) length += Math.Sqrt(Math.Pow(p[k + 1].X - p[k].X, 2) + Math.Pow(p[k + 1].Y - p[k].Y, 2));
+                    if (j > i && length > 500 && p[i].Z - cover < Headroom)
+                    {
+                        var h = (CrossesLane(model, p, i, j) ? LaneHeadroom : Headroom) + cover;
+                        if (i > 0) output.Add(p[i]);
+                        for (var k = i; k <= j; k++) output.Add(new Vec3(p[k].X, p[k].Y, h));
+                        if (j < p.Count - 1) output.Add(p[j]);
+                        // a battery-limit end that went up takes its blind flange with it
+                        foreach (var end in new[] { i == 0 ? 0 : -1, j == p.Count - 1 ? j : -1 })
+                        {
+                            if (end < 0) continue;
+                            var f = run.Flanges.FindIndex(t => (t.Item1 - p[end]).Length < 1);
+                            if (f >= 0) run.Flanges[f] = Tuple.Create(new Vec3(p[end].X, p[end].Y, h), run.Flanges[f].Item2);
+                        }
+                        changed = true;
+                    }
+                    else
+                    {
+                        for (var k = i; k <= j; k++) output.Add(p[k]);
+                    }
+                    i = j + 1;
+                }
+                for (var k = last + 1; k < p.Count; k++) output.Add(p[k]);
+                if (changed) run.Path = Simplify(output);
+            }
+        }
+
+        /// <summary>Puts a point on the flat segment from the nozzle end to its neighbour, the stub length away from the nozzle, when the segment is longer than that.</summary>
+        static void SplitLeg(List<Vec3> p, int nozzle, int next, double stub)
+        {
+            var a = p[nozzle];
+            var b = p[next];
+            var d = b - a;
+            if (Math.Abs(d.Z) > 1 || d.Length < stub + 500) return;
+            var cut = a + d.Normalized() * stub;
+            p.Insert(Math.Max(nozzle, next), cut);
+        }
+
+        /// <summary>
+        /// The supports of the overhead stretches of the lines off the rack. Each flat segment above
+        /// head height gets a point on a 6 m grid along its direction (the same grid for the whole
+        /// plant, so parallel lines line up), or one at its middle when it is short; the points at
+        /// one grid place whose lines lie less than 2 m apart become one frame, a post with a
+        /// crossbar under all of them. No support stands on an item, on the rack (its frames hold
+        /// those lines) or in an access lane.
+        /// </summary>
+        static void PlaceSupports(PlantModel model)
+        {
+            model.Supports.Clear();
+            const double every = 6000, join = 2000;
+            var rack = model.Rack;
+            bool OnRack(double x, double y) => rack != null && x >= rack.X0 && x <= rack.X1 && y >= rack.Y0 - 500 && y <= rack.Y0 + rack.Width + 500;
+            bool OnItem(double x, double y) => model.Equipment.Any(e => e.Visible
+                && Math.Abs(x - e.FootprintCentre.X) < e.FootprintX + 300 && Math.Abs(y - e.FootprintCentre.Y) < e.FootprintY + 300);
+            bool InLane(double x, double y) => model.AccessLanes.Any(l => (l.Item1 ? x : y) > l.Item2 && (l.Item1 ? x : y) < l.Item3);
+
+            // (along X?, grid place) -> the points: across coordinate, pipe bottom
+            var points = new Dictionary<Tuple<bool, long>, List<Tuple<double, double>>>();
+            foreach (var run in model.Pipes)
+            {
+                if (run.From == run.To || run.Path == null) continue;
+                var cover = run.OuterDiameter / 2 + run.Insulation;
+                for (var k = 0; k + 1 < run.Path.Count; k++)
+                {
+                    var a = run.Path[k];
+                    var b = run.Path[k + 1];
+                    if (Math.Abs(b.Z - a.Z) > 1 || a.Z - cover < 1500) continue;
+                    bool alongX;
+                    if (Math.Abs(b.Y - a.Y) < 1 && Math.Abs(b.X - a.X) >= 1) alongX = true;
+                    else if (Math.Abs(b.X - a.X) < 1 && Math.Abs(b.Y - a.Y) >= 1) alongX = false;
+                    else continue;
+                    var lo = Math.Min(alongX ? a.X : a.Y, alongX ? b.X : b.Y);
+                    var hi = Math.Max(alongX ? a.X : a.Y, alongX ? b.X : b.Y);
+                    var across = alongX ? a.Y : a.X;
+                    var places = new List<double>();
+                    for (var g = Math.Ceiling((lo + 500) / every) * every; g <= hi - 500; g += every) places.Add(g);
+                    if (places.Count == 0) places.Add((lo + hi) / 2);
+                    foreach (var g in places)
+                    {
+                        var x = alongX ? g : across;
+                        var y = alongX ? across : g;
+                        if (OnRack(x, y) || OnItem(x, y) || InLane(x, y)) continue;
+                        var key = Tuple.Create(alongX, (long)Math.Round(g));
+                        if (!points.TryGetValue(key, out var list)) points[key] = list = new List<Tuple<double, double>>();
+                        list.Add(Tuple.Create(across, a.Z - cover));
+                    }
+                }
+            }
+
+            foreach (var kv in points)
+            {
+                var alongX = kv.Key.Item1;
+                double g = kv.Key.Item2;
+                var sorted = kv.Value.OrderBy(t => t.Item1).ToList();
+                var start = 0;
+                for (var i = 1; i <= sorted.Count; i++)
+                {
+                    if (i < sorted.Count && sorted[i].Item1 - sorted[i - 1].Item1 < join) continue;
+                    var group = sorted.GetRange(start, i - start);
+                    var mid = (group.First().Item1 + group.Last().Item1) / 2;
+                    var top = group.Min(t => t.Item2);
+                    var span = group.Last().Item1 - group.First().Item1 + 600;
+                    var at = alongX ? new Vec3(g, mid, top) : new Vec3(mid, g, top);
+                    // the direction of the lines, and the width of the crossbar in its length
+                    model.Supports.Add(Tuple.Create(at, alongX ? new Vec3(1, 0, span) : new Vec3(0, 1, span)));
+                    start = i;
+                }
+            }
+        }
+
+        /// <summary>Whether the flat stretch i..j of a path crosses or runs in an access lane.</summary>
+        static bool CrossesLane(PlantModel model, List<Vec3> p, int i, int j)
+        {
+            for (var k = i; k < j; k++)
+                foreach (var lane in model.AccessLanes)
+                {
+                    var a = lane.Item1 ? p[k].X : p[k].Y;
+                    var b = lane.Item1 ? p[k + 1].X : p[k + 1].Y;
+                    if (Math.Max(a, b) > lane.Item2 && Math.Min(a, b) < lane.Item3) return true;
+                }
+            return false;
         }
 
         /// <summary>A canvas coordinate on the plot plan, between the packed columns (rows) or past the outer ones.</summary>
@@ -1186,7 +1681,7 @@ namespace DWSIM.Extensions.SolidCraft
                 item.Origin = ToWorld(model, item.CanvasX, item.CanvasY) - new Vec3(item.FootprintOffsetX, item.FootprintOffsetY, 0);
         }
 
-        static Vec3 ToWorld(PlantModel model, double cx, double cy)
+        internal static Vec3 ToWorld(PlantModel model, double cx, double cy)
         {
             if (model.MapCanvasX != null && model.MapCanvasX.Length > 0)
                 return new Vec3(Math.Round(Map(model.MapCanvasX, model.MapWorldX, model.MapHalfX, cx)),

@@ -1,0 +1,6 @@
+# Plant-wide physico-chemistry
+
+Twenty-nine compounds carry the ions (calcium, magnesium, potassium, sodium, chloride, ferrous and ferric iron, aluminium), thirteen minerals (calcite, aragonite, amorphous and crystalline calcium phosphates, struvite, newberyite, magnesite, K-struvite, iron sulfide, vivianite and aluminium phosphate), the hydrous ferric oxides and elemental sulfur. The speciation follows the physico-chemical module of Flores-Alsina et al. (2015) with the constants of minteq.v4, ideal, Davies or WATEQ Debye-Hückel activities, and the alkalinity as the closure of the charge balance. The minerals precipitate and dissolve at the rates of Flores-Alsina et al. (2016).
+
+The stream analysis then gives the pH, the ionic strength and the saturation indices. The **Chemical Precipitation Reactor** models struvite crystallizers, $\ce{CO2}$ strippers and lime or metal-salt reactors. The bioreactor can compute the pH of every tank with $\ce{CO2}$ stripping and, as a second option, the minerals; it can also dose ferric chloride or sulfate, whose hydrous ferric oxides bind phosphate by the model of Solon (2017). The digester can replace the ADM1 charge balance by the full speciation with the minerals and the reduction of the ferric oxides.
+

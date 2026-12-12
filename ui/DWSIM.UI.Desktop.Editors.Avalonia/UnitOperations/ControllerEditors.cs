@@ -15,6 +15,7 @@ using PythonController = DWSIM.UnitOperations.SpecialOps.PythonController;
 using SpecialOpObjectInfo = DWSIM.UnitOperations.SpecialOps.Helpers.SpecialOpObjectInfo;
 using StepResponseModel = DWSIM.UnitOperations.SpecialOps.StepResponseModel;
 using Thickness = Avalonia.Thickness;
+using DWSIM.Localization;
 
 namespace DWSIM.UI.Desktop.Editors
 {
@@ -61,6 +62,13 @@ namespace DWSIM.UI.Desktop.Editors
             VariablePicker.Add(panel, pid, (SpecialOpObjectInfo)pid.ControlledObjectData,
                 VariablePicker.Role.AdjustControlled, "Controlled", writable: false, withUnits: true);
 
+            // the measured disturbance of the feedforward (Parameters tab): optional, and only read
+            if (pid.DisturbanceObjectData == null)
+                pid.DisturbanceObjectData = new SpecialOpObjectInfo();
+            panel.CreateAndAddDescriptionRow(L10n.T("Feedforward: the measured disturbance the feedforward gain acts on (Parameters tab). Leave it at (none) to run the controller without feedforward."));
+            VariablePicker.Add(panel, pid, pid.DisturbanceObjectData,
+                VariablePicker.Role.Disturbance, "Disturbance", writable: false, withUnits: true, optional: true);
+
             return panel;
         }
 
@@ -69,6 +77,7 @@ namespace DWSIM.UI.Desktop.Editors
             var tabs = new TabControl();
             tabs.Items.Add(new TabItem { Header = "General", Content = BuildGeneral(pid) });
             tabs.Items.Add(new TabItem { Header = "Advanced", Content = BuildAdvanced(pid) });
+            tabs.Items.Add(new TabItem { Header = "Modes", Content = BuildModes(pid) });
             return tabs;
         }
 
@@ -198,8 +207,21 @@ namespace DWSIM.UI.Desktop.Editors
                     pid.CascadeMasterID = masters[dd.SelectedIndex - 1].Name;
                 });
 
+            TextBlock ffWarning = null;
+            void ShowFeedforwardWarning()
+            {
+                if (ffWarning == null) return;
+                ffWarning.Text = pid.FeedforwardGain != 0 && !pid.FeedforwardActive
+                    ? L10n.T("The feedforward gain doesn't act until a measured disturbance is chosen (Linked Objects, Disturbance Object and Property).")
+                    : "";
+            }
+
             panel.CreateAndAddTextBoxRow(nf, "Feedforward Gain", pid.FeedforwardGain,
-                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.FeedforwardGain = v; });
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) { pid.FeedforwardGain = v; ShowFeedforwardWarning(); } });
+
+            ffWarning = panel.CreateAndAddDescriptionRow("");
+            ffWarning.Foreground = Avalonia.Media.Brushes.DarkOrange;
+            ShowFeedforwardWarning();
 
             panel.CreateAndAddTextBoxRow(nf, "FF Lead Time (s)", pid.FeedforwardLeadTime,
                 (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.FeedforwardLeadTime = v; });
@@ -211,6 +233,71 @@ namespace DWSIM.UI.Desktop.Editors
             // zero keeps the output scaled by the setpoint
             panel.CreateAndAddTextBoxRow(nf, "Manipulated Variable Span", pid.ManipulatedVariableSpan,
                 (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.ManipulatedVariableSpan = v; });
+
+            return panel;
+        }
+
+        /// <summary>
+        /// The ratio, split-range and on-off modes, each with what it needs: the ratio acts when its wild variable is
+        /// chosen, the split range when its second manipulated variable is, on-off when it is ticked. The classic
+        /// editor's Modes page has the same rows in the same order.
+        /// </summary>
+        private static Control BuildModes(PIDController pid)
+        {
+            var panel = new AvaloniaEditorPanel();
+            var nf = pid.GetFlowsheet().FlowsheetOptions.NumberFormat;
+
+            panel.CreateAndAddLabelRow("Ratio");
+            panel.CreateAndAddDescriptionRow(L10n.T("Setpoint = Ratio x the ratio variable + Ratio Bias, in the units chosen for the two variables. Acts when a ratio variable is chosen; a cascade master takes precedence. Leave it at (none) for a fixed setpoint."));
+            if (pid.RatioObjectData == null)
+                pid.RatioObjectData = new SpecialOpObjectInfo();
+            VariablePicker.Add(panel, pid, pid.RatioObjectData,
+                VariablePicker.Role.Disturbance, "Ratio Variable", writable: false, withUnits: true, optional: true);
+            panel.CreateAndAddTextBoxRow(nf, "Ratio", pid.Ratio,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.Ratio = v; });
+            panel.CreateAndAddTextBoxRow(nf, "Ratio Bias", pid.RatioBias,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.RatioBias = v; });
+
+            panel.CreateAndAddLabelRow("Split Range");
+            panel.CreateAndAddDescriptionRow(L10n.T("The absolute output, between its minimum and maximum, is split at the split point: the manipulated variable acts below it and the second manipulated variable above it, each holding its end value on the other side. Acts when a second manipulated variable is chosen. Leave it at (none) for one manipulated variable."));
+            if (pid.SplitRangeObjectData == null)
+                pid.SplitRangeObjectData = new SpecialOpObjectInfo();
+            VariablePicker.Add(panel, pid, pid.SplitRangeObjectData,
+                VariablePicker.Role.Disturbance, "Second Manipulated", writable: true, withUnits: true, optional: true);
+            panel.CreateAndAddTextBoxRow(nf, "Split Point", pid.SplitPoint,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.SplitPoint = v; });
+            panel.CreateAndAddTextBoxRow(nf, "First MV at Min. Output", pid.SplitFirstAtMinimum,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.SplitFirstAtMinimum = v; });
+            panel.CreateAndAddTextBoxRow(nf, "First MV at Split Point", pid.SplitFirstAtSplit,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.SplitFirstAtSplit = v; });
+            panel.CreateAndAddTextBoxRow(nf, "Second MV at Split Point", pid.SplitSecondAtSplit,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.SplitSecondAtSplit = v; });
+            panel.CreateAndAddTextBoxRow(nf, "Second MV at Max. Output", pid.SplitSecondAtMaximum,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.SplitSecondAtMaximum = v; });
+
+            panel.CreateAndAddLabelRow("On-Off");
+            panel.CreateAndAddDescriptionRow(L10n.T("Instead of the PID law, the output goes to its high value when the process variable reaches the high switch point, to its low value when it falls to the low one, and keeps its value between them. The high switch point must be above the low one."));
+            panel.CreateAndAddCheckBoxRow("On-Off Control", pid.OnOffControl,
+                (cb, e) => pid.OnOffControl = cb.IsChecked.GetValueOrDefault());
+            // a switch point that would cross the other is refused, and the box shows the value kept
+            panel.CreateAndAddTextBoxRow(nf, "High Switch Point", pid.OnOffSwitchHigh,
+                (tb, e) =>
+                {
+                    if (!UnitOpEditorRows.TryParse(tb.Text, out var v)) return;
+                    if (v > pid.OnOffSwitchLow) pid.OnOffSwitchHigh = v;
+                    else tb.Text = pid.OnOffSwitchHigh.ToString(nf, CultureInfo.CurrentCulture);
+                });
+            panel.CreateAndAddTextBoxRow(nf, "Low Switch Point", pid.OnOffSwitchLow,
+                (tb, e) =>
+                {
+                    if (!UnitOpEditorRows.TryParse(tb.Text, out var v)) return;
+                    if (v < pid.OnOffSwitchHigh) pid.OnOffSwitchLow = v;
+                    else tb.Text = pid.OnOffSwitchLow.ToString(nf, CultureInfo.CurrentCulture);
+                });
+            panel.CreateAndAddTextBoxRow(nf, "Output at High Switch", pid.OnOffOutputHigh,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.OnOffOutputHigh = v; });
+            panel.CreateAndAddTextBoxRow(nf, "Output at Low Switch", pid.OnOffOutputLow,
+                (tb, e) => { if (UnitOpEditorRows.TryParse(tb.Text, out var v)) pid.OnOffOutputLow = v; });
 
             return panel;
         }
@@ -464,7 +551,7 @@ namespace DWSIM.UI.Desktop.Editors
             grid.Height = 160;
 
             grid.Columns.Add(Column("Controlled Variable", "ControlledVariable", 1.4));
-            grid.Columns.Add(Column(disturbance ? "Disturbance Variable" : "Manipulated Variable", "ManipulatedVariable", 1.4));
+            grid.Columns.Add(Column(disturbance ? L10n.T("Disturbance Variable") : L10n.T("Manipulated Variable"), "ManipulatedVariable", 1.4));
             grid.Columns.Add(Column("Gain", "Gain", 1.0));
             grid.Columns.Add(Column("Time Constant", "TimeConstant", 1.0));
             grid.Columns.Add(Column("Dead Time", "DeadTime", 1.0));
@@ -659,8 +746,8 @@ namespace DWSIM.UI.Desktop.Editors
             if (mpc.ControlledVariables.Count == 0 || inputs.Count == 0)
             {
                 panel.CreateAndAddDescriptionRow(disturbance
-                    ? "Add at least one controlled and one disturbance variable first."
-                    : "Add at least one controlled and one manipulated variable first.");
+                    ? L10n.T("Add at least one controlled and one disturbance variable first.")
+                    : L10n.T("Add at least one controlled and one manipulated variable first."));
                 window.Show();
                 return;
             }
@@ -671,7 +758,7 @@ namespace DWSIM.UI.Desktop.Editors
                 mpc.ControlledVariables.Select(x => x.Name).ToList(), 0, null);
 
             var manipulated = panel.CreateAndAddDropDownRow(
-                disturbance ? "Disturbance Variable" : "Manipulated Variable",
+                disturbance ? L10n.T("Disturbance Variable") : L10n.T("Manipulated Variable"),
                 inputs.Select(x => x.Name).ToList(), 0, null);
 
             var model = new StepResponseModel();

@@ -39,6 +39,7 @@ Imports DWSIM.Drawing.SkiaSharp.GraphicObjects.Charts
 Imports System.Dynamic
 Imports System.Reflection
 Imports System.Threading
+Imports DWSIM.Localization
 
 Namespace UnitOperations.Auxiliary
 
@@ -317,7 +318,7 @@ Label_00CC:
                     obj.LoadData(xel.Elements.ToList)
                     fs.FlowsheetOptions.SelectedComponents.Add(obj.Name, obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Compound Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Compound Information"), ex))
                 End Try
             Next
 
@@ -335,10 +336,11 @@ Label_00CC:
                         If ppkey.Contains("1978") And ptype.Contains("PengRobinsonPropertyPackage") Then
                             ptype = ptype.Replace("PengRobinson", "PengRobinson1978")
                         End If
-                        If mainfs.AvailablePropertyPackages.ContainsKey(ppkey) Then
-                            obj = mainfs.AvailablePropertyPackages(ppkey).ReturnInstance(ptype)
+                        Dim registered = Global.DWSIM.Thermodynamics.PropertyPackages.PropertyPackage.FindRegistered(mainfs.AvailablePropertyPackages, ppkey, ptype)
+                        If registered IsNot Nothing Then
+                            obj = registered.ReturnInstance(ptype)
                         Else
-                            Throw New Exception("The " & ppkey & " Property Package library was not found. Please download and install it in order to run this simulation.")
+                            Throw New Exception(L10n.T("The {0} Property Package library was not found. Please download and install it in order to run this simulation.", ppkey))
                         End If
                     End If
                     obj.Flowsheet = fs
@@ -347,7 +349,7 @@ Label_00CC:
                     If fs.PropertyPackages.ContainsKey(obj.UniqueID) Then obj.UniqueID = newID
                     fs.AddPropertyPackage(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Property Package Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Property Package Information"), ex))
                 End Try
             Next
 
@@ -363,8 +365,9 @@ Label_00CC:
                         obj = New Thermodynamics.Streams.MaterialStream()
                     Else
                         Dim uokey As String = xel.Element("ComponentDescription").Value
-                        If mainfs.AvailableExternalUnitOperations.ContainsKey(uokey) Then
-                            obj = mainfs.AvailableExternalUnitOperations(uokey).ReturnInstance(xel.Element("Type").Value)
+                        Dim registered = SharedClasses.Utility.FindExternalUnitOperation(mainfs.AvailableExternalUnitOperations.Values, uokey)
+                        If registered IsNot Nothing Then
+                            obj = registered.ReturnInstance(xel.Element("Type").Value)
                         Else
                             obj = Resolver.ReturnInstance(xel.Element("Type").Value)
                         End If
@@ -385,7 +388,7 @@ Label_00CC:
                     End If
                     objlist.Add(obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
                 End Try
             Next
 
@@ -428,7 +431,7 @@ Label_00CC:
                         DirectCast(so, CapeOpenUO).UpdatePortsFromConnectors()
                     End If
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Unit Operation Connection Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Unit Operation Connection Information"), ex))
                 End Try
             Next
 
@@ -441,7 +444,7 @@ Label_00CC:
                     obj.LoadData(xel.Elements.ToList)
                     If Not fs.ReactionSets.ContainsKey(obj.ID) Then fs.ReactionSets.Add(obj.ID, obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Reaction Set Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Reaction Set Information"), ex))
                 End Try
             Next
 
@@ -454,7 +457,7 @@ Label_00CC:
                     obj.LoadData(xel.Elements.ToList)
                     fs.Reactions.Add(obj.ID, obj)
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Reaction Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Reaction Information"), ex))
                 End Try
             Next
 
@@ -490,7 +493,7 @@ Label_00CC:
 
                 Catch ex As Exception
 
-                    excs.Add(New Exception("Error Loading Dynamic Properties", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Dynamic Properties"), ex))
 
                 End Try
 
@@ -506,7 +509,7 @@ Label_00CC:
                         obj.LoadData(xel.Elements.ToList)
                         fs.FlowsheetOptions.PetroleumAssays.Add(obj.Name, obj)
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading Petroleum Assay Information", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Petroleum Assay Information"), ex))
                     End Try
                 Next
 
@@ -531,7 +534,7 @@ Label_00CC:
                         obj.LoadData(xel.Elements.ToList)
                         fs.Scripts.Add(obj.ID, obj)
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading Script Item Information", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Script Item Information"), ex))
                     End Try
                     i += 1
                 Next
@@ -553,7 +556,7 @@ Label_00CC:
                         obj.LoadData(xel.Elements.ToList)
                         fs.Charts.Add(obj.ID, obj)
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading Chart Item Information", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading Chart Item Information"), ex))
                     End Try
                     i += 1
                 Next
@@ -573,7 +576,7 @@ Label_00CC:
                         obj.LoadData(xel.Elements.ToList)
                         fs.ParticleSizeDistributions.Add(obj)
                     Catch ex As Exception
-                        excs.Add(New Exception("Error Loading PSD Item Information", ex))
+                        excs.Add(New Exception(L10n.T("Error Loading PSD Item Information"), ex))
                     End Try
                     i += 1
                 Next
@@ -675,7 +678,7 @@ Label_00CC:
                         fs.AddGraphicObject(obj)
                     End If
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Flowsheet Graphic Objects", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Flowsheet Graphic Objects"), ex))
                 End Try
             Next
 
@@ -708,7 +711,7 @@ Label_00CC:
                         End If
                     End If
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
                 End Try
             Next
 
@@ -758,7 +761,7 @@ Label_00CC:
                         End If
                     End If
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Flowsheet Object Connection Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Flowsheet Object Connection Information"), ex))
                 End Try
             Next
             For Each kv In portNames
@@ -790,7 +793,7 @@ Label_00CC:
                         Next
                     End If
                 Catch ex As Exception
-                    excs.Add(New Exception("Error Loading Unit Operation Information", ex))
+                    excs.Add(New Exception(L10n.T("Error Loading Unit Operation Information"), ex))
                 End Try
             Next
 
@@ -932,12 +935,10 @@ Label_00CC:
             ' empty-path ArgumentException that reads as an internal fault (issue #81).
             If FileIsEmbedded Then
                 If EmbeddedFileName Is Nothing OrElse EmbeddedFileName = "" Then
-                    Throw New Exception("An embedded file isn't selected for this sub-flowsheet. " &
-                                        "Open this unit operation and pick one, or clear 'Use Embedded File' and browse for a simulation file.")
+                    Throw New Exception(L10n.T("An embedded file isn't selected for this sub-flowsheet. Open this unit operation and pick one, or clear 'Use Embedded File' and browse for a simulation file."))
                 End If
             ElseIf SimulationFile Is Nothing OrElse SimulationFile = "" Then
-                Throw New Exception("A simulation file isn't set for this sub-flowsheet. " &
-                                    "Open this unit operation and browse for the file it should run.")
+                Throw New Exception(L10n.T("A simulation file isn't set for this sub-flowsheet. Open this unit operation and browse for the file it should run."))
             End If
 
             InitializeInternalFlowsheet()
@@ -954,8 +955,7 @@ Label_00CC:
                                           "the embedded file '" & EmbeddedFileName & "'",
                                           "'" & SimulationFile & "'")
 
-                Throw New Exception("The sub-flowsheet could not be loaded from " & reason & ". " &
-                                    "Open this unit operation and point it at the file.",
+                Throw New Exception(L10n.T("The sub-flowsheet could not be loaded from {0}. Open this unit operation and point it at the file.", reason),
                                     InitializationError)
 
             End If
@@ -1084,7 +1084,7 @@ Label_00CC:
                 For Each ex In exclist
                     FlowSheet.ShowMessage(String.Format("{0}: {1}", GraphicObject?.Tag, ex.Message), IFlowsheet.MessageType.GeneralError)
                 Next
-                Throw New Exception("error calculating internal flowsheet. Please check the previous error messages for more details.")
+                Throw New Exception(L10n.T("error calculating internal flowsheet. Please check the previous error messages for more details."))
             End If
 
             wout = 0.0#
@@ -1475,15 +1475,15 @@ Label_00CC:
 
                 istr.PropertyPackage.CurrentMaterialStream = istr
 
-                str.AppendLine("Flowsheet Block: " & Me.GraphicObject.Tag)
-                str.AppendLine("Property Package: " & Me.PropertyPackage.ComponentName)
+                str.AppendLine(L10n.T("Flowsheet Block: {0}", Me.GraphicObject.Tag))
+                str.AppendLine(L10n.T("Property Package: {0}", Me.PropertyPackage.ComponentName))
                 str.AppendLine()
-                str.AppendLine("Calculation parameters")
+                str.AppendLine(L10n.T("Calculation parameters"))
                 str.AppendLine()
-                str.AppendLine("    Flowsheet Path: " & SimulationFile)
-                str.AppendLine("    Mass Transfer Option: " & MassTransferMode.ToString)
+                str.AppendLine(("    " & L10n.T("Flowsheet Path: {0}", SimulationFile)))
+                str.AppendLine(("    " & L10n.T("Mass Transfer Option: {0}", MassTransferMode.ToString)))
                 str.AppendLine()
-                str.AppendLine("Linked Input Variables")
+                str.AppendLine(L10n.T("Linked Input Variables"))
                 str.AppendLine()
                 For Each par In InputParams.Values
                     str.AppendLine("    " + Fsheet.SimulationObjects(par.ObjectID).GraphicObject.Tag + ", " +
@@ -1492,7 +1492,7 @@ Label_00CC:
                 Fsheet.SimulationObjects(par.ObjectID).GetPropertyUnit(par.ObjectProperty, FlowSheet.FlowsheetOptions.SelectedUnitSystem))
                 Next
                 str.AppendLine()
-                str.AppendLine("Linked Output Variables")
+                str.AppendLine(L10n.T("Linked Output Variables"))
                 str.AppendLine()
                 For Each par In OutputParams.Values
                     str.AppendLine("    " + Fsheet.SimulationObjects(par.ObjectID).GraphicObject.Tag + ", " +
@@ -1505,7 +1505,7 @@ Label_00CC:
 
             Else
 
-                Return "Flowsheet not Initialized."
+                Return L10n.T("Flowsheet not Initialized.")
 
             End If
 

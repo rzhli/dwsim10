@@ -62,6 +62,7 @@
     <ProjectReference Include="..\..\engine\DWSIM.PhaseEquilibriumData\src\Core\DWSIM.PhaseEquilibriumData.Core.csproj" />
     <ProjectReference Include="..\..\engine\DWSIM.PhaseEquilibriumData\src\Index\DWSIM.PhaseEquilibriumData.Index.csproj" />
     <ProjectReference Include="..\..\engine\DWSIM.PureCompoundData\src\Builder\DWSIM.PureCompoundData.Builder.csproj" />
+    <ProjectReference Include="..\..\engine\DWSIM.Reports\DWSIM.Reports.csproj" />
     <ProjectReference Include="..\..\engine\DWSIM.SharedClasses\DWSIM.SharedClasses.vbproj" />
     <ProjectReference Include="..\..\engine\DWSIM.SharedClasses.DataRegression\DWSIM.SharedClasses.DataRegression.vbproj" />
     <ProjectReference Include="..\..\engine\DWSIM.Thermodynamics\DWSIM.Thermodynamics.vbproj" />
@@ -80,7 +81,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\dwsim.ico" />
-    <AvaloniaResource Include="Assets\DWSIM_splash_v10.png" />
+    <AvaloniaResource Include="Assets\DWSIM_splash_v11.png" />
     <EmbeddedResource Include="Assets\Julia.xshd" />
     <!-- Symbol/emoji fonts (SIL OFL) bundled as glyph-icon fallbacks so the toolbar and palette icons
          render on Linux, where a stock install often has no font covering them (issue #56). -->
@@ -103,6 +104,13 @@
     <Content Include="$(MSBuildThisFileDirectory)..\..\content\whatsnew.txt" Link="whatsnew.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- The engine loads these records from addcomps beside the executable. -->
     <Content Include="$(MSBuildThisFileDirectory)..\..\content\addcomps\*.json" Link="addcomps\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The translation catalogs, into locales/<language>/ next to the executable. The templates go
+       too, because the pseudo-language (qps) is built from them. -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\..\locales\templates\*.pot" Link="locales\templates\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildThisFileDirectory)..\..\locales\**\*.po" Link="locales\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -149,5 +157,6 @@
   <Target Name="CopyAssistantExtenderToPublish" AfterTargets="Publish" DependsOnTargets="_ResolveAssistantExtender">
     <Copy SourceFiles="@(AssistantExtenderDll)" DestinationFolder="$(PublishDir)extenders" SkipUnchangedFiles="true" />
   </Target>
+
 
 </Project>

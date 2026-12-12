@@ -18,6 +18,7 @@
 Imports System.Threading.Tasks
 Imports DWSIM.Interfaces
 Imports DWSIM.Interfaces.Enums
+Imports DWSIM.Localization
 
 ' This is the open, cross-platform launcher for the DWSIM Assistant. It registers the menu entries,
 ' starts the flowsheet HTTP bridge and the assistant server, and hands the assistant's page to the
@@ -86,8 +87,29 @@ Public Class AIAssistantExtender
 
         ' the log and the flowsheet's object menu offer "Ask the DWSIM Assistant" through this
         GlobalSettings.Settings.AskAssistant = AddressOf AskFromDWSIM
+        GlobalSettings.Settings.AssistantEndpoint = AddressOf EndpointForDWSIM
 
     End Sub
+
+    ''' <summary>
+    ''' The address of the assistant's chat for a flowsheet (the DWSIM 3D window talks to it): the
+    ''' servers start when they aren't running yet. It runs off the interface thread.
+    ''' </summary>
+    Private Function EndpointForDWSIM(flowsheetObject As Object) As String
+
+        Dim fs = TryCast(flowsheetObject, IFlowsheet)
+        If fs Is Nothing Then Throw New ArgumentException("the assistant needs a flowsheet")
+
+        ReportExportHelper.EnsureApiServerRunning(fs)
+        If Not ReportExportHelper.EnsurePythonServerRunning() Then
+            'the 3D window puts its own period after the reason
+            Throw New InvalidOperationException(L10n.T("The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension.").TrimEnd("."c))
+        End If
+
+        Dim token = ReportExportHelper.AssistantToken
+        Return "ws://127.0.0.1:5834/ws" & If(String.IsNullOrEmpty(token), "", "?token=" & Uri.EscapeDataString(token))
+
+    End Function
 
     ''' <summary>
     ''' Opens the assistant for the flowsheet and hands it a question about a message the user sees in
@@ -152,8 +174,10 @@ Public Class AIAssistantExtender
         If Flowsheet Is Nothing Then Return
 
         Dim fs = Flowsheet
+        Dim prompt = _prompt
+        _prompt = Nothing
 
-        fs.ShowMessage("Starting the DWSIM Assistant...", IFlowsheet.MessageType.Information)
+        fs.ShowMessage(L10n.T("Starting the DWSIM Assistant..."), IFlowsheet.MessageType.Information)
 
         ' waiting for the server on the thread that draws the window is what froze the interface
         Task.Run(Sub()
@@ -161,19 +185,18 @@ Public Class AIAssistantExtender
                      Try
                          ReportExportHelper.EnsureApiServerRunning(fs)
                      Catch ex As Exception
-                         fs.ShowMessage("The assistant could not reach the simulation: " & ex.Message,
+                         fs.ShowMessage(L10n.T("The assistant could not reach the simulation: {0}", ex.Message),
                                         IFlowsheet.MessageType.GeneralError)
                          Return
                      End Try
 
                      If Not ReportExportHelper.EnsurePythonServerRunning() Then
                          fs.ShowMessage(
-                             "The DWSIM Assistant server did not start. Check that AIAssistantFiles " &
-                             "sits next to the extension.", IFlowsheet.MessageType.GeneralError)
+                             L10n.T("The DWSIM Assistant server did not start. Check that AIAssistantFiles sits next to the extension."), IFlowsheet.MessageType.GeneralError)
                          Return
                      End If
 
-                     Dim url = "http://localhost:5834/?token=" & ReportExportHelper.AssistantToken
+                     Dim url = ReportExportHelper.WithPrompt(ReportExportHelper.AssistantPageUrl("/"), prompt)
 
                      fs.DisplayWebPanel("DWSIM Assistant", url)
 
@@ -188,7 +211,12 @@ Public Class AIAssistantExtender
 
     End Sub
 
+    ''' <summary>The description that the next Run puts in the message box of the assistant, once.</summary>
+    Private _prompt As String
+
+    ''' <summary>"prompt": a description of the process that waits in the message box of the assistant page when it opens.</summary>
     Public Sub SetParameter(pname As String, pvalue As Object) Implements IExtender4.SetParameter
+        If String.Equals(pname, "prompt", StringComparison.OrdinalIgnoreCase) Then _prompt = TryCast(pvalue, String)
 
     End Sub
 
@@ -297,7 +325,7 @@ Public Class AIAssistantSettingsExtender
         Task.Run(Sub()
                      If Not ReportExportHelper.EnsurePythonServerRunning() Then Return
 
-                     Dim url = "http://localhost:5834/settings?token=" & ReportExportHelper.AssistantToken
+                     Dim url = ReportExportHelper.AssistantPageUrl("/settings")
 
                      fs.DisplayWebPanel("DWSIM Assistant Settings", url)
                  End Sub)
