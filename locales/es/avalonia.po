@@ -1098,7 +1098,7 @@ msgstr "https://dwsim.org"
 msgid "DWSIM is released under the terms of the GNU General Public License (GPL) version 3."
 msgstr "DWSIM se distribuye bajo los términos de la Licencia Pública General de GNU (GPL), versión 3."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/CapeOpenSelectorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Common/Common.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundPropertyEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ItemOrderWindow.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SpreadsheetToolbar.cs ui/DWSIM.UI.Shared.Avalonia/AvaloniaCommon.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AboutWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/CapeOpenSelectorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Common/Common.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundPropertyEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ItemOrderWindow.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SpreadsheetToolbar.cs ui/DWSIM.UI.Shared.Avalonia/AvaloniaCommon.cs
 msgid "OK"
 msgstr "OK"
 
@@ -1188,7 +1188,7 @@ msgstr "Los cambios se muestran en el diagrama de flujo a medida que los realiza
 msgid "Reset to defaults"
 msgstr "Restablecer valores predeterminados"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AppearanceEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BackupRecoveryWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundDiffWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DatabaseManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetAppearanceWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LLEEnvelopeWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReactionManagerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/UnitSystemEditorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AppearanceEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BackupRecoveryWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundDiffWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportChEDLWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportOnlineWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundImportThermoDataWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DatabaseManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetAppearanceWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LLEEnvelopeWindow.cs ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/NewSimulationActions.cs ui/DWSIM.UI.Desktop.Avalonia/OptimizerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PropertyPackageEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReactionManagerWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SensitivityAnalysisWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/UnitSystemEditorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ScriptingEditors.cs
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1277,7 +1277,7 @@ msgstr "Contaminantes"
 msgid "The assay doesn't declare any. An assay reports its light ends apart from the curve, and they are added in the distillation curve characterization tool."
 msgstr "El ensayo no declara ninguna. Un ensayo informa sus fracciones ligeras por separado de la curva, y se agregan en la herramienta de caracterización por curva de destilación."
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ColumnInternalsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/StoichiometryGrid.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnSecondarySpecsEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnStagesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BiomassCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BlackOilCompoundCreatorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/BulkPseudocompoundsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ColumnInternalsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/StoichiometryGrid.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AttachedUtilitiesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnSecondarySpecsEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ColumnStagesEditor.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Name"
 msgstr "Nombre"
 
@@ -1301,7 +1301,7 @@ msgstr "Tiene curva de densidad relativa"
 msgid "Has Viscosity Curves"
 msgstr "Tiene curvas de viscosidad"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/AssayManagerWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/LogPanel.cs ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/UnitOpExtensionsManagerWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs
 msgid "Type"
 msgstr "Tipo"
 
@@ -2187,7 +2187,7 @@ msgstr "Versión de CAPE-OPEN: {0}"
 msgid "Vendor: {0}"
 msgstr "Proveedor: {0}"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/CapeOpenSelectorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/CompoundPropertyEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ItemOrderWindow.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/PIDTuningWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SpreadsheetToolbar.cs ui/DWSIM.UI.Desktop.Avalonia/WatchPanelControl.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/CapeOpenSelectorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/CompoundCreatorWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/CompoundPropertyEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DataRegressionWindow.cs ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/ItemOrderWindow.cs ui/DWSIM.UI.Desktop.Avalonia/MainWindow.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/PIDTuningWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PreferencesWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionEditors.cs ui/DWSIM.UI.Desktop.Avalonia/Reactions/ReactionSetEditorWindow.cs ui/DWSIM.UI.Desktop.Avalonia/RegressionSearchDialogs.cs ui/DWSIM.UI.Desktop.Avalonia/SpreadsheetToolbar.cs ui/DWSIM.UI.Desktop.Avalonia/WatchPanelControl.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeCards.cs ui/DWSIM.UI.Desktop.Avalonia/WelcomeWizardWindow.cs
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -4520,7 +4520,7 @@ msgstr "Ver resultados"
 msgid "Schedule:"
 msgstr "Programa:"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/ExplainResultWindow.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MarkdownReportWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/WatchPanelControl.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/IndicatorEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/DynamicsManagerPanel.cs ui/DWSIM.UI.Desktop.Avalonia/ExplainResultWindow.cs ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/MarkdownReportWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PropertySelectorDialog.cs ui/DWSIM.UI.Desktop.Avalonia/WatchPanelControl.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/GeneralAvalonia.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/IndicatorEditors.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
 msgid "Object"
 msgstr "Objeto"
 
@@ -4839,7 +4839,7 @@ msgstr "Hallazgos"
 msgid "Severity"
 msgstr "Gravedad"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetCheckWindow.axaml ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
 msgid "Code"
 msgstr "Código"
 
@@ -4983,7 +4983,7 @@ msgstr "Hoja de cálculo"
 msgid "Dynamics Manager"
 msgstr "Administrador de dinámica"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetDockFactory.cs ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetDockFactory.cs ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs
 msgid "Objects"
 msgstr "Objetos"
 
@@ -5452,6 +5452,30 @@ msgid "_Mass Flow"
 msgstr "_Flujo másico"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "Plant S_ystems"
+msgstr "Sistemas de la _Planta"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "_Hide the Systems"
+msgstr "_Ocultar los Sistemas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "_Colour by System"
+msgstr "_Colorear por Sistema"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "_Show One System"
+msgstr "_Mostrar Un Sistema"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "Plant Systems _Manager..."
+msgstr "_Administrador de Sistemas de la Planta..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
+msgid "_Add Auxiliary Systems..."
+msgstr "_Agregar Sistemas Auxiliares..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml
 msgid "_Zoom In"
 msgstr "_Acercar"
 
@@ -5867,6 +5891,11 @@ msgstr "La comparación de paquetes de propiedades necesita dos componentes en l
 msgid "The equation of state explorer needs a compound in the simulation."
 msgstr "El explorador de ecuaciones de estado necesita un componente en la simulación."
 
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+#, csharp-format
+msgid "The Auxiliary Systems wizard failed: {0}"
+msgstr "El asistente de Sistemas Auxiliares falló: {0}"
+
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Stop requested."
 msgstr "Se solicitó la detención."
@@ -6068,6 +6097,11 @@ msgstr "El diseño del diagrama de flujo está bloqueado. Desactive Bloquear dis
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 #, csharp-format
+msgid "{0}: moved to the system {1}."
+msgstr "{0}: movido al sistema {1}."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
 msgid "{0}: position locked."
 msgstr "{0}: posición bloqueada."
 
@@ -6145,6 +6179,13 @@ msgstr "No se pudo abrir '{0}' aquí: {1}"
 #, csharp-format
 msgid "Error running {0}: {1}"
 msgstr "Error al ejecutar {0}: {1}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+#, csharp-format
+msgid "{0} object: moved to the system {1}."
+msgid_plural "{0} objects: moved to the system {1}."
+msgstr[0] "{0} objeto: movido al sistema {1}."
+msgstr[1] "{0} objetos: movidos al sistema {1}."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Keep the selected objects where they are. Dragging, aligning, snapping and the automatic layouts leave them in place."
@@ -6233,6 +6274,18 @@ msgstr "Editar apariencia..."
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
 msgid "Lock Position"
 msgstr "Bloquear posición"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Plant System"
+msgstr "Sistema de la Planta"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "New System"
+msgstr "Nuevo Sistema"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs
+msgid "Plant Systems Manager..."
+msgstr "Administrador de Sistemas de la Planta..."
 
 #: ui/DWSIM.UI.Desktop.Avalonia/FlowsheetView.axaml.cs ui/DWSIM.UI.Desktop.Avalonia/MaterialStreamListPanel.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 msgid "Copy Data to Clipboard"
@@ -7124,7 +7177,7 @@ msgstr "Punto de burbuja"
 msgid "Dew point"
 msgstr "Punto de rocío"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/McCabeThieleWindow.cs
+#: ui/DWSIM.UI.Desktop.Avalonia/McCabeThieleWindow.cs ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
 msgid "System"
 msgstr "Sistema"
 
@@ -7881,6 +7934,166 @@ msgstr "Registro de sintonización"
 #: ui/DWSIM.UI.Desktop.Avalonia/PIDTuningWindow.cs
 msgid "This flowsheet doesn't have PID controllers."
 msgstr "Este diagrama de flujo no tiene controladores PID."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Plant systems"
+msgstr "Sistemas de la planta"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Choose the colour of the system."
+msgstr "Elija el color del sistema."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Removes the selected system. Its objects go back to the main process."
+msgstr "Elimina el sistema seleccionado. Sus objetos vuelven al proceso principal."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Saves the selected system as a simulation of its own: its objects and the streams that cross its boundary, with their conditions."
+msgstr "Guarda el sistema seleccionado como una simulación propia: sus objetos y las corrientes que cruzan su frontera, con sus condiciones."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Makes the PFD, the P&ID, the data sheets and the equipment drawings of the selected system with CADCraft, and saves the system as a simulation, in a folder of its own beside the other drawings."
+msgstr "Genera el PFD, el P&ID, las hojas de datos y los planos de los equipos del sistema seleccionado con CADCraft, y guarda el sistema como una simulación, en una carpeta propia junto a los demás planos."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Opens the wizard that adds relief, drainage, effluent treatment and utility systems to the plant."
+msgstr "Abre el asistente que agrega a la planta los sistemas de alivio, drenaje, tratamiento de efluentes y servicios."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Lists the objects that DWSIM recognises as parts of an auxiliary system. Nothing changes until you apply them."
+msgstr "Lista los objetos que DWSIM reconoce como partes de un sistema auxiliar. Nada cambia hasta que los aplique."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "The main process holds every object that isn't in an auxiliary system. Documents and views can show each system on its own."
+msgstr "El proceso principal contiene todos los objetos que no están en un sistema auxiliar. Los documentos y las vistas pueden mostrar cada sistema por separado."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "All systems"
+msgstr "Todos los sistemas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Select a system in the list first."
+msgstr "Seleccione primero un sistema en la lista."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Save the system as a simulation"
+msgstr "Guardar el sistema como una simulación"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+#, csharp-format
+msgid "The system couldn't be saved: {0}"
+msgstr "No se pudo guardar el sistema: {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+#, csharp-format
+msgid "Making the documents of {0}..."
+msgstr "Generando los documentos de {0}..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "The CAD tools aren't loaded."
+msgstr "Las herramientas CAD no están cargadas."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+#, csharp-format
+msgid "The documents couldn't be made: {0}"
+msgstr "No se pudieron generar los documentos: {0}"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "DWSIM didn't find any object to propose: the objects it recognises are already in a system."
+msgstr "DWSIM no encontró ningún objeto que proponer: los objetos que reconoce ya están en un sistema."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+#, csharp-format
+msgid "{0} object saved to {1}."
+msgid_plural "{0} objects saved to {1}."
+msgstr[0] "{0} objeto guardado en {1}."
+msgstr[1] "{0} objetos guardados en {1}."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+#, csharp-format
+msgid "{0} file in {1}."
+msgid_plural "{0} files in {1}."
+msgstr[0] "{0} archivo en {1}."
+msgstr[1] "{0} archivos en {1}."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+#, csharp-format
+msgid "DWSIM proposes a system for {0} object. Uncheck the ones you don't want and apply the rest."
+msgid_plural "DWSIM proposes a system for {0} objects. Uncheck the ones you don't want and apply the rest."
+msgstr[0] "DWSIM propone un sistema para {0} objeto. Desmarque los que no quiera y aplique el resto."
+msgstr[1] "DWSIM propone un sistema para {0} objetos. Desmarque los que no quiera y aplique el resto."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Hide the systems"
+msgstr "Ocultar los sistemas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Colour by system"
+msgstr "Colorear por sistema"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Show one system"
+msgstr "Mostrar un sistema"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs
+msgid "Colour"
+msgstr "Color"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Kind"
+msgstr "Tipo"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Add System"
+msgstr "Agregar Sistema"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Remove System"
+msgstr "Eliminar Sistema"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Save as Simulation..."
+msgstr "Guardar como Simulación..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Make the Documents"
+msgstr "Generar los Documentos"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Add Auxiliary Systems..."
+msgstr "Agregar Sistemas Auxiliares..."
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
+msgid "Area or unit"
+msgstr "Área o unidad"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Propose Systems"
+msgstr "Proponer Sistemas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
+msgid "Show"
+msgstr "Mostrar"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Apply"
+msgstr "Aplicar"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Proposed system"
+msgstr "Sistema propuesto"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Reason"
+msgstr "Motivo"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs
+msgid "Apply the Checked Proposals"
+msgstr "Aplicar las Propuestas Marcadas"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/PlantSystemsWindow.cs ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs
+msgid "Default"
+msgstr "Predeterminado"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/PolymerCharacterizationWindow.cs
 #, csharp-format
@@ -9226,6 +9439,10 @@ msgid "Report"
 msgstr "Informe"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
+msgid "Whole plant"
+msgstr "Planta completa"
+
+#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs
 msgid "Logo set"
 msgstr "Logotipo definido"
 
@@ -9306,10 +9523,6 @@ msgstr "Usar esta identidad visual en los informes nuevos"
 msgid "Tick All"
 msgstr "Marcar todo"
 
-#: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml ui/DWSIM.UI.Desktop.Editors.Avalonia/MaterialStream/MaterialStreamAvalonia.cs
-msgid "Default"
-msgstr "Predeterminado"
-
 #: ui/DWSIM.UI.Desktop.Avalonia/ReportWindow.cs ui/DWSIM.UI.Desktop.Avalonia/SimulationSettingsWindow.axaml
 msgid "Settings"
 msgstr "Configuración"
@@ -9381,10 +9594,6 @@ msgstr "Último cálculo correcto del diagrama de flujo: --"
 #: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 msgid "Select Object / View Results"
 msgstr "Seleccionar objeto / Ver resultados"
-
-#: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
-msgid "Show"
-msgstr "Mostrar"
 
 #: ui/DWSIM.UI.Desktop.Avalonia/ResultsViewerPanel.cs
 msgid "Export Results"
@@ -11348,10 +11557,6 @@ msgstr "Esquinas redondeadas"
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs
 msgid "Convert to a Markdown text block"
 msgstr "Convertir en un bloque de texto Markdown"
-
-#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs
-msgid "Colour"
-msgstr "Color"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/AnnotationEditors.cs
 msgid "Text colour"
@@ -15333,6 +15538,10 @@ msgstr "Tiempo de residencia del fluido"
 #, csharp-format
 msgid "Calculated ({0})"
 msgstr "Calculado ({0})"
+
+#: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
+msgid "Plant system"
+msgstr "Sistema de la planta"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/UnitOpEditor.cs
 msgid "Linked to"

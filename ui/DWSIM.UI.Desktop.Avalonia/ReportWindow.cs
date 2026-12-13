@@ -45,6 +45,9 @@ namespace DWSIM.UI.Desktop.Avalonia
         private readonly TextBox _company = new(), _project = new(), _docNumber = new(), _revision = new(), _author = new(), _footerNote = new();
         private readonly TextBox _accent = new() { Width = 110, Watermark = "#RRGGBB" };
         private readonly Border _accentSwatch = new() { Width = 28, Height = 22, BorderThickness = new Thickness(1), BorderBrush = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center };
+        // the plant system the report covers: the whole plant first, then each system of the flowsheet
+        private readonly ComboBox _plantSystem = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+        private List<string> _plantSystemIds = new();
         private readonly ComboBox _pageSize = new() { ItemsSource = new[] { "A4", L10n.T("Letter") }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _orientation = new() { ItemsSource = new[] { L10n.T("Portrait"), L10n.T("Landscape") }, HorizontalAlignment = HorizontalAlignment.Stretch };
         private readonly ComboBox _units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -220,7 +223,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             var document = new ScrollViewer
             {
                 Content = Form(
-                    ("Name", _name), ("Title", _title), ("Subtitle", _subtitle), ("Page size", _pageSize), ("Orientation", _orientation),
+                    ("Name", _name), ("Title", _title), ("Subtitle", _subtitle), ("Plant system", _plantSystem), ("Page size", _pageSize), ("Orientation", _orientation),
                     ("", _cover), ("", _contents), ("System of units", _units), ("Number format", _numberFormat), ("Fraction format", _fractionFormat),
                     ("Language", _language),
                     ("Company", _company), ("Project", _project), ("Document number", _docNumber), ("Revision", _revision), ("Author", _author),
@@ -339,7 +342,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             };
             foreach (var box in new[] { _title, _subtitle, _company, _project, _docNumber, _revision, _author, _accent, _footerNote })
                 box.TextChanged += (_, _) => ApplyDocument();
-            foreach (var combo in new[] { _pageSize, _orientation, _units, _font, _numberFormat, _fractionFormat, _language })
+            foreach (var combo in new[] { _plantSystem, _pageSize, _orientation, _units, _font, _numberFormat, _fractionFormat, _language })
                 combo.SelectionChanged += (_, _) => ApplyDocument();
             _cover.IsCheckedChanged += (_, _) => ApplyDocument();
             _contents.IsCheckedChanged += (_, _) => ApplyDocument();
@@ -466,6 +469,13 @@ namespace DWSIM.UI.Desktop.Avalonia
             _name.Background = null;
             _title.Text = d.Title;
             _subtitle.Text = d.Subtitle;
+            var systems = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(_flowsheet);
+            _plantSystemIds = new List<string> { "" };
+            _plantSystemIds.AddRange(systems.Systems.Select(x => x.Id));
+            var systemNames = new List<string> { L10n.T("Whole plant") };
+            systemNames.AddRange(systems.Systems.Select(x => x.DisplayCode + "  " + x.DisplayName));
+            _plantSystem.ItemsSource = systemNames;
+            _plantSystem.SelectedIndex = Math.Max(0, _plantSystemIds.FindIndex(x => string.Equals(x, d.PlantSystem ?? "", StringComparison.OrdinalIgnoreCase)));
             _pageSize.SelectedIndex = d.PageSize == R.PageSize.Letter ? 1 : 0;
             _orientation.SelectedIndex = d.Landscape ? 1 : 0;
             _cover.IsChecked = d.IncludeCover;
@@ -523,6 +533,7 @@ namespace DWSIM.UI.Desktop.Avalonia
             var d = _editor.Current;
             d.Title = _title.Text ?? "";
             d.Subtitle = _subtitle.Text ?? "";
+            d.PlantSystem = _plantSystem.SelectedIndex > 0 && _plantSystem.SelectedIndex < _plantSystemIds.Count ? _plantSystemIds[_plantSystem.SelectedIndex] : "";
             d.PageSize = _pageSize.SelectedIndex == 1 ? R.PageSize.Letter : R.PageSize.A4;
             d.Landscape = _orientation.SelectedIndex == 1;
             d.IncludeCover = _cover.IsChecked == true;

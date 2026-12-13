@@ -19,6 +19,13 @@ namespace DWSIM.Reports
         public string Title = "";
         public string Subtitle = "";
 
+        /// <summary>
+        /// The id of the plant system the report covers (see DWSIM.SharedClasses.PlantSystems); empty for the whole
+        /// plant. The sections that list every object list the objects of that system, and the flowsheet picture
+        /// shows it with the other systems faded.
+        /// </summary>
+        public string PlantSystem = "";
+
         public PageSize PageSize = PageSize.A4;
         /// <summary>The orientation of the sections that do not set their own.</summary>
         public bool Landscape;

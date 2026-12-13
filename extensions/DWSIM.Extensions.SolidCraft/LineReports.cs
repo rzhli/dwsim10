@@ -21,6 +21,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using DWSIM.Interfaces;
+using DWSIM.Interfaces.Enums.GraphicObjects;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -33,14 +35,17 @@ namespace DWSIM.Extensions.SolidCraft
     {
         const double SteelDensity = 7850;     // kg/m3
 
-        public static void WriteLineList(PlantModel model, string path, CultureInfo culture)
+        public static void WriteLineList(PlantModel model, string path, CultureInfo culture) => WriteLineList(model, path, culture, null);
+
+        /// <summary>The line list of the lines <paramref name="include"/> accepts (all of them when it is null): the lines of a plant system, for example.</summary>
+        public static void WriteLineList(PlantModel model, string path, CultureInfo culture, Func<PipeRun, bool> include)
         {
             var csv = new Csv(culture);
             csv.Row("Line", "From", "To", "Size", "OD (mm)", "Wall (mm)", "Phase", "Temperature (C)", "Pressure (bar)",
                 "Mass flow (kg/h)", "Density (kg/m3)", "Viscosity (cP)", "Velocity (m/s)", "Length (m)", "Bends", "Flanges", "Insulation (mm)",
                 "Rise (m)", "Reynolds", "Friction factor", "Friction and fittings dP (bar)", "Static dP (bar)", "Total dP (bar)",
                 "dP per 100 m (bar)", "On pipe rack", "Check", "Composition (mol %)");
-            foreach (var run in model.Pipes)
+            foreach (var run in model.Pipes.Where(r => include == null || include(r)))
             {
                 var h = run.Hydraulics ?? new LineHydraulics.Result { Reynolds = double.NaN, FrictionFactor = double.NaN, Friction = double.NaN, Static = double.NaN, Total = double.NaN };
                 csv.Row(run.Tag, run.From, run.To, run.Size, Num(run.OuterDiameter, 1), Num(run.Wall, 2), run.Phase,
@@ -50,6 +55,34 @@ namespace DWSIM.Extensions.SolidCraft
                     Num(h.Friction, 4), Num(h.Static, 4), Num(h.Total, 4), Num(h.Length > 0 ? h.Friction / h.Length * 100 : double.NaN, 3),
                     run.OnRack ? "yes" : "no", h.Check,
                     string.Join("; ", run.Composition.Select(c => c.Key + " " + c.Value.ToString(c.Value >= 10 ? "0.0" : c.Value >= 1 ? "0.00" : "0.000", culture))));
+            }
+            csv.Save(path);
+        }
+
+        /// <summary>
+        /// The equipment list of a set of objects (a plant system): tag, type, description, system, area, and the
+        /// operating temperature and pressure of the first feed, from the simulation.
+        /// </summary>
+        public static void WriteEquipmentList(IFlowsheet fs, IEnumerable<ISimulationObject> objects, string path, CultureInfo culture)
+        {
+            var csv = new Csv(culture);
+            var systems = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(fs);
+            csv.Row("Tag", "Type", "Description", "System", "Area", "Inlet temperature (C)", "Inlet pressure (bar)", "Calculated");
+            foreach (var o in objects.OrderBy(x => x.GraphicObject?.Tag, StringComparer.OrdinalIgnoreCase))
+            {
+                var g = o.GraphicObject;
+                string type;
+                try { type = o.GetDisplayName(); } catch (Exception) { type = o.GetType().Name; }
+                double t = double.NaN, p = double.NaN;
+                try
+                {
+                    var cp = g.InputConnectors.FirstOrDefault(c => c.IsAttached && c.AttachedConnector?.AttachedFrom?.ObjectType == ObjectType.MaterialStream);
+                    var ms = cp == null ? null : fs.SimulationObjects[cp.AttachedConnector.AttachedFrom.Name] as IMaterialStream;
+                    if (ms != null) { t = ms.GetTemperature() - 273.15; p = ms.GetPressure() / 1e5; }
+                }
+                catch (Exception) { }
+                var sys = systems.SystemOf(g);
+                csv.Row(g.Tag, type, g.Description, sys == null ? "" : sys.DisplayCode + " " + sys.DisplayName, g.PlantArea ?? "", Num(t, 1), Num(p, 3), o.Calculated ? "yes" : "no");
             }
             csv.Save(path);
         }

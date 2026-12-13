@@ -98,6 +98,8 @@ var tools: BuildTools
 var site_builder: SiteBuilder
 ## The tools that draw and edit the platforms, ladders and stairways (category Access of the Site menu).
 var access_tools: AccessTools
+var relief_tools: ReliefTools
+var drainage_tools: DrainageTools
 ## The look and sound of building and demolishing (effects.gd).
 var effects: SiteEffects
 ## Whether the site is made of objects the user can change (DWSIM's scene says it).
@@ -388,6 +390,10 @@ func _ready() -> void:
 	add_child(site_builder)
 	access_tools = AccessTools.new(self)
 	add_child(access_tools)
+	relief_tools = ReliefTools.new(self)
+	add_child(relief_tools)
+	drainage_tools = DrainageTools.new(self)
+	add_child(drainage_tools)
 	effects = SiteEffects.new(self)
 	add_child(effects)
 	var site_bar := site_builder.build_bar(_panel_style())
@@ -670,6 +676,11 @@ func _bounds() -> AABB:
 	for root in _drawn_roots():
 		for mi in root.find_children("*", "MeshInstance3D", true, false):
 			var b: AABB = mi.global_transform * mi.get_aabb()
+			if b.position.y < 0.0 and _below_grade(mi, root):
+				# only what stands above grade counts
+				if b.end.y <= 0.0:
+					continue
+				b = AABB(Vector3(b.position.x, 0.0, b.position.z), Vector3(b.size.x, b.end.y, b.size.z))
 			if first:
 				box = b
 				first = false
@@ -685,6 +696,16 @@ func _bounds() -> AABB:
 	if first:
 		box = AABB(Vector3(-10, 0, -10), Vector3(20, 5, 20))
 	return box
+
+
+## Whether a mesh belongs to an item that goes underground on purpose (the drainage).
+func _below_grade(n: Node, root: Node) -> bool:
+	var p := n
+	while p != null and p != root:
+		if p.has_meta("below_grade"):
+			return true
+		p = p.get_parent()
+	return false
 
 
 ## The box that cuts the point clouds on the ground: round the selected items with 2 m to spare,
@@ -778,6 +799,12 @@ func _on_message(m: Dictionary) -> void:
 		"access.found":
 			if access_tools != null:
 				access_tools.on_found(m.get("access", {}))
+		"relief.info":
+			if relief_tools != null:
+				relief_tools.on_info(m)
+		"drainage.info":
+			if drainage_tools != null:
+				drainage_tools.on_info(m)
 		"room.reply":
 			room.last_reply = m
 		"values":
@@ -847,6 +874,11 @@ func _on_message(m: Dictionary) -> void:
 			field_station.on_view_status(m)
 		"field.readings":
 			field_readings = m.get("field", {})
+		"inspect.start":
+			if crew != null:
+				var err: String = crew.inspect(str(m.get("member", "")), m.get("units", []) if m.get("units", []) is Array else [], str(m.get("id", "")))
+				if err != "":
+					_show_toast(err)
 		"field.radio":
 			if field_mode != null:
 				field_mode.radio.receive(m)
@@ -1187,10 +1219,16 @@ func _load_scene(scene: Dictionary) -> void:
 	plant_model.set_info(scene.get("model"))
 	point_cloud.set_info(scene.get("clouds"))
 	field_info = scene.get("field") if scene.get("field") is Dictionary else {}
+	if crew != null:
+		crew.set_crew(scene.get("crew"))
 	field_mode.access.set_access(scene.get("access"))
 	access_draw.set_access(scene.get("access"))
 	if access_tools != null:
 		access_tools.refresh()
+	if relief_tools != null:
+		relief_tools.refresh()
+	if drainage_tools != null:
+		drainage_tools.refresh()
 	warnings = scene.get("warnings", [])
 	terrain.rebuild_all()
 	_after_change()
@@ -1206,6 +1244,8 @@ func _load_scene(scene: Dictionary) -> void:
 func _apply_delta(m: Dictionary) -> void:
 	if m.has("room"):
 		room.set_layout(m["room"])
+	if m.has("crew") and crew != null:
+		crew.set_crew(m["crew"])
 	if m.has("access"):
 		field_mode.access.set_access(m["access"])
 		access_draw.set_access(m["access"])
@@ -1341,6 +1381,7 @@ func set_equipment_visible(on: bool) -> void:
 
 func _after_change() -> void:
 	apply_model_replacement()
+	CompanyLogo.refresh_tanks(self)
 	# the items were built again: the hover marks a node that may be gone
 	_hover_id = ""
 	_hover_box.visible = false
@@ -1377,6 +1418,9 @@ func _after_change() -> void:
 func _add_item(it: Dictionary) -> void:
 	var id := str(it.get("id", ""))
 	var node := builder.item(it)
+	# the drainage goes underground: the ground of the site stays at grade over its buried lines and pits
+	if it.has("drainage"):
+		node.set_meta("below_grade", true)
 	var on_site := it.has("site")
 	(site_root if on_site else items_root).add_child(node)
 	if on_site and str(it.get("cat", "")) != "Buildings":
@@ -1393,6 +1437,8 @@ func _add_item(it: Dictionary) -> void:
 	entries[id] = {"node": node, "data": it, "kind": "item", "label": label}
 	label.visible = _label_shown(id)
 	_apply_model_item(id)
+	if it.has("sys") or it.has("fade"):
+		_tint(id, false)
 
 
 ## Whether the imported plant model stands in for the equipment it shows.
@@ -1576,7 +1622,40 @@ func _overlay_for(id: String, selected_on: bool) -> Material:
 		return _highlight_mat
 	if errors.has(id):
 		return _error_mat
-	return null
+	return _system_overlay(id)
+
+
+## The tint of the plant system of an object: its colour when the systems are coloured, a wash of
+## white when another system is shown. The colour comes with the item from DWSIM ("sys", "fade").
+func _system_overlay(id: String) -> Material:
+	if not entries.has(id):
+		return null
+	var data = entries[id].get("data", {})
+	if typeof(data) != TYPE_DICTIONARY:
+		return null
+	if data.get("fade", false):
+		return _system_mat("#ffffff", 0.62)
+	var sys := str(data.get("sys", ""))
+	if sys == "":
+		return null
+	return _system_mat(sys, 0.38)
+
+
+var _system_mats := {}
+
+
+func _system_mat(color: String, alpha: float) -> StandardMaterial3D:
+	var key := color + "/" + str(alpha)
+	if _system_mats.has(key):
+		return _system_mats[key]
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var c := Color.from_string(color, Color(0.5, 0.5, 0.5))
+	c.a = alpha
+	m.albedo_color = c
+	_system_mats[key] = m
+	return m
 
 
 ## Marks a set of objects in a colour of their own until the next highlight message (one with no

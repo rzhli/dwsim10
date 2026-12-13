@@ -36,6 +36,11 @@ msgstr "Relatório da Simulação"
 
 #: engine/DWSIM.Reports/Definition/ReportGenerator.cs
 #, csharp-format
+msgid "Plant system: {0}"
+msgstr "Sistema da planta: {0}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
 msgid "Rev. {0}"
 msgstr "Rev. {0}"
 

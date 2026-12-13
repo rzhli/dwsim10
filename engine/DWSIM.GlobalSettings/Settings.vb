@@ -129,6 +129,13 @@ Public Class Settings
     Public Shared Property ShowNewSimulationWizard As Func(Of Object, Object, Tasks.Task)
 
     ''' <summary>
+    ''' Set by each interface when it starts: shows a wizard of the welcome screen (a DWSIM.Interfaces.WelcomeWizard)
+    ''' in the window of the interface. The arguments are the window that owns it (or Nothing) and the wizard, and the
+    ''' task gives True when the user clicked Finish. Extensions call it to open their wizards from a menu.
+    ''' </summary>
+    Public Shared Property ShowWelcomeWizard As Func(Of Object, Object, Tasks.Task(Of Boolean))
+
+    ''' <summary>
     ''' Set by the DWSIM Assistant extension when it loads: starts the assistant's servers for a
     ''' flowsheet, when they aren't running yet, and returns the address of its chat (a ws:// URL on
     ''' this computer that carries the session's token). It takes seconds the first time, so it must

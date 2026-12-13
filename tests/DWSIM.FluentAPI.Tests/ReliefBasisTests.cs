@@ -2,6 +2,8 @@ using System.Linq;
 using DWSIM.Automation.FluentAPI;
 using DWSIM.Extensions.SolidCraft;
 using DWSIM.Extensions.SolidCraft.Viewer3D.Fluent;
+using DWSIM.Extensions.SolidCraft.Viewer3D;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace DWSIM.FluentAPI.Tests
@@ -73,6 +75,130 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That(basis.PeakKgh, Is.EqualTo(v.RateKgh), "only the separator goes to the flare");
             Assert.That(basis.FlareType, Is.EqualTo(v.RateKgh <= 50000 ? "ground" : "elevated"));
             Assert.That(basis.HeaderNps, Is.GreaterThanOrEqualTo(v.LateralNps));
+        }
+
+        [Test]
+        public void TheReliefSystemInThePlantModel()
+        {
+            var fs = Plant();
+            var relief = Plant3D.Of(fs.Inner).Relief;
+            Assert.That(PlantModelBuilder.Build(fs.Inner, "relief").Relief, Is.Null, "nothing until the user generates it");
+            relief.Generate();
+            var model = PlantModelBuilder.Build(fs.Inner, "relief");
+            var r = model.Relief;
+            Assert.That(r, Is.Not.Null);
+            var names = model.Equipment.Select(e => e.Name).Where(n => n.StartsWith(ReliefLayout.Prefix)).ToList();
+            TestContext.WriteLine(string.Join(", ", names));
+            Assert.That(names.Count(n => n.StartsWith("relief-psv-")), Is.EqualTo(2), "the separator and the water drum");
+            Assert.That(names, Does.Contain("relief-header").And.Contain("relief-knockout").And.Contain("relief-flare").And.Contain("relief-flare-line"));
+            Assert.That(names.Count(n => n.StartsWith("relief-vent-")), Is.EqualTo(1), "the water drum vents to the atmosphere");
+            Assert.That(names.Count(n => n.StartsWith("relief-lateral-")), Is.EqualTo(1));
+            // the lateral falls all the way to the header, and the header to the knock-out drum
+            foreach (var n in new[] { names.Single(x => x.StartsWith("relief-lateral-")), "relief-header" })
+            {
+                var line = model.Equipment.Single(e => e.Name == n);
+                var zs = line.Parts.Where(p => p.Name == "pipe").Select(p => line.Origin.Z + p.Point.Z).ToList();
+                for (var i = 1; i < zs.Count; i++) Assert.That(zs[i], Is.LessThanOrEqualTo(zs[i - 1] + 1), n + " falls toward the flare");
+            }
+            // the flare stands clear of the plant: 45 m from the nearest equipment for an enclosed ground flare
+            var plant = model.Equipment.Where(e => e.Visible && !e.Name.StartsWith(ReliefLayout.Prefix) && !e.Name.StartsWith("access-")).ToList();
+            var nearest = plant.Min(e => System.Math.Sqrt(System.Math.Pow(e.Origin.X - r.Flare.X, 2) + System.Math.Pow(e.Origin.Y - r.Flare.Y, 2)));
+            Assert.That(nearest, Is.GreaterThanOrEqualTo(40000));
+            Assert.That(r.Basis.FlareType, Is.EqualTo("ground"));
+            // the vent of the water drum rises 3 m above the top of its valve
+            var vent = model.Equipment.Single(e => e.Name.StartsWith("relief-vent-"));
+            Assert.That(vent.Parts.Max(p => vent.Origin.Z + p.Point.Z + (p.AxisVector?.Z ?? 0) * p.Height), Is.GreaterThan(vent.Origin.Z + 2900));
+            // the user drags the flare
+            relief.MoveFlare(new[] { -80.0, 0.0 });
+            var moved = PlantModelBuilder.Build(fs.Inner, "relief").Relief;
+            Assert.That(moved.Dragged);
+            Assert.That(moved.Flare.X, Is.EqualTo(-80000).Within(1));
+            // the scene for the window
+            var scene = DWSIM.Extensions.SolidCraft.Viewer3D.SceneBuilder.FromModel(model, fs.Inner);
+            Assert.That(scene["items"].Count(i => (string)i["relief"] == "line"), Is.EqualTo(4));
+            var dump = System.Environment.GetEnvironmentVariable("RELIEF_SCENE_OUT");
+            if (!string.IsNullOrEmpty(dump)) System.IO.File.WriteAllText(dump, scene.ToString());
+            // an elevated flare when the ground flare's band ends lower
+            relief.MoveFlare(null);
+            var st = relief.Settings();
+            st.GroundMaxKgh = 1;
+            relief.Save(st);
+            var high = PlantModelBuilder.Build(fs.Inner, "relief");
+            Assert.That(high.Relief.Basis.FlareType, Is.EqualTo("elevated"));
+            Assert.That(high.Relief.StackMm, Is.GreaterThanOrEqualTo(15000));
+            Assert.That(high.Equipment.Single(e => e.Name == "relief-flare").Style, Is.EqualTo("flare"), "the window lights its flame");
+            if (!string.IsNullOrEmpty(dump)) System.IO.File.WriteAllText(dump + ".elevated.json", DWSIM.Extensions.SolidCraft.Viewer3D.SceneBuilder.FromModel(high, fs.Inner).ToString());
+        }
+
+        static JObject Ok(JObject answer)
+        {
+            Assert.That((string)answer["type"], Is.Not.EqualTo(SceneProtocol.Error), (string)answer["message"]);
+            return answer;
+        }
+
+        [Test]
+        public void ThePanelOfTheWindow()
+        {
+            var fs = Plant();
+            var link = new FlowsheetLink(fs.Inner);
+            link.Sync();
+            var info = Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefBasis }));
+            Assert.That((string)info["type"], Is.EqualTo(SceneProtocol.ReliefInfo));
+            Assert.That((bool)info["generated"], Is.False);
+            Assert.That(info["flare"], Is.Null, "nothing drawn yet");
+            Assert.That((string)info["flareType"], Is.EqualTo("ground"));
+            var v = info["cases"].Single(c => (string)c["tag"] == "V-100");
+            Assert.That((double)v["design"], Is.EqualTo(1.1 * (30 - 1.01325)).Within(0.02), "the operating pressure plus 10 %, gauge");
+            Assert.That((string)v["orifice"], Is.Not.Empty);
+            var obj = (string)v["object"];
+
+            // generate it: the scene carries the relief items
+            Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefEdit, ["op"] = "generate", ["on"] = true }));
+            link.Sync();
+            Assert.That(link.Scene["items"].Count(i => ((string)i["id"] ?? "").StartsWith(ReliefLayout.Prefix)), Is.GreaterThan(5));
+            info = Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefBasis }));
+            Assert.That((bool)info["generated"], Is.True);
+            Assert.That(info["flare"], Is.Not.Null);
+
+            // a design pressure, the bands, the flare moved, a separator left out
+            Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefEdit, ["op"] = "design", ["object"] = obj, ["barg"] = 40 }));
+            Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefEdit, ["op"] = "bands", ["ground"] = 1000, ["elevated"] = 200000 }));
+            Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefEdit, ["op"] = "flare", ["at"] = new JArray(-90000, 5000) }));
+            link.Sync();
+            info = Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefBasis }));
+            v = info["cases"].Single(c => (string)c["tag"] == "V-100");
+            Assert.That((double)v["design"], Is.EqualTo(40).Within(0.01));
+            Assert.That((bool)v["typed"], Is.True);
+            Assert.That((string)info["flareType"], Is.EqualTo("elevated"));
+            Assert.That((bool)info["dragged"], Is.True);
+            Assert.That((double)info["flare"][0], Is.EqualTo(-90000).Within(1));
+            var dumpInfo = System.Environment.GetEnvironmentVariable("RELIEF_INFO_OUT");
+            if (!string.IsNullOrEmpty(dumpInfo))
+            {
+                System.IO.File.WriteAllText(dumpInfo, info.ToString());
+                System.IO.File.WriteAllText(dumpInfo + ".scene.json", link.Scene.ToString());
+            }
+            Ok(link.Handle(new JObject { ["type"] = SceneProtocol.ReliefEdit, ["op"] = "off", ["object"] = obj, ["off"] = true }));
+            link.Sync();
+            Assert.That(link.Scene["items"].Any(i => (string)i["id"] == ReliefLayout.Prefix + "psv-" + obj), Is.False);
+
+            // the undo of the window brings the valve back
+            link.Handle(new JObject { ["type"] = SceneProtocol.Undo });
+            Assert.That(ReliefSettings.Load(fs.Inner).ItemOf(obj, false).Off, Is.False);
+
+            // what is wrong
+            foreach (var bad in new[]
+            {
+                new JObject { ["op"] = "design", ["object"] = "nothing", ["barg"] = 5 },
+                new JObject { ["op"] = "design", ["object"] = obj, ["barg"] = -1 },
+                new JObject { ["op"] = "bands", ["ground"] = 9000, ["elevated"] = 100 },
+                new JObject { ["op"] = "flare", ["at"] = new JArray(1) },
+                new JObject { ["op"] = "paint" }
+            })
+            {
+                bad["type"] = SceneProtocol.ReliefEdit;
+                Assert.That((string)link.Handle(bad)["type"], Is.EqualTo(SceneProtocol.Error), bad.ToString());
+            }
         }
 
         [Test]

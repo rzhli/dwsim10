@@ -146,6 +146,8 @@ The Settings panel sets the hour of the day (or lets a day pass in 4 minutes), t
 
 - **Bloom and HDR:** lamps, lit windows, flames, the welding arc and alarms are brighter than the sunlit ground, so they glow. If the display and the system have HDR turned on, the HDR display option sends the picture in high dynamic range, so these lights can be brighter than white; otherwise the option is greyed out.
 
+- **Company logo:** Choose in the Company logo row takes a picture of your company’s logo (PNG, JPEG or WebP, best with a transparent background). The realistic people then wear it on the back and on the chest pocket of their coveralls, and each tank shows it on the side of its shell that faces out of the plant. The Coveralls and Tanks boxes turn each place off, Remove takes the logo away, and the window keeps a copy of the picture between runs.
+
 
 
 
@@ -172,6 +174,10 @@ The Settings panel sets the hour of the day (or lets a day pass in 4 minutes), t
 You can build a control room from the Buildings category of the Site menu (see Building the site, below). From time to time an operator or an engineer walks out of it, visits two to four units (the ones in alarm first), stops by each one to write a note about its alarm, its error or its main values, and walks back. Maintenance crews also come out, set cones and tape around a unit, and weld, grind, hammer or tighten bolts there for a while, with sparks and sounds, and a second person keeps fire watch while the welder works. K, or the last row of the Site menu, shows the panel with the latest notes and jobs.
 
 The people are of every skin tone, and they wear the protective equipment that their job calls for: everyone wears a hard hat (white for engineers), safety glasses, gloves and a high-visibility vest, the welder adds a welding mask and a leather apron, whoever grinds adds a face shield, and whoever grinds or hammers adds ear muffs.
+
+The people of the rounds are the crew of the plant, which DWSIM saves with the flowsheet. A flowsheet starts with four people, Carlos Lima, Ana Ribeiro, Daniel Wagner and Nicolas Spogis, one for each realistic character, and the Rounds panel (K) lists them. There you can rename a person, change the role (operator, mechanic or engineer), the character and the colour of the coverall, add a person or take one away. A person who is out doesn’t go out again until the person is back.
+
+The Inspection row of the panel sends a person on an inspection of all the units or of the selected ones. The person visits them in the order of the way, writes a note at each one and, once back inside, sends DWSIM the report: the note, the state and the values of each unit, the time and the distance walked. DWSIM keeps the last 50 reports with the flowsheet. The FluentAPI does the same with Plant3D.Of(flowsheet).Crew: Inspect walks the inspection in the open window and waits for the report, or works it out at once when the window isn’t open, and Reports reads the reports. The DWSIM Assistant has the tools dwsim_3d_crew, dwsim_3d_crew_edit, dwsim_3d_crew_inspect and dwsim_3d_crew_inspections.
 
 #### Inside the control room
 
@@ -314,6 +320,103 @@ Both options are off by default, and they are available only when the simulation
 *The Capital cost tab of the Techno-Economic Analysis with the option on: Site Preparation, Auxiliary Buildings and Site Facilities come from the site built in the 3D window.*
 
 
+
+#### Platforms, ladders and stairways
+
+DWSIM draws the access that the operators use to reach the plant. A vertical vessel taller than 8 m gets a ring of platform every 6 m, with a handrail, a knee rail and a toe board, and a caged ladder from grade. When the handwheel of a manual valve stands higher than 1.83 m above grade and a platform doesn’t reach it, DWSIM adds a platform under the handwheel, with the handwheel 300 mm inside its edge. The way up is a stairway when the valve throttles (a globe or an angle valve), because it is worked often, and a ladder for the other valves, with a cage above 3 m (ISO 14122).
+
+When the handwheel or the lever stands over the head of a vessel that has rings, the platform rests on the vessel and reaches out over its highest ring, where a short ladder starts. The operator climbs the caged ladder of the vessel to that ring and then the short ladder, so a single flight doesn’t climb more than 10 m (ISO 14122-4).
+
+
+
+
+![The operator of the walking mode climbing the caged ladder of a column, with the rings of platform above.](images/screens_3d/access_climb.jpg)
+
+*The operator of the walking mode climbing the caged ladder of a column, with the rings of platform above.*
+
+
+
+**Climbing:** in the walking mode, E at the foot of a ladder or on a platform takes the ladder. W climbs at 0.45 m/s and S goes down, the climb stops at each platform, and E steps off there or at the foot. The operator walks up and down the stairways and walks on the rings and the platforms, and the railing holds the operator back except where a ladder or a stairway arrives. A valve or a gauge is within reach between 0.6 m below the feet and 2.4 m above them.
+
+**Drawing your own access:** when you import a plant model or build one, the Access category of the Site menu has the tools for its platforms. Platform draws a platform as an outline: click its corners and finish with a double click or Enter. PgUp and PgDn change its height, a click on the model takes the height of the point you click, and a click on a handwheel puts the platform at the height that reaches it. Ladder puts a ladder on the edge of a platform, down to the floor below it, with a cage above 3 m. Stairway puts a stairway on an edge, and \[ and \] change its slope from 30 to 45 degrees. Edit changes the guard, the name, the height or the cage of an item, or takes it away. On an imported model, the platforms are only data over its steel: they give the floor, the climb and the study, and an outline shows them while you edit.
+
+
+
+
+![A platform drawn as an outline with the Platform tool of the Access category.](images/screens_3d/access_platform.jpg)
+
+*A platform drawn as an outline with the Platform tool of the Access category.*
+
+
+
+**Proposals and recognition:** when the flowsheet has an imported model or access of the user, DWSIM doesn’t add platforms by itself. Proposals lists the valves that an access doesn’t reach yet, with a platform for each one, and you accept or discard each proposal. Find in the model reads the imported model and the planes of the point clouds and finds the platforms (flat plates higher than 0.5 m with more than 1 m²), the ladders (pairs of rails with rungs, and their cages) and the stairways (stringers with treads). You keep or discard what it finds. The classes of an IFC file and the names of an E3D tree help where the shape alone doesn’t decide.
+
+
+
+
+![The platforms that DWSIM proposes at the valves that an access doesn’t reach.](images/screens_3d/access_proposals.jpg)
+
+*The platforms that DWSIM proposes at the valves that an access doesn’t reach.*
+
+
+
+**Saved with the flowsheet:** the access of the user is saved in the flowsheet with the source of each item: drawn by the user, accepted from a proposal, found in the imported model or found in a point cloud. The work at height study of the PrHA reads all of it, together with the access that DWSIM draws.
+
+#### The relief system
+
+The Relief category of the Site menu draws the relief system that the plant needs, from a screening by API 520 and API 521. Every vessel, drum, column and pressurized tank gets a pressure relief valve set at its design pressure, which is the larger of the operating pressure plus 10 % and plus 1.7 bar (gauge) unless you type one. Its load is the larger of the fire, from the wetted area up to 7.6 m above grade, and the blocked outlet of the vapour, and its orifice is the API 526 letter that API 520 asks for. A fluid that burns or poisons goes to the flare, and water, nitrogen, oxygen, argon, carbon dioxide, helium and air go to the atmosphere. An atmospheric tank breathes through pressure and vacuum valves (API 2000), so it doesn’t get a relief valve.
+
+**The panel:** Relief system opens the panel. It has the switch that draws the system in the plant, a sentence with the flare, the bands of the flare type, and a row for each valve with its equipment, its set pressure (type yours there), its load, the case that governs, its orifice and where it relieves. A valve can be left out.
+
+
+
+
+![The panel of the relief system, with the valves of the plant and the flare they need.](images/screens_3d/relief_panel.png)
+
+*The panel of the relief system, with the valves of the plant and the flare they need.*
+
+
+
+**In the plant:** each valve stands on a riser on top of its equipment, with its lifting lever, so that the access of the plant reaches it. The laterals fall 1 in 100 to the header, and the header runs on top of the pipe rack and falls 1 in 500 to the knock-out drum, 15 m before the flare. An enclosed ground flare takes up to 50 t/h, an elevated flare up to 500 t/h, and above that an elevated flare with a larger knock-out drum and a seal drum. You can change these bands in the panel. DWSIM puts the flare on the side of the plant away from the control room, at the distance that keeps 1.58 kW/m² on the nearest equipment, and Move the flare puts it where you click. A valve that relieves to the atmosphere gets a vent that ends 3 m above the platforms within 15 m of it.
+
+
+
+
+![The relief valves on the separators, the header to the knock-out drum and the elevated flare.](images/screens_3d/relief_plant.jpg)
+
+*The relief valves on the separators, the header to the knock-out drum and the elevated flare.*
+
+
+
+**The flare network:** with the Pipe Network of DWSIM Premium+, Build the flare network in the flowsheet turns the system into a network that the flowsheet calculates (RELIEF-NET). The network has a relief device for each valve, the laterals and the header with the lengths and the rises of their routes in the plant, the knock-out drum, the line to the flare, the stack and the tip. Every valve relieves its governing load at once, so the network checks the back pressures of the header conservatively, and its Relief Scenarios split the loads by contingency. To build it again, delete the network first. Without Premium+, the panel shows the screening only.
+
+#### The drainage
+
+The Drainage category of the Site menu draws the drainage of the plant. A manual drain valve goes at the bottom of each vessel, column and tank, on the casing of each pump and at the low points of the liquid lines. When a drain takes a fluid that burns or poisons, it goes to the closed drain: a buried header to the closed drain drum, whose pump sends the liquid to the slop tank. When it takes water or an inert fluid, it goes to a funnel of the oily water drain, which runs to the oil-water separator. A hazardous drain above 10 barg gets two valves in series.
+
+**Storm water:** the paved process area, 3 m round the equipment, has a curb, and its rain runs through a catch basin for every 400 m² to the separator. The flow follows the rational method, Q = C i A, with 120 mm/h and C = 0.9 unless you change them, and the pipe to the separator is sized by Manning, running full. The separator follows API 421: oil droplets of 150 µm rise at 1.8 mm/s, its horizontal area is 1.6 Q / Vt, and its length is five times its width. It sends its oil to the slop tank and its water to the effluent treatment, which discharges at the outfall.
+
+
+
+
+![The drainage beside the plant: the closed drain drum in its pit with its pump, the oil-water separator, the slop tank in its bund and the effluent treatment.](images/screens_3d/drainage_plant.jpg)
+
+*The drainage beside the plant: the closed drain drum in its pit with its pump, the oil-water separator, the slop tank in its bund and the effluent treatment.*
+
+
+
+**The panel:** Drainage opens the panel. It has the switch, three sentences with the drum and its pump, the storm water and the separator, the fields of the rain, the runoff and the pressure of the double block, and a row for each drain point with its kind, its fluid, its temperature and pressure, the drain it goes to and its valves. You can send a drain to the other drain or leave it out, and two tools move the separator and the slop tank. The buried lines stay underground, and the window keeps the ground at grade over them.
+
+
+
+
+![The panel of the drainage, with the drain points of the plant.](images/screens_3d/drainage_panel.png)
+
+*The panel of the drainage, with the drain points of the plant.*
+
+
+
+**In the study:** the drain valves are manual valves of the plant, so the access and the ergonomics of the PrHA find them. The PrHA also checks what each drain takes, where it goes and through how many valves.
 
 #### Importing a 3D model of the plant
 

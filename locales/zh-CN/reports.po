@@ -37,6 +37,11 @@ msgstr "模拟报告"
 
 #: engine/DWSIM.Reports/Definition/ReportGenerator.cs
 #, csharp-format
+msgid "Plant system: {0}"
+msgstr "装置系统:{0}"
+
+#: engine/DWSIM.Reports/Definition/ReportGenerator.cs
+#, csharp-format
 msgid "Rev. {0}"
 msgstr "版本 {0}"
 

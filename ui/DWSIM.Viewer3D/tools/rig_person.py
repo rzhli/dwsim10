@@ -16,6 +16,12 @@
 #    The textures are scaled down and saved as JPEG files next to it, and the measures the window
 #    needs (the mean colours of the coverall and of the skin, the nose, the width of the head) go
 #    to <name>.json.
+#
+# A character that comes rigged already (Meshy's "animate" download, with a Mixamo-like skeleton)
+# and stands with its hands close to its hips takes the weights of the mannequin's thighs on its
+# hands, which then twist as it walks. --regions-from-skin reads the character's own skin: each
+# vertex takes weights only from the mannequin's vertices of the same region (an arm, a leg, the
+# rest of the body).
 import argparse
 import os
 import sys
@@ -42,6 +48,58 @@ def rot_between(a, b):
     return np.eye(3) + np.sin(ang) * K + (1 - np.cos(ang)) * K @ K
 
 
+REGIONS = ('body', 'arm_l', 'arm_r', 'leg_l', 'leg_r')
+
+
+def joint_regions(J, joints):
+    """The region of each joint of a skin: the arm (from the upper arm down) or the leg of a side, or the
+    rest of the body. A joint without a known name (a finger of Meshy's rig, "Bone_012") takes the
+    region of the nearest parent that has one."""
+    parent = {c: i for i, n in enumerate(J['nodes']) for c in n.get('children', [])}
+
+    def known(name):
+        n = (name or '').lower().replace('mixamorig:', '')
+        side = 'l' if ('left' in n or n.endswith('_l')) else 'r' if ('right' in n or n.endswith('_r')) else None
+        if side is None:
+            return None
+        if any(t in n for t in ('thigh', 'calf', 'foot', 'ball', 'upleg', 'toe')) or n.endswith(('leftleg', 'rightleg')):
+            return 'leg_' + side
+        if any(t in n for t in ('upperarm', 'lowerarm', 'forearm', 'hand', 'index', 'middle', 'pinky', 'ring',
+                                'thumb')) or n.endswith(('leftarm', 'rightarm')):
+            return 'arm_' + side
+        return None
+
+    out = []
+    for j in joints:
+        i, r = j, None
+        while i is not None and r is None:
+            name = J['nodes'][i].get('name')
+            r = known(name)
+            if r is None and name and not name.startswith('Bone_'):
+                break
+            i = parent.get(i)
+        out.append(REGIONS.index(r) if r else 0)
+    return np.array(out)
+
+
+def skin_weights(J, b, prim, n_joints):
+    """The dense joint weights of a skinned primitive."""
+    jj = glb.accessor(J, b, prim['attributes']['JOINTS_0']).astype(np.int64)
+    ww = glb.accessor(J, b, prim['attributes']['WEIGHTS_0']).astype(np.float64)
+    dense = np.zeros((len(jj), n_joints))
+    for c in range(4):
+        np.add.at(dense, (np.arange(len(jj)), jj[:, c]), ww[:, c])
+    return dense
+
+
+def regions_of(weights, joint_region):
+    """The region that holds most of each vertex's weight."""
+    per = np.zeros((len(weights), len(REGIONS)))
+    for r in range(len(REGIONS)):
+        per[:, r] = weights[:, joint_region == r].sum(1)
+    return per.argmax(1)
+
+
 def crotch_height(P):
     """The lowest height, above a fifth of the body, where the body crosses the middle plane."""
     floor = P[:, 1].min()
@@ -58,6 +116,8 @@ def main():
     ap.add_argument('--tex', type=int, default=1024)
     ap.add_argument('--k', type=int, default=8, help='mannequin vertices blended per vertex')
     ap.add_argument('--smooth', type=int, default=3, help='smoothing passes over the edges')
+    ap.add_argument('--regions-from-skin', action='store_true',
+                    help="weights only from the mannequin's region (arm, leg, body) that the character's own skin gives")
     a = ap.parse_args()
 
     U, ub = glb.read(a.ual)
@@ -137,11 +197,20 @@ def main():
     PN = np.einsum('vj,jab,vb->va', MW, skin[:, :3, :3], MN)
     PN /= np.linalg.norm(PN, axis=1, keepdims=True)
 
+    m_reg = c_reg = None
+    if a.regions_from_skin:
+        if 'skin' not in cnode:
+            sys.exit('--regions-from-skin needs a character with a skin of its own')
+        m_reg = regions_of(MW, joint_regions(U, joints))
+        c_reg = regions_of(skin_weights(C, cb, prim, len(C['skins'][cnode['skin']]['joints'])),
+                           joint_regions(C, C['skins'][cnode['skin']]['joints']))
     W = np.zeros((len(CP), len(joints)))
     for c0 in range(0, len(CP), 2048):
         q = CP[c0:c0 + 2048]
         d2 = ((q[:, None, :] - PP[None, :, :]) ** 2).sum(-1)
         d2 = np.where((CN[c0:c0 + 2048] @ PN.T) > -0.3, d2, d2 + 1.0)
+        if c_reg is not None:
+            d2 = np.where(c_reg[c0:c0 + 2048, None] == m_reg[None, :], d2, d2 + 4.0)
         nn = np.argpartition(d2, a.k, axis=1)[:, :a.k]
         w = 1.0 / (np.sqrt(np.take_along_axis(d2, nn, 1)) + 1e-3) ** 2
         W[c0:c0 + 2048] = np.einsum('vk,vkj->vj', w / w.sum(1, keepdims=True), MW[nn])

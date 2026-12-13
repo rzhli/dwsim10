@@ -752,6 +752,77 @@ in the way by its shell only, and people walk under a deck. A valve or a dial is
 climbs to its first ring and steps off, walks round the ring and against its handrail, climbs down,
 and then walks up the first stairway to its deck; the checks go to selftest_climb.json.
 
+## The relief system
+
+ReliefBasis.cs (SolidCraft) screens the relief of the plant by API 520 and API 521: a relief valve on each
+vessel, drum, column and pressurized tank, set at its design pressure (the larger of the operating
+pressure plus 10 % and plus 1.7 bar, gauge, unless the user types one), sized for the larger of the
+fire (the wetted area up to 7.6 m above grade, 43 200 F A^0.82 W over the heat of vaporization at the
+bubble point, at least 115 kJ/kg) and the blocked vapour outlet, with its API 526 orifice, its line at
+Mach 0.5 and the header at Mach 0.3. A flammable or toxic fluid goes to the flare; water, nitrogen,
+oxygen, argon, carbon dioxide, helium and air go to the atmosphere. The flare type follows the bands
+of the settings ("Plant3DRelief": an enclosed ground flare up to 50 t/h, an elevated flare up to 500
+t/h, and one with a larger knock-out drum and a seal drum above).
+
+Once the user generates it (Plant3D.Relief.Generate), ReliefLayout.cs draws it in the plant model:
+each valve on an inlet riser on top of its equipment, its outlet above the header, with its lifting
+lever (the access of the plant reaches it); laterals that fall 1 in 100 to the header and drop into it;
+the header on top of the pipe rack, falling 1 in 500 to the knock-out drum 15 m before the flare; the
+flare on the side of the plant away from the control room, at the distance that keeps 1.58 kW/m² on
+the nearest equipment (at least 30 m for an elevated flare and 45 m for a ground flare), or where the
+user moved it; and a vent 3 m above the highest platform within 15 m for a fluid that goes to the
+atmosphere. The items are named "relief-..." and the scene marks them "relief": "line" or "body", so
+they stand without foundations and people walk under the lines. `--selftest-item=relief` takes
+pictures of a scene with the relief generated.
+
+The Relief category of the Site menu (relief_tools.gd) has the panel of the relief: the switch that draws
+the system ("relief.edit" generate), the sentence of the flare, the bands of the flare type, and a row for
+each valve with its equipment, its set pressure (typed there, or DWSIM's), its load, the case that governs,
+its orifice and where it relieves; a valve can be left out. "Move the flare" puts the flare where the user
+clicks on the ground, and the panel puts it back in DWSIM's place. The panel asks "relief.basis" when it
+opens and each time the scene comes back; DWSIM answers "relief.info". The edits go into the undo of the
+window. `--selftest-item=reliefpanel` (with --relief-info= the file of an answer) checks the tiles, the
+edits and the centres of each row of the panel at 100 % and 200 %.
+
+With the Pipe Network of DWSIM Premium+, the panel also builds the generated system as a flare network on
+the flowsheet ("relief.network"): ReliefNetwork.cs in SolidCraft finds the builder by name
+(DWSIM.UnitOperations.PipeNetwork.Relief.PlantReliefNetwork, with Status and Build) among the loaded
+assemblies, so DWSIM open doesn't depend on it. The network (tag RELIEF-NET) gets a relief device for
+each valve that goes to the flare (set pressure, governing load, relieving temperature, orifice and the
+vapour of its equipment), each lateral with the length and the rise of its route in the plant, the header
+as pipes between the tie-ins and on to the knock-out drum, the drum, the seal drum of the largest
+flares, the line to the flare, the stack and the tip. Every valve relieves its governing load at once.
+The flowsheet keeps one such network: the user deletes it to build it again.
+
+## The drainage
+
+DrainageBasis.cs (SolidCraft) puts a manual drain valve at the bottom of each vessel, column and tank, on the
+casing of each pump and at the low points of the liquid lines. A fluid that burns or poisons goes to the
+closed drain, and water or an inert fluid to a funnel of the oily water drain; a hazardous drain above
+10 barg gets two valves in series. It sizes the closed drain drum (the largest hold-up with 20 % more, 5 m³
+at least) and its pump (an hour to empty it), the storm water of the paved process area (Q = C i A, 120 mm/h
+and C 0.9 by default), its catch basins (one for every 400 m²), the pipe to the separator (Manning, full)
+and the oil-water separator (API 421, droplets of 150 µm). The settings are saved under "Plant3DDrainage".
+
+Once the user generates it (Plant3D.Drainage.Generate), DrainageLayout.cs draws it: the drain valves with
+their handwheels (the access and the ergonomics find them), the funnels and the hubs, the buried closed
+drain header and oily water sewer with their manholes, the curb and the catch basins, and beside the plant
+the closed drain drum in its covered pit with its pump, the slop tank in its bund, the separator, the
+effluent treatment and the line to the outfall. The items are named "drainage-..." and the scene marks
+them "drainage": "line" or "body". The window keeps the ground at grade over what goes underground (the
+items marked "drainage" don't lower the box of the plant). `--selftest-item=drainage` takes pictures.
+
+The Drainage category of the Site menu (drainage_tools.gd) has the panel of the drainage: the switch that
+draws it ("drainage.edit" generate), three sentences with the closed drain drum and its pump, the storm water
+of the process area and the separator, the rain, the runoff and the pressure of the double block, and a row
+for each drain point with its kind, its fluid, its temperature and pressure, the drain it goes to (DWSIM's
+choice by the fluid, or the closed or the oily water drain) and its valves; a point can be left out. Two
+tools move the separator and the slop tank where the user clicks, and the panel puts them back in DWSIM's
+places. The panel asks "drainage.basis" when it opens and each time the scene comes back; DWSIM answers
+"drainage.info". The edits go into the undo of the window. `--selftest-item=drainagepanel` (with
+--drainage-info= the file of an answer) checks the tiles, the edits and the centres of the rows at 100 %
+and 200 %.
+
 ## The control room and the rounds
 
 The palette has a Site group with a Control Room. When you place one, it becomes a building of the
@@ -1006,11 +1077,22 @@ a swing, a torch held up). The tool needs Python with numpy and Pillow:
 It turns the mannequin's arms and legs to the character's pose and gives every vertex the bone
 weights of the nearest parts of the mannequin. It also writes `<name>_mask.png` (red on the
 coverall, green on the bare skin), which the shader `shaders/person.gdshader` uses to recolour the
-coverall and the skin. It writes the measures the window reads to `<name>.json`: the mean colours of the coverall and of
+coverall and the skin. The shader also lights the person itself: the light wraps past the line
+where the cloth and the skin turn away from the sun, the shadows a person casts on itself take
+away only 70 % of the sunlight, and the cloth, the skin and the gloves are matt and not metal, so the
+people don't look like plastic. It writes the measures the window reads to `<name>.json`: the mean colours of the coverall and of
 the skin, the tip of the nose and the half width of the head. `REAL_PEOPLE` in `scripts/people.gd`
 lists the characters with their roles, the protective equipment they wear and their height.
 For the normal file, use the remeshed character of about 10 000 triangles. The original of a
 million triangles goes through `tools/simplify.gd` first (see the `-hi` files below).
+
+Meshy's "animate" download of a character comes rigged already, with a skeleton of its own. When such
+a character stands with its hands close to its hips, the nearest parts of the mannequin give its
+hands the weights of the thighs, and the hands twist as it walks. In that case, rig it with
+`--regions-from-skin`: each vertex then takes weights only from the mannequin's vertices of the same
+region (an arm, a leg or the rest of the body), as the character's own skin tells. operator-c was
+rigged this way; when only the remeshed character exists, its `-hi` file is the same mesh with
+textures of 2048 x 2048 (`--tex 2048`), as for operator-b.
 
 The realistic vehicles come from Meshy with 2 to 4 million triangles. `tools/simplify.gd` brings a
 model down with the LOD generator of Godot, which halves the triangles at each level, and
@@ -1061,6 +1143,37 @@ the textures as JPEG files next to the model (`<name>_color.jpg`, `_mr.jpg`, `_n
 repository holds each image once. For a `-hi` person, simplify the original Meshy model (not the
 remeshed one) to 60 000 triangles, pack it with `--front +z --length <its depth> --tex 2048 --embed`
 and rig that with `--tex 2048`.
+
+## Crew and inspections
+
+The people of the rounds are the crew of the plant (`CrewSettings` in SolidCraft, saved with the
+flowsheet as `Plant3DCrew`): a flowsheet starts with four named people, one for each realistic
+character, and the scene carries them as `crew`. The Rounds panel (K, `scripts/crew.gd`) lists them;
+a change of a name, a role, a character or a colour of coverall goes to DWSIM as `crew.edit`, and a
+round sends out a member who isn't out already. The Inspection row of the panel, or DWSIM with
+`inspect.start` {id, member, units}, sends a member to units (all of them when the list is empty),
+nearest first from the door; back in, the window sends `inspect.report` {id, member, entries: [{id,
+note}], seconds, distance}, and DWSIM keeps the report with the flowsheet (`Plant3DInspections`, the
+last 50). The FluentAPI (`Plant3D.Of(flowsheet).Crew`) lists and changes the crew, and `Inspect`
+walks the inspection in the open window and waits for the report, or works it out at once without the
+window (`Inspections.Simulate`: the way from the control room, nearest first, 30 % longer than the
+straight lines at 1.3 m/s, plus 6.5 s at each unit). The assistant's routes are `crew`, `crew_edit`,
+`crew_inspect` and `crew_inspections`. `--selftest-item=crew` checks the panel, the rounds of the
+crew and an inspection.
+
+## Company logo
+
+The Company logo row of the Settings panel takes a picture (PNG, JPEG or WebP) as the logo of the
+user's company (`scripts/company_logo.gd`). The window keeps a copy of it, at 1024 px at most, in
+`user://company_logo.png`, and keeps where it goes in its settings. The realistic people wear it on
+the back, between the shoulder blades, and on the left chest pocket of the coverall: the mesh that
+the gloves are marked on (`people.gd`) also carries where each vertex is at rest (UV2) and how much it
+faces forward (the green of the vertex colour), and `shaders/person.gdshader` projects the logo from
+behind and from the front onto the cloth, through the global uniforms `company_logo`,
+`company_logo_on` and `company_logo_aspect` (project settings, `shader_globals`). Each tank shows it
+on a thin band of the curve of its shell, 12 mm out from it, on the side that faces out of the plant.
+`--selftest-item=logo --logo-file=<picture>` takes a picture as the logo in a plant with a tank and
+saves pictures of the tank and of the four realistic characters from the front and from behind.
 
 `tools/ual_animations.py` keeps the animations the window uses in
 `assets/models/realistic/people/animations.glb`, which all the characters share.

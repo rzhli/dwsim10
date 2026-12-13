@@ -20,14 +20,14 @@ Tombol di bagian atas adalah **Susun inventaris** (*Build the inventory*), **Sim
 
 | **Grup** | **Tab** | **Isinya** |
 |:---|:---|:---|
-| Pabrik (*Plant*) | Inventaris (*Inventory*), Area (*Areas*), Data senyawa (*Compound data*) | Apa yang ditampung pabrik dan di mana |
-| Pelepasan dan efek (*Releases and effects*) | Pelepasan (*Releases*), Efek (*Effects*), Bangunan (*Buildings*) | Apa yang dapat bocor, seberapa jauh efeknya menjangkau, dan bangunan mana yang dicapainya |
-| Tata letak (*Layout*) | Denah tata letak (*Plot plan*), Area berbahaya (*Hazardous areas*), Penempatan bangunan (*Building siting*), Cakupan pemadam (*Fire coverage*), Jalur evakuasi (*Escape routes*), Peta risiko (*Risk map*) | Studi yang bergantung pada posisi peralatan dan bangunan, serta peta risiko pabrik |
-| Risiko (*Risk*) | Lembar kerja PrHA (*PrHA worksheet*), Matriks risiko (*Risk matrix*), Kontur risiko (*Risk contours*) | Hipotesis kecelakaan beserta frekuensi, keparahan, dan risikonya, serta risiko individu dan risiko sosial pabrik |
-| Kesehatan kerja (*Occupational health*) | Titik kerja dan kelompok (*Work points and groups*), Kebisingan (*Noise*), Bahan kimia (*Chemicals*), Panas (*Heat*), Katup manual (*Manual valves*), Inventaris risiko (*Risk inventory*) | Pajanan harian orang-orang yang bekerja di pabrik |
-| Pengaturan (*Settings*) |  | Asumsi studi |
+| Pabrik | Inventaris, Area, Data senyawa | Apa yang ada di pabrik dan di mana |
+| Pelepasan dan efek | Pelepasan, Efek, Bangunan | Apa yang dapat bocor, seberapa jauh efeknya menjangkau, dan bangunan mana yang dijangkaunya |
+| Tata letak | Denah tata letak, Area berbahaya, Penempatan bangunan, Cakupan pemadam, Jalur evakuasi, Peta risiko | Studi yang bergantung pada posisi peralatan dan bangunan, serta peta risiko pabrik |
+| Risiko | Lembar kerja PrHA, Matriks risiko, Kontur risiko | Hipotesis kecelakaan beserta frekuensi, tingkat keparahan, dan risikonya, serta risiko individu dan risiko sosial pabrik |
+| Kesehatan kerja | Titik kerja dan kelompok, Kebisingan, Bahan kimia, Panas, Katup manual, Bekerja di ketinggian, Inventaris risiko | Paparan harian orang-orang yang bekerja di pabrik |
+| Pengaturan |  | Asumsi studi |
 
-Tabel 1: Grup tab pada jendela PrHA.
+Tabel 1: Kelompok tab pada jendela PrHA.
 
 
 
@@ -341,9 +341,19 @@ Tab **Panas** (*Heat*) menemukan permukaan panas pada model pabrik 3D, yang lebi
 
 Tab **Katup manual** (*Manual valves*) memeriksa katup tangan pada model pabrik 3D menurut ABS Guide for Ergonomic Notations \[22\] dan EN 12570 \[23\]. Untuk setiap katup, DWSIM menemukan permukaan tempat operator berdiri, yaitu permukaan tanah atau platform dalam jarak 600 mm dari katup, dan menentukan apakah operator harus menjangkau melewati pagar pengaman. DWSIM membandingkan tinggi roda tangan atau tuas di atas permukaan itu dengan pita kategori katup, dan gaya pada tepi roda dengan 450 N untuk membuka katup dan dengan gaya operasi EN 12570. Gaya berasal dari perkiraan penyaringan torsi dari tekanan pada katup yang tertutup, sampai tim mengetikkan angka dari pabrikan. Keputusannya adalah *perlu diubah*, *sebaiknya diperbaiki*, atau *baik*, dan temuan menyebutkan cara memperbaiki katup.
 
+Jika drainase pabrik digambar di jendela 3D, katup drainnya adalah katup manual seperti yang lain. Drain jarang dibuka, hanya untuk pemeliharaan, sehingga katupnya termasuk kategori 3. Katup pertama setiap drain juga menunjukkan apa yang diterima drain itu dan ke mana drain itu mengalir. Fluida yang terbakar atau beracun yang dikirim ke corong terbuka, dan drain berbahaya di atas tekanan blok ganda dengan satu katup, memerlukan perubahan, karena drain tertutup dan dua katup yang dipasang seri adalah praktik yang lazim. Drain yang lebih panas dari 60 °C sebaiknya diperbaiki, karena fluida itu membakar kulit yang terpercik (ISO 13732-1 \[32\]): operator memerlukan sarung tangan dan pelindung wajah, atau drain itu memerlukan pendingin.
+
+Drain yang lebih dingin dari 0 °C sebaiknya diperbaiki, karena katup dan salurannya membeku dan dingin membakar kulit (ISO 13732-3 \[33\]): operator memerlukan sarung tangan berinsulasi dan pelindung wajah. Drain yang lebih dingin dari $-29$ °C memerlukan perubahan, karena baja karbon sistem drainase biasa menjadi getas di bawah batas yang ditetapkan ASME B31.3 \[34\] untuknya tanpa uji impak. Drain seperti itu memerlukan drum drain dingin atau vaporizer, atau bejana dihangatkan dulu sebelum dikuras.
+
+##### Bekerja di Ketinggian
+
+Tab **Bekerja di ketinggian** (*Work at height*) mendaftar platform, tangga vertikal, dan tangga pada model pabrik 3D: cincin pada bejana tinggi, platform yang ditambahkan DWSIM pada katup yang lebih tinggi dari 1.83 m, dan akses yang digambar pengguna, diterima dari usulan, atau ditemukan di model yang diimpor atau awan titik. Kolom Sumber menyatakan dari mana setiap tempat berasal. Platform dengan tinggi jatuh lebih dari 0.5 m memerlukan pegangan tangan setinggi 1.1 m, rel tengah, dan papan kaki (ISO 14122-3 \[29\]). Tangga vertikal yang naik lebih dari 3 m memerlukan sangkar atau sistem penahan jatuh, dan di atas 10 m tangga itu naik dalam bagian-bagian yang digeser dengan tinggi paling banyak 6 m (ISO 14122-4). Tangga memiliki kemiringan 20 hingga 45 derajat dan lebar paling sedikit 600 mm. Katup yang mengatur aliran sering dioperasikan, sehingga lebih baik dicapai dengan tangga daripada dengan tangga vertikal (ISO 14122-1). Pekerjaan di tempat yang lebih tinggi dari 2 m adalah pekerjaan di ketinggian menurut NR-35 \[30\]. Waktu untuk mencapai suatu tempat, dan setiap katup manual, adalah angka penapisan: berjalan dari ruang kendali melalui rute yang 30 % lebih panjang daripada garis lurus, 5 s untuk menaiki tangga vertikal, dan pemanjatan 0.25 m/s pada tangga vertikal atau 0.35 m/s pada tangga.
+
+Jika sistem pelepasan pabrik digambar, kolom Flare memberikan radiasi flare elevasinya di setiap tempat saat flare membakar pelepasan puncak, menurut pendekatan sederhana API 521 \[31\]: 20 % panas gas dipancarkan dari sebuah titik di ujung cerobong, tanpa angin dan tanpa matahari. Orang dapat tinggal di tempat yang radiasinya hingga 1.58 kW/m$^2$, bertindak selama 2 hingga 3 menit hingga 4.73 kW/m$^2$, dan bertindak hingga 30 s hingga 6.31 kW/m$^2$, sehingga tempat di atas 4.73 kW/m$^2$ memerlukan perubahan dan tempat di atas 1.58 kW/m$^2$ sebaiknya diperbaiki. Flare darat tertutup menjaga nyalanya di dalam cangkangnya, sehingga studi tidak menghitung radiasinya. Ventilasi katup pelepas ke atmosfer berakhir 3 m di atas platform dalam radius 15 m darinya, dan platform yang tidak memenuhi ketentuan ini memerlukan perubahan.
+
 ##### Inventaris Risiko
 
-Tab **Inventaris risiko** (*Risk inventory*), yang bernama **Inventaris PGR** (*PGR inventory*) pada frame Brasil, memasukkan hasil tab-tab lain ke dalam satu inventaris: untuk setiap kelompok, kebisingannya, panasnya, setiap senyawa yang dihirupnya, campurannya, dan katup manual jika kelompok itu bekerja di pabrik, dengan sumber, kemungkinan gangguan kesehatan, dan pajanan terhadap batasnya. DWSIM memberi peringkat probabilitas dari 1 sampai 4 berdasarkan pajanan terhadap batas, menurut kategori pajanan strategi AIHA \[28\], dan keparahan dari 1 sampai 4 berdasarkan gangguan kesehatan akibat agen, menurut peringkat efek kesehatan dari strategi yang sama. Level adalah hasil kali keduanya: rendah sampai 3, sedang sampai 6, tinggi sampai 9, dan kritis mulai 12. Tim mengetikkan peringkatnya sendiri jika peringkat DWSIM tidak berlaku, pengendalian yang sudah ada, dan tindakan rencana, dan studi hanya menyimpan apa yang diketik tim, sehingga inventaris mengikuti setiap perubahan pada tab lain.
+Tab **Inventaris risiko** (*Risk inventory*; **Inventaris PGR** pada kerangka Brasil) menggabungkan hasil tab-tab lain ke dalam satu inventaris: untuk setiap kelompok, kebisingannya, panasnya, setiap senyawa yang dihirupnya, campurannya, katup manual, bekerja di ketinggian, drain, dan radiasi flare jika kelompok itu bekerja di pabrik, beserta sumber, kemungkinan bahaya, dan paparan terhadap batasnya. DWSIM menilai probabilitas dari 1 hingga 4 dari paparan terhadap batas, menurut kategori paparan pada strategi AIHA \[28\], dan tingkat keparahan dari 1 hingga 4 dari bahaya agen itu, menurut peringkat dampak kesehatan pada strategi yang sama. Tingkatnya adalah hasil kali keduanya: rendah hingga 3, sedang hingga 6, tinggi hingga 9, dan kritis mulai 12. Tim mengetikkan peringkatnya sendiri jika peringkat DWSIM tidak berlaku, juga pengendalian yang ada dan tindakan pada rencana, dan studi hanya menyimpan apa yang diketikkan tim, sehingga inventaris mengikuti setiap perubahan pada tab-tab lain.
 
 
 
@@ -523,4 +533,16 @@ ACGIH, TLVs and BEIs, American Conference of Governmental Industrial Hygienists,
 ISO 45001:2018, Occupational health and safety management systems, Requirements with guidance for use, International Organization for Standardization, Geneva, 2018.
 
 Jahn, S. D., Bullock, W. H., Ignacio, J. S., A Strategy for Assessing and Managing Occupational Exposures, edisi ke-4, AIHA, Falls Church, 2015.
+
+ISO 14122, Safety of machinery, Permanent means of access to machinery, Parts 1, 3 and 4, International Organization for Standardization, Geneva, 2016.
+
+Ministério do Trabalho e Emprego, NR-35, Trabalho em Altura.
+
+Standar API 521, Pressure-relieving and Depressuring Systems, 7th ed., American Petroleum Institute, Washington, 2020.
+
+ISO 13732-1:2006, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 1: Hot surfaces, International Organization for Standardization, Geneva, 2006.
+
+ISO 13732-3:2005, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 3: Cold surfaces, International Organization for Standardization, Geneva, 2005.
+
+ASME B31.3-2022, Process Piping, The American Society of Mechanical Engineers, New York, 2022.
 

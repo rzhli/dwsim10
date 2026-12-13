@@ -134,17 +134,17 @@ func set_catalog(entries: Array) -> void:
 
 # --- the bar ---------------------------------------------------------------------------------
 
-const CATEGORIES := ["Buildings", "Roads and paving", "Fences and barriers", "Nature", "Vehicles", "Safety", "Utilities", "My objects", "Terrain", "Access"]
+const CATEGORIES := ["Buildings", "Roads and paving", "Fences and barriers", "Nature", "Vehicles", "Safety", "Utilities", "My objects", "Terrain", "Access", "Relief", "Drainage"]
 const MINE := "My objects"
 ## The categories a prop of the user can be counted in (those of DWSIM's catalog).
 const PROP_CATEGORIES := ["Buildings", "Roads and paving", "Fences and barriers", "Nature", "Vehicles", "Safety", "Utilities"]
 const SHORT := {"Buildings": "Buildings", "Roads and paving": "Roads", "Fences and barriers": "Fences",
-	"Nature": "Nature", "Vehicles": "Vehicles", "Safety": "Safety", "Utilities": "Utilities", "My objects": "Mine", "Terrain": "Terrain", "Access": "Access",
+	"Nature": "Nature", "Vehicles": "Vehicles", "Safety": "Safety", "Utilities": "Utilities", "My objects": "Mine", "Terrain": "Terrain", "Access": "Access", "Relief": "Relief", "Drainage": "Drainage",
 	"Earthworks": "Earthworks (m3)"}
 ## The icon of each category in the Site menu.
 const ICONS := {"Buildings": "building", "Roads and paving": "road", "Fences and barriers": "fence",
 	"Nature": "trees", "Vehicles": "car", "Safety": "fire-extinguisher", "Utilities": "bolt", "My objects": "user",
-	"Terrain": "mountain", "Access": "stairs"}
+	"Terrain": "mountain", "Access": "stairs", "Relief": "flare", "Drainage": "drain"}
 
 ## The brushes of the terrain: name and what it does.
 const BRUSHES := [["raise", "Raise", "Builds the ground up"], ["lower", "Lower", "Digs the ground down"],
@@ -283,6 +283,10 @@ func close() -> void:
 	stop()
 	if main.access_tools != null:
 		main.access_tools.stop()
+	if main.relief_tools != null:
+		main.relief_tools.stop()
+	if main.drainage_tools != null:
+		main.drainage_tools.stop()
 	bar.visible = false
 	flyout.visible = false
 	budget_panel.visible = false
@@ -291,7 +295,7 @@ func close() -> void:
 
 ## Whether a tool of the site is in hand.
 func active() -> bool:
-	return kind != "" or brush != "" or demolishing or (main.access_tools != null and main.access_tools.active())
+	return kind != "" or brush != "" or demolishing or (main.access_tools != null and main.access_tools.active()) or (main.relief_tools != null and main.relief_tools.active()) or (main.drainage_tools != null and main.drainage_tools.active())
 
 
 ## Shows a text of the access tools in the strip at the bottom ("" hides it when no tool is in hand).
@@ -306,7 +310,7 @@ func say(text: String) -> void:
 
 ## The categories of the Site menu: those the catalog has objects in, the user's own and the terrain.
 func categories() -> Array:
-	return CATEGORIES.filter(func(c): return c == "Terrain" or c == MINE or c == "Access" or _catalog.any(func(x): return str(x.get("cat", "")) == c))
+	return CATEGORIES.filter(func(c): return c == "Terrain" or c == MINE or c == "Access" or c == "Relief" or c == "Drainage" or _catalog.any(func(x): return str(x.get("cat", "")) == c))
 
 
 ## Fills the tiles with a category and gives the panel to the menu.
@@ -336,6 +340,12 @@ func _fill(c: String) -> void:
 		return
 	if c == "Access":
 		main.access_tools.fill(_grid, self)
+		return
+	if c == "Relief":
+		main.relief_tools.fill(_grid, self)
+		return
+	if c == "Drainage":
+		main.drainage_tools.fill(_grid, self)
 		return
 	if c == MINE:
 		var imp := Button.new()
@@ -585,6 +595,10 @@ func start(k: String) -> void:
 	stop()
 	if main.access_tools != null:
 		main.access_tools.stop()
+	if main.relief_tools != null:
+		main.relief_tools.stop()
+	if main.drainage_tools != null:
+		main.drainage_tools.stop()
 	kind = k
 	rot = 0
 	variant = ""
@@ -619,6 +633,10 @@ func start_demolish() -> void:
 	stop()
 	if main.access_tools != null:
 		main.access_tools.stop()
+	if main.relief_tools != null:
+		main.relief_tools.stop()
+	if main.drainage_tools != null:
+		main.drainage_tools.stop()
 	open()
 	demolishing = true
 	_update_hint()
@@ -629,6 +647,10 @@ func start_brush(k: String) -> void:
 	stop()
 	if main.access_tools != null:
 		main.access_tools.stop()
+	if main.relief_tools != null:
+		main.relief_tools.stop()
+	if main.drainage_tools != null:
+		main.drainage_tools.stop()
 	brush = k
 	_update_hint()
 
@@ -875,6 +897,10 @@ func handle(event: InputEvent) -> bool:
 			stop()
 			return true
 	if main.access_tools != null and main.access_tools.handle(event):
+		return true
+	if main.relief_tools != null and main.relief_tools.handle(event):
+		return true
+	if main.drainage_tools != null and main.drainage_tools.handle(event):
 		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		var ke := event as InputEventKey

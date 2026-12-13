@@ -336,7 +336,7 @@ msgstr "Не сохранять"
 msgid "Ask about the plant, then Enter (Esc leaves the box)"
 msgstr "Задайте вопрос об установке и нажмите Enter (Esc — выход из поля)"
 
-#: scripts/assistant_chat.gd scripts/room_field.gd scripts/twin3d.gd
+#: scripts/assistant_chat.gd scripts/crew.gd scripts/room_field.gd scripts/twin3d.gd
 msgid "Send"
 msgstr "Отправить"
 
@@ -1048,7 +1048,7 @@ msgstr "Щелкните шаровой резервуар или днище, ч
 msgid "Separator vessel"
 msgstr "Сепаратор"
 
-#: scripts/cloud_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+#: scripts/cloud_tools.gd scripts/drainage_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Tank"
 msgstr "Резервуар"
 
@@ -1100,6 +1100,10 @@ msgstr "Режим моделирования: компоновка заблок
 msgid "Search commands, equipment and tags"
 msgstr "Поиск команд, оборудования и тегов"
 
+#: scripts/company_logo.gd
+msgid "The 3D window could not read that picture."
+msgstr "3D-окно не смогло прочитать это изображение."
+
 #: scripts/control_room.gd scripts/room.gd
 msgid "Console %d"
 msgstr "Пульт %d"
@@ -1117,12 +1121,32 @@ msgid "WC"
 msgstr "WC"
 
 #: scripts/crew.gd
+msgid "Operator %d"
+msgstr "Оператор %d"
+
+#: scripts/crew.gd
+msgid "The crew doesn't have %s."
+msgstr "В бригаде нет %s."
+
+#: scripts/crew.gd
+msgid "%s is on an inspection already."
+msgstr "%s уже на осмотре."
+
+#: scripts/crew.gd
+msgid "The plant doesn't have units to inspect or a door to go out of."
+msgstr "На установке нет аппаратов для осмотра или двери для выхода."
+
+#: scripts/crew.gd
 msgid "Engineer %d"
 msgstr "Инженер %d"
 
 #: scripts/crew.gd
-msgid "Operator %d"
-msgstr "Оператор %d"
+msgid "goes out on an inspection of %d units"
+msgstr "выходит на осмотр %d аппаратов"
+
+#: scripts/crew.gd
+msgid "back from the inspection: %d units in %d s"
+msgstr "вернулся с осмотра: %d аппаратов за %d с"
 
 #: scripts/crew.gd
 msgid "%s: alarm, reported to the control room"
@@ -1141,10 +1165,110 @@ msgid "%s: %s, normal"
 msgstr "%s: %s, normal"
 
 #: scripts/crew.gd
+msgid "Select the units to inspect first."
+msgstr "Сначала выберите аппараты для осмотра."
+
+#: scripts/crew.gd
+msgid "Open the 3D window from DWSIM to change the crew."
+msgstr "Откройте 3D-окно из DWSIM, чтобы изменить бригаду."
+
+#: scripts/crew.gd
+msgid "All units"
+msgstr "Все аппараты"
+
+#: scripts/crew.gd
+msgid "Selected units"
+msgstr "Выбранные аппараты"
+
+#: scripts/crew.gd
 msgid "Rounds and maintenance"
 msgstr "Обходы и обслуживание"
 
-#: scripts/dock.gd
+#: scripts/crew.gd
+msgid "Crew"
+msgstr "Бригада"
+
+#: scripts/crew.gd
+msgid "Add a person"
+msgstr "Добавить человека"
+
+#: scripts/crew.gd
+msgid "Inspection"
+msgstr "Осмотр"
+
+#: scripts/crew.gd
+msgid "Sends the person on an inspection of the units; the report goes to DWSIM when the person is back in."
+msgstr "Отправляет человека на осмотр аппаратов; отчёт уходит в DWSIM, когда человек возвращается."
+
+#: scripts/crew.gd scripts/environment.gd scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Remove"
+msgstr "Удалить"
+
+#: scripts/crew.gd
+msgid "Operator"
+msgstr "Оператор"
+
+#: scripts/crew.gd
+msgid "Mechanic"
+msgstr "Механик"
+
+#: scripts/crew.gd
+msgid "Engineer"
+msgstr "Инженер"
+
+#: scripts/crew.gd
+msgid "Any character"
+msgstr "Любой персонаж"
+
+#: scripts/crew.gd
+msgid "Character A"
+msgstr "Персонаж A"
+
+#: scripts/crew.gd
+msgid "Character B"
+msgstr "Персонаж B"
+
+#: scripts/crew.gd
+msgid "Character C"
+msgstr "Персонаж C"
+
+#: scripts/crew.gd
+msgid "Character D"
+msgstr "Персонаж D"
+
+#: scripts/crew.gd
+msgid "Colours of the role"
+msgstr "Цвета роли"
+
+#: scripts/crew.gd
+msgid "Orange"
+msgstr "Оранжевый"
+
+#: scripts/crew.gd
+msgid "Red"
+msgstr "Красный"
+
+#: scripts/crew.gd
+msgid "Royal blue"
+msgstr "Королевский синий"
+
+#: scripts/crew.gd
+msgid "Navy"
+msgstr "Тёмно-синий"
+
+#: scripts/crew.gd
+msgid "Grey"
+msgstr "Серый"
+
+#: scripts/crew.gd
+msgid "Green"
+msgstr "Зелёный"
+
+#: scripts/crew.gd
+msgid "Khaki"
+msgstr "Хаки"
+
+#: scripts/dock.gd scripts/relief_tools.gd
 msgid "Equipment"
 msgstr "Оборудование"
 
@@ -1392,9 +1516,169 @@ msgstr "Только в режиме редактирования: F3 (или з
 msgid "Search equipment (name or function)"
 msgstr "Поиск оборудования (название или назначение)"
 
+#: scripts/drainage_tools.gd
+msgid "Click on the ground where the oil-water separator goes. Esc puts the tool down."
+msgstr "Щёлкните по земле там, где будет нефтеловушка. Esc откладывает инструмент."
+
+#: scripts/drainage_tools.gd
+msgid "Click on the ground where the slop tank goes. Esc puts the tool down."
+msgstr "Щёлкните по земле там, где будет ёмкость некондиции. Esc откладывает инструмент."
+
+#: scripts/drainage_tools.gd
+msgid "Column"
+msgstr "Колонна"
+
+#: scripts/drainage_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pump"
+msgstr "Насос"
+
+#: scripts/drainage_tools.gd
+msgid "Low point of a line"
+msgstr "Нижняя точка трубопровода"
+
+#: scripts/drainage_tools.gd
+msgid "Vessel"
+msgstr "Аппарат"
+
+#: scripts/drainage_tools.gd scripts/site_builder.gd
+msgid "Drainage"
+msgstr "Дренаж"
+
+#: scripts/drainage_tools.gd
+msgid "Asking DWSIM for the drainage of the plant..."
+msgstr "Запрос дренажа установки у DWSIM..."
+
+#: scripts/drainage_tools.gd
+msgid "Draw the drainage in the plant"
+msgstr "Рисовать дренаж на установке"
+
+#: scripts/drainage_tools.gd
+msgid "The closed drain drum holds %s m³ (%s x %s m), and its pump sends %s m³/h to the slop tank."
+msgstr "Ёмкость закрытого дренажа вмещает %s м³ (%s x %s м), а её насос подаёт %s м³/ч в ёмкость некондиции."
+
+#: scripts/drainage_tools.gd
+msgid "The paved process area of %s m² gives %s m³/h of rain to %s catch basins and a pipe of DN %s."
+msgstr "Мощёная технологическая площадка %s м² даёт %s м³/ч дождя на %s дождеприёмника и трубу DN %s."
+
+#: scripts/drainage_tools.gd
+msgid "The oil-water separator takes %s m³/h in a basin of %s x %s m (API 421)."
+msgstr "Нефтеловушка принимает %s м³/ч в бассейне %s x %s м (API 421)."
+
+#: scripts/drainage_tools.gd
+msgid "Rain, mm/h"
+msgstr "Дождь, мм/ч"
+
+#: scripts/drainage_tools.gd
+msgid "Runoff"
+msgstr "Сток"
+
+#: scripts/drainage_tools.gd
+msgid "Double block above, barg"
+msgstr "Двойное отсечение выше, бар изб."
+
+#: scripts/drainage_tools.gd scripts/site_builder.gd
+msgid "Drain"
+msgstr "Осушить"
+
+#: scripts/drainage_tools.gd extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Kind"
+msgstr "Вид"
+
+#: scripts/drainage_tools.gd
+msgid "Fluid"
+msgstr "Среда"
+
+#: scripts/drainage_tools.gd
+msgid "barg"
+msgstr "бар изб."
+
+#: scripts/drainage_tools.gd
+msgid "Drains to"
+msgstr "Дренаж в"
+
+#: scripts/drainage_tools.gd
+msgid "Valves"
+msgstr "Клапаны"
+
+#: scripts/drainage_tools.gd
+msgid "%s doesn't get a drain valve. %s"
+msgstr "%s не получает дренажного клапана. %s"
+
+#: scripts/drainage_tools.gd
+msgid "Some drains have a warning: hover over their name to read it."
+msgstr "У некоторых дренажей есть предупреждение: наведите курсор на имя, чтобы прочитать его."
+
+#: scripts/drainage_tools.gd
+msgid "Move the separator"
+msgstr "Переместить нефтеловушку"
+
+#: scripts/drainage_tools.gd
+msgid "Move the slop tank"
+msgstr "Переместить ёмкость некондиции"
+
+#: scripts/drainage_tools.gd
+msgid "Put them back in DWSIM's places"
+msgstr "Вернуть на места DWSIM"
+
+#: scripts/drainage_tools.gd
+msgid "This is a screening: the rational method for the rain, API 421 for the separator, and a closed drain drum that holds the largest hold-up drained to it."
+msgstr "Это предварительная оценка: рациональный метод для дождя, API 421 для нефтеловушки и ёмкость закрытого дренажа, вмещающая наибольший сливаемый в неё объём."
+
+#: scripts/drainage_tools.gd scripts/relief_tools.gd
+msgid "Left out"
+msgstr "Исключён"
+
+#: scripts/drainage_tools.gd
+msgid "Burns or poisons"
+msgstr "Горючая или токсичная"
+
+#: scripts/drainage_tools.gd
+msgid "Water or inert"
+msgstr "Вода или инертная"
+
+#: scripts/drainage_tools.gd
+msgid "By the fluid: closed drain"
+msgstr "По среде: закрытый дренаж"
+
+#: scripts/drainage_tools.gd
+msgid "By the fluid: oily water drain"
+msgstr "По среде: дренаж замазученных стоков"
+
+#: scripts/drainage_tools.gd
+msgid "Closed drain"
+msgstr "Закрытый дренаж"
+
+#: scripts/drainage_tools.gd
+msgid "Oily water drain"
+msgstr "Дренаж замазученных стоков"
+
+#: scripts/drainage_tools.gd
+msgid "2 x %s in"
+msgstr "2 x %s дюйма"
+
+#: scripts/drainage_tools.gd
+msgid "1 x %s in"
+msgstr "1 x %s дюйма"
+
+#: scripts/drainage_tools.gd
+msgid "The drain points of the plant with the drain they go to, the storm water of the process area, the oil-water separator, and the switch that draws them in the plant"
+msgstr "Точки дренажа установки с направлением стока, дождевая вода технологической площадки, нефтеловушка и переключатель, который рисует их на установке"
+
+#: scripts/drainage_tools.gd
+msgid "Puts the oil-water separator where you click on the ground"
+msgstr "Ставит нефтеловушку туда, где вы щёлкнете по земле"
+
+#: scripts/drainage_tools.gd
+msgid "Puts the slop tank where you click on the ground"
+msgstr "Ставит ёмкость некондиции туда, где вы щёлкнете по земле"
+
 #: scripts/environment.gd
 msgid "s per unit"
 msgstr "s на единицу"
+
+#: scripts/environment.gd
+msgid "Choose the company logo"
+msgstr "Выбрать логотип компании"
 
 #: scripts/environment.gd
 msgid "Hour"
@@ -1447,6 +1731,10 @@ msgstr "Скорость течения"
 #: scripts/environment.gd
 msgid "Flyby stop"
 msgstr "Остановка облета"
+
+#: scripts/environment.gd
+msgid "Company logo"
+msgstr "Логотип компании"
 
 #: scripts/environment.gd
 msgid "Makes the whole picture brighter or darker, by day and by night."
@@ -1515,6 +1803,30 @@ msgstr "Насколько заметно поток отображается п
 #: scripts/environment.gd
 msgid "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
 msgstr "Насколько быстро самый быстрый поток установки движется на экране. Остальные фазы движутся пропорционально своим скоростям."
+
+#: scripts/environment.gd
+msgid "Choose..."
+msgstr "Выбрать..."
+
+#: scripts/environment.gd
+msgid "A picture (PNG, JPEG or WebP; a PNG with a transparent background looks best) for the coveralls and the tanks."
+msgstr "Изображение (PNG, JPEG или WebP; лучше всего выглядит PNG с прозрачным фоном) для комбинезонов и резервуаров."
+
+#: scripts/environment.gd
+msgid "Coveralls"
+msgstr "Комбинезоны"
+
+#: scripts/environment.gd
+msgid "On the back and on the chest pocket of the realistic people."
+msgstr "На спине и на нагрудном кармане реалистичных людей."
+
+#: scripts/environment.gd
+msgid "Tanks"
+msgstr "Резервуары"
+
+#: scripts/environment.gd
+msgid "On the shell of the tanks, on the side that faces out of the plant."
+msgstr "На стенке резервуаров, со стороны, обращённой наружу от установки."
 
 #: scripts/environment.gd
 msgctxt "weather"
@@ -2662,10 +2974,6 @@ msgstr "Импорт..."
 msgid "Imports a 3D model of the plant (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, and STEP, IGES, Rhino and FreeCAD through SolidCraft) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
 msgstr "Импортирует 3D-модель установки (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, а также STEP, IGES, Rhino и FreeCAD через SolidCraft) и показывает ее вокруг оборудования. Модель хранится в собственном файле; схема хранит ссылку на нее."
 
-#: scripts/plant_model.gd scripts/point_cloud.gd
-msgid "Remove"
-msgstr "Удалить"
-
 #: scripts/plant_model.gd
 msgid "The flowsheet stops using the plant model (Ctrl+Z brings it back)."
 msgstr "Схема перестает использовать модель установки (Ctrl+Z возвращает ее)."
@@ -2873,6 +3181,150 @@ msgstr "Класс"
 #: scripts/point_cloud.gd
 msgid "Deviation"
 msgstr "Отклонение"
+
+#: scripts/relief_tools.gd
+msgid "Click on the ground where the flare goes. Esc puts the tool down."
+msgstr "Щёлкните по земле там, где будет факел. Esc откладывает инструмент."
+
+#: scripts/relief_tools.gd
+msgid "The valves don't relieve to the flare."
+msgstr "Клапаны не сбрасывают на факел."
+
+#: scripts/relief_tools.gd
+msgid "An enclosed ground flare takes the peak relief of %s kg/h through a header of %s in."
+msgstr "Закрытый наземный факел принимает пиковый сброс %s кг/ч через коллектор %s дюйма."
+
+#: scripts/relief_tools.gd
+msgid "An elevated flare with a larger knock-out drum and a seal drum takes the peak relief of %s kg/h through a header of %s in."
+msgstr "Высотный факел с увеличенным сепаратором и гидрозатвором принимает пиковый сброс %s кг/ч через коллектор %s дюйма."
+
+#: scripts/relief_tools.gd
+msgid "An elevated flare takes the peak relief of %s kg/h through a header of %s in."
+msgstr "Высотный факел принимает пиковый сброс %s кг/ч через коллектор %s дюйма."
+
+#: scripts/relief_tools.gd
+msgid "Relief system"
+msgstr "Система сброса"
+
+#: scripts/relief_tools.gd
+msgid "Asking DWSIM for the relief of the plant..."
+msgstr "Запрос сброса установки у DWSIM..."
+
+#: scripts/relief_tools.gd
+msgid "Draw the relief system in the plant"
+msgstr "Рисовать систему сброса на установке"
+
+#: scripts/relief_tools.gd
+msgid "Ground flare up to, t/h"
+msgstr "Наземный факел до, т/ч"
+
+#: scripts/relief_tools.gd
+msgid "Elevated flare up to, t/h"
+msgstr "Высотный факел до, т/ч"
+
+#: scripts/relief_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Valve"
+msgstr "Клапан"
+
+#: scripts/relief_tools.gd
+msgid "Set, barg"
+msgstr "Настройка, бар изб."
+
+#: scripts/relief_tools.gd
+msgid "Load, kg/h"
+msgstr "Нагрузка, кг/ч"
+
+#: scripts/relief_tools.gd
+msgid "Case"
+msgstr "Случай"
+
+#: scripts/relief_tools.gd
+msgid "Orifice"
+msgstr "Сопло"
+
+#: scripts/relief_tools.gd
+msgid "Relieves to"
+msgstr "Сброс в"
+
+#: scripts/relief_tools.gd
+msgid "%s doesn't get a relief valve. %s"
+msgstr "%s не получает предохранительный клапан. %s"
+
+#: scripts/relief_tools.gd
+msgid "The flowsheet doesn't have a vessel, a column or a pressurized tank."
+msgstr "В схеме нет аппарата, колонны или резервуара под давлением."
+
+#: scripts/relief_tools.gd
+msgid "Move the flare"
+msgstr "Переместить факел"
+
+#: scripts/relief_tools.gd
+msgid "Put the flare back in DWSIM's place"
+msgstr "Вернуть факел на место DWSIM"
+
+#: scripts/relief_tools.gd
+msgid "This is a screening by API 520 and API 521."
+msgstr "Это предварительная оценка по API 520 и API 521."
+
+#: scripts/relief_tools.gd
+msgid "The flowsheet has the flare network %s, and the Pipe Network calculates its back pressures."
+msgstr "В схеме есть факельная сеть %s, и Pipe Network рассчитывает её противодавления."
+
+#: scripts/relief_tools.gd
+msgid "Build the flare network in the flowsheet"
+msgstr "Построить факельную сеть в схеме"
+
+#: scripts/relief_tools.gd
+msgid "The Pipe Network gets the valves, the laterals and the header with the lengths and rises of the plant, the knock-out drum and the flare, and calculates their back pressures."
+msgstr "Pipe Network получает клапаны, отводы и коллектор с длинами и перепадами высот установки, сепаратор и факел и рассчитывает их противодавления."
+
+#: scripts/relief_tools.gd
+msgid "Draw the relief system in the plant to build its flare network in the flowsheet."
+msgstr "Нарисуйте систему сброса на установке, чтобы построить её факельную сеть в схеме."
+
+#: scripts/relief_tools.gd
+msgid "This is a screening by API 520 and API 521. The Pipe Network of DWSIM Premium+ calculates the flare network with its back pressures."
+msgstr "Это предварительная оценка по API 520 и API 521. Pipe Network в DWSIM Premium+ рассчитывает факельную сеть с её противодавлениями."
+
+#: scripts/relief_tools.gd
+msgid "Not needed"
+msgstr "Не нужен"
+
+#: scripts/relief_tools.gd
+msgid "Typed by the user"
+msgstr "Введено пользователем"
+
+#: scripts/relief_tools.gd
+msgid "DWSIM's: the larger of the operating pressure plus 10 % and plus 1.7 bar"
+msgstr "По DWSIM: большее из рабочего давления плюс 10 % и плюс 1,7 бар"
+
+#: scripts/relief_tools.gd
+msgid "Fire"
+msgstr "Пожар"
+
+#: scripts/relief_tools.gd
+msgid "Blocked outlet"
+msgstr "Перекрытый выход"
+
+#: scripts/relief_tools.gd
+msgid "%s (%s x %s in)"
+msgstr "%s (%s x %s дюйма)"
+
+#: scripts/relief_tools.gd
+msgid "Flare"
+msgstr "Факел"
+
+#: scripts/relief_tools.gd
+msgid "Atmosphere"
+msgstr "Атмосфера"
+
+#: scripts/relief_tools.gd
+msgid "The relief valves of the plant with their loads and orifices, the flare, and the switch that draws them in the plant"
+msgstr "Предохранительные клапаны установки с нагрузками и соплами, факел и переключатель, который рисует их на установке"
+
+#: scripts/relief_tools.gd
+msgid "Puts the flare and its knock-out drum where you click on the ground"
+msgstr "Ставит факел и его сепаратор туда, где вы щёлкнете по земле"
 
 #: scripts/room.gd
 msgid "Click opens a faceplate or another screen, drag pans, wheel zooms; Esc: back to the desk"
@@ -3163,6 +3615,10 @@ msgid "Access"
 msgstr "Площадки и лестницы"
 
 #: scripts/site_builder.gd
+msgid "Relief"
+msgstr "Сброс"
+
+#: scripts/site_builder.gd
 msgid "Roads"
 msgstr "Дороги"
 
@@ -3217,10 +3673,6 @@ msgstr "Пруд"
 #: scripts/site_builder.gd
 msgid "Digs a bowl and fills it with water up to the height where you press"
 msgstr "Выкапывает чашу и заполняет ее водой до высоты точки нажатия"
-
-#: scripts/site_builder.gd
-msgid "Drain"
-msgstr "Осушить"
 
 #: scripts/site_builder.gd
 msgid "Takes the water away"
@@ -3658,20 +4110,12 @@ msgid "Other"
 msgstr "Прочее"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
-msgid "Pump"
-msgstr "Насос"
-
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Compressor"
 msgstr "Компрессор"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Expander (Turbine)"
 msgstr "Детандер (турбина)"
-
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
-msgid "Valve"
-msgstr "Клапан"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Orifice Plate"
@@ -4360,10 +4804,6 @@ msgstr "Двухфазный"
 #: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
 msgid "Measures"
 msgstr "Измеряет"
-
-#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
-msgid "Kind"
-msgstr "Вид"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
 msgid "Moves"

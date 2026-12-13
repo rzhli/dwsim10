@@ -18,13 +18,13 @@ Die Schaltflächen oben sind **Inventar erstellen** (*Build the inventory*), **S
 
 
 
-| **Gruppe** | **Registerkarten** | **Inhalt** |
+| **Gruppe** | **Registerkarten** | **Was sie enthalten** |
 |:---|:---|:---|
-| Anlage | Sachbilanz, Bereiche, Stoffdaten | Was die Anlage enthält und wo |
+| Anlage | Bestand, Bereiche, Stoffdaten | Was die Anlage enthält und wo |
 | Freisetzungen und Auswirkungen | Freisetzungen, Auswirkungen, Gebäude | Was austreten kann, wie weit seine Auswirkungen reichen und welche Gebäude sie erreichen |
-| Layout | Aufstellungsplan, Explosionsgefährdete Bereiche, Gebäudeplatzierung, Brandschutzabdeckung, Fluchtwege, Risikokarte | Die Studien, die von der Lage der Ausrüstung und der Gebäude abhängen, und die Risikokarte der Anlage |
-| Risiko | PrHA-Arbeitsblatt, Risikomatrix, Risikokonturen | Die Unfallhypothesen mit ihrer Häufigkeit, ihrem Schweregrad und ihrem Risiko sowie das Individualrisiko und das Gruppenrisiko der Anlage |
-| Arbeitsschutz | Arbeitsplätze und Gruppen, Lärm, Gefahrstoffe, Wärme, Handventile, Risikoinventar | Die tägliche Exposition der Menschen, die in der Anlage arbeiten |
+| Aufstellung | Lageplan, Explosionsgefährdete Bereiche, Gebäudestandorte, Brandschutzabdeckung, Fluchtwege, Risikokarte | Die Studien, die von der Position der Apparate und der Gebäude abhängen, und die Risikokarte der Anlage |
+| Risiko | PrHA-Arbeitsblatt, Risikomatrix, Risikokonturen | Die Unfallhypothesen mit ihrer Häufigkeit, Schwere und ihrem Risiko sowie das individuelle und das gesellschaftliche Risiko der Anlage |
+| Arbeitsmedizin | Arbeitsplätze und Gruppen, Lärm, Chemikalien, Wärme, Handventile, Arbeiten in der Höhe, Risikoinventar | Die tägliche Exposition der Personen, die in der Anlage arbeiten |
 | Einstellungen |  | Die Annahmen der Studie |
 
 Tabelle 1: Die Gruppen von Registerkarten des PrHA-Fensters.
@@ -341,9 +341,19 @@ Die Registerkarte **Wärme** (*Heat*) findet die heißen Oberflächen des 3D-Anl
 
 Die Registerkarte **Handventile** (*Manual valves*) prüft die Handventile des 3D-Anlagenmodells nach dem ABS Guide for Ergonomic Notations \[22\] und EN 12570 \[23\]. Für jedes Ventil findet DWSIM die Fläche, auf der der Bediener steht, den Boden oder eine Plattform innerhalb von 600 mm vom Ventil, und ob der Bediener über ein Geländer greifen muss. Es vergleicht die Höhe des Handrads oder des Hebels über dieser Fläche mit den Bereichen der Kategorie des Ventils und die Kraft am Rand mit 450 N zum Losbrechen des Ventils und mit der Betätigungskraft nach EN 12570. Die Kraft stammt aus einer Screening-Abschätzung des Drehmoments aus dem Druck am geschlossenen Ventil, bis das Team die Angabe des Herstellers eingibt. Die Bewertung lautet *Änderung nötig*, *Sollte verbessert werden* oder *In Ordnung*, und die Befunde sagen, was das Ventil in Ordnung bringt.
 
+Wenn die Entwässerung der Anlage im 3D-Fenster gezeichnet ist, sind ihre Entleerungsventile handbetätigte Ventile wie die anderen. Eine Entleerung wird selten geöffnet, nämlich zur Wartung, deshalb gehören ihre Ventile zur Kategorie 3. Das erste Ventil jeder Entleerung zeigt außerdem, was die Entleerung aufnimmt und wohin sie geht. Ein Fluid, das brennt oder vergiftet und in einen offenen Trichter geleitet wird, und eine gefährliche Entleerung über dem Druck der Doppelabsperrung mit nur einem Ventil brauchen eine Änderung, weil die geschlossene Entwässerung und zwei Ventile in Reihe die übliche Praxis sind. Eine Entleerung, die heißer als 60 °C ist, sollte verbessert werden, weil das Fluid die Haut verbrennt, auf die es spritzt (ISO 13732-1 \[32\]): Der Bediener braucht Handschuhe und einen Gesichtsschutz, oder die Entleerung braucht einen Kühler.
+
+Eine Entleerung, die kälter als 0 °C ist, sollte verbessert werden, weil das Ventil und seine Leitung vereisen und die Kälte die Haut verbrennt (ISO 13732-3 \[33\]): Der Bediener braucht isolierte Handschuhe und einen Gesichtsschutz. Eine Entleerung, die kälter als $-29$ °C ist, muss geändert werden, weil der Kohlenstoffstahl einer üblichen Entwässerung unter der Grenze spröde wird, die ASME B31.3 \[34\] für ihn ohne Kerbschlagprüfung festlegt. Eine solche Entleerung braucht eine Kaltentwässerungstrommel oder einen Verdampfer, oder der Behälter erwärmt sich, bevor er entleert wird.
+
+##### Arbeiten in der Höhe
+
+Die Registerkarte **Arbeiten in der Höhe** (*Work at height*) listet die Bühnen, die Leitern und die Treppen des 3D-Anlagenmodells auf: die Ringe der hohen Behälter, die Bühnen, die DWSIM an den Ventilen höher als 1.83 m hinzufügt, und den Zugang, den der Benutzer zeichnet, aus einem Vorschlag übernimmt oder in einem importierten Modell oder einer Punktwolke findet. Die Spalte Quelle sagt, woher jeder Ort stammt. Eine Bühne, an der ein Absturz höher als 0.5 m ist, braucht einen Handlauf auf 1.1 m, eine Knieleiste und eine Fußleiste (ISO 14122-3 \[29\]). Eine Leiter, die höher als 3 m steigt, braucht einen Rückenschutz oder eine Absturzsicherung, und über 10 m steigt sie in versetzten Abschnitten von höchstens 6 m (ISO 14122-4). Eine Treppe hat eine Neigung von 20 bis 45 Grad und ist mindestens 600 mm breit. Ein Ventil, das drosselt, wird oft bedient, deshalb erreicht man es besser über eine Treppe als über eine Leiter (ISO 14122-1). Arbeit an einem Ort höher als 2 m ist nach NR-35 \[30\] Arbeit in der Höhe. Die Zeit, um einen Ort und jedes Handventil zu erreichen, ist ein Screening-Wert: ein Weg von der Leitwarte auf einer um 30 % längeren Strecke als die Luftlinie, 5 s, um eine Leiter zu nehmen, und ein Aufstieg mit 0.25 m/s auf einer Leiter oder 0.35 m/s auf einer Treppe.
+
+Wenn das Entlastungssystem der Anlage gezeichnet ist, gibt die Spalte Fackel die Strahlung ihrer Hochfackel an jedem Ort an, während sie die Spitzenentlastung verbrennt, nach dem einfachen Ansatz von API 521 \[31\]: 20 % der Wärme des Gases strahlen von einem Punkt an der Spitze des Schornsteins aus, ohne Wind und ohne Sonne. Personen können sich dort aufhalten, wo die Strahlung bis zu 1.58 kW/m$^2$ beträgt, 2 bis 3 Minuten lang handeln bis zu 4.73 kW/m$^2$ und bis zu 30 s lang handeln bis zu 6.31 kW/m$^2$. Deshalb braucht ein Ort über 4.73 kW/m$^2$ eine Änderung, und ein Ort über 1.58 kW/m$^2$ sollte verbessert werden. Eine geschlossene Bodenfackel hält ihre Flamme in ihrem Mantel, deshalb zählt die Studie ihre Strahlung nicht. Die Entlüftung eines Sicherheitsventils in die Atmosphäre endet 3 m über den Bühnen im Umkreis von 15 m, und eine Bühne, die das nicht erfüllt, braucht eine Änderung.
+
 ##### Das Risikoinventar
 
-Die Registerkarte **Risikoinventar** (*Risk inventory*), die im Rahmen Brasilien **PGR-Inventar** (*PGR inventory*) heißt, überträgt die Ergebnisse der anderen Registerkarten in ein Inventar: für jede Gruppe ihren Lärm, ihre Wärme, jede Komponente, die sie einatmet, deren Gemisch und die Handventile, wenn die Gruppe in der Anlage arbeitet, mit der Quelle, dem möglichen Schaden und der Exposition im Vergleich zu ihrem Grenzwert. DWSIM stuft die Wahrscheinlichkeit von 1 bis 4 aus der Exposition im Verhältnis zum Grenzwert ein, nach den Expositionskategorien der AIHA-Strategie \[28\], und den Schweregrad von 1 bis 4 aus dem Schaden der Einwirkung, nach den Einstufungen der Gesundheitswirkung derselben Strategie. Die Stufe ist ihr Produkt: niedrig bis 3, mäßig bis 6, hoch bis 9 und kritisch ab 12. Das Team gibt eigene Einstufungen ein, wo die von DWSIM nicht zutreffen, sowie die vorhandenen Schutzmaßnahmen und die Maßnahme des Plans, und die Studie behält nur, was das Team eingegeben hat, daher folgt das Inventar jeder Änderung der anderen Registerkarten.
+Die Registerkarte **Risikoinventar** (*Risk inventory*) (**PGR-Inventar** (*PGR inventory*) im brasilianischen Rahmen) fasst die Ergebnisse der anderen Registerkarten in einem Inventar zusammen: für jede Gruppe ihren Lärm, ihre Wärme, jede Verbindung, die sie einatmet, deren Gemisch, die Handventile, das Arbeiten in der Höhe, die Entleerungen und die Strahlung der Fackel, wenn die Gruppe in der Anlage arbeitet, mit der Quelle, dem möglichen Schaden und der Exposition gegenüber ihrem Grenzwert. DWSIM bewertet die Wahrscheinlichkeit von 1 bis 4 aus der Exposition über dem Grenzwert nach den Expositionskategorien der AIHA-Strategie \[28\] und die Schwere von 1 bis 4 aus dem Schaden des Stoffs nach den Einstufungen der Gesundheitswirkungen derselben Strategie. Die Stufe ist ihr Produkt: niedrig bis 3, mäßig bis 6, hoch bis 9 und kritisch ab 12. Das Team gibt seine eigenen Bewertungen ein, wo die von DWSIM nicht zutreffen, außerdem die vorhandenen Maßnahmen und die Maßnahme des Plans, und die Studie behält nur, was das Team eingegeben hat, damit das Inventar jeder Änderung der anderen Registerkarten folgt.
 
 
 
@@ -523,4 +533,16 @@ ACGIH, TLVs and BEIs, American Conference of Governmental Industrial Hygienists,
 ISO 45001:2018, Occupational health and safety management systems, Requirements with guidance for use, International Organization for Standardization, Genf, 2018.
 
 Jahn, S. D., Bullock, W. H., Ignacio, J. S., A Strategy for Assessing and Managing Occupational Exposures, 4. Aufl., AIHA, Falls Church, 2015.
+
+ISO 14122, Safety of machinery, Permanent means of access to machinery, Parts 1, 3 and 4, International Organization for Standardization, Geneva, 2016.
+
+Ministério do Trabalho e Emprego, NR-35, Trabalho em Altura.
+
+API Standard 521, Pressure-relieving and Depressuring Systems, 7th ed., American Petroleum Institute, Washington, 2020.
+
+ISO 13732-1:2006, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 1: Hot surfaces, International Organization for Standardization, Geneva, 2006.
+
+ISO 13732-3:2005, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 3: Cold surfaces, International Organization for Standardization, Geneva, 2005.
+
+ASME B31.3-2022, Process Piping, The American Society of Mechanical Engineers, New York, 2022.
 

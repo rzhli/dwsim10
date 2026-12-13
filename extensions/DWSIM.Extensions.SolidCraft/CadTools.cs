@@ -45,7 +45,19 @@ namespace DWSIM.Extensions.SolidCraft
     public class CadToolItem
     {
         public string Tag, Text;
+
+        /// <summary>The simulation object the item stands for, when there is one.</summary>
+        public string Object;
         public bool Checked = true;
+
+        public override string ToString() => Text;
+    }
+
+    /// <summary>A plant system the drawings can show, with the objects that belong to it.</summary>
+    public class CadToolSystem
+    {
+        public string Id, Code, Text;
+        public HashSet<string> Objects = new HashSet<string>();
 
         public override string ToString() => Text;
     }
@@ -120,6 +132,40 @@ namespace DWSIM.Extensions.SolidCraft
                     : L10n.T("The places of the items in the 3D model ({0}) are the ones DWSIM has: nothing was moved in SolidCraft since they were read.", Path.GetFileName(Design));
 
         public bool ShowsItems => Items != null;
+
+        /// <summary>The plant systems the drawings can show one of, the first being all of them; null when the plant has only its main process.</summary>
+        public List<CadToolSystem> Systems;
+
+        /// <summary>The system the drawings show; null for the whole plant.</summary>
+        public string SystemId;
+
+        public bool ShowsSystems => Systems != null;
+
+        /// <summary>Chooses the system to draw (an index in <see cref="Systems"/>) and ticks the items and lines of that system only.</summary>
+        public void ChooseSystem(int index)
+        {
+            if (Systems == null || index < 0 || index >= Systems.Count) return;
+            var s = Systems[index];
+            SystemId = s.Id;
+            if (Items != null)
+                foreach (var i in Items) i.Checked = s.Id == null || (i.Object != null && s.Objects.Contains(i.Object));
+        }
+
+        /// <summary>The output of a plot plan that marks the chosen system: the chosen file's folder, with the system's code in the name.</summary>
+        public string SystemPlotPlanBase()
+        {
+            var s = Systems?.FirstOrDefault(x => x.Id != null && x.Id == SystemId);
+            if (s == null) return OutputBase;
+            return Path.Combine(Path.GetDirectoryName(OutputBase), ModelName + " - " + s.Code + " - Plot Plan");
+        }
+
+        /// <summary>The output of a PFD or a P&amp;ID of the chosen system: the chosen file's folder, with the system's code in the name.</summary>
+        public string SystemOutputBase(bool pid)
+        {
+            var s = Systems?.FirstOrDefault(x => x.Id != null && x.Id == SystemId);
+            if (s == null) return OutputBase;
+            return Path.Combine(Path.GetDirectoryName(OutputBase), ModelName + " - " + s.Code + (pid ? " - PID" : " - PFD"));
+        }
 
         /// <summary>The tags of the items chosen; null when all of them are.</summary>
         public List<string> ChosenTags => Items == null || Items.All(i => i.Checked) ? null : Items.Where(i => i.Checked).Select(i => i.Tag).ToList();
@@ -287,7 +333,7 @@ namespace DWSIM.Extensions.SolidCraft
             catch (Exception) { return null; }
             var onSurface = SelectedNames(fs);
             var selected = new HashSet<string>(items.Where(i => i.Object != null && onSurface.Contains(i.Object)).Select(i => i.Tag));
-            return items.Select(i => new CadToolItem { Tag = i.Tag, Text = i.Text, Checked = selected.Count == 0 || selected.Contains(i.Tag) }).ToList();
+            return items.Select(i => new CadToolItem { Tag = i.Tag, Text = i.Text, Object = i.Object, Checked = selected.Count == 0 || selected.Contains(i.Tag) }).ToList();
         }
 
         /// <summary>
@@ -379,6 +425,21 @@ namespace DWSIM.Extensions.SolidCraft
                     break;
             }
             if (tool == CadTool.EquipmentDrawings || tool == CadTool.PipingIsometrics || tool == CadTool.DataSheets) r.Items = Items(fs, tool, name);
+            // the plant systems, when the plant has auxiliary ones: the drawings can show one of them
+            if (tool == CadTool.ProcessFlowDiagram || tool == CadTool.PipingAndInstrumentation || tool == CadTool.PlotPlan || r.Items != null)
+            {
+                var systems = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(fs);
+                if (systems.Systems.Count > 1)
+                {
+                    r.Systems = new List<CadToolSystem> { new CadToolSystem { Text = L10n.T("All systems") } };
+                    foreach (var s in systems.Systems)
+                        r.Systems.Add(new CadToolSystem
+                        {
+                            Id = s.Id, Code = s.DisplayCode, Text = s.DisplayCode + "  " + s.DisplayName,
+                            Objects = new HashSet<string>(systems.Members(fs, s.Id).Select(o => o.Name))
+                        });
+                }
+            }
             // the isometrics and the plot plan place the items where the 3D model has them
             if (tool == CadTool.PipingIsometrics || tool == CadTool.PlotPlan || tool == CadTool.AllDrawings)
             {

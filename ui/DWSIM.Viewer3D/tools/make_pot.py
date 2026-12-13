@@ -61,6 +61,7 @@ HELPERS = {
 #   (Drag, Double click); the keys themselves (F2, Shift+F) stay as they are
 CONSTS = {
     'cloud_bridge.gd': {'NAMES': 'values'},
+    'crew.gd': {'ROLE_NAMES': 'all', 'MODEL_NAMES': 'all', 'CLOTH_NAMES': 'all'},
     'cloud_tools.gd': {'TOOLS': (0, 2), 'TYPES': (0,)},
     'environment.gd': {'WEATHER_NAMES': 'all', 'QUALITY_NAMES': 'all', 'STYLE_NAMES': 'all'},
     'field_ppe.gd': {'ITEMS': (1,)},
@@ -71,6 +72,8 @@ CONSTS = {
     'point_cloud.gd': {'COLOR_NAMES': 'all'},
     'site_builder.gd': {'CATEGORIES': 'all', 'SHORT': 'values', 'BRUSHES': (1, 2), 'SIZES': (0,)},
     'access_tools.gd': {'TOOLS': (1, 2)},
+    'relief_tools.gd': {'TOOLS': (1, 2)},
+    'drainage_tools.gd': {'TOOLS': (1, 2)},
     'site_objects.gd': {'SIGNS': 'values'},
     'view_cube.gd': {'FACES': (1,)},
 }

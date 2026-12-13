@@ -172,6 +172,26 @@ namespace DWSIM.UI.Desktop.Editors
                 flowsheet.UpdateOpenEditForms();
             });
 
+            // the plant system and the area of the object
+            var systems = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(flowsheet);
+            var systemIds = systems.Systems.Select(x => x.Id).ToList();
+            panel.CreateAndAddDropDownRow("Plant system", systems.Systems.Select(x => x.DisplayCode + "  " + x.DisplayName).ToList(),
+                Math.Max(0, systemIds.IndexOf(systems.SystemIdOf(simobj.GraphicObject))), (cb, e) =>
+                {
+                    if (cb.SelectedIndex < 0 || cb.SelectedIndex >= systemIds.Count) return;
+                    var id = systemIds[cb.SelectedIndex];
+                    if (string.Equals(DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(flowsheet).SystemIdOf(simobj.GraphicObject), id, StringComparison.OrdinalIgnoreCase)) return;
+                    flowsheet.RegisterSnapshot(SnapshotType.ObjectLayout);
+                    DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Change(flowsheet, x => x.Assign(flowsheet, new[] { simobj.Name }, id));
+                    flowsheet.UpdateInterface();
+                });
+            panel.CreateAndAddStringEditorRow("Area or unit", simobj.GraphicObject.PlantArea ?? "", (tb, e) =>
+            {
+                if ((tb.Text ?? "") == (simobj.GraphicObject.PlantArea ?? "")) return;
+                flowsheet.RegisterSnapshot(SnapshotType.ObjectLayout);
+                DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Change(flowsheet, x => x.SetArea(flowsheet, new[] { simobj.Name }, tb.Text ?? ""));
+            });
+
             return panel;
         }
 

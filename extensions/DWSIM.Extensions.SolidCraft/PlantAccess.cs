@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using DWSIM.Localization;
 using Newtonsoft.Json.Linq;
 
 namespace DWSIM.Extensions.SolidCraft
@@ -451,6 +452,41 @@ namespace DWSIM.Extensions.SolidCraft
             };
             prop.Deck = deck;
 
+            // a deck over the head of a vessel with rings rests on the vessel and reaches out over its highest ring
+            // under it, where a short ladder starts (a ladder from grade would climb more than 10 m in one flight)
+            var ring = Decks.Where(d => d.Kind == "ring" && d.Top < top - 500 && Plan(d.Center, new Vec3(cx, cy, 0)) < d.Inner)
+                .OrderByDescending(d => d.Top).FirstOrDefault();
+            if (ring != null && OverVessel(model, ring, deck, group, top, out var vessel, out var u))
+            {
+                var item0 = new EquipmentItem
+                {
+                    Name = deck.Id,
+                    Tag = deck.Tag,
+                    Description = L10n.T("Valve access platform on top of a vessel, with a ladder from its ring"),
+                    Origin = new Vec3(deck.Center.X, deck.Center.Y, 0),
+                    Envelope = new Envelope()
+                };
+                item0.Properties["Height of the deck (m)"] = (top / 1000).ToString("0.0#", Inv);
+                item0.Properties["Valves"] = string.Join(", ", group.Select(p => p.Name));
+                var footAt0 = deck.Center + u * (Half(deck, u) + 150);
+                var ladder0 = new AccessLadder
+                {
+                    Id = deck.Id + "/ladder",
+                    Foot = new Vec3(footAt0.X, footAt0.Y, ring.Top),
+                    Top = top,
+                    Out = u,
+                    Cage = top - ring.Top > CageAboveMm
+                };
+                ladder0.Decks.Add(deck.Id);
+                prop.Ladder = ladder0;
+                AddLadderParts(item0, ladder0.Foot - item0.Origin, u, top + RailMm, ladder0.Cage);
+                AddDeckParts(item0, deck, top, u, Gaps(group, deck, bestSide), vessel, ring.Top);
+                item0.FootprintX = deck.SizeX / 2;
+                item0.FootprintY = deck.SizeY / 2;
+                prop.Item = item0;
+                return prop;
+            }
+
             // the way up leaves the deck on the side away from the valves, or on the freest of the other two
             var away = bestSide;
             var run = top / Math.Tan(StairSlope);
@@ -458,7 +494,7 @@ namespace DWSIM.Extensions.SolidCraft
             {
                 Name = deck.Id,
                 Tag = "PF-" + n.ToString(Inv),
-                Description = frequent ? "Valve access platform with a stairway" : "Valve access platform with a ladder",
+                Description = frequent ? L10n.T("Valve access platform with a stairway") : L10n.T("Valve access platform with a ladder"),
                 Origin = new Vec3(deck.Center.X, deck.Center.Y, 0),
                 Envelope = new Envelope()
             };
@@ -497,15 +533,7 @@ namespace DWSIM.Extensions.SolidCraft
                 prop.Ladder = ladder;
                 AddLadderParts(item, ladder.Foot - item.Origin, away, top + RailMm, ladder.Cage);
             }
-            // the line crosses the two edges along the side the deck stands on
-            var gaps = new List<Tuple<Vec3, double>>();
-            foreach (var p in group)
-            {
-                var local = new Vec3(p.At.X - deck.Center.X, p.At.Y - deck.Center.Y, 0);
-                foreach (var nrm in new[] { new Vec3(-bestSide.Y, bestSide.X, 0), new Vec3(bestSide.Y, -bestSide.X, 0) })
-                    gaps.Add(Tuple.Create(nrm, Vec3.Dot(local, new Vec3(-nrm.Y, nrm.X, 0))));
-            }
-            AddDeckParts(item, top, openSide, gaps);
+            AddDeckParts(item, deck, top, openSide, Gaps(group, deck, bestSide), null, 0);
             item.FootprintX = DeckMm / 2;
             item.FootprintY = DeckMm / 2;
             prop.Item = item;
@@ -598,20 +626,84 @@ namespace DWSIM.Extensions.SolidCraft
         /// The grating, its toe boards and its handrail (top and knee rails on posts), open on one side for the way up
         /// and at the points (an edge's normal and the place along it) where lines cross an edge.
         /// </summary>
-        static void AddDeckParts(EquipmentItem item, double top, Vec3 open, List<Tuple<Vec3, double>> gaps)
+        static double Plan(Vec3 a, Vec3 b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+
+        /// <summary>Half the size of a rectangular deck along a side (a unit vector along X or Y).</summary>
+        static double Half(AccessDeck d, Vec3 side) => Math.Abs(side.X) > 0.5 ? d.SizeX / 2 : d.SizeY / 2;
+
+        /// <summary>
+        /// Whether a deck at a vessel's top can reach out over the vessel's ring: if it can, the deck's edge on that
+        /// side moves to just past the shell, a ladder beside it stands on the inner half of the ring's walkway (so the
+        /// climber at its back stands on the ring too), and <paramref name="u"/> is that side. The handwheels stay
+        /// 300 mm inside the deck.
+        /// </summary>
+        static bool OverVessel(PlantModel model, AccessDeck ring, AccessDeck deck, List<AccessPoint> group, double top, out EquipmentItem vessel, out Vec3 u)
         {
-            var h = DeckMm / 2;
-            item.Parts.Add(Plate("platform deck", new Vec3(0, 0, top - 25), DeckMm, DeckMm, 50, EquipmentTemplates.Grating));
-            item.Parts.Add(Plate("platform beam", new Vec3(0, 0, top - 125), DeckMm, 100, 150, EquipmentTemplates.SafetyYellow));
-            // the posts that hold it up from grade, at its corners
+            u = new Vec3(1, 0, 0);
+            vessel = model.Equipment.FirstOrDefault(e => e != null && e.Name == ring.Item);
+            if (vessel?.Envelope == null || vessel.Envelope.ZTop > top) return false;
+            // the side of the deck that faces away from the vessel's axis
+            var from = new Vec3(deck.Center.X - ring.Center.X, deck.Center.Y - ring.Center.Y, 0);
+            var sides = new[] { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, -1, 0) };
+            var best = from.Length < 1 ? sides[0] : sides.OrderByDescending(s => Vec3.Dot(s, from)).First();
+            // the edge, measured from the vessel's axis along that side: 150 mm past the shell, and 300 mm past the handwheels
+            var target = ring.Inner + 150;
+            foreach (var p in group)
+                target = Math.Max(target, Vec3.Dot(best, new Vec3(p.At.X - ring.Center.X, p.At.Y - ring.Center.Y, 0)) + InsideMm);
+            var edge = Vec3.Dot(best, from) + Half(deck, best);
+            var move = target - edge;
+            var size = (Math.Abs(best.X) > 0.5 ? deck.SizeX : deck.SizeY) + move;
+            if (size < 900) return false;
+            if (Math.Abs(best.X) > 0.5) deck.SizeX = size; else deck.SizeY = size;
+            deck.Center = deck.Center + best * (move / 2);
+            var foot = deck.Center + best * (Half(deck, best) + 150);
+            var back = Plan(foot + best * 350, ring.Center);
+            if (Plan(foot, ring.Center) < ring.Inner + 200 || back > ring.Outer - 150) return false;
+            u = best;
+            return true;
+        }
+
+        /// <summary>Where the line of each valve crosses the two edges along the side the deck stands on.</summary>
+        static List<Tuple<Vec3, double>> Gaps(List<AccessPoint> group, AccessDeck deck, Vec3 side)
+        {
+            var gaps = new List<Tuple<Vec3, double>>();
+            foreach (var p in group)
+            {
+                var local = new Vec3(p.At.X - deck.Center.X, p.At.Y - deck.Center.Y, 0);
+                foreach (var nrm in new[] { new Vec3(-side.Y, side.X, 0), new Vec3(side.Y, -side.X, 0) })
+                    gaps.Add(Tuple.Create(nrm, Vec3.Dot(local, new Vec3(-nrm.Y, nrm.X, 0))));
+            }
+            return gaps;
+        }
+
+        /// <summary>
+        /// The deck, its beam, its posts and its guard. The posts stand on grade, or on the head of the vessel the deck
+        /// rests on (<paramref name="vessel"/>) and on its ring (at <paramref name="ringTop"/>) where they are past the shell.
+        /// </summary>
+        static void AddDeckParts(EquipmentItem item, AccessDeck deck, double top, Vec3 open, List<Tuple<Vec3, double>> gaps, EquipmentItem vessel, double ringTop)
+        {
+            double hx = deck.SizeX / 2, hy = deck.SizeY / 2;
+            item.Parts.Add(Plate("platform deck", new Vec3(0, 0, top - 25), deck.SizeX, deck.SizeY, 50, EquipmentTemplates.Grating));
+            item.Parts.Add(Plate("platform beam", new Vec3(0, 0, top - 125), deck.SizeX, 100, 150, EquipmentTemplates.SafetyYellow));
             foreach (var sx in new[] { -1.0, 1.0 })
                 foreach (var sy in new[] { -1.0, 1.0 })
-                    item.Parts.Add(Plate("platform post", new Vec3(sx * (h - 50), sy * (h - 50), (top - 50) / 2), 100, 100, top - 50, EquipmentTemplates.SafetyYellow));
+                {
+                    var at = new Vec3(sx * (hx - 50), sy * (hy - 50), 0);
+                    var foot = 0.0;
+                    if (vessel != null)
+                    {
+                        var shell = Plan(item.Origin + at, vessel.Origin) < vessel.Envelope.HalfX;
+                        foot = shell ? vessel.Envelope.ZTop : ringTop;
+                    }
+                    if (top - 50 - foot < 50) continue;
+                    item.Parts.Add(Plate("platform post", new Vec3(at.X, at.Y, (top - 50 + foot) / 2), 100, 100, top - 50 - foot, EquipmentTemplates.SafetyYellow));
+                }
             var sides = new[] { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, -1, 0) };
             foreach (var s in sides)
             {
                 var along = new Vec3(-s.Y, s.X, 0);
-                var edge = s * h;
+                var h = Math.Abs(s.X) > 0.5 ? hy : hx;
+                var edge = new Vec3(s.X * hx, s.Y * hy, 0);
                 var isOpen = Vec3.Dot(s, open) > 0.9;
                 // an open side keeps its rail on both ends of the opening for the hands
                 var cuts = new List<Tuple<double, double>>();
@@ -669,11 +761,11 @@ namespace DWSIM.Extensions.SolidCraft
             foreach (var s in new[] { -1.0, 1.0 })
             {
                 var o = foot + side * (s * 225);
-                item.Parts.Add(Bar("ladder rail", new Vec3(o.X, o.Y, 0), new Vec3(o.X, o.Y, top), 60, EquipmentTemplates.SafetyYellow));
+                item.Parts.Add(Bar("ladder rail", new Vec3(o.X, o.Y, foot.Z), new Vec3(o.X, o.Y, top), 60, EquipmentTemplates.SafetyYellow));
             }
-            for (var z = 300.0; z < top - 100; z += 300)
+            for (var z = foot.Z + 300; z < top - 100; z += 300)
                 item.Parts.Add(Bar("ladder rung", new Vec3(foot.X, foot.Y, z) - side * 225, new Vec3(foot.X, foot.Y, z) + side * 225, 25, EquipmentTemplates.SafetyYellow));
-            if (cage) AddCageParts(item, foot, outward, CageFromMm, top);
+            if (cage) AddCageParts(item, foot, outward, foot.Z + CageFromMm, top);
         }
 
         /// <summary>The cage of a ladder: hoops every 900 mm and five straps, from a height to the top.</summary>

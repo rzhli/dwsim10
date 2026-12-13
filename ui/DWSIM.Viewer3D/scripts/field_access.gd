@@ -187,6 +187,11 @@ func step_off(l: Dictionary, y: float) -> Vector3:
 	var foot: Vector3 = l["foot"]
 	var out: Vector3 = l["out"]
 	if absf(y - foot.y) < 0.1:
+		# a ladder that starts on a deck (the ring of a vessel): the climber steps off where it stands, on that deck
+		if foot.y > 0.3:
+			var here := climber_at(l, foot.y)
+			if not deck_under(here, foot.y).is_empty():
+				return here
 		return Vector3(foot.x, foot.y, foot.z) + out * 0.8
 	for id in l["decks"]:
 		for d in decks:

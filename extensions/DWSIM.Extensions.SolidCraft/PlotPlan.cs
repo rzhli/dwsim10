@@ -73,6 +73,10 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         public static Result Export(IFlowsheet fs, string cadcraftFolder, string outputBase, string name, DrawingStyle style, TitleData title)
+            => Export(fs, cadcraftFolder, outputBase, name, style, title, null);
+
+        /// <summary>The plot plan with the items of a set (a plant system) in heavier outlines of their own colour, named in the notes.</summary>
+        public static Result Export(IFlowsheet fs, string cadcraftFolder, string outputBase, string name, DrawingStyle style, TitleData title, ProcessFlowDiagram.Highlight highlight)
         {
             var result = new Result();
             PlantModel model;
@@ -160,6 +164,8 @@ namespace DWSIM.Extensions.SolidCraft
                 ("TABLE", "Continuous", 0.25), ("BORDER", "Continuous", 0.7), ("TITLE", "Continuous", 0.35), ("VIEWPORT", "Continuous", 0.0) })
                 C("layer.new", new JObject { ["name"] = n, ["color"] = "white", ["linetype"] = lt, ["lineweight"] = lw });
             C("ltscale", new JObject { ["scale"] = 0.5 * S });
+            if (highlight != null)
+                C("layer.new", new JObject { ["name"] = highlight.Layer, ["color"] = highlight.Color, ["linetype"] = "Continuous", ["lineweight"] = 1.0 });
 
             // the battery limit, the road and the grid along the limit, every 5 or 10 m
             C("layer.current", new JObject { ["name"] = "LIMIT" });
@@ -235,7 +241,8 @@ namespace DWSIM.Extensions.SolidCraft
                 var block = "PP_" + System.Text.RegularExpressions.Regex.Replace(item.Tag ?? "", "[^A-Za-z0-9_-]", "_");
                 var bn = block; var j = 1;
                 while (!used.Add(bn.ToUpperInvariant())) bn = block + "_" + (++j);
-                C("layer.current", new JObject { ["name"] = "EQUIPMENT" });
+                var marked = highlight != null && item.Name != null && highlight.Objects.Contains(item.Name);
+                C("layer.current", new JObject { ["name"] = marked ? highlight.Layer : "EQUIPMENT" });
                 C("insert", new JObject { ["name"] = bn, ["file"] = file.Replace('\\', '/'), ["at"] = P(item.Origin.X, item.Origin.Y) });
                 C("layer.current", new JObject { ["name"] = "CENTER" });
                 var cm = Math.Min(Math.Min(o.X1 - o.X0, o.Y1 - o.Y0) * 0.3, 2 * S);
@@ -294,6 +301,7 @@ namespace DWSIM.Extensions.SolidCraft
             };
             if (site.Count > 0) noteList.Add((noteList.Count) + ". SITE AS BUILT IN THE DWSIM 3D WINDOW.");
             if (contours != null) noteList.Add((noteList.Count) + ". GROUND CONTOURS EVERY " + (contourStep / 1000).ToString("0.##", Inv) + " M.");
+            if (highlight != null && !string.IsNullOrWhiteSpace(highlight.Label)) noteList.Add((noteList.Count) + ". HEAVY OUTLINES: " + highlight.Label.ToUpperInvariant() + ".");
             var notes = noteList.ToArray();
             var room = (int)Math.Floor((top - (mo + titleHeight + 8 + notes.Length * 4.5)) / rh) - 1;
             string Size(EquipmentItem e) { var o = outlines[e]; return ((o.X1 - o.X0) / 1000).ToString("0.0", Inv) + " x " + ((o.Y1 - o.Y0) / 1000).ToString("0.0", Inv); }

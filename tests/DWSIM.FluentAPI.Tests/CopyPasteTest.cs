@@ -43,6 +43,7 @@ namespace DWSIM.FluentAPI.Tests
             var fs = Feed("CopyPaste");
             var feed = Stream(fs, "FEED1");
             var packages = fs.Inner.PropertyPackages.Count;
+            var objects = fs.Inner.SimulationObjects.Count;
 
             var pasted = ((DWSIM.FlowsheetBase.FlowsheetBase)fs.Inner).PasteObjectsXml(((DWSIM.FlowsheetBase.FlowsheetBase)fs.Inner).GetObjectsXml(new[] { ((ISimulationObject)feed).Name }), 40);
             Assert.That(pasted.Count, Is.EqualTo(1));
@@ -56,7 +57,10 @@ namespace DWSIM.FluentAPI.Tests
             Assert.That(((ISimulationObject)copy).PropertyPackage, Is.SameAs(((ISimulationObject)feed).PropertyPackage),
                 "a paste in the same flowsheet uses its property package");
             Assert.That(fs.Inner.PropertyPackages.Count, Is.EqualTo(packages));
-            Assert.That(fs.Inner.SimulationObjects.ContainsKey(((ISimulationObject)copy).Name), Is.True);
+            Assert.That(fs.Inner.SimulationObjects.Count, Is.EqualTo(objects + 1));
+            Assert.That(((ISimulationObject)copy).Name, Is.Not.EqualTo(((ISimulationObject)feed).Name));
+            Assert.That(((ISimulationObject)copy).Name, Is.EqualTo(((ISimulationObject)copy).GraphicObject.Name));
+            Assert.That(fs.Inner.SimulationObjects[((ISimulationObject)copy).Name], Is.SameAs(copy), "the copy is part of the simulation");
 
             // the copy solves on its own
             fs.Solve();

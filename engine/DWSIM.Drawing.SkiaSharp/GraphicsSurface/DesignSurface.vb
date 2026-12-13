@@ -488,15 +488,29 @@ Public Class GraphicsSurface
             End If
         Next
 
+        ' the objects of the other plant systems are faded when one system is shown
+        Dim fadePaint As New SKPaint With {.Color = SKColors.White.WithAlpha(60)}
+
         For Each dobj In DrawingObjects
             If TypeOf dobj Is ConnectorGraphic Then
+                Dim fadedConnector = PlantSystemOverlay.IsFaded(Flowsheet, dobj)
+                Dim connectorLayer = If(fadedConnector, DrawingCanvas.SaveLayer(fadePaint), -1)
                 If GlobalDrawOverride IsNot Nothing Then
                     GlobalDrawOverride.Invoke(dobj, DrawingCanvas)
                 Else
                     dobj.Draw(DrawingCanvas)
                 End If
+                If fadedConnector Then DrawingCanvas.RestoreToCount(connectorLayer)
             End If
         Next
+
+        ' the halos of the plant systems, behind the objects
+        If GlobalDrawOverride Is Nothing AndAlso PlantSystemOverlay.ViewOf(Flowsheet) <> SharedClasses.PlantSystems.PlantSystemView.Off Then
+            For Each dobj In DrawingObjects
+                Dim halo = PlantSystemOverlay.HaloOf(Flowsheet, dobj)
+                If halo.HasValue Then PlantSystemOverlay.DrawHalo(DrawingCanvas, dobj, halo.Value)
+            Next
+        End If
 
         Dim sp, sp2 As New SKPaint
         With sp
@@ -540,6 +554,10 @@ Public Class GraphicsSurface
 
             If Not TypeOf dobj Is ConnectorGraphic And Not TypeOf dobj Is Shapes.RectangleGraphic And
                Not TypeOf dobj Is Tables.FloatingTableGraphic Then
+
+                ' some objects leave a saved state behind, so the layer is closed by its own count
+                Dim faded = PlantSystemOverlay.IsFaded(Flowsheet, dobj)
+                Dim fadeLayer = If(faded, DrawingCanvas.SaveLayer(fadePaint), -1)
 
                 If TypeOf dobj Is ShapeGraphic Then
                     DirectCast(dobj, ShapeGraphic).LineWidth = 1
@@ -685,9 +703,13 @@ Public Class GraphicsSurface
 
                 End If
 
+                If faded Then DrawingCanvas.RestoreToCount(fadeLayer)
+
             End If
 
         Next
+
+        fadePaint.Dispose()
 
         If DrawPropertyList Then
             For Each dobj In DrawingObjects
@@ -713,6 +735,8 @@ Public Class GraphicsSurface
             Dim overlay = If(OverlayScale > 0, OverlayScale, CSng(GlobalSettings.Settings.DpiScale))
             StreamColoring.DrawLegend(DrawingCanvas, Flowsheet, bounds.Width, bounds.Height,
                                       DarkCanvas, RegularTypeFace, overlay)
+            PlantSystemOverlay.DrawLegend(DrawingCanvas, Flowsheet, bounds.Width, bounds.Height,
+                                          DarkCanvas, RegularTypeFace, overlay)
         End If
 
         RaiseEvent FinishedDrawing(DrawingCanvas)

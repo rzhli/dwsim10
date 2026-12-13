@@ -20,14 +20,14 @@ PrHA 是 DWSIM Patreon 2 级（Premium）的一部分，在经典界面和跨平
 
 | **组** | **选项卡** | **内容** |
 |:---|:---|:---|
-| 装置（*Plant*） | 清单（*Inventory*）、区域（*Areas*）、化合物数据（*Compound data*） | 装置中储存了什么以及储存在哪里 |
-| 泄放与影响（*Releases and effects*） | 泄放（*Releases*）、影响（*Effects*）、建筑物（*Buildings*） | 什么可能泄漏、其影响波及多远以及会波及哪些建筑物 |
-| 布局（*Layout*） | 总平面布置图（*Plot plan*）、危险区域（*Hazardous areas*）、建筑物选址（*Building siting*）、消防覆盖（*Fire coverage*）、逃生路线（*Escape routes*）、风险图（*Risk map*） | 取决于设备和建筑物位置的各项研究，以及装置的风险图 |
-| 风险（*Risk*） | PrHA 工作表（*PrHA worksheet*）、风险矩阵（*Risk matrix*）、风险等值线（*Risk contours*） | 事故假设及其频率、严重度和风险，以及装置的个人风险和社会风险 |
-| 职业健康（*Occupational health*） | 工作点和组（*Work points and groups*）、噪声（*Noise*）、化学品（*Chemicals*）、热量（*Heat*）、手动阀门（*Manual valves*）、风险清单（*Risk inventory*） | 在装置中工作的人员的日常暴露 |
-| 设置（*Settings*） |  | 研究的假设 |
+| 装置 | 清单、区域、化合物数据 | 装置中有什么以及在哪里 |
+| 泄放与影响 | 泄放、影响、建筑物 | 什么可能泄漏、其影响能到达多远以及会到达哪些建筑物 |
+| 布局 | 总平面布置图、危险区域、建筑物选址、消防覆盖、逃生路线、风险图 | 取决于设备和建筑物位置的各项研究，以及装置的风险图 |
+| 风险 | PrHA 工作表、风险矩阵、风险等值线 | 带有频率、严重度和风险的事故假设，以及装置的个人风险和社会风险 |
+| 职业健康 | 工作点和组、噪声、化学品、热、手动阀门、高处作业、风险清单 | 在装置中工作的人员的每日暴露 |
+| 设置 |  | 研究的假设条件 |
 
-表 1: PrHA 窗口的选项卡组。
+表 1: PrHA 窗口的选项卡分组。
 
 
 
@@ -341,9 +341,19 @@ DWSIM 无法知道每项建议能使频率或严重程度降低多少， 因此�
 
 **手动阀门**（*Manual valves*）选项卡按 ABS Guide for Ergonomic Notations \[22\] 和 EN 12570 \[23\] 检查 3D 装置模型中的手动阀门。对于每个阀门， DWSIM 找出操作员站立的表面（地面，或距阀门 600 mm 以内的 平台），并判断操作员是否必须越过 栏杆去操作。它将手轮或手柄在该表面以上的高度 与该阀门类别对应的高度区间进行比较，并将轮缘处的力 与起始开启阀门的 450 N 以及 EN 12570 的操作力进行比较。 该力来自根据关闭阀门上的压力对扭矩进行的筛选估算， 直到团队输入制造商给出的数值为止。判定结果为 *需要更改*（*Needs a change*）、*应改进*（*Should be improved*）或 *良好*（*Fine*）， 检查结果会说明如何解决阀门的问题。
 
+当装置的排液系统绘制在 3D 窗口中时，其排液阀与其他阀门一样是手动阀门。排液很少打开，只用于维护， 因此其阀门属于 3 类。每个排液点的第一个阀门还说明 排液点排放什么以及去向何处。如果会燃烧或有毒的流体被送到 开口漏斗，或者高于双截断压力的危险排液只设一个阀门， 就需要整改，因为通常的做法是采用密闭排液和两个 串联的阀门。热于 60 °C 的排液应予改进， 因为流体会灼伤溅到的皮肤（ISO 13732-1 \[32\]）： 操作员需要手套和面罩，或者排液点需要冷却器。
+
+低于 0 °C 的排放应予改进，因为阀门及其 管线会结冰，低温会冻伤皮肤（ISO 13732-3 \[33\]）：操作员 需要隔热手套和面罩。低于 $-29$ °C 的排放需要更改，因为普通排放系统的碳钢 在低于 ASME B31.3 \[34\] 对未做冲击试验的碳钢所规定的限值时会变脆。 这样的排放需要低温排放罐或汽化器，或者 在排放前先让容器升温。
+
+##### 高处作业
+
+**高处作业**（*Work at height*）选项卡列出了 3D 装置模型的平台、直梯和 斜梯：高大容器的各圈平台、 DWSIM 在高于 1.83 m 的阀门处增设的平台，以及用户 绘制、从建议中接受，或在导入的模型或点云中 找到的登高设施。“来源”列说明每个位置的出处。坠落高度大于 0.5 m 的 平台需要 1.1 m 高的扶手、中间栏杆和踢脚板 （ISO 14122-3 \[29\]）。攀爬高度大于 3 m 的直梯需要护笼或 防坠落系统；高于 10 m 时，直梯分为错开的梯段，每段不超过 6 m（ISO 14122-4）。斜梯的坡度为 20 到 45 度， 宽度至少为 600 mm。节流阀门的操作很频繁， 因此用斜梯到达比用直梯更好（ISO 14122-1）。根据 NR-35 \[30\]，高于 2 m 的位置属于高处 作业。到达某个位置以及每个手动阀门所需的时间是筛选数值： 从控制室出发，沿比直线长 30 % 的路线步行，上梯需要 5 s， 直梯的攀爬速度为 0.25 m/s，斜梯为 0.35 m/s。
+
+当绘制了装置的泄放系统时，火炬列（*Flare*）会按 API 521 \[31\] 的简单方法，给出高架火炬在燃烧峰值泄放时各位置的 辐射：气体热量的 20 % 从烟囱顶端的一点辐射出来， 不考虑风和日照。人员可以停留的位置，辐射不超过 1.58 kW/m$^2$； 可以作业 2 到 3 分钟的位置，辐射不超过 4.73 kW/m$^2$；可以作业最多 30 s 的位置，辐射不超过 6.31 kW/m$^2$，因此辐射高于 4.73 kW/m$^2$ 的位置需要整改，辐射高于 1.58 kW/m$^2$ 的位置应予 改进。封闭式地面火炬的火焰保持在其壳体内，因此 研究不计算它的辐射。排向大气的泄放阀放空管 末端比 15 m 范围内的平台高 3 m，不满足这一要求的平台需要整改。
+
 ##### 风险清单
 
-**风险清单**（*Risk inventory*）选项卡（在巴西标准体系中为 **PGR 清单**（*PGR inventory*）） 将其他选项卡的结果放入一份清单中：对于每个组，列出其 噪声、其热量、其吸入的每种组分、这些组分的混合物，以及在该组于装置中工作时的手动 阀门，并给出来源、可能的伤害以及 暴露与其限值的比较。DWSIM 根据暴露与限值之比，按 AIHA 策略 \[28\] 的暴露类别将概率评为 1 到 4， 并根据有害因素的伤害，按同一策略的健康影响评级 将严重度评为 1 到 4。等级是两者的乘积： 不超过 3 为低，不超过 6 为中，不超过 9 为高，12 及以上为严重。如果 DWSIM 的评级不适用，团队会输入自己的评级，并输入现有的控制措施和 计划措施；研究只保存团队输入的内容，所以 清单会跟随其他选项卡的每一项变化。
+**风险清单**（*Risk inventory*）选项卡（巴西框架中为 **PGR 清单**（*PGR inventory*）） 把其他选项卡的结果汇总为一份清单：对于每个组，当该组在装置中工作时，清单包括其 噪声、热、其吸入的每种化合物及其混合物、手动阀门、 高处作业、排液和火炬辐射，并给出来源、可能的危害 以及暴露与限值的对比。DWSIM 根据暴露超出限值的程度，按 AIHA 策略 \[28\] 的暴露等级把可能性评为 1 到 4，并根据因子的危害，按同一策略的 健康影响等级把严重度评为 1 到 4。风险等级为二者的乘积： 不超过 3 为低，不超过 6 为中，不超过 9 为高，从 12 起为严重。当 DWSIM 的评级不适用时，团队 自行输入评级、现有的控制措施 和计划中的行动，研究只保留团队输入的内容，因此 清单会随其他选项卡的每次更改而更新。
 
 
 
@@ -523,4 +533,16 @@ ACGIH, TLVs and BEIs, American Conference of Governmental Industrial Hygienists,
 ISO 45001:2018, Occupational health and safety management systems, Requirements with guidance for use, International Organization for Standardization, Geneva, 2018.
 
 Jahn, S. D., Bullock, W. H., Ignacio, J. S., A Strategy for Assessing and Managing Occupational Exposures, 4th ed., AIHA, Falls Church, 2015.
+
+ISO 14122, Safety of machinery, Permanent means of access to machinery, Parts 1, 3 and 4, International Organization for Standardization, Geneva, 2016.
+
+Ministério do Trabalho e Emprego, NR-35, Trabalho em Altura.
+
+API Standard 521, Pressure-relieving and Depressuring Systems, 7th ed., American Petroleum Institute, Washington, 2020.
+
+ISO 13732-1:2006, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 1: Hot surfaces, International Organization for Standardization, Geneva, 2006.
+
+ISO 13732-3:2005, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 3: Cold surfaces, International Organization for Standardization, Geneva, 2005.
+
+ASME B31.3-2022, Process Piping, The American Society of Mechanical Engineers, New York, 2022.
 

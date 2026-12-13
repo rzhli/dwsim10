@@ -2431,6 +2431,44 @@ public partial class FlowsheetView : UserControl
             for (var i = 0; i < streamColorItems.Length; i++) streamColorItems[i].IsChecked = i == current;
         };
 
+        // Plant systems: how the flowsheet shows them, and the window that manages them
+        MenuSystemsOff.Click += (_, _) => SetPlantSystemView(DWSIM.SharedClasses.PlantSystems.PlantSystemView.Off, null);
+        MenuSystemsColour.Click += (_, _) => SetPlantSystemView(DWSIM.SharedClasses.PlantSystems.PlantSystemView.Colour, null);
+        MenuPlantSystems.SubmenuOpened += (_, _) =>
+        {
+            MenuSystemsWizard.IsVisible = DWSIM.SharedClasses.PlantSystems.PlantSystemWizard.Available;
+            var set = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(_flowsheet);
+            MenuSystemsOff.IsChecked = set.View == DWSIM.SharedClasses.PlantSystems.PlantSystemView.Off;
+            MenuSystemsColour.IsChecked = set.View == DWSIM.SharedClasses.PlantSystems.PlantSystemView.Colour;
+            MenuSystemsFocus.Items.Clear();
+            foreach (var s in set.Systems)
+            {
+                var id = s.Id;
+                var mi = new MenuItem
+                {
+                    Header = s.DisplayCode + "  " + s.DisplayName,
+                    ToggleType = MenuItemToggleType.Radio,
+                    IsChecked = set.View == DWSIM.SharedClasses.PlantSystems.PlantSystemView.Focus && string.Equals(set.Focus, id, StringComparison.OrdinalIgnoreCase)
+                };
+                mi.Click += (_, _) => SetPlantSystemView(DWSIM.SharedClasses.PlantSystems.PlantSystemView.Focus, id);
+                MenuSystemsFocus.Items.Add(mi);
+            }
+        };
+        MenuSystemsWizard.Click += async (_, _) =>
+        {
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+            try
+            {
+                if (await DWSIM.SharedClasses.PlantSystems.PlantSystemWizard.ShowAsync(HostWindow, _flowsheet)) Canvas.Refresh();
+            }
+            catch (Exception ex) { AppendLog(L10n.T("The Auxiliary Systems wizard failed: {0}", ex.Message)); }
+        };
+        MenuSystemsWindow.Click += (_, _) =>
+        {
+            if (_flowsheet == null) { AppendLog(L10n.T("A simulation isn't loaded.")); return; }
+            new PlantSystemsWindow(_flowsheet, () => Canvas.Refresh()).Show(HostWindow);
+        };
+
         MenuShowEditor.Click += (_, _) => ToggleDockTool(_dockFactory?.EditorTool);
         MenuShowPalette.Click += (_, _) => ToggleDockTool(_dockFactory?.PaletteTool);
         MenuShowResults.Click += (_, _) => ToggleDockTool(_dockFactory?.LogTool);
@@ -2943,6 +2981,41 @@ public partial class FlowsheetView : UserControl
             ToolTip.SetTip(lockPosition, "Keep the selected objects where they are. Dragging, aligning, snapping and the automatic layouts leave them in place.");
             lockPosition.Click += (_, _) => SetPositionLock(lockTargets, !lockTargets.All(o => o.PositionLocked));
             ctx.Items.Add(lockPosition);
+
+            // the plant system of the selected objects
+            var systemTargets = lockTargets.Where(o => o.Owner != null).ToList();
+            if (_flowsheet != null && systemTargets.Count > 0)
+            {
+                var systems = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(_flowsheet);
+                var sysMenu = new MenuItem { Header = "Plant System" };
+                foreach (var sys in systems.Systems)
+                {
+                    var id = sys.Id;
+                    var item = new MenuItem
+                    {
+                        Header = sys.DisplayCode + "  " + sys.DisplayName,
+                        ToggleType = MenuItemToggleType.Radio,
+                        IsChecked = systemTargets.All(o => string.Equals(systems.SystemIdOf(o), id, StringComparison.OrdinalIgnoreCase))
+                    };
+                    item.Click += (_, _) => AssignPlantSystem(systemTargets, set => id);
+                    sysMenu.Items.Add(item);
+                }
+                sysMenu.Items.Add(new Separator());
+                var addSys = new MenuItem { Header = "New System" };
+                foreach (DWSIM.SharedClasses.PlantSystems.PlantSystemKind kind in Enum.GetValues(typeof(DWSIM.SharedClasses.PlantSystems.PlantSystemKind)))
+                {
+                    if (kind == DWSIM.SharedClasses.PlantSystems.PlantSystemKind.Process) continue;
+                    var k = kind;
+                    var item = new MenuItem { Header = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.DefaultName(k) };
+                    item.Click += (_, _) => AssignPlantSystem(systemTargets, set => set.Add(k).Id);
+                    addSys.Items.Add(item);
+                }
+                sysMenu.Items.Add(addSys);
+                var manager = new MenuItem { Header = "Plant Systems Manager..." };
+                manager.Click += (_, _) => new PlantSystemsWindow(_flowsheet, () => Canvas.Refresh()).Show(HostWindow);
+                sysMenu.Items.Add(manager);
+                ctx.Items.Add(sysMenu);
+            }
 
             var copyData = new MenuItem { Header = "Copy Data to Clipboard", Icon = IconHelper.MIcon("\U0001F4CB") }; // clipboard
             copyData.Click += async (_, _) =>
@@ -3994,6 +4067,32 @@ public partial class FlowsheetView : UserControl
         if (_surface?.LockLayout != true) return false;
         AppendLog(L10n.T("The flowsheet layout is locked. Turn off Lock Layout on the drawing toolbar to arrange the objects."));
         return true;
+    }
+
+    /// <summary>How the flowsheet shows the plant systems: off, coloured, or one system with the others faded.</summary>
+    private void SetPlantSystemView(DWSIM.SharedClasses.PlantSystems.PlantSystemView view, string? focus)
+    {
+        if (_flowsheet == null) return;
+        DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Change(_flowsheet, s => { s.View = view; s.Focus = focus ?? ""; });
+        Canvas.Refresh();
+    }
+
+    /// <summary>Puts objects in a plant system, as one undo step. The function gives the id of the system, and may add it.</summary>
+    private void AssignPlantSystem(List<DWSIM.Interfaces.IGraphicObject> objects, Func<DWSIM.SharedClasses.PlantSystems.PlantSystemSet, string> system)
+    {
+        if (_flowsheet == null || objects.Count == 0) return;
+        try { _flowsheet.RegisterSnapshot(DWSIM.Interfaces.Enums.SnapshotType.ObjectLayout); } catch { }
+        string name = "";
+        DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Change(_flowsheet, s =>
+        {
+            var id = system(s);
+            s.Assign(_flowsheet, objects.Select(o => o.Name), id);
+            name = s.Find(id)?.DisplayName ?? id;
+        });
+        Canvas.Refresh();
+        AppendLog(objects.Count == 1
+            ? L10n.T("{0}: moved to the system {1}.", objects[0].Tag, name)
+            : L10n.N("{0} object: moved to the system {1}.", "{0} objects: moved to the system {1}.", objects.Count, objects.Count, name));
     }
 
     /// <summary>Locks or unlocks the position of the objects, as one undo step.</summary>

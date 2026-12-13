@@ -15449,6 +15449,14 @@ msgstr "Cette connexion n'est pas autorisée."
 msgid "The requested connection between the given objects cannot be done."
 msgstr "La connexion demandée entre les objets indiqués est impossible."
 
+#: engine/DWSIM.Drawing.SkiaSharp/GraphicsSurface/PlantSystemOverlay.vb
+msgid "Plant system shown"
+msgstr "Système de l'usine affiché"
+
+#: engine/DWSIM.Drawing.SkiaSharp/GraphicsSurface/PlantSystemOverlay.vb
+msgid "Plant systems"
+msgstr "Systèmes de l'usine"
+
 #: engine/DWSIM.DrawingTools.SkiaSharp.Extended/GraphicObjects/Charts/OxyPlotGraphic.cs
 msgid "Chart not ready, please solve the flowsheet"
 msgstr "Graphique non prêt, veuillez calculer le schéma de procédé"
@@ -16113,6 +16121,96 @@ msgstr "La valeur {0} de chaque {1} est nécessaire pour convertir les fractions
 #, csharp-format
 msgid "The {0} of {1} {2} is missing, and it is needed to convert the light ends to mole fractions."
 msgstr "La valeur {0} de {1} {2} manque, et elle est nécessaire pour convertir les fractions légères en fractions molaires."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystemExport.vb engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+#, csharp-format
+msgid "The plant doesn't have a system with the id {0}."
+msgstr "L'usine n'a pas de système avec l'id {0}."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Main process"
+msgstr "Procédé principal"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Relief and flare"
+msgstr "Décharge et torche"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Closed drain"
+msgstr "Drainage fermé"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Open drain"
+msgstr "Drainage ouvert"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Storm drain"
+msgstr "Drainage pluvial"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Effluent treatment"
+msgstr "Traitement des effluents"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Cooling water"
+msgstr "Eau de refroidissement"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Steam and condensate"
+msgstr "Vapeur et condensats"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Fuel gas"
+msgstr "Gaz combustible"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Nitrogen"
+msgstr "Azote"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Instrument air"
+msgstr "Air instrument"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Fire water"
+msgstr "Eau d'incendie"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "Other system"
+msgstr "Autre système"
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "It is the relief and flare network."
+msgstr "C'est le réseau de décharge et de torche."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "It is the fire water network."
+msgstr "C'est le réseau d'eau d'incendie."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "It is a wastewater treatment block."
+msgstr "C'est un bloc de traitement des eaux usées."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "It is a flare."
+msgstr "C'est une torche."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+#, csharp-format
+msgid "It leaves the relief valve {0}."
+msgstr "Il sort de la soupape de sûreté {0}."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "It is pure water vapour."
+msgstr "C'est de la vapeur d'eau pure."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "It is pure nitrogen."
+msgstr "C'est de l'azote pur."
+
+#: engine/DWSIM.SharedClasses/PlantSystems/PlantSystems.vb
+msgid "It connects objects of the same system."
+msgstr "Il relie des objets du même système."
 
 #: engine/DWSIM.SharedClasses/ProcessCatalog/ProcessCatalog.vb
 #, csharp-format

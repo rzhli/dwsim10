@@ -26,6 +26,8 @@ const REAL := "res://assets/models/realistic/people/"
 const REAL_PEOPLE := [
 	{"model": "operator-a", "roles": ["operator", "mechanic", "engineer"], "wears": ["hard hat", "glasses", "coverall"], "height": 1.78},
 	{"model": "operator-b", "roles": ["operator", "mechanic", "engineer"], "wears": ["hard hat", "glasses", "gloves", "coverall"], "height": 1.66},
+	{"model": "operator-c", "roles": ["operator", "mechanic", "engineer"], "wears": ["hard hat", "gloves", "coverall"], "height": 1.82},
+	{"model": "operator-d", "roles": ["operator", "mechanic", "engineer"], "wears": ["hard hat", "glasses", "gloves", "coverall"], "height": 1.72},
 ]
 ## The crown of the head is this far above the tip of the nose, in the character's units.
 const NOSE_TO_CROWN := 0.11
@@ -78,6 +80,22 @@ static func make(model: String, rng: RandomNumberGenerator, role := "operator", 
 	return _make_kenney(model, rng)
 
 
+## A member of the crew of the plant (the "crew" of the scene: name, role, model, cloth): the
+## realistic character and the colour of coverall the member has, when the style is realistic and the
+## member names them, else what the role gets. The person carries the member's id and name.
+static func make_member(member: Dictionary, kenney: String, rng: RandomNumberGenerator) -> Node3D:
+	var role := str(member.get("role", "operator"))
+	var n: Node3D = null
+	if realistic:
+		n = _make_real(role, rng, str(member.get("model", "")), str(member.get("cloth", "")))
+	if n == null:
+		n = _make_kenney(kenney, rng)
+	if n != null:
+		n.set_meta("member", str(member.get("id", "")))
+		n.set_meta("member_name", str(member.get("name", "")))
+	return n
+
+
 ## Whether the person is one of the realistic characters.
 static func is_real(person: Node3D) -> bool:
 	return person != null and bool(person.get_meta("real", false))
@@ -85,7 +103,7 @@ static func is_real(person: Node3D) -> bool:
 
 ## A realistic character for the role, scaled to HEIGHT, with the library's animations. The
 ## characters of the role (or all of them, when the role has none) are dealt from a shuffled bag.
-static func _make_real(role: String, rng: RandomNumberGenerator) -> Node3D:
+static func _make_real(role: String, rng: RandomNumberGenerator, want_model := "", want_cloth := "") -> Node3D:
 	var pool := REAL_PEOPLE.filter(func(p): return (p["roles"] as Array).has(role))
 	if pool.is_empty():
 		pool = REAL_PEOPLE.duplicate()
@@ -99,6 +117,10 @@ static func _make_real(role: String, rng: RandomNumberGenerator) -> Node3D:
 			bag[j] = t
 		_real_bag.append_array(bag)
 	var pick: Dictionary = bag[0]
+	# a member of the crew names the character
+	var named := REAL_PEOPLE.filter(func(p): return str(p["model"]) == want_model)
+	if not named.is_empty():
+		pick = named[0]
 	_real_bag.erase(pick)
 	var name := real_name(str(pick["model"]), high)
 	var path: String = REAL + name + ".glb"
@@ -119,7 +141,7 @@ static func _make_real(role: String, rng: RandomNumberGenerator) -> Node3D:
 	n.set_meta("nose", nose)
 	n.set_meta("head", m["head"])
 	var palette: Array = ROLE_CLOTH.get(role, ROLE_CLOTH["operator"])
-	var cloth: String = palette[rng.randi() % palette.size()]
+	var cloth: String = want_cloth if CLOTH.has(want_cloth) else palette[rng.randi() % palette.size()]
 	n.set_meta("cloth", cloth)
 	_recolour(n, name, m, CLOTH[cloth], REAL_TONES[_next_tone(rng)])
 	# white cotton gloves are part of everyone's protective equipment, over the hands of the model
@@ -178,7 +200,9 @@ static var _gloved := {}
 
 ## Puts white cotton gloves on a realistic character: its mesh again with the hands marked in
 ## the vertex colour (the share of each vertex that the hand and finger bones move), made once per
-## model, and the shader paints the skin there in the colour of the glove.
+## model, and the shader paints the skin there in the colour of the glove. The same mesh carries
+## where each vertex is at rest (UV2) and how much it faces forward (the green of the vertex colour),
+## for the company logo on the coverall (scripts/company_logo.gd).
 static func _glove(n: Node3D) -> void:
 	for node in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
@@ -210,6 +234,8 @@ static func _hands_marked(mi: MeshInstance3D) -> Mesh:
 	for s in src.get_surface_count():
 		var arrays := src.surface_get_arrays(s)
 		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 		var count: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 		if bones.is_empty() or count == 0:
@@ -217,13 +243,18 @@ static func _hands_marked(mi: MeshInstance3D) -> Mesh:
 		var per := bones.size() / count
 		var colors := PackedColorArray()
 		colors.resize(count)
+		var rest := PackedVector2Array()
+		rest.resize(count)
 		for v in count:
 			var w := 0.0
 			for k in per:
 				if hand_bind.has(bones[v * per + k]):
 					w += weights[v * per + k]
-			colors[v] = Color(w, 0.0, 0.0)
+			var nz := normals[v].z if normals.size() == count else 0.0
+			colors[v] = Color(w, 0.5 + 0.5 * nz, 0.0)
+			rest[v] = Vector2(verts[v].x, verts[v].y)
 		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_TEX_UV2] = rest
 		var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if per == 8 else 0
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 		out.surface_set_material(s, src.surface_get_material(s))
@@ -257,6 +288,7 @@ static func _recolour(n: Node3D, name: String, m: Dictionary, cloth: Color, tone
 		sm.set_shader_parameter("cloth_to", m["cloth"] if cloth.a == 0.0 else cloth)
 		sm.set_shader_parameter("skin_base", m["skin"])
 		sm.set_shader_parameter("skin_to", tone)
+		sm.set_shader_parameter("logo_height", float((m["nose"] as Vector3).y) + NOSE_TO_CROWN)
 		mi.material_override = sm
 
 

@@ -147,6 +147,14 @@
           <MenuItem Header="P_hase"            Name="MenuStreamColorPhase"    ToggleType="Radio" GroupName="StreamColor" />
           <MenuItem Header="_Mass Flow"        Name="MenuStreamColorFlow"     ToggleType="Radio" GroupName="StreamColor" />
         </MenuItem>
+        <MenuItem Header="Plant S_ystems" Name="MenuPlantSystems">
+          <MenuItem Header="_Hide the Systems"  Name="MenuSystemsOff"    ToggleType="Radio" GroupName="PlantSystems" />
+          <MenuItem Header="_Colour by System"  Name="MenuSystemsColour" ToggleType="Radio" GroupName="PlantSystems" />
+          <MenuItem Header="_Show One System"   Name="MenuSystemsFocus" />
+          <Separator />
+          <MenuItem Header="Plant Systems _Manager..." Name="MenuSystemsWindow" />
+          <MenuItem Header="_Add Auxiliary Systems..." Name="MenuSystemsWizard" />
+        </MenuItem>
         <Separator />
         <MenuItem Header="_Zoom In"        Name="MenuZoomIn" />
         <MenuItem Header="Zoom _Out"       Name="MenuZoomOut" />

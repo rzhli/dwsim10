@@ -102,7 +102,7 @@ msgstr "斜梯需要指定其底部和顶部，且顶部至少高出 0.2 m"
 msgid "the width of a stairway must be from 0.4 to 3 m"
 msgstr "斜梯的宽度必须在 0.4 到 3 m 之间"
 
-#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
+#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
 #, csharp-format
 msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
 msgstr "未找到 {0}：请从 {1} 下载并安装，或在 CAD 菜单的对话框中选择其文件夹。"
@@ -435,6 +435,146 @@ msgstr[0] "将替换上次导出的 {0} 个文件：{1}。除非保留旧文件�
 #, csharp-format
 msgid "CADCraft: data sheet {0} of {1}, {2}"
 msgstr "CADCraft：数据表 {0}/{1}，{2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the drain point needs an id"
+msgstr "排液点需要一个 id"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "a drain goes to the \"closed\" or to the \"open\" drain"
+msgstr "排液进入 \"closed\"（密闭）或 \"open\"（开放）排液系统"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the design rain must be between 0 and 500 mm/h"
+msgstr "设计降雨强度必须在 0 到 500 mm/h 之间"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the runoff coefficient must be between 0 and 1"
+msgstr "径流系数必须在 0 到 1 之间"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the pressure of the double block must be between 0 and 1000 barg"
+msgstr "双阀隔断的压力必须在 0 到 1000 barg 之间"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "a place must be two numbers: x, y"
+msgstr "位置必须是两个数字：x, y"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+#, csharp-format
+msgid "the drainage doesn't have an edit '{0}'"
+msgstr "排液系统没有编辑 '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The 3D plant model failed to build: {0}"
+msgstr "3D 装置模型构建失败：{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "The flowsheet doesn't have a vessel, a column, a tank or a pump to drain."
+msgstr "流程图中没有可排液的容器、塔、储罐或泵。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "The 3D plant model doesn't place it, so its drain doesn't have a place."
+msgstr "装置 3D 模型没有放置它，因此其排液点没有位置。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
+msgstr "该设备没有带压力的物流：请先求解流程图。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Left out by the user."
+msgstr "已被用户排除。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "It drains a fluid that burns or poisons to an open funnel."
+msgstr "它把可燃或有毒流体排入开放式漏斗。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+#, csharp-format
+msgid "It drains a fluid at {0} °C; below -29 °C the carbon steel of the drain system turns brittle (ASME B31.3), so it needs a cold drain drum or a vaporizer, or the vessel warms up before it is drained."
+msgstr "它排放 {0} °C 的流体；低于 -29 °C 时排放系统的碳钢会变脆（ASME B31.3），因此需要低温排放罐或汽化器，或者在排放前先让容器升温。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Closed drain header to the closed drain drum"
+msgstr "密闭排液总管至密闭排液罐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Closed drain branch"
+msgstr "密闭排液支管"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Oily water sewer to the oil-water separator"
+msgstr "含油污水管网至油水分离器"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Oily water drain branch"
+msgstr "含油污水排液支管"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Line from the closed drain pump to the slop tank"
+msgstr "密闭排液泵至污油罐的管线"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Oil from the oil-water separator to the slop tank"
+msgstr "油水分离器的油至污油罐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Water from the oil-water separator to the effluent treatment"
+msgstr "油水分离器的水至污水处理"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Treated water to the outfall"
+msgstr "处理后的水至排放口"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Outfall of the treated water"
+msgstr "处理后水的排放口"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Manhole of the oily water sewer"
+msgstr "含油污水管网的检查井"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Drain of {0} to the closed drain"
+msgstr "{0} 的排液至密闭排液系统"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Drain of {0} to the oily water drain"
+msgstr "{0} 的排液至含油污水系统"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Curb of the paved process area"
+msgstr "铺砌工艺区的路缘石"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Catch basin of the process area"
+msgstr "工艺区的雨水口"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Pit of the closed drain drum"
+msgstr "密闭排液罐的地坑"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Closed drain drum: {0} m³"
+msgstr "密闭排液罐：{0} m³"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Closed drain pump: {0} m³/h to the slop tank"
+msgstr "密闭排液泵：{0} m³/h 至污油罐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Slop tank"
+msgstr "污油罐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Oil-water separator (API 421): {0} m³/h"
+msgstr "油水分离器（API 421）：{0} m³/h"
 
 #: extensions/DWSIM.Extensions.SolidCraft/DrawingImportClient.cs
 #, csharp-format
@@ -776,7 +916,7 @@ msgstr "CADCraft 无法编写数据表：{0}"
 msgid "Data sheets: {0} sheets saved to {1} ({2})."
 msgstr "数据表：{0} 张表已保存到 {1}（{2}）。"
 
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
 #, csharp-format
 msgid "Plot plan: {0}"
 msgstr "总平面布置图：{0}"
@@ -960,6 +1100,18 @@ msgstr "重置 3D 装置布局..."
 msgid "CADCraft: drawing {0} of {1}, line {2}"
 msgstr "CADCraft：图纸 {0}/{1}，管线 {2}"
 
+#: extensions/DWSIM.Extensions.SolidCraft/PlantAccess.cs
+msgid "Valve access platform on top of a vessel, with a ladder from its ring"
+msgstr "容器顶部的阀门操作平台，带从其环形平台起的直梯"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantAccess.cs
+msgid "Valve access platform with a stairway"
+msgstr "带斜梯的阀门操作平台"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantAccess.cs
+msgid "Valve access platform with a ladder"
+msgstr "带直梯的阀门操作平台"
+
 #: extensions/DWSIM.Extensions.SolidCraft/PlotPlan.cs
 msgid "CADCraft: drawing the plot plan"
 msgstr "CADCraft：正在绘制总平面布置图"
@@ -978,8 +1130,25 @@ msgstr "CADCraft：正在绘制图例页"
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 #, csharp-format
-msgid "The 3D plant model failed to build: {0}"
-msgstr "3D 装置模型构建失败：{0}"
+msgid "there is no object '{0}' in the flowsheet"
+msgstr "流程图中没有对象 '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "the design pressure must be between 0 and 1000 barg"
+msgstr "设计压力必须在 0 到 1000 barg 之间"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "the band of the elevated flare must end above the band of the ground flare"
+msgstr "高架火炬的范围必须在地面火炬的范围之上结束"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "the place of the flare must be two numbers: x, y"
+msgstr "火炬的位置必须是两个数字：x, y"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "the relief doesn't have an edit '{0}'"
+msgstr "泄放没有编辑 '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 #, csharp-format
@@ -987,16 +1156,8 @@ msgid "The relief of it failed: {0}"
 msgstr "该设备的泄放计算失败：{0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
-msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
-msgstr "该设备没有带压力的物流：请先求解流程图。"
-
-#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 msgid "An atmospheric tank breathes through pressure and vacuum valves (API 2000), not a relief valve."
 msgstr "常压储罐通过呼吸阀（压力和真空阀，API 2000）呼吸，而不是通过安全阀。"
-
-#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
-msgid "Left out by the user."
-msgstr "已被用户排除。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 #, csharp-format
@@ -1027,6 +1188,45 @@ msgstr "其流体在泄放压力下不发生闪蒸，因此孔口只是根据其
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 msgid "A two-phase relief: the orifice adds the areas of its vapour and its liquid, a screening; check it by the omega method of API 520 Annex C."
 msgstr "两相泄放：孔口将其蒸汽和液体所需的面积相加，这只是初步筛选；请按 API 520 附录 C 的 omega 法核算。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+#, csharp-format
+msgid "Atmospheric vent of the relief valve of {0}"
+msgstr "{0} 安全阀的放空管"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+#, csharp-format
+msgid "Pressure relief valve of {0}: orifice {1}, {2} x {3} in, set at {4} barg"
+msgstr "{0} 的安全阀：喷嘴 {1}，{2} x {3} 英寸，设定压力 {4} barg"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Flare knock-out drum"
+msgstr "火炬分液罐"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Enclosed ground flare"
+msgstr "封闭式地面火炬"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Elevated flare"
+msgstr "高架火炬"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Line from the knock-out drum to the flare"
+msgstr "分液罐至火炬的管线"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+#, csharp-format
+msgid "Relief line from the valve of {0} to the flare header"
+msgstr "{0} 的安全阀至火炬总管的泄放管线"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Flare header"
+msgstr "火炬总管"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefNetwork.cs
+msgid "The flare network that the flowsheet calculates comes with the Pipe Network of DWSIM Premium+."
+msgstr "流程图计算的火炬管网随 DWSIM Premium+ 的 Pipe Network 提供。"
 
 #: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
 msgid "SolidCraft: building the design and the STEP file"
@@ -1062,6 +1262,31 @@ msgstr "SolidCraft：正在设置视图"
 #, csharp-format
 msgid "SolidCraft: rendering the preview ({0} x {1})"
 msgstr "SolidCraft：正在渲染预览（{0} x {1}）"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Simulation file: {0}"
+msgstr "模拟文件:{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Data sheets: {0}"
+msgstr "数据表:{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Equipment drawings: {0}"
+msgstr "设备图:{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Lists: {0}"
+msgstr "清单:{0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Isometrics: {0}"
+msgstr "轴测图:{0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
 #, csharp-format
@@ -2128,6 +2353,25 @@ msgstr "外径 / 内径 (in)"
 msgid "Console {0}"
 msgstr "操作台 {0}"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+msgid "A member of the crew needs a name."
+msgstr "班组成员需要一个名字。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+#, csharp-format
+msgid "The role is one of {0}."
+msgstr "角色为以下之一：{0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+#, csharp-format
+msgid "The character is one of {0}, or empty."
+msgstr "人物为以下之一：{0}，或留空。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+#, csharp-format
+msgid "The colour of the coverall is one of {0}, or empty."
+msgstr "工作服颜色为以下之一：{0}，或留空。"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
 msgid "an opening must lie between 0 and 100 %"
 msgstr "开度必须在 0 到 100 % 之间"
@@ -2995,6 +3239,24 @@ msgid "there is no object of the site '{0}'"
 msgstr "不存在场地对象“{0}”"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The crew doesn't have {0}."
+msgstr "班组中没有 {0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The crew doesn't have a change called {0}."
+msgstr "班组没有名为 {0} 的修改。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "draw the relief system in the plant first"
+msgstr "请先在装置中绘制泄放系统"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flare network failed to build"
+msgstr "火炬管网构建失败"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the plant model is not read yet: open it in the window first"
 msgstr "装置模型尚未读取：请先在窗口中打开它"
 
@@ -3778,6 +4040,9 @@ msgstr "录制 3D 飞越视频 (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D 在使用 Vulkan 或 Direct3D 时意外关闭，某些显卡驱动程序会出现这种情况。它将使用 OpenGL 重新打开，从现在起 DWSIM 将为 DWSIM 3D 使用 OpenGL。您可以在设置中更改此项。"
+
+#~ msgid "Effluent treatment"
+#~ msgstr "污水处理"
 
 #~ msgid "the flowsheet does not have an imported plant model"
 #~ msgstr "流程图中没有导入的装置模型"

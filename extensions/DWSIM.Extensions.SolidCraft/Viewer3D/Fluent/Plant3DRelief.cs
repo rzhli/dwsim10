@@ -54,6 +54,22 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             Save(s);
         }
 
+        /// <summary>Generates the relief system in the plant model (valves, lines, knock-out drum, flare, vents), or takes it away.</summary>
+        public void Generate(bool on = true)
+        {
+            var s = Settings();
+            s.Generated = on;
+            Save(s);
+        }
+
+        /// <summary>Moves the flare to a place of the plant (x, y, m), or gives it back to DWSIM (null).</summary>
+        public void MoveFlare(double[] at)
+        {
+            var s = Settings();
+            s.FlareAt = at == null ? null : new[] { at[0] * 1000, at[1] * 1000 };
+            Save(s);
+        }
+
         /// <summary>Leaves a piece of equipment (its tag or name) out of the relief, or brings it back.</summary>
         public void SetOff(string obj, bool off)
         {

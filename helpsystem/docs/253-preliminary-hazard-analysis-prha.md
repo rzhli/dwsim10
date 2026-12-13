@@ -24,7 +24,7 @@ The buttons on top are **Build the inventory**, **Save** and **Export to Excel..
 | Releases and effects | Releases, Effects, Buildings | What can leak, how far its effects reach and which buildings they reach |
 | Layout | Plot plan, Hazardous areas, Building siting, Fire coverage, Escape routes, Risk map | The studies that depend on the position of the equipment and of the buildings, and the risk map of the plant |
 | Risk | PrHA worksheet, Risk matrix, Risk contours | The accident hypotheses with their frequency, severity and risk, and the individual and societal risk of the plant |
-| Occupational health | Work points and groups, Noise, Chemicals, Heat, Manual valves, Risk inventory | The daily exposure of the people who work in the plant |
+| Occupational health | Work points and groups, Noise, Chemicals, Heat, Manual valves, Work at height, Risk inventory | The daily exposure of the people who work in the plant |
 | Settings |  | The assumptions of the study |
 
 Table 1: The groups of tabs of the PrHA window.
@@ -341,9 +341,19 @@ The **Heat** tab finds the hot surfaces of the 3D plant model, more than 5 °C 
 
 The **Manual valves** tab checks the hand valves of the 3D plant model by the ABS Guide for Ergonomic Notations \[22\] and EN 12570 \[23\]. For each valve, DWSIM finds the surface the operator stands on, the grade or a platform within 600 mm of the valve, and whether the operator has to reach over a railing. It compares the height of the handwheel or the lever above that surface with the bands of the category of the valve, and the force at the rim with 450 N to crack the valve open and with the operating force of EN 12570. The force comes from a screening estimate of the torque from the pressure on the closed valve, until the team types the figure of the maker. The verdict is *needs a change*, *should be improved* or *fine*, and the findings say what fixes the valve.
 
+When the drainage of the plant is drawn in the 3D window, its drain valves are manual valves like the others. A drain is opened seldom, for maintenance, so its valves are of category 3. The first valve of each drain also tells what the drain takes and where it goes. A fluid that burns or poisons sent to an open funnel, and a hazardous drain above the pressure of the double block with a single valve, need a change, because the closed drain and two valves in series are the usual practice. A drain hotter than 60 °C should be improved, because the fluid burns the skin it splashes (ISO 13732-1 \[32\]): the operator needs gloves and a face shield, or the drain needs a cooler.
+
+A drain colder than 0 °C should be improved, because the valve and its line ice up and the cold burns the skin (ISO 13732-3 \[33\]): the operator needs insulated gloves and a face shield. A drain colder than $-29$ °C needs a change, because the carbon steel of an ordinary drain system turns brittle below the limit that ASME B31.3 \[34\] sets for it without impact tests. Such a drain needs a cold drain drum or a vaporizer, or the vessel warms up before it is drained.
+
+##### Work at height
+
+The **Work at height** tab lists the platforms, the ladders and the stairways of the 3D plant model: the rings of the tall vessels, the platforms DWSIM adds at the valves higher than 1.83 m, and the access that the user draws, accepts from a proposal, or finds in an imported model or a point cloud. The Source column says where each place comes from. A platform where a fall is higher than 0.5 m needs a handrail at 1.1 m, a knee rail and a toe board (ISO 14122-3 \[29\]). A ladder that climbs higher than 3 m needs a cage or a fall arrest system, and above 10 m it climbs in staggered flights of 6 m at most (ISO 14122-4). A stairway has a slope from 20 to 45 degrees and is at least 600 mm wide. A valve that throttles is worked often, so it is better reached by a stairway than by a ladder (ISO 14122-1). Work at a place higher than 2 m is work at height by NR-35 \[30\]. The time to reach a place, and each manual valve, is a screening figure: a walk from the control room along a route 30 % longer than the straight line, 5 s to take a ladder, and a climb of 0.25 m/s on a ladder or 0.35 m/s on a stairway.
+
+When the relief system of the plant is drawn, the Flare column gives the radiation of its elevated flare at each place while it burns the peak relief, by the simple approach of API 521 \[31\]: 20 % of the heat of the gas radiates from a point at the tip of the stack, without wind and without the sun. People can stay where it is up to 1.58 kW/m$^2$, act for 2 to 3 minutes up to 4.73 kW/m$^2$, and act for up to 30 s up to 6.31 kW/m$^2$, so a place above 4.73 kW/m$^2$ needs a change and a place above 1.58 kW/m$^2$ should be improved. An enclosed ground flare keeps its flame inside its shell, so the study doesn’t count its radiation. A vent of a relief valve to the atmosphere ends 3 m above the platforms within 15 m of it, and a platform that doesn’t meet this needs a change.
+
 ##### The risk inventory
 
-The **Risk inventory** tab (**PGR inventory** in the Brazil frame) puts the results of the other tabs into one inventory: for each group, its noise, its heat, each compound it breathes, their mixture, and the manual valves when the group works in the plant, with the source, the possible harm and the exposure against its limit. DWSIM rates the probability from 1 to 4 from the exposure over the limit, by the exposure categories of the AIHA strategy \[28\], and the severity from 1 to 4 from the harm of the agent, by the health effect ratings of the same strategy. The level is their product: low up to 3, moderate up to 6, high up to 9 and critical from 12. The team types its own ratings where DWSIM’s don’t apply, the controls in place and the action of the plan, and the study keeps only what the team typed, so the inventory follows every change of the other tabs.
+The **Risk inventory** tab (**PGR inventory** in the Brazil frame) puts the results of the other tabs into one inventory: for each group, its noise, its heat, each compound it breathes, their mixture, the manual valves, the work at height, the drains and the radiation of the flare when the group works in the plant, with the source, the possible harm and the exposure against its limit. DWSIM rates the probability from 1 to 4 from the exposure over the limit, by the exposure categories of the AIHA strategy \[28\], and the severity from 1 to 4 from the harm of the agent, by the health effect ratings of the same strategy. The level is their product: low up to 3, moderate up to 6, high up to 9 and critical from 12. The team types its own ratings where DWSIM’s don’t apply, the controls in place and the action of the plan, and the study keeps only what the team typed, so the inventory follows every change of the other tabs.
 
 
 
@@ -523,4 +533,16 @@ ACGIH, TLVs and BEIs, American Conference of Governmental Industrial Hygienists,
 ISO 45001:2018, Occupational health and safety management systems, Requirements with guidance for use, International Organization for Standardization, Geneva, 2018.
 
 Jahn, S. D., Bullock, W. H., Ignacio, J. S., A Strategy for Assessing and Managing Occupational Exposures, 4th ed., AIHA, Falls Church, 2015.
+
+ISO 14122, Safety of machinery, Permanent means of access to machinery, Parts 1, 3 and 4, International Organization for Standardization, Geneva, 2016.
+
+Ministério do Trabalho e Emprego, NR-35, Trabalho em Altura.
+
+API Standard 521, Pressure-relieving and Depressuring Systems, 7th ed., American Petroleum Institute, Washington, 2020.
+
+ISO 13732-1:2006, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 1: Hot surfaces, International Organization for Standardization, Geneva, 2006.
+
+ISO 13732-3:2005, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 3: Cold surfaces, International Organization for Standardization, Geneva, 2005.
+
+ASME B31.3-2022, Process Piping, The American Society of Mechanical Engineers, New York, 2022.
 

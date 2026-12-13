@@ -102,7 +102,7 @@ msgstr "для маршевой лестницы нужны нижняя и ве
 msgid "the width of a stairway must be from 0.4 to 3 m"
 msgstr "ширина маршевой лестницы должна быть от 0,4 до 3 m"
 
-#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs
+#: extensions/DWSIM.Extensions.SolidCraft/CadExport.cs extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
 #, csharp-format
 msgid "{0} was not found: download and install it from {1}, or choose its folder in a CAD Tools dialog."
 msgstr "{0} не найден: скачайте и установите его с {1} или укажите его папку в окне меню CAD."
@@ -437,6 +437,146 @@ msgstr[2] "{0} файлов предыдущего экспорта будут �
 #, csharp-format
 msgid "CADCraft: data sheet {0} of {1}, {2}"
 msgstr "CADCraft: лист данных {0} из {1}, {2}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the drain point needs an id"
+msgstr "точке дренажа нужен id"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "a drain goes to the \"closed\" or to the \"open\" drain"
+msgstr "дренаж идёт в \"closed\" (закрытую) или в \"open\" (открытую) канализацию"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the design rain must be between 0 and 500 mm/h"
+msgstr "расчётный дождь должен быть от 0 до 500 мм/ч"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the runoff coefficient must be between 0 and 1"
+msgstr "коэффициент стока должен быть от 0 до 1"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "the pressure of the double block must be between 0 and 1000 barg"
+msgstr "давление двойного отсечения должно быть от 0 до 1000 бар изб."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "a place must be two numbers: x, y"
+msgstr "место должно задаваться двумя числами: x, y"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+#, csharp-format
+msgid "the drainage doesn't have an edit '{0}'"
+msgstr "у дренажа нет изменения '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "The 3D plant model failed to build: {0}"
+msgstr "Не удалось построить 3D-модель установки: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "The flowsheet doesn't have a vessel, a column, a tank or a pump to drain."
+msgstr "В схеме нет аппарата, колонны, резервуара или насоса для дренирования."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "The 3D plant model doesn't place it, so its drain doesn't have a place."
+msgstr "3D-модель установки его не размещает, поэтому у его дренажа нет места."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
+msgstr "У аппарата нет потока с заданным давлением: сначала рассчитайте схему."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "Left out by the user."
+msgstr "Исключено пользователем."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+msgid "It drains a fluid that burns or poisons to an open funnel."
+msgstr "Он дренирует горючую или токсичную жидкость в открытую воронку."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageBasis.cs
+#, csharp-format
+msgid "It drains a fluid at {0} °C; below -29 °C the carbon steel of the drain system turns brittle (ASME B31.3), so it needs a cold drain drum or a vaporizer, or the vessel warms up before it is drained."
+msgstr "Он сливает среду при {0} °C; ниже -29 °C углеродистая сталь дренажной системы становится хрупкой (ASME B31.3), поэтому нужна ёмкость холодного дренажа или испаритель, либо аппарат нужно отогреть перед дренированием."
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Closed drain header to the closed drain drum"
+msgstr "Коллектор закрытого дренажа к ёмкости закрытого дренажа"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Closed drain branch"
+msgstr "Отвод закрытого дренажа"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Oily water sewer to the oil-water separator"
+msgstr "Сеть замазученных стоков к нефтеловушке"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Oily water drain branch"
+msgstr "Отвод дренажа замазученных стоков"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Line from the closed drain pump to the slop tank"
+msgstr "Линия от насоса закрытого дренажа к ёмкости некондиции"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Oil from the oil-water separator to the slop tank"
+msgstr "Нефть из нефтеловушки в ёмкость некондиции"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Water from the oil-water separator to the effluent treatment"
+msgstr "Вода из нефтеловушки на очистные сооружения"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Treated water to the outfall"
+msgstr "Очищенная вода к выпуску"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Outfall of the treated water"
+msgstr "Выпуск очищенной воды"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Manhole of the oily water sewer"
+msgstr "Колодец сети замазученных стоков"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Drain of {0} to the closed drain"
+msgstr "Дренаж {0} в закрытый дренаж"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Drain of {0} to the oily water drain"
+msgstr "Дренаж {0} в дренаж замазученных стоков"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Curb of the paved process area"
+msgstr "Бордюр мощёной технологической площадки"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Catch basin of the process area"
+msgstr "Дождеприёмник технологической площадки"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Pit of the closed drain drum"
+msgstr "Приямок ёмкости закрытого дренажа"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Closed drain drum: {0} m³"
+msgstr "Ёмкость закрытого дренажа: {0} м³"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Closed drain pump: {0} m³/h to the slop tank"
+msgstr "Насос закрытого дренажа: {0} м³/ч в ёмкость некондиции"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+msgid "Slop tank"
+msgstr "Ёмкость некондиции"
+
+#: extensions/DWSIM.Extensions.SolidCraft/DrainageLayout.cs
+#, csharp-format
+msgid "Oil-water separator (API 421): {0} m³/h"
+msgstr "Нефтеловушка (API 421): {0} м³/ч"
 
 #: extensions/DWSIM.Extensions.SolidCraft/DrawingImportClient.cs
 #, csharp-format
@@ -778,7 +918,7 @@ msgstr "CADCraft не удалось составить листы данных:
 msgid "Data sheets: {0} sheets saved to {1} ({2})."
 msgstr "Листы данных: листов: {0}, сохранено в {1} ({2})."
 
-#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs
+#: extensions/DWSIM.Extensions.SolidCraft/Extension.cs extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
 #, csharp-format
 msgid "Plot plan: {0}"
 msgstr "План расположения: {0}"
@@ -966,6 +1106,18 @@ msgstr "Сбросить 3D-компоновку установки..."
 msgid "CADCraft: drawing {0} of {1}, line {2}"
 msgstr "CADCraft: чертеж {0} из {1}, линия {2}"
 
+#: extensions/DWSIM.Extensions.SolidCraft/PlantAccess.cs
+msgid "Valve access platform on top of a vessel, with a ladder from its ring"
+msgstr "Площадка обслуживания клапана на верху аппарата, с вертикальной лестницей от его кольцевой площадки"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantAccess.cs
+msgid "Valve access platform with a stairway"
+msgstr "Площадка обслуживания клапана с маршевой лестницей"
+
+#: extensions/DWSIM.Extensions.SolidCraft/PlantAccess.cs
+msgid "Valve access platform with a ladder"
+msgstr "Площадка обслуживания клапана с вертикальной лестницей"
+
 #: extensions/DWSIM.Extensions.SolidCraft/PlotPlan.cs
 msgid "CADCraft: drawing the plot plan"
 msgstr "CADCraft: построение плана расположения"
@@ -984,8 +1136,25 @@ msgstr "CADCraft: построение листа условных обозна�
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 #, csharp-format
-msgid "The 3D plant model failed to build: {0}"
-msgstr "Не удалось построить 3D-модель установки: {0}"
+msgid "there is no object '{0}' in the flowsheet"
+msgstr "в схеме нет объекта '{0}'"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "the design pressure must be between 0 and 1000 barg"
+msgstr "расчётное давление должно быть от 0 до 1000 бар изб."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "the band of the elevated flare must end above the band of the ground flare"
+msgstr "диапазон высотного факела должен заканчиваться выше диапазона наземного факела"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+msgid "the place of the flare must be two numbers: x, y"
+msgstr "место факела должно задаваться двумя числами: x, y"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
+#, csharp-format
+msgid "the relief doesn't have an edit '{0}'"
+msgstr "у сброса нет изменения '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 #, csharp-format
@@ -993,16 +1162,8 @@ msgid "The relief of it failed: {0}"
 msgstr "Расчёт сброса для этого аппарата завершился ошибкой: {0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
-msgid "It doesn't have a stream with a pressure: solve the flowsheet first."
-msgstr "У аппарата нет потока с заданным давлением: сначала рассчитайте схему."
-
-#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 msgid "An atmospheric tank breathes through pressure and vacuum valves (API 2000), not a relief valve."
 msgstr "Атмосферный резервуар дышит через дыхательные клапаны давления и вакуума (API 2000), а не через предохранительный клапан."
-
-#: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
-msgid "Left out by the user."
-msgstr "Исключено пользователем."
 
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 #, csharp-format
@@ -1033,6 +1194,45 @@ msgstr "Его среда не испаряется (флэш) при давле
 #: extensions/DWSIM.Extensions.SolidCraft/ReliefBasis.cs
 msgid "A two-phase relief: the orifice adds the areas of its vapour and its liquid, a screening; check it by the omega method of API 520 Annex C."
 msgstr "Двухфазный сброс: сопло складывает площади для пара и жидкости, это предварительная оценка; проверьте его методом омега по API 520, приложение C."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+#, csharp-format
+msgid "Atmospheric vent of the relief valve of {0}"
+msgstr "Сброс в атмосферу от предохранительного клапана {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+#, csharp-format
+msgid "Pressure relief valve of {0}: orifice {1}, {2} x {3} in, set at {4} barg"
+msgstr "Предохранительный клапан {0}: сопло {1}, {2} x {3} дюйма, настройка {4} бар изб."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Flare knock-out drum"
+msgstr "Сепаратор факельной системы"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Enclosed ground flare"
+msgstr "Закрытый наземный факел"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Elevated flare"
+msgstr "Высотный факел"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Line from the knock-out drum to the flare"
+msgstr "Линия от сепаратора к факелу"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+#, csharp-format
+msgid "Relief line from the valve of {0} to the flare header"
+msgstr "Сбросная линия от клапана {0} до факельного коллектора"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefLayout.cs
+msgid "Flare header"
+msgstr "Факельный коллектор"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ReliefNetwork.cs
+msgid "The flare network that the flowsheet calculates comes with the Pipe Network of DWSIM Premium+."
+msgstr "Факельная сеть, которую рассчитывает схема, входит в Pipe Network в DWSIM Premium+."
 
 #: extensions/DWSIM.Extensions.SolidCraft/SolidCraftRunner.cs
 msgid "SolidCraft: building the design and the STEP file"
@@ -1068,6 +1268,31 @@ msgstr "SolidCraft: настройка вида"
 #, csharp-format
 msgid "SolidCraft: rendering the preview ({0} x {1})"
 msgstr "SolidCraft: рендеринг предварительного просмотра ({0} x {1})"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Simulation file: {0}"
+msgstr "Файл модели: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Data sheets: {0}"
+msgstr "Опросные листы: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Equipment drawings: {0}"
+msgstr "Чертежи оборудования: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Lists: {0}"
+msgstr "Перечни: {0}"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
+#, csharp-format
+msgid "Isometrics: {0}"
+msgstr "Изометрии: {0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolProgressWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolProgress.cs
 #, csharp-format
@@ -2134,6 +2359,25 @@ msgstr "Нар. / вн. диам. (in)"
 msgid "Console {0}"
 msgstr "Пульт {0}"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+msgid "A member of the crew needs a name."
+msgstr "У члена бригады должно быть имя."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+#, csharp-format
+msgid "The role is one of {0}."
+msgstr "Роль — одна из {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+#, csharp-format
+msgid "The character is one of {0}, or empty."
+msgstr "Персонаж — один из {0} или пусто."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/CrewSettings.cs
+#, csharp-format
+msgid "The colour of the coverall is one of {0}, or empty."
+msgstr "Цвет комбинезона — один из {0} или пусто."
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FieldOperations.cs
 msgid "an opening must lie between 0 and 100 %"
 msgstr "открытие должно быть в пределах от 0 до 100 %"
@@ -3001,6 +3245,24 @@ msgid "there is no object of the site '{0}'"
 msgstr "нет объекта площадки '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The crew doesn't have {0}."
+msgstr "В бригаде нет {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The crew doesn't have a change called {0}."
+msgstr "В бригаде нет изменения с названием {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "draw the relief system in the plant first"
+msgstr "сначала нарисуйте систему сброса на установке"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "the flare network failed to build"
+msgstr "не удалось построить факельную сеть"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the plant model is not read yet: open it in the window first"
 msgstr "модель установки еще не прочитана: сначала откройте ее в окне"
 
@@ -3830,6 +4092,9 @@ msgstr "Записать видео 3D-облета (DWSIM 3D)"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D неожиданно закрылся при работе с Vulkan или Direct3D, что случается с некоторыми графическими драйверами. Он снова открывается с OpenGL, и с этого момента DWSIM будет использовать OpenGL для DWSIM 3D. Это можно изменить в настройках."
+
+#~ msgid "Effluent treatment"
+#~ msgstr "Очистные сооружения"
 
 #~ msgid "the flowsheet does not have an imported plant model"
 #~ msgstr "в схеме нет импортированной модели установки"

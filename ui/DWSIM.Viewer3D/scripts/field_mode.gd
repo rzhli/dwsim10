@@ -323,7 +323,7 @@ func build_colliders() -> void:
 		if kind == "controlroom":
 			# the building has its own walls and furniture to bump into (control_room.gd), and a door
 			continue
-		if bool(data.get("access", false)):
+		if bool(data.get("access", false)) or str(data.get("relief", "")) == "line" or str(data.get("drainage", "")) == "line":
 			# a deck at a valve: people walk under it, between its posts, and up its stairway
 			continue
 		var box := _bounds(node)

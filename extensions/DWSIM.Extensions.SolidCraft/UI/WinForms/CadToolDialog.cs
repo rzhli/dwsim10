@@ -1,4 +1,4 @@
-//    Copyright 2026 Daniel Wagner O. de Medeiros
+﻿//    Copyright 2026 Daniel Wagner O. de Medeiros
 //
 //    This file is part of DWSIM.
 //
@@ -74,6 +74,12 @@ namespace DWSIM.Extensions.SolidCraft
             chkDrawingSet.Visible = r.ShowsDrawingSet;
 
             gbItems.Visible = r.ShowsItems;
+            lblSystem.Visible = cbSystem.Visible = r.ShowsSystems;
+            if (r.ShowsSystems)
+            {
+                cbSystem.Items.AddRange(r.Systems.ToArray());
+                cbSystem.SelectedIndex = 0;
+            }
             if (r.ShowsItems)
             {
                 gbItems.Text = r.Tool == CadTool.PipingIsometrics ? L10n.T("Lines to draw") : r.Tool == CadTool.DataSheets ? L10n.T("Data sheets to write") : L10n.T("Items to draw");
@@ -216,6 +222,15 @@ namespace DWSIM.Extensions.SolidCraft
                 catch (Exception) { }
                 if (dialog.ShowDialog(this) == DialogResult.OK) tbLogo.Text = dialog.FileName;
             }
+        }
+
+        private void cbSystem_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // one plant system: its diagram with off-page connectors, or its items ticked
+            if (Request == null || !Request.ShowsSystems) return;
+            Request.ChooseSystem(cbSystem.SelectedIndex);
+            if (Request.ShowsItems)
+                for (var i = 0; i < clbItems.Items.Count; i++) clbItems.SetItemChecked(i, ((CadToolItem)clbItems.Items[i]).Checked);
         }
 
         private void btnAllItems_Click(object sender, EventArgs e) => CheckAll(true);

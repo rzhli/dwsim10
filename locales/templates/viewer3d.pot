@@ -335,7 +335,7 @@ msgstr ""
 msgid "Ask about the plant, then Enter (Esc leaves the box)"
 msgstr ""
 
-#: scripts/assistant_chat.gd scripts/room_field.gd scripts/twin3d.gd
+#: scripts/assistant_chat.gd scripts/crew.gd scripts/room_field.gd scripts/twin3d.gd
 msgid "Send"
 msgstr ""
 
@@ -1047,7 +1047,7 @@ msgstr ""
 msgid "Separator vessel"
 msgstr ""
 
-#: scripts/cloud_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+#: scripts/cloud_tools.gd scripts/drainage_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Tank"
 msgstr ""
 
@@ -1099,6 +1099,10 @@ msgstr ""
 msgid "Search commands, equipment and tags"
 msgstr ""
 
+#: scripts/company_logo.gd
+msgid "The 3D window could not read that picture."
+msgstr ""
+
 #: scripts/control_room.gd scripts/room.gd
 msgid "Console %d"
 msgstr ""
@@ -1116,11 +1120,31 @@ msgid "WC"
 msgstr ""
 
 #: scripts/crew.gd
+msgid "Operator %d"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "The crew doesn't have %s."
+msgstr ""
+
+#: scripts/crew.gd
+msgid "%s is on an inspection already."
+msgstr ""
+
+#: scripts/crew.gd
+msgid "The plant doesn't have units to inspect or a door to go out of."
+msgstr ""
+
+#: scripts/crew.gd
 msgid "Engineer %d"
 msgstr ""
 
 #: scripts/crew.gd
-msgid "Operator %d"
+msgid "goes out on an inspection of %d units"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "back from the inspection: %d units in %d s"
 msgstr ""
 
 #: scripts/crew.gd
@@ -1140,10 +1164,110 @@ msgid "%s: %s, normal"
 msgstr ""
 
 #: scripts/crew.gd
+msgid "Select the units to inspect first."
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Open the 3D window from DWSIM to change the crew."
+msgstr ""
+
+#: scripts/crew.gd
+msgid "All units"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Selected units"
+msgstr ""
+
+#: scripts/crew.gd
 msgid "Rounds and maintenance"
 msgstr ""
 
-#: scripts/dock.gd
+#: scripts/crew.gd
+msgid "Crew"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Add a person"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Inspection"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Sends the person on an inspection of the units; the report goes to DWSIM when the person is back in."
+msgstr ""
+
+#: scripts/crew.gd scripts/environment.gd scripts/plant_model.gd scripts/point_cloud.gd
+msgid "Remove"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Operator"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Mechanic"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Engineer"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Any character"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Character A"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Character B"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Character C"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Character D"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Colours of the role"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Orange"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Red"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Royal blue"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Navy"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Grey"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Green"
+msgstr ""
+
+#: scripts/crew.gd
+msgid "Khaki"
+msgstr ""
+
+#: scripts/dock.gd scripts/relief_tools.gd
 msgid "Equipment"
 msgstr ""
 
@@ -1391,8 +1515,168 @@ msgstr ""
 msgid "Search equipment (name or function)"
 msgstr ""
 
+#: scripts/drainage_tools.gd
+msgid "Click on the ground where the oil-water separator goes. Esc puts the tool down."
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Click on the ground where the slop tank goes. Esc puts the tool down."
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Column"
+msgstr ""
+
+#: scripts/drainage_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Pump"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Low point of a line"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Vessel"
+msgstr ""
+
+#: scripts/drainage_tools.gd scripts/site_builder.gd
+msgid "Drainage"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Asking DWSIM for the drainage of the plant..."
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Draw the drainage in the plant"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "The closed drain drum holds %s m³ (%s x %s m), and its pump sends %s m³/h to the slop tank."
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "The paved process area of %s m² gives %s m³/h of rain to %s catch basins and a pipe of DN %s."
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "The oil-water separator takes %s m³/h in a basin of %s x %s m (API 421)."
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Rain, mm/h"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Runoff"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Double block above, barg"
+msgstr ""
+
+#: scripts/drainage_tools.gd scripts/site_builder.gd
+msgid "Drain"
+msgstr ""
+
+#: scripts/drainage_tools.gd extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
+msgid "Kind"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Fluid"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "barg"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Drains to"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Valves"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "%s doesn't get a drain valve. %s"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Some drains have a warning: hover over their name to read it."
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Move the separator"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Move the slop tank"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Put them back in DWSIM's places"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "This is a screening: the rational method for the rain, API 421 for the separator, and a closed drain drum that holds the largest hold-up drained to it."
+msgstr ""
+
+#: scripts/drainage_tools.gd scripts/relief_tools.gd
+msgid "Left out"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Burns or poisons"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Water or inert"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "By the fluid: closed drain"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "By the fluid: oily water drain"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Closed drain"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Oily water drain"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "2 x %s in"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "1 x %s in"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "The drain points of the plant with the drain they go to, the storm water of the process area, the oil-water separator, and the switch that draws them in the plant"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Puts the oil-water separator where you click on the ground"
+msgstr ""
+
+#: scripts/drainage_tools.gd
+msgid "Puts the slop tank where you click on the ground"
+msgstr ""
+
 #: scripts/environment.gd
 msgid "s per unit"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Choose the company logo"
 msgstr ""
 
 #: scripts/environment.gd
@@ -1445,6 +1729,10 @@ msgstr ""
 
 #: scripts/environment.gd
 msgid "Flyby stop"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Company logo"
 msgstr ""
 
 #: scripts/environment.gd
@@ -1513,6 +1801,30 @@ msgstr ""
 
 #: scripts/environment.gd
 msgid "How fast the fastest flow of the plant moves on the screen. The other phases move in proportion to their velocities."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Choose..."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "A picture (PNG, JPEG or WebP; a PNG with a transparent background looks best) for the coveralls and the tanks."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Coveralls"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "On the back and on the chest pocket of the realistic people."
+msgstr ""
+
+#: scripts/environment.gd
+msgid "Tanks"
+msgstr ""
+
+#: scripts/environment.gd
+msgid "On the shell of the tanks, on the side that faces out of the plant."
 msgstr ""
 
 #: scripts/environment.gd
@@ -2661,10 +2973,6 @@ msgstr ""
 msgid "Imports a 3D model of the plant (3D DWF, IFC, glTF, FBX, OBJ, STL, PLY, and STEP, IGES, Rhino and FreeCAD through SolidCraft) and shows it round the equipment. The model stays in its own file; the flowsheet keeps a reference to it."
 msgstr ""
 
-#: scripts/plant_model.gd scripts/point_cloud.gd
-msgid "Remove"
-msgstr ""
-
 #: scripts/plant_model.gd
 msgid "The flowsheet stops using the plant model (Ctrl+Z brings it back)."
 msgstr ""
@@ -2869,6 +3177,150 @@ msgstr ""
 
 #: scripts/point_cloud.gd
 msgid "Deviation"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Click on the ground where the flare goes. Esc puts the tool down."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "The valves don't relieve to the flare."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "An enclosed ground flare takes the peak relief of %s kg/h through a header of %s in."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "An elevated flare with a larger knock-out drum and a seal drum takes the peak relief of %s kg/h through a header of %s in."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "An elevated flare takes the peak relief of %s kg/h through a header of %s in."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Relief system"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Asking DWSIM for the relief of the plant..."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Draw the relief system in the plant"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Ground flare up to, t/h"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Elevated flare up to, t/h"
+msgstr ""
+
+#: scripts/relief_tools.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+msgid "Valve"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Set, barg"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Load, kg/h"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Case"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Orifice"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Relieves to"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "%s doesn't get a relief valve. %s"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "The flowsheet doesn't have a vessel, a column or a pressurized tank."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Move the flare"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Put the flare back in DWSIM's place"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "This is a screening by API 520 and API 521."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "The flowsheet has the flare network %s, and the Pipe Network calculates its back pressures."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Build the flare network in the flowsheet"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "The Pipe Network gets the valves, the laterals and the header with the lengths and rises of the plant, the knock-out drum and the flare, and calculates their back pressures."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Draw the relief system in the plant to build its flare network in the flowsheet."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "This is a screening by API 520 and API 521. The Pipe Network of DWSIM Premium+ calculates the flare network with its back pressures."
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Not needed"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Typed by the user"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "DWSIM's: the larger of the operating pressure plus 10 % and plus 1.7 bar"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Fire"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Blocked outlet"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "%s (%s x %s in)"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Flare"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Atmosphere"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "The relief valves of the plant with their loads and orifices, the flare, and the switch that draws them in the plant"
+msgstr ""
+
+#: scripts/relief_tools.gd
+msgid "Puts the flare and its knock-out drum where you click on the ground"
 msgstr ""
 
 #: scripts/room.gd
@@ -3158,6 +3610,10 @@ msgid "Access"
 msgstr ""
 
 #: scripts/site_builder.gd
+msgid "Relief"
+msgstr ""
+
+#: scripts/site_builder.gd
 msgid "Roads"
 msgstr ""
 
@@ -3211,10 +3667,6 @@ msgstr ""
 
 #: scripts/site_builder.gd
 msgid "Digs a bowl and fills it with water up to the height where you press"
-msgstr ""
-
-#: scripts/site_builder.gd
-msgid "Drain"
 msgstr ""
 
 #: scripts/site_builder.gd
@@ -3653,19 +4105,11 @@ msgid "Other"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
-msgid "Pump"
-msgstr ""
-
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Compressor"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Expander (Turbine)"
-msgstr ""
-
-#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
-msgid "Valve"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
@@ -4354,10 +4798,6 @@ msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
 msgid "Measures"
-msgstr ""
-
-#: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs
-msgid "Kind"
 msgstr ""
 
 #: extensions/DWSIM.Extensions.SolidCraft/Instruments.cs

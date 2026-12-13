@@ -105,9 +105,11 @@ namespace DWSIM.Extensions.SolidCraft.Assistant
                         if (field != null) return field;
                         var cloud = CloudRoute(plant, route, payload);
                         if (cloud != null) return cloud;
+                        var crew = CrewRoute(plant, route, payload);
+                        if (crew != null) return crew;
                         return Fail("unknown_route", "No 3D route named '" + route + "'. Routes: inspect, open, close, look, view, env, select, highlight, pin, clear_pins, "
                             + "place, move, turn, reset_layout, undo, redo, palette, add, catalog, site_add, site_remove, site_place, site_list, budget, terrain, ui_context, "
-                            + string.Join(", ", FieldRouteNames) + ", " + string.Join(", ", CloudRouteNames) + ".");
+                            + string.Join(", ", FieldRouteNames) + ", " + string.Join(", ", CloudRouteNames) + ", " + string.Join(", ", CrewRouteNames) + ".");
                 }
             }
             catch (Plant3DException ex) { return Fail("plant3d", ex.Message); }

@@ -80,6 +80,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             Field = new Plant3DField(this);
             Clouds = new Plant3DCloud(this);
             Relief = new Plant3DRelief(this);
+            Drainage = new Plant3DDrainage(this);
+            Crew = new Plant3DCrew(this);
         }
 
         public IFlowsheet Flowsheet => fs;
@@ -101,6 +103,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
 
         /// <summary>The relief of the plant: relief valves, their loads and orifices, their lines and the flare.</summary>
         public Plant3DRelief Relief { get; }
+
+        /// <summary>The drainage of the plant: drain points, closed and oily water drains, storm water.</summary>
+        public Plant3DDrainage Drainage { get; }
+
+        /// <summary>The crew of the plant: the people, by name, that the rounds and the inspections send out.</summary>
+        public Plant3DCrew Crew { get; }
 
         /// <summary>
         /// The link of the open 3D window, or a link of this object's own when no window is open. The

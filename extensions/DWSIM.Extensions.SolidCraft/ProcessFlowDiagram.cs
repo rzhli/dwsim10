@@ -1,4 +1,4 @@
-//    Copyright 2026 Daniel Wagner O. de Medeiros
+﻿//    Copyright 2026 Daniel Wagner O. de Medeiros
 //
 //    This file is part of DWSIM.
 //
@@ -69,6 +69,19 @@ namespace DWSIM.Extensions.SolidCraft
             public string LabelObject;
         }
 
+        /// <summary>
+        /// The part of the flowsheet a diagram shows: the items with these names, the lines between them, and the
+        /// lines that go to or come from an item outside, drawn as off-page connectors named after the system and
+        /// the item on the other side.
+        /// </summary>
+        public class Scope
+        {
+            public HashSet<string> Objects = new HashSet<string>(StringComparer.Ordinal);
+
+            /// <summary>The code of the system of an item outside the scope (PRO, CWS...), written at the off-page connector.</summary>
+            public Func<IGraphicObject, string> CodeOf = g => "";
+        }
+
         enum Symbol { None, PassThrough, Node, VesselV, VesselH, Tank, Column, Pump, Compressor, Expander, Heater, Cooler, Exchanger, AirCooler, Valve, Relief, Reactor, Cstr, Pfr, Filter, Separator, Generic }
 
         class Unit
@@ -89,6 +102,13 @@ namespace DWSIM.Extensions.SolidCraft
             public List<Pt> Points = new List<Pt>();
             public IGraphicObject Icon;
             public bool Feed, Product, ArrowAtEnd = true;
+
+            /// <summary>What an off-page connector names at the start or the end of the line ("FROM PRO E-1"), when the item there is outside the scope.</summary>
+            public string FromLimit, ToLimit;
+
+            /// <summary>The text at the start (feed) or the end (product) of the line.</summary>
+            public string StartText => FromLimit == null ? Tag : Tag + "  " + FromLimit;
+            public string EndText => ToLimit == null ? Tag : Tag + "  " + ToLimit;
             public string From = "", To = "";
             public IMaterialStream Stream;
 
@@ -121,6 +141,10 @@ namespace DWSIM.Extensions.SolidCraft
 
         /// <summary>The diagram with several sets of items in their own colours (all the nodes of a study, for example).</summary>
         public static Result Export(IFlowsheet fs, string cadcraftFolder, string outputBase, DrawingStyle style, TitleData title, bool pid, IList<Highlight> highlights)
+            => Export(fs, cadcraftFolder, outputBase, style, title, pid, highlights, null);
+
+        /// <summary>The diagram of a part of the flowsheet (a plant system), with off-page connectors where its lines leave it.</summary>
+        public static Result Export(IFlowsheet fs, string cadcraftFolder, string outputBase, DrawingStyle style, TitleData title, bool pid, IList<Highlight> highlights, Scope scope)
         {
             var result = new Result();
             var layout = pid ? "PID" : "PFD";
@@ -128,8 +152,8 @@ namespace DWSIM.Extensions.SolidCraft
             var model = pid ? PidModel(fs) : null;
             var lineData = model == null ? new Dictionary<string, PipeRun>() : model.Pipes.GroupBy(r => r.Tag).ToDictionary(g => g.Key, g => g.First());
             if (pid) title.Sheet = "1/2";
-            var units = Units(fs);
-            var lines = Lines(fs);
+            var units = Units(fs, scope);
+            var lines = Lines(fs, scope);
             result.Units = units.Count(u => u.Symbol != Symbol.PassThrough);
             result.Streams = lines.Count(l => !l.Energy);
             if (units.Count == 0 && lines.Count == 0)
@@ -146,8 +170,8 @@ namespace DWSIM.Extensions.SolidCraft
             double bw = Math.Max(bx1 - bx0, 50), bh = Math.Max(by1 - by0, 50);
             // room on the sheet, in millimetres, for the names at the battery limits and the labels under the items
             double TextWidth(string t) => (t ?? "").Length * TextHeight * 0.9 + 6;
-            var mxL = Math.Max(6, lines.Where(l => l.Feed).Select(l => TextWidth(l.Tag)).DefaultIfEmpty(0).Max());
-            var mxR = Math.Max(6, lines.Where(l => l.Product).Select(l => TextWidth(l.Tag)).DefaultIfEmpty(0).Max());
+            var mxL = Math.Max(6, lines.Where(l => l.Feed).Select(l => TextWidth(l.StartText)).DefaultIfEmpty(0).Max());
+            var mxR = Math.Max(6, lines.Where(l => l.Product).Select(l => TextWidth(l.EndText)).DefaultIfEmpty(0).Max());
             const double myT = 10, myB = 16;
 
             // the stream table, split into column groups as wide as the sheet allows
@@ -374,18 +398,19 @@ namespace DWSIM.Extensions.SolidCraft
 
                 C("layer.current", new JObject { ["name"] = "TEXT" });
                 // the names at the battery limits, kept clear by the instruments placed after them
-                var tw = (l.Tag ?? "").Length * TextHeight * 0.9;
                 if (l.Feed)
                 {
-                    C("text", new JObject { ["at"] = new JArray(p[0].X - 2, p[0].Y), ["text"] = l.Tag, ["height"] = TextHeight, ["justify"] = "MR" }, "stream " + l.Tag);
+                    var tw = (l.StartText ?? "").Length * TextHeight * 0.9;
+                    C("text", new JObject { ["at"] = new JArray(p[0].X - 2, p[0].Y), ["text"] = l.StartText, ["height"] = TextHeight, ["justify"] = "MR" }, "stream " + l.Tag);
                     textBoxes.Add(new Router.Box(p[0].X - 2 - tw, p[0].Y - TextHeight, p[0].X - 2, p[0].Y + TextHeight));
                 }
                 if (l.Product)
                 {
+                    var tw = (l.EndText ?? "").Length * TextHeight * 0.9;
                     var e = p[p.Count - 1];
                     var dir = Math.Sign(e.X - p[p.Count - 2].X);
-                    if (dir >= 0) C("text", new JObject { ["at"] = new JArray(e.X + 2, e.Y), ["text"] = l.Tag, ["height"] = TextHeight, ["justify"] = "ML" }, "stream " + l.Tag);
-                    else C("text", new JObject { ["at"] = new JArray(e.X - 2, e.Y), ["text"] = l.Tag, ["height"] = TextHeight, ["justify"] = "MR" }, "stream " + l.Tag);
+                    if (dir >= 0) C("text", new JObject { ["at"] = new JArray(e.X + 2, e.Y), ["text"] = l.EndText, ["height"] = TextHeight, ["justify"] = "ML" }, "stream " + l.Tag);
+                    else C("text", new JObject { ["at"] = new JArray(e.X - 2, e.Y), ["text"] = l.EndText, ["height"] = TextHeight, ["justify"] = "MR" }, "stream " + l.Tag);
                     textBoxes.Add(dir >= 0 ? new Router.Box(e.X + 2, e.Y - TextHeight, e.X + 2 + tw, e.Y + TextHeight) : new Router.Box(e.X - 2 - tw, e.Y - TextHeight, e.X - 2, e.Y + TextHeight));
                 }
 
@@ -578,13 +603,14 @@ namespace DWSIM.Extensions.SolidCraft
 
         #region what is drawn
 
-        static List<Unit> Units(IFlowsheet fs)
+        static List<Unit> Units(IFlowsheet fs, Scope scope = null)
         {
             var list = new List<Unit>();
             foreach (var obj in fs.SimulationObjects.Values)
             {
                 var go = obj.GraphicObject;
                 if (go == null) continue;
+                if (scope != null && !scope.Objects.Contains(go.Name)) continue;
                 var s = SymbolFor(obj, go);
                 if (s != Symbol.None) list.Add(new Unit { Obj = obj, Go = go, Symbol = s });
             }
@@ -683,7 +709,7 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>Whether the last <see cref="Lines"/> kept the streams' own tags as their numbers.</summary>
         [ThreadStatic] static bool OwnTags;
 
-        static List<Line> Lines(IFlowsheet fs)
+        static List<Line> Lines(IFlowsheet fs, Scope scope = null)
         {
             var lines = new List<Line>();
             foreach (var obj in fs.SimulationObjects.Values)
@@ -693,6 +719,26 @@ namespace DWSIM.Extensions.SolidCraft
                 var l = new Line { Tag = go.Tag, Energy = go.ObjectType == ObjectType.EnergyStream, Icon = go, Stream = obj as IMaterialStream };
                 var cin = go.InputConnectors.Count > 0 && go.InputConnectors[0].IsAttached ? go.InputConnectors[0].AttachedConnector : null;
                 var cout = go.OutputConnectors.Count > 0 && go.OutputConnectors[0].IsAttached ? go.OutputConnectors[0].AttachedConnector : null;
+                if (scope != null)
+                {
+                    // a line of the part shown, or one that touches an item of it; where its other end is outside,
+                    // the line ends at an off-page connector that names the system and the item there
+                    bool Inside(IGraphicObject g) => g != null && scope.Objects.Contains(g.Name);
+                    var fromInside = Inside(cin?.AttachedFrom);
+                    var toInside = Inside(cout?.AttachedTo);
+                    if (!fromInside && !toInside) continue;
+                    if (l.Energy && (!fromInside || !toInside)) continue;
+                    if (cin != null && !fromInside)
+                    {
+                        l.FromLimit = Limit("FROM", cin.AttachedFrom, scope);
+                        cin = null;
+                    }
+                    if (cout != null && !toInside)
+                    {
+                        l.ToLimit = Limit("TO", cout.AttachedTo, scope);
+                        cout = null;
+                    }
+                }
                 if (cin == null && cout == null) continue;
                 if (l.Energy && (cin == null || cout == null)) continue;
                 if (cin != null)
@@ -741,6 +787,13 @@ namespace DWSIM.Extensions.SolidCraft
             }
             OwnTags = own;
             return lines;
+        }
+
+        /// <summary>The name of an off-page connector: "FROM PRO E-1", the system's code and the item's tag.</summary>
+        static string Limit(string direction, IGraphicObject other, Scope scope)
+        {
+            var code = scope.CodeOf?.Invoke(other) ?? "";
+            return direction + " " + (string.IsNullOrWhiteSpace(code) ? "" : code + " ") + (other?.Tag ?? "");
         }
 
         /// <summary>The connection point a connector leaves from (<paramref name="from"/>) or goes into, on its item.</summary>

@@ -137,6 +137,7 @@ func _ready() -> void:
 		_players[layer] = p
 	_load_settings()
 	_apply_args()
+	CompanyLogo.load_saved()
 	PlantPeople.realistic = style == Style.REALISTIC
 	SiteObjects.realistic = style == Style.REALISTIC
 	SceneBuilder.set_flow_opacity(flow_opacity)
@@ -169,6 +170,8 @@ func _load_settings() -> void:
 	show_flow = bool(cfg.get_value("env", "flow", show_flow))
 	flow_opacity = clampf(float(cfg.get_value("env", "flow_opacity", flow_opacity)), 0.1, 1.0)
 	flow_speed = clampf(float(cfg.get_value("env", "flow_speed", flow_speed)), 0.1, 10.0)
+	CompanyLogo.on_coveralls = bool(cfg.get_value("env", "logo_coveralls", CompanyLogo.on_coveralls))
+	CompanyLogo.on_tanks = bool(cfg.get_value("env", "logo_tanks", CompanyLogo.on_tanks))
 
 
 func save_settings() -> void:
@@ -188,6 +191,8 @@ func save_settings() -> void:
 	cfg.set_value("env", "flow", show_flow)
 	cfg.set_value("env", "flow_opacity", flow_opacity)
 	cfg.set_value("env", "flow_speed", flow_speed)
+	cfg.set_value("env", "logo_coveralls", CompanyLogo.on_coveralls)
+	cfg.set_value("env", "logo_tanks", CompanyLogo.on_tanks)
 	cfg.save(SETTINGS)
 
 
@@ -844,6 +849,7 @@ func build_panel(style: StyleBox) -> PanelContainer:
 		save_settings())
 	so.tooltip_text = "Stylized draws the people and the site with low-poly models; Realistic draws the people with realistic models."
 	g.add_child(so)
+	_logo_rows(g)
 	_label(g, "Mascot")
 	var mrow := HBoxContainer.new()
 	mrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1001,6 +1007,85 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	frow.add_child(hold)
 	_apply()
 	return _panel
+
+
+var _logo_dialog: FileDialog
+var _logo_remove: Button
+
+
+## The company logo: a picture of the user's on the coveralls of the realistic people (on the back
+## and on the chest pocket) and on the shell of the tanks (scripts/company_logo.gd).
+func _logo_rows(g: GridContainer) -> void:
+	_label(g, "Company logo")
+	g.get_child(g.get_child_count() - 1).name = "logo_label"
+	var row := HBoxContainer.new()
+	row.name = "logo_row"
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(row)
+	var choose := Button.new()
+	choose.text = "Choose..."
+	choose.focus_mode = Control.FOCUS_NONE
+	choose.tooltip_text = "A picture (PNG, JPEG or WebP; a PNG with a transparent background looks best) for the coveralls and the tanks."
+	choose.pressed.connect(_ask_logo)
+	row.add_child(choose)
+	_logo_remove = Button.new()
+	_logo_remove.text = "Remove"
+	_logo_remove.focus_mode = Control.FOCUS_NONE
+	_logo_remove.disabled = not CompanyLogo.has_logo()
+	_logo_remove.pressed.connect(func():
+		CompanyLogo.clear()
+		_logo_remove.disabled = true
+		CompanyLogo.refresh_tanks(main))
+	row.add_child(_logo_remove)
+	_label(g, "")
+	var where := HBoxContainer.new()
+	where.name = "logo_where"
+	where.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(where)
+	var cov := CheckBox.new()
+	cov.text = "Coveralls"
+	cov.focus_mode = Control.FOCUS_NONE
+	cov.button_pressed = CompanyLogo.on_coveralls
+	cov.tooltip_text = "On the back and on the chest pocket of the realistic people."
+	cov.toggled.connect(func(on: bool):
+		CompanyLogo.on_coveralls = on
+		CompanyLogo.apply_people()
+		save_settings())
+	where.add_child(cov)
+	var tk := CheckBox.new()
+	tk.text = "Tanks"
+	tk.focus_mode = Control.FOCUS_NONE
+	tk.button_pressed = CompanyLogo.on_tanks
+	tk.tooltip_text = "On the shell of the tanks, on the side that faces out of the plant."
+	tk.toggled.connect(func(on: bool):
+		CompanyLogo.on_tanks = on
+		CompanyLogo.refresh_tanks(main)
+		save_settings())
+	where.add_child(tk)
+
+
+func _ask_logo() -> void:
+	if _logo_dialog == null:
+		_logo_dialog = FileDialog.new()
+		_logo_dialog.use_native_dialog = true
+		_logo_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_logo_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		_logo_dialog.title = tr("Choose the company logo")
+		_logo_dialog.filters = PackedStringArray(CompanyLogo.FILTERS)
+		_logo_dialog.file_selected.connect(set_logo)
+		add_child(_logo_dialog)
+	_logo_dialog.popup_centered(Vector2i(900, 600))
+
+
+## Takes a picture as the company logo and draws it on the coveralls and the tanks.
+func set_logo(path: String) -> void:
+	var err := CompanyLogo.choose(path)
+	if err != "":
+		main._show_toast(err)
+		return
+	if _logo_remove != null:
+		_logo_remove.disabled = false
+	CompanyLogo.refresh_tanks(main)
 
 
 func _label(parent: Control, text: String) -> void:

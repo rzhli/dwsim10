@@ -165,6 +165,19 @@ namespace DWSIM.Extensions.SolidCraft
                 openInApp = new CheckBox { Content = r.OpenInAppText, IsChecked = r.OpenInApp };
                 outputRows.Add((null, openInApp));
             }
+            if (r.ShowsSystems)
+            {
+                // one plant system: its diagram with off-page connectors, or its items ticked
+                var system = new ComboBox { ItemsSource = r.Systems, SelectedIndex = 0, MinWidth = 240 };
+                system.SelectionChanged += (_, _) =>
+                {
+                    r.ChooseSystem(system.SelectedIndex);
+                    if (itemChecks != null)
+                        foreach (var c in itemChecks) c.IsChecked = ((CadToolItem)c.Tag).Checked;
+                    HideOverwrite();
+                };
+                outputRows.Add(("Plant system", system));
+            }
             root.Children.Add(Group("Output", Rows(outputRows.ToArray())));
 
             if (r.IsDrawing)

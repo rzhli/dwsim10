@@ -28,6 +28,30 @@ namespace DWSIM.Reports.Sections
 
         public void Build(ReportContext context, ReportSectionEntry entry, ReportDocument document)
         {
+            // a report of one plant system shows it with the other systems faded, and leaves the flowsheet's own view as it was
+            var id = context.Definition?.PlantSystem;
+            var props = context.Flowsheet.ExtraProperties as System.Collections.Generic.IDictionary<string, object>;
+            if (string.IsNullOrEmpty(id) || props == null || DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(context.Flowsheet).Find(id) == null)
+            {
+                BuildPicture(context, entry, document);
+                return;
+            }
+            object before;
+            var had = props.TryGetValue(DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Key, out before);
+            try
+            {
+                DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Change(context.Flowsheet, s => { s.View = DWSIM.SharedClasses.PlantSystems.PlantSystemView.Focus; s.Focus = id; });
+                BuildPicture(context, entry, document);
+            }
+            finally
+            {
+                if (had) props[DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Key] = before;
+                else props.Remove(DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Key);
+            }
+        }
+
+        void BuildPicture(ReportContext context, ReportSectionEntry entry, ReportDocument document)
+        {
             var fs = context.Flowsheet;
             var surface = fs.GetSurface() as Surface;
             if (surface == null)

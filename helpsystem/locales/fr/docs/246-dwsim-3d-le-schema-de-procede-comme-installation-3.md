@@ -146,6 +146,8 @@ Le panneau Paramètres règle l’heure de la journée (ou laisse passer un jour
 
 - **Halo lumineux et HDR :** les lampes, les fenêtres éclairées, les flammes, l’arc de soudage et les alarmes sont plus brillants que le sol éclairé par le soleil, si bien qu’ils rayonnent. Si l’écran et le système ont le HDR activé, l’option d’affichage HDR envoie l’image en grande plage dynamique, de sorte que ces lumières peuvent être plus brillantes que le blanc ; sinon l’option est grisée.
 
+- **Logo de l’entreprise :** Choisir, dans la ligne Logo de l’entreprise, prend une image du logo de votre entreprise (PNG, JPEG ou WebP, de préférence à fond transparent). Les personnes réalistes le portent alors dans le dos et sur la poche de poitrine de leur combinaison, et chaque réservoir le montre sur le côté de sa robe qui donne vers l’extérieur de l’unité. Les cases Combinaisons et Réservoirs désactivent chaque emplacement, Supprimer retire le logo, et la fenêtre garde une copie de l’image d’une session à l’autre.
+
 
 
 
@@ -172,6 +174,10 @@ Le panneau Paramètres règle l’heure de la journée (ou laisse passer un jour
 Vous pouvez construire une salle de contrôle à partir de la catégorie Bâtiments du menu Site (voir Construire le site, plus loin). De temps en temps, un opérateur ou un ingénieur en sort, visite de deux à quatre unités (celles en alarme d’abord), s’arrête devant chacune pour écrire une note sur son alarme, son erreur ou ses principales valeurs, puis revient. Des équipes de maintenance sortent aussi, posent des cônes et des rubans autour d’une unité, et y soudent, meulent, martèlent ou serrent des boulons pendant un moment, avec des étincelles et des sons, et une seconde personne assure la surveillance incendie pendant que le soudeur travaille. K, ou la dernière ligne du menu Site, affiche le panneau avec les dernières notes et les derniers travaux.
 
 Les personnes ont toutes les couleurs de peau, et elles portent les équipements de protection que leur travail exige : tout le monde porte un casque (blanc pour les ingénieurs), des lunettes de sécurité, des gants et un gilet haute visibilité, le soudeur ajoute un masque de soudage et un tablier de cuir, celui qui meule ajoute un écran facial, et celui qui meule ou martèle ajoute un casque antibruit.
+
+Les personnes des rondes forment l’équipe de l’unité, que DWSIM enregistre avec le schéma de procédé. Un schéma de procédé commence avec quatre personnes, Carlos Lima, Ana Ribeiro, Daniel Wagner et Nicolas Spogis, une pour chaque personnage réaliste, et le panneau des rondes (K) les liste. Vous pouvez y renommer une personne, changer sa fonction (opérateur, mécanicien ou ingénieur), son personnage et la couleur de sa combinaison, ajouter une personne ou la retirer. Une personne qui est dehors ne ressort pas avant d’être revenue.
+
+La ligne Inspection du panneau envoie une personne inspecter tous les équipements ou ceux qui sont sélectionnés. La personne les visite dans l’ordre du chemin, écrit une note à chacun et, une fois rentrée, envoie le rapport à DWSIM : la note, l’état et les valeurs de chaque équipement, le temps et la distance parcourue. DWSIM garde les 50 derniers rapports avec le schéma de procédé. La FluentAPI fait de même avec Plant3D.Of(flowsheet).Crew : Inspect fait parcourir l’inspection dans la fenêtre ouverte et attend le rapport, ou la calcule tout de suite quand la fenêtre n’est pas ouverte, et Reports lit les rapports. Le DWSIM Assistant a les outils dwsim_3d_crew, dwsim_3d_crew_edit, dwsim_3d_crew_inspect et dwsim_3d_crew_inspections.
 
 #### À l’intérieur de la salle de contrôle
 
@@ -314,6 +320,103 @@ Les deux options sont désactivées par défaut, et elles ne sont disponibles qu
 *L’onglet Coût d’investissement de l’Analyse technico-économique avec l’option activée : la Préparation du site, les Bâtiments auxiliaires et les Installations du site viennent du site construit dans la fenêtre 3D.*
 
 
+
+#### Plateformes, échelles et escaliers
+
+DWSIM dessine les accès que les opérateurs utilisent pour atteindre l’unité. Un récipient vertical de plus de 8 m de haut reçoit un anneau de plateforme tous les 6 m, avec un garde-corps, une lisse intermédiaire et une plinthe, ainsi qu’une échelle à crinoline depuis le niveau du sol. Lorsque le volant d’une vanne manuelle se trouve à plus de 1.83 m au-dessus du niveau du sol et qu’aucune plateforme ne l’atteint, DWSIM ajoute une plateforme sous le volant, le volant étant à 300 mm à l’intérieur de son bord. Le chemin d’accès est un escalier lorsque la vanne sert à réguler (une vanne à globe ou une vanne d’angle), parce qu’elle est manœuvrée souvent, et une échelle pour les autres vannes, avec une crinoline au-dessus de 3 m (ISO 14122).
+
+Lorsque le volant ou le levier se trouve au-dessus du fond d’un réservoir qui a des plateformes annulaires, la plateforme repose sur le réservoir et s’avance au-dessus de son anneau le plus haut, où commence une échelle courte. L’opérateur monte l’échelle à crinoline du réservoir jusqu’à cet anneau, puis l’échelle courte, de sorte qu’une seule volée ne monte pas à plus de 10 m (ISO 14122-4).
+
+
+
+
+![L’opérateur du mode marche montant l’échelle à crinoline d’une colonne, avec les anneaux de plateforme au-dessus.](images/screens_3d/access_climb.jpg)
+
+*L’opérateur du mode marche montant l’échelle à crinoline d’une colonne, avec les anneaux de plateforme au-dessus.*
+
+
+
+**Montée:** en mode marche, E au pied d’une échelle ou sur une plateforme permet de prendre l’échelle. W fait monter à 0.45 m/s et S fait descendre, la montée s’arrête à chaque plateforme, et E permet de descendre de l’échelle à cet endroit ou au pied. L’opérateur monte et descend les escaliers et marche sur les anneaux et les plateformes, et le garde-corps retient l’opérateur sauf là où arrive une échelle ou un escalier. Une vanne ou un manomètre est à portée entre 0.6 m sous les pieds et 2.4 m au-dessus.
+
+**Dessiner vos propres accès:** lorsque vous importez un modèle d’unité ou que vous en construisez un, la catégorie Accès (*Access*) du menu Site (*Site*) contient les outils pour ses plateformes. Plateforme (*Platform*) dessine une plateforme sous forme de contour: cliquez sur ses coins et terminez par un double clic ou Entrée. PgUp et PgDn modifient sa hauteur, un clic sur le modèle prend la hauteur du point sur lequel vous cliquez, et un clic sur un volant place la plateforme à la hauteur qui permet de l’atteindre. Échelle (*Ladder*) place une échelle sur le bord d’une plateforme, jusqu’au sol en dessous, avec une crinoline au-dessus de 3 m. Escalier (*Stairway*) place un escalier sur un bord, et \[ et \] modifient sa pente de 30 à 45 degrés. Modifier (*Edit*) change le garde-corps, le nom, la hauteur ou la crinoline d’un élément, ou le supprime. Sur un modèle importé, les plateformes ne sont que des données superposées à sa charpente: elles fournissent le sol, la montée et l’étude, et un contour les montre pendant que vous modifiez.
+
+
+
+
+![Une plateforme dessinée sous forme de contour avec l’outil Plateforme de la catégorie Accès.](images/screens_3d/access_platform.jpg)
+
+*Une plateforme dessinée sous forme de contour avec l’outil Plateforme de la catégorie Accès.*
+
+
+
+**Propositions et reconnaissance:** lorsque le schéma de procédé contient un modèle importé ou des accès de l’utilisateur, DWSIM n’ajoute pas de plateformes de lui-même. Propositions (*Proposals*) liste les vannes qu’aucun accès n’atteint encore, avec une plateforme pour chacune, et vous acceptez ou rejetez chaque proposition. Rechercher dans le modèle (*Find in the model*) lit le modèle importé et les plans des nuages de points et trouve les plateformes (plaques planes situées à plus de 0.5 m de hauteur et de plus de 1 m²), les échelles (paires de montants avec des barreaux, et leurs crinolines) et les escaliers (limons avec des marches). Vous conservez ou rejetez ce qu’il trouve. Les classes d’un fichier IFC et les noms d’une arborescence E3D aident là où la forme seule ne permet pas de décider.
+
+
+
+
+![Les plateformes que DWSIM propose aux vannes qu’aucun accès n’atteint.](images/screens_3d/access_proposals.jpg)
+
+*Les plateformes que DWSIM propose aux vannes qu’aucun accès n’atteint.*
+
+
+
+**Enregistrés avec le schéma de procédé:** les accès de l’utilisateur sont enregistrés dans le schéma de procédé avec l’origine de chaque élément: dessiné par l’utilisateur, accepté à partir d’une proposition, trouvé dans le modèle importé ou trouvé dans un nuage de points. L’étude du travail en hauteur de la PrHA lit tout cela, ainsi que les accès que DWSIM dessine.
+
+#### Le système de décharge
+
+La catégorie Décharge (*Relief*) du menu Site dessine le système de décharge dont l’unité a besoin, à partir d’un dimensionnement préliminaire selon API 520 et API 521. Chaque récipient, ballon, colonne et réservoir sous pression reçoit une soupape de décharge tarée à sa pression de calcul, qui est la plus grande des deux valeurs suivantes: la pression de service plus 10 % ou plus 1.7 bar (relatif), sauf si vous en saisissez une. Sa charge est la plus grande entre le feu, à partir de la surface mouillée jusqu’à 7.6 m au-dessus du niveau du sol, et la sortie bloquée de la vapeur, et son orifice est la lettre API 526 que demande API 520. Un fluide qui brûle ou qui empoisonne va à la torche, et l’eau, l’azote, l’oxygène, l’argon, le dioxyde de carbone, l’hélium et l’air vont à l’atmosphère. Un réservoir atmosphérique respire par des soupapes de pression et de vide (API 2000), si bien qu’il ne reçoit pas de soupape de décharge.
+
+**Le panneau:** Système de décharge (*Relief system*) ouvre le panneau. Il contient l’interrupteur qui dessine le système dans l’unité, une phrase avec la torche, les plages du type de torche, et une ligne pour chaque soupape avec son équipement, sa pression de tarage (saisissez la vôtre à cet endroit), sa charge, le cas qui détermine, son orifice et l’endroit où elle décharge. Une soupape peut être écartée.
+
+
+
+
+![Le panneau du système de décharge, avec les soupapes de l’unité et la torche dont elles ont besoin.](images/screens_3d/relief_panel.png)
+
+*Le panneau du système de décharge, avec les soupapes de l’unité et la torche dont elles ont besoin.*
+
+
+
+**Dans l’unité:** chaque soupape se dresse sur une colonne montante au sommet de son équipement, avec son levier de soulèvement, de sorte que l’accès de l’unité l’atteint. Les branchements descendent de 1 pour 100 vers le collecteur, et le collecteur court au-dessus du pipe rack et descend de 1 pour 500 vers le ballon séparateur, à 15 m avant la torche. Une torche au sol fermée reçoit jusqu’à 50 t/h, une torche élevée jusqu’à 500 t/h, et au-delà une torche élevée avec un ballon séparateur plus grand et un ballon de garde hydraulique. Vous pouvez modifier ces plages dans le panneau. DWSIM place la torche du côté de l’unité opposé à la salle de contrôle, à la distance qui maintient 1.58 kW/m² sur l’équipement le plus proche, et Déplacer la torche (*Move the flare*) la place là où vous cliquez. Une soupape qui décharge à l’atmosphère reçoit un évent qui se termine 3 m au-dessus des plateformes situées à moins de 15 m.
+
+
+
+
+![Les soupapes de décharge sur les séparateurs, le collecteur vers le ballon séparateur et la torche élevée.](images/screens_3d/relief_plant.jpg)
+
+*Les soupapes de décharge sur les séparateurs, le collecteur vers le ballon séparateur et la torche élevée.*
+
+
+
+**Le réseau de torche:** avec le réseau de conduites (*Pipe Network*) de DWSIM Premium+, Construire le réseau de torche dans le schéma transforme le système en un réseau que le schéma de procédé calcule (RELIEF-NET). Le réseau comprend un dispositif de décharge pour chaque soupape, les branchements et le collecteur avec les longueurs et les dénivelés de leurs tracés dans l’unité, le ballon séparateur, la ligne vers la torche, la cheminée et le bout de torche. Chaque soupape décharge sa charge déterminante en même temps, si bien que le réseau vérifie de façon prudente les contre-pressions du collecteur, et ses scénarios de décharge (*Relief Scenarios*) répartissent les charges par contingence. Pour le construire de nouveau, supprimez d’abord le réseau. Sans Premium+, le panneau n’affiche que le dimensionnement préliminaire.
+
+#### Le drainage
+
+La catégorie Drainage (*Drainage*) du menu Site dessine le drainage de l’unité. Une vanne de purge manuelle est placée au fond de chaque récipient, colonne et réservoir, sur le corps de chaque pompe et aux points bas des lignes de liquide. Lorsqu’une purge reçoit un fluide qui brûle ou qui empoisonne, elle va à la purge fermée: un collecteur enterré vers le ballon de purges fermées, dont la pompe envoie le liquide au bac à slops. Lorsqu’elle reçoit de l’eau ou un fluide inerte, elle va à un entonnoir de la purge d’eaux huileuses, qui aboutit au séparateur eau-huile. Une purge dangereuse au-dessus de 10 barg reçoit deux vannes en série.
+
+**Eaux pluviales:** la zone de procédé pavée, sur 3 m autour des équipements, a une bordure, et sa pluie s’écoule par un puisard pour chaque 400 m² vers le séparateur. Le débit suit la méthode rationnelle, Q = C i A, avec 120 mm/h et C = 0.9 sauf si vous les modifiez, et la conduite vers le séparateur est dimensionnée selon Manning, à pleine section. Le séparateur suit API 421: des gouttelettes d’huile de 150 µm montent à 1.8 mm/s, sa surface horizontale est de 1.6 Q / Vt, et sa longueur est égale à cinq fois sa largeur. Il envoie son huile au bac à slops et son eau au traitement des effluents, qui rejette à l’exutoire.
+
+
+
+
+![Le drainage à côté de l’unité: le ballon de purges fermées dans sa fosse avec sa pompe, le séparateur eau-huile, le bac à slops dans sa cuvette de rétention et le traitement des effluents.](images/screens_3d/drainage_plant.jpg)
+
+*Le drainage à côté de l’unité: le ballon de purges fermées dans sa fosse avec sa pompe, le séparateur eau-huile, le bac à slops dans sa cuvette de rétention et le traitement des effluents.*
+
+
+
+**Le panneau:** Drainage ouvre le panneau. Il contient l’interrupteur, trois phrases avec le ballon et sa pompe, les eaux pluviales et le séparateur, les champs de la pluie, du ruissellement et de la pression du double bloc, et une ligne pour chaque point de purge avec son type, son fluide, sa température et sa pression, la purge vers laquelle il va et ses vannes. Vous pouvez envoyer une purge vers l’autre purge ou l’écarter, et deux outils déplacent le séparateur et le bac à slops. Les lignes enterrées restent sous terre, et la fenêtre garde le sol au niveau du sol au-dessus d’elles.
+
+
+
+
+![Le panneau du drainage, avec les points de purge de l’unité.](images/screens_3d/drainage_panel.png)
+
+*Le panneau du drainage, avec les points de purge de l’unité.*
+
+
+
+**Dans l’étude:** les vannes de purge sont des vannes manuelles de l’unité, si bien que l’accès et l’ergonomie de la PrHA les trouvent. La PrHA vérifie aussi ce que reçoit chaque purge, où elle va et par combien de vannes.
 
 #### Importer un modèle 3D de l’installation
 

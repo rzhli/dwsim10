@@ -358,6 +358,47 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         public const string AccessFound = "access.found";
 
         /// <summary>
+        /// (): the window asks for the relief of the plant (see <see cref="ReliefCalc"/>); the answer is "relief.info"
+        /// {generated, peak (kg/h), flareType, header (NPS), ground and elevated (the bands, kg/h), flare ([x, y] mm, where
+        /// it stands), dragged, cases: [{object, tag, kind, off, reason, operating and design (barg), typed, fire, blocked
+        /// and rate (kg/h), governing, phase, orifice, inlet, outlet, destination, lateral, warnings}], warnings}.
+        /// </summary>
+        public const string ReliefBasis = "relief.basis";
+        public const string ReliefInfo = "relief.info";
+
+        /// <summary>
+        /// {op, ...}: the user changed the relief in the window (see <see cref="ReliefSettings.Apply"/>): generates it or
+        /// takes it away, a design pressure, a piece of equipment left out, the bands of the flare type, the place of the
+        /// flare. DWSIM keeps it with the flowsheet and sends the scene and "relief.info" again.
+        /// </summary>
+        public const string ReliefEdit = "relief.edit";
+
+        /// <summary>
+        /// (): the window asks DWSIM to build the relief system the user generated as a flare network of the Pipe Network
+        /// (DWSIM Premium+, see <see cref="SolidCraft.ReliefNetwork"/>); the answer is an ack with its "tag", or an error.
+        /// </summary>
+        public const string ReliefNetwork = "relief.network";
+
+        /// <summary>
+        /// (): the window asks for the drainage of the plant (see <see cref="DrainageCalc"/>); the answer is "drainage.info"
+        /// {generated, rain (mm/h), runoff, doubleBlock (barg), points: [{id, object, tag, kind, off, reason, hazardous,
+        /// temperature (°C), pressure (barg), route, typed, doubleBlock, valve (NPS), liquid (m³), warnings}], drum (m³), drumDiameter
+        /// and drumLength (mm), pump (m³/h), area (m²), storm (m³/h), basins, stormPipe (DN), separator (m³/h), separatorWidth and
+        /// separatorLength (mm), movedSeparator, movedSlop, warnings}.
+        /// </summary>
+        public const string DrainageBasis = "drainage.basis";
+        public const string DrainageInfo = "drainage.info";
+
+        /// <summary>{op, ...}: the user changed the drainage in the window (see <see cref="DrainageSettings.Apply"/>).</summary>
+        public const string DrainageEdit = "drainage.edit";
+        /// <summary>{op: "rename" | "role" | "model" | "cloth" (id, value) | "add" (name, role?, model?, cloth?) | "remove" (id)}: the user changed the crew in the window (see <see cref="CrewSettings"/>).</summary>
+        public const string CrewEdit = "crew.edit";
+        /// <summary>{id, member, units: [ids]}: DWSIM asks the window to send a member of the crew on an inspection of the units (all of them when the list is empty).</summary>
+        public const string InspectStart = "inspect.start";
+        /// <summary>{id, member, entries: [{id, note}], seconds, distance}: the window tells DWSIM what a member of the crew noted on an inspection (see <see cref="Inspections"/>).</summary>
+        public const string InspectReport = "inspect.report";
+
+        /// <summary>
         /// {items: [as in site.add]}: the site the window drew by itself round the plant becomes
         /// objects of the site, once; from then on the window draws the site from its objects.
         /// </summary>

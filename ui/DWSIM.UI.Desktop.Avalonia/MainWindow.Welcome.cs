@@ -106,6 +106,9 @@ public partial class MainWindow
         // the extensions open the New Simulation wizard of this interface through the global settings
         DWSIM.GlobalSettings.Settings.ShowNewSimulationWizard = (owner, flowsheet) =>
             flowsheet is DWSIM.Interfaces.IFlowsheet fs ? NewSimulationActions.RunAsync(owner as Window ?? this, fs, false) : Task.CompletedTask;
+        // and their own wizards, from a menu of the flowsheet
+        DWSIM.GlobalSettings.Settings.ShowWelcomeWizard = (owner, wizard) =>
+            wizard is DWSIM.Interfaces.WelcomeWizard w ? WelcomeWizardWindow.RunAsync(owner as Window ?? this, w) : Task.FromResult(false);
         PreloadUnitOperations();
 
         WelcomeSidebar.Child = BuildWelcomeSidebar();

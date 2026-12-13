@@ -138,7 +138,7 @@ func _foundations_and_ladders() -> void:
 	for id in main.entries.keys():
 		var e: Dictionary = main.entries[id]
 		var d: Dictionary = e["data"]
-		if e["kind"] != "item" or bool(d.get("badge", false)) or bool(d.get("inst", false)) or d.has("site") or bool(d.get("access", false)):
+		if e["kind"] != "item" or bool(d.get("badge", false)) or bool(d.get("inst", false)) or d.has("site") or bool(d.get("access", false)) or d.has("relief") or d.has("drainage"):
 			continue
 		# the imported plant model has the item's own base and ladders
 		if d.get("model") is Dictionary and main.model_replaces():

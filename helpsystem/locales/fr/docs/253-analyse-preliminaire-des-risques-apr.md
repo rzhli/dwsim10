@@ -20,14 +20,14 @@ Les boutons du haut sont **Établir l’inventaire** (*Build the inventory*), **
 
 | **Groupe** | **Onglets** | **Ce qu’ils contiennent** |
 |:---|:---|:---|
-| Installation | Inventaire, Secteurs, Données des constituants | Ce que contient l’installation et où |
-| Rejets et effets | Rejets, Effets, Bâtiments | Ce qui peut fuir, jusqu’où vont ses effets et quels bâtiments ils atteignent |
-| Implantation | Plan d’implantation, Zones ATEX, Implantation des bâtiments, Couverture incendie, Voies d’évacuation, Carte des risques | Les études qui dépendent de la position des équipements et des bâtiments, et la carte des risques de l’installation |
-| Risque | Tableau de l’APR, Matrice de risque, Contours de risque | Les hypothèses d’accident avec leur fréquence, leur gravité et leur risque, et le risque individuel et sociétal de l’installation |
-| Santé au travail | Postes de travail et groupes, Bruit, Agents chimiques, Chaleur, Vannes manuelles, Inventaire des risques | L’exposition quotidienne des personnes qui travaillent dans l’installation |
+| Unité | Inventaire, Zones, Données des composés | Ce que l’unité contient et où |
+| Rejets et effets | Rejets, Effets, Bâtiments | Ce qui peut fuir, jusqu’où ses effets portent et quels bâtiments ils atteignent |
+| Implantation | Plan d’implantation, Zones dangereuses, Implantation des bâtiments, Couverture incendie, Voies d’évacuation, Carte de risque | Les études qui dépendent de la position des équipements et des bâtiments, et la carte de risque de l’unité |
+| Risque | Feuille de calcul PrHA, Matrice de risque, Contours de risque | Les hypothèses d’accident avec leur fréquence, leur gravité et leur risque, et le risque individuel et sociétal de l’unité |
+| Santé au travail | Points et groupes de travail, Bruit, Produits chimiques, Chaleur, Vannes manuelles, Travail en hauteur, Inventaire des risques | L’exposition quotidienne des personnes qui travaillent dans l’unité |
 | Paramètres |  | Les hypothèses de l’étude |
 
-Tableau 1: Les groupes d’onglets de la fenêtre de l’APR.
+Tableau 1: Les groupes d’onglets de la fenêtre PrHA.
 
 
 
@@ -341,9 +341,19 @@ L’onglet **Chaleur** (*Heat*) trouve les surfaces chaudes du modèle 3D de l�
 
 L’onglet **Vannes manuelles** (*Manual valves*) vérifie les vannes manuelles du modèle 3D de l’installation selon l’ABS Guide for Ergonomic Notations \[22\] et l’EN 12570 \[23\]. Pour chaque vanne, DWSIM trouve la surface sur laquelle se tient l’opérateur, le sol ou une plate-forme à moins de 600 mm de la vanne, et indique si l’opérateur doit l’atteindre par-dessus un garde-corps. Il compare la hauteur du volant ou du levier au-dessus de cette surface aux plages de la catégorie de la vanne, et l’effort à la jante à 450 N pour décoller la vanne et à l’effort de manœuvre de l’EN 12570. L’effort vient d’une estimation de criblage du couple à partir de la pression sur la vanne fermée, jusqu’à ce que l’équipe saisisse la valeur du fabricant. Le verdict est *à modifier* (*needs a change*), *à améliorer* (*should be improved*) ou *correcte* (*fine*), et les constats indiquent ce qui corrige la vanne.
 
+Lorsque le drainage de l’unité est dessiné dans la fenêtre 3D, ses vannes de purge sont des vannes manuelles comme les autres. Une purge est ouverte rarement, pour la maintenance, si bien que ses vannes sont de catégorie 3. La première vanne de chaque purge indique aussi ce que la purge reçoit et où elle va. Un fluide qui brûle ou qui empoisonne envoyé à un entonnoir ouvert, et une purge dangereuse au-dessus de la pression du double bloc avec une seule vanne, nécessitent une modification, parce que la purge fermée et deux vannes en série sont la pratique habituelle. Une purge plus chaude que 60 °C doit être améliorée, parce que le fluide brûle la peau qu’il éclabousse (ISO 13732-1 \[32\]): l’opérateur a besoin de gants et d’un écran facial, ou la purge a besoin d’un refroidisseur.
+
+Une purge plus froide que 0 °C devrait être améliorée, car la vanne et sa ligne givrent et le froid brûle la peau (ISO 13732-3 \[33\]) : l’opérateur a besoin de gants isolants et d’un écran facial. Une purge plus froide que $-29$ °C a besoin d’une modification, car l’acier au carbone d’un réseau de purge ordinaire devient fragile sous la limite que l’ASME B31.3 \[34\] fixe pour lui sans essais de résilience. Une telle purge a besoin d’un ballon de purge froide ou d’un vaporiseur, ou de réchauffer le récipient avant de le purger.
+
+##### Travail en hauteur
+
+L’onglet **Travail en hauteur** (*Work at height*) liste les plateformes, les échelles et les escaliers du modèle 3D de l’unité: les anneaux des grands récipients, les plateformes que DWSIM ajoute aux vannes situées à plus de 1.83 m, et les accès que l’utilisateur dessine, accepte à partir d’une proposition, ou trouve dans un modèle importé ou dans un nuage de points. La colonne Source indique d’où vient chaque endroit. Une plateforme où une chute dépasse 0.5 m a besoin d’un garde-corps à 1.1 m, d’une lisse intermédiaire et d’une plinthe (ISO 14122-3 \[29\]). Une échelle qui monte à plus de 3 m a besoin d’une crinoline ou d’un système antichute, et au-delà de 10 m elle monte en volées décalées de 6 m au plus (ISO 14122-4). Un escalier a une pente de 20 à 45 degrés et une largeur d’au moins 600 mm. Une vanne qui sert à réguler est manœuvrée souvent, si bien qu’elle est mieux atteinte par un escalier que par une échelle (ISO 14122-1). Le travail à un endroit situé à plus de 2 m est du travail en hauteur selon la NR-35 \[30\]. Le temps pour atteindre un endroit, et chaque vanne manuelle, est une valeur de dimensionnement préliminaire: une marche depuis la salle de contrôle le long d’un parcours plus long de 30 % que la ligne droite, 5 s pour prendre une échelle, et une montée de 0.25 m/s sur une échelle ou de 0.35 m/s sur un escalier.
+
+Lorsque le système de décharge de l’unité est dessiné, la colonne Torche (*Flare*) donne le rayonnement de sa torche élevée en chaque endroit pendant qu’elle brûle la décharge maximale, par l’approche simple d’API 521 \[31\]: 20 % de la chaleur du gaz rayonne depuis un point situé au bout de la cheminée, sans vent et sans soleil. Les personnes peuvent rester là où le rayonnement atteint 1.58 kW/m$^2$, agir pendant 2 à 3 minutes jusqu’à 4.73 kW/m$^2$, et agir pendant 30 s au plus jusqu’à 6.31 kW/m$^2$, si bien qu’un endroit au-dessus de 4.73 kW/m$^2$ nécessite une modification et qu’un endroit au-dessus de 1.58 kW/m$^2$ doit être amélioré. Une torche au sol fermée garde sa flamme à l’intérieur de son enveloppe, si bien que l’étude ne compte pas son rayonnement. Un évent d’une soupape de décharge à l’atmosphère se termine 3 m au-dessus des plateformes situées à moins de 15 m, et une plateforme qui ne respecte pas cette règle nécessite une modification.
+
 ##### L’inventaire des risques
 
-L’onglet **Inventaire des risques** (*Risk inventory*) (**Inventaire du PGR** (*PGR inventory*) dans le référentiel Brésil) place les résultats des autres onglets dans un seul inventaire : pour chaque groupe, son bruit, sa chaleur, chaque constituant qu’il respire, leur mélange, et les vannes manuelles lorsque le groupe travaille dans l’installation, avec la source, le dommage possible et l’exposition par rapport à sa limite. DWSIM cote la probabilité de 1 à 4 à partir du rapport de l’exposition à la limite, selon les catégories d’exposition de la stratégie de l’AIHA \[28\], et la gravité de 1 à 4 à partir du dommage de l’agent, selon les cotations des effets sur la santé de la même stratégie. Le niveau est leur produit : faible jusqu’à 3, modéré jusqu’à 6, élevé jusqu’à 9 et critique à partir de 12. L’équipe saisit ses propres cotations là où celles de DWSIM ne s’appliquent pas, les mesures de maîtrise en place et l’action du plan, et l’étude conserve seulement ce que l’équipe a saisi, donc l’inventaire suit chaque modification des autres onglets.
+L’onglet **Inventaire des risques** (*Risk inventory*) (**Inventaire du PGR** dans le cadre brésilien) réunit les résultats des autres onglets dans un seul inventaire: pour chaque groupe, son bruit, sa chaleur, chaque composé qu’il respire, leur mélange, les vannes manuelles, le travail en hauteur, les purges et le rayonnement de la torche lorsque le groupe travaille dans l’unité, avec la source, le dommage possible et l’exposition par rapport à sa limite. DWSIM évalue la probabilité de 1 à 4 à partir du rapport de l’exposition à la limite, selon les catégories d’exposition de la stratégie de l’AIHA \[28\], et la gravité de 1 à 4 à partir du dommage de l’agent, selon les niveaux d’effet sur la santé de la même stratégie. Le niveau est leur produit: faible jusqu’à 3, modéré jusqu’à 6, élevé jusqu’à 9 et critique à partir de 12. L’équipe saisit ses propres évaluations là où celles de DWSIM ne s’appliquent pas, les mesures de maîtrise en place et l’action du plan, et l’étude ne conserve que ce que l’équipe a saisi, si bien que l’inventaire suit chaque modification des autres onglets.
 
 
 
@@ -523,4 +533,16 @@ ACGIH, TLVs and BEIs, American Conference of Governmental Industrial Hygienists,
 ISO 45001:2018, Occupational health and safety management systems, Requirements with guidance for use, International Organization for Standardization, Genève, 2018.
 
 Jahn, S. D., Bullock, W. H., Ignacio, J. S., A Strategy for Assessing and Managing Occupational Exposures, 4e éd., AIHA, Falls Church, 2015.
+
+ISO 14122, Safety of machinery, Permanent means of access to machinery, Parts 1, 3 and 4, International Organization for Standardization, Geneva, 2016.
+
+Ministério do Trabalho e Emprego, NR-35, Trabalho em Altura.
+
+API Standard 521, Pressure-relieving and Depressuring Systems, 7th ed., American Petroleum Institute, Washington, 2020.
+
+ISO 13732-1:2006, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 1: Hot surfaces, International Organization for Standardization, Geneva, 2006.
+
+ISO 13732-3:2005, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 3: Cold surfaces, International Organization for Standardization, Geneva, 2005.
+
+ASME B31.3-2022, Process Piping, The American Society of Mechanical Engineers, New York, 2022.
 

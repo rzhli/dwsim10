@@ -25,6 +25,8 @@ namespace DWSIM.Extensions.SolidCraft
             this.lnkProgramDownload = new System.Windows.Forms.LinkLabel();
             this.gbOutput = new System.Windows.Forms.GroupBox();
             this.tlpOutput = new System.Windows.Forms.TableLayoutPanel();
+            this.lblSystem = new System.Windows.Forms.Label();
+            this.cbSystem = new System.Windows.Forms.ComboBox();
             this.lblOutput = new System.Windows.Forms.Label();
             this.tbOutput = new System.Windows.Forms.TextBox();
             this.btnOutput = new System.Windows.Forms.Button();
@@ -304,10 +306,13 @@ namespace DWSIM.Extensions.SolidCraft
             this.tlpOutput.Controls.Add(this.tbOutput, 1, 0);
             this.tlpOutput.Controls.Add(this.btnOutput, 2, 0);
             this.tlpOutput.Controls.Add(this.chkOpenInApp, 1, 1);
+            this.tlpOutput.Controls.Add(this.lblSystem, 0, 2);
+            this.tlpOutput.Controls.Add(this.cbSystem, 1, 2);
             this.tlpOutput.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpOutput.Location = new System.Drawing.Point(3, 16);
             this.tlpOutput.Name = "tlpOutput";
-            this.tlpOutput.RowCount = 2;
+            this.tlpOutput.RowCount = 3;
+            this.tlpOutput.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpOutput.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpOutput.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpOutput.Size = new System.Drawing.Size(556, 61);
@@ -354,6 +359,25 @@ namespace DWSIM.Extensions.SolidCraft
             this.chkOpenInApp.TabIndex = 3;
             this.chkOpenInApp.Text = "Open it when finished";
             this.chkOpenInApp.UseVisualStyleBackColor = true;
+            //
+            // lblSystem
+            //
+            this.lblSystem.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.lblSystem.AutoSize = true;
+            this.lblSystem.Name = "lblSystem";
+            this.lblSystem.TabIndex = 4;
+            this.lblSystem.Text = "Plant system";
+            this.lblSystem.Visible = false;
+            //
+            // cbSystem
+            //
+            this.cbSystem.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.cbSystem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbSystem.Name = "cbSystem";
+            this.cbSystem.Size = new System.Drawing.Size(260, 21);
+            this.cbSystem.TabIndex = 5;
+            this.cbSystem.Visible = false;
+            this.cbSystem.SelectedIndexChanged += new System.EventHandler(this.cbSystem_SelectedIndexChanged);
             //
             // gbDrawing
             //
@@ -1424,6 +1448,8 @@ namespace DWSIM.Extensions.SolidCraft
         private System.Windows.Forms.LinkLabel lnkProgramDownload;
         private System.Windows.Forms.GroupBox gbOutput;
         private System.Windows.Forms.TableLayoutPanel tlpOutput;
+        private System.Windows.Forms.Label lblSystem;
+        private System.Windows.Forms.ComboBox cbSystem;
         private System.Windows.Forms.Label lblOutput;
         private System.Windows.Forms.TextBox tbOutput;
         private System.Windows.Forms.Button btnOutput;

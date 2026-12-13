@@ -6627,6 +6627,8 @@ Label_00CC:
             gobj.Owner = obj
             obj.SetFlowsheet(Me)
             obj.LoadData(xel.Elements.ToList)
+            ' the data carries the name of the copied object: the copy goes by the name of its graphic object
+            obj.Name = id
             If TypeOf obj Is Streams.MaterialStream Then
                 For Each phase As BaseClasses.Phase In DirectCast(obj, Streams.MaterialStream).Phases.Values
                     For Each c As ConstantProperties In Options.SelectedComponents.Values

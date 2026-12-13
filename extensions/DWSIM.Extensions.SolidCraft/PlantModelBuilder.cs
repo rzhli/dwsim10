@@ -164,6 +164,15 @@ namespace DWSIM.Extensions.SolidCraft
                 try { Instruments.Add(model, fs); }
             catch (Exception ex) { model.Warnings.Add("instruments left out (" + ex.Message + ")."); }
 
+            // the relief system the user generated: its valves get the access of the plant too
+            if (fs != null)
+                try { model.Relief = ReliefLayout.Add(model, fs); }
+                catch (Exception ex) { model.Warnings.Add("relief system left out (" + ex.Message + ")."); }
+            // the drainage the user generated: its drain valves get the access and the ergonomics of the plant too
+            if (fs != null)
+                try { model.Drainage = DrainageLayout.Add(model, fs); }
+                catch (Exception ex) { model.Warnings.Add("drainage left out (" + ex.Message + ")."); }
+
             // platforms and their ladders or stairways for the valves worked above the reach from grade
             if (model.Options.Platforms)
                 try

@@ -146,6 +146,8 @@ Das Feld Einstellungen legt die Uhrzeit fest (oder lässt einen Tag in 4 Minuten
 
 - **Bloom und HDR:** Lampen, beleuchtete Fenster, Flammen, der Schweißlichtbogen und Alarme sind heller als der sonnenbeschienene Boden, sodass sie leuchten. Wenn die Anzeige und das System HDR eingeschaltet haben, sendet die Option HDR-Anzeige das Bild in hohem Dynamikumfang, sodass diese Lichter heller als Weiß sein können; andernfalls ist die Option ausgegraut.
 
+- **Firmenlogo:** Wählen in der Zeile Firmenlogo übernimmt ein Bild des Logos Ihrer Firma (PNG, JPEG oder WebP, am besten mit transparentem Hintergrund). Die realistischen Personen tragen es dann auf dem Rücken und auf der Brusttasche ihrer Overalls, und jeder Tank zeigt es auf der Seite seines Mantels, die aus der Anlage hinausweist. Die Kästchen Overalls und Tanks schalten jeden Ort ab, Entfernen nimmt das Logo weg, und das Fenster behält eine Kopie des Bildes zwischen den Sitzungen.
+
 
 
 
@@ -172,6 +174,10 @@ Das Feld Einstellungen legt die Uhrzeit fest (oder lässt einen Tag in 4 Minuten
 Sie können einen Leitstand aus der Kategorie Gebäude (*Buildings*) des Menüs Gelände (*Site*) bauen (siehe Aufbau des Geländes, weiter unten). Von Zeit zu Zeit geht ein Bediener oder ein Ingenieur hinaus, besucht zwei bis vier Einheiten (zuerst die, die im Alarm sind), bleibt bei jeder stehen, um eine Notiz über ihren Alarm, ihren Fehler oder ihre wichtigsten Werte zu schreiben, und geht zurück. Auch Instandhaltungsmannschaften kommen heraus, stellen Leitkegel auf und spannen Absperrband um eine Einheit und schweißen, schleifen, hämmern oder ziehen dort eine Weile Schrauben an, mit Funken und Geräuschen, und eine zweite Person hält Brandwache, während der Schweißer arbeitet. K oder die letzte Zeile des Menüs Gelände zeigt das Feld mit den letzten Notizen und Aufträgen.
 
 Die Personen haben jede Hautfarbe, und sie tragen die Schutzausrüstung, die ihre Arbeit verlangt: Alle tragen einen Schutzhelm (weiß bei den Ingenieuren), eine Schutzbrille, Handschuhe und eine Warnweste, der Schweißer trägt zusätzlich eine Schweißermaske und eine Lederschürze, wer schleift, trägt zusätzlich einen Gesichtsschutz, und wer schleift oder hämmert, trägt zusätzlich einen Gehörschutz.
+
+Die Personen der Rundgänge sind das Team der Anlage, das DWSIM mit dem Fließbild speichert. Ein Fließbild beginnt mit vier Personen, Carlos Lima, Ana Ribeiro, Daniel Wagner und Nicolas Spogis, eine für jede realistische Figur, und das Panel der Rundgänge (K) listet sie auf. Dort können Sie eine Person umbenennen, ihre Funktion (Bediener, Mechaniker oder Ingenieur), ihre Figur und die Farbe ihres Overalls ändern, eine Person hinzufügen oder entfernen. Eine Person, die draußen ist, geht erst wieder hinaus, wenn sie zurück ist.
+
+Die Zeile Inspektion des Panels schickt eine Person auf eine Inspektion aller Einheiten oder der ausgewählten. Die Person besucht sie in der Reihenfolge des Weges, schreibt bei jeder eine Notiz und sendet DWSIM nach ihrer Rückkehr den Bericht: die Notiz, den Zustand und die Werte jeder Einheit, die Zeit und die zurückgelegte Strecke. DWSIM behält die letzten 50 Berichte mit dem Fließbild. Die FluentAPI macht dasselbe mit Plant3D.Of(flowsheet).Crew: Inspect lässt die Inspektion im offenen Fenster ablaufen und wartet auf den Bericht oder berechnet sie sofort, wenn das Fenster nicht offen ist, und Reports liest die Berichte. Der DWSIM Assistant hat die Werkzeuge dwsim_3d_crew, dwsim_3d_crew_edit, dwsim_3d_crew_inspect und dwsim_3d_crew_inspections.
 
 #### Im Inneren der Leitwarte
 
@@ -314,6 +320,103 @@ Beide Optionen sind standardmäßig aus, und sie sind nur verfügbar, wenn die S
 *Der Reiter Capital cost der Techno-ökonomischen Analyse (<em>Techno-Economic Analysis</em>) mit eingeschalteter Option: Site Preparation, Auxiliary Buildings und Site Facilities stammen aus dem im 3D-Fenster aufgebauten Gelände.*
 
 
+
+#### Bühnen, Leitern und Treppen
+
+DWSIM zeichnet den Zugang, den die Bediener benutzen, um die Anlage zu erreichen. Ein stehender Behälter, der höher als 8 m ist, erhält alle 6 m einen Bühnenring mit Handlauf, Knieleiste und Fußleiste sowie eine Leiter mit Rückenschutz vom Boden aus. Wenn das Handrad eines handbetätigten Ventils höher als 1.83 m über dem Boden liegt und keine Bühne es erreicht, fügt DWSIM unter dem Handrad eine Bühne hinzu, wobei das Handrad 300 mm innerhalb ihrer Kante liegt. Der Weg nach oben ist eine Treppe, wenn das Ventil drosselt (ein Durchgangsventil oder ein Eckventil), weil es oft bedient wird, und eine Leiter für die übrigen Ventile, mit Rückenschutz ab 3 m (ISO 14122).
+
+Wenn das Handrad oder der Hebel über dem Kopf eines Behälters mit Ringen liegt, liegt die Bühne auf dem Behälter auf und reicht über seinen obersten Ring hinaus, wo eine kurze Leiter beginnt. Der Bediener steigt die Leiter mit Rückenschutz des Behälters bis zu diesem Ring hinauf und dann die kurze Leiter, sodass ein einzelner Abschnitt nicht mehr als 10 m steigt (ISO 14122-4).
+
+
+
+
+![Der Bediener im Gehmodus beim Besteigen der Leiter mit Rückenschutz einer Kolonne, darüber die Bühnenringe.](images/screens_3d/access_climb.jpg)
+
+*Der Bediener im Gehmodus beim Besteigen der Leiter mit Rückenschutz einer Kolonne, darüber die Bühnenringe.*
+
+
+
+**Klettern:** Wenn Sie im Gehmodus am Fuß einer Leiter oder auf einer Bühne E drücken, nimmt der Bediener die Leiter. W steigt mit 0.45 m/s auf und S steigt ab, das Klettern hält an jeder Bühne an, und E bringt den Bediener dort oder am Fuß von der Leiter. Der Bediener geht Treppen hinauf und hinunter und geht auf den Ringen und den Bühnen, und das Geländer hält den Bediener zurück, außer dort, wo eine Leiter oder eine Treppe ankommt. Ein Ventil oder ein Messgerät ist in Reichweite, wenn es zwischen 0.6 m unter den Füßen und 2.4 m über ihnen liegt.
+
+**Eigenen Zugang zeichnen:** Wenn Sie ein Anlagenmodell importieren oder aufbauen, enthält die Kategorie Zugang (*Access*) des Menüs Gelände (*Site*) die Werkzeuge für seine Bühnen. Bühne (*Platform*) zeichnet eine Bühne als Umriss: Klicken Sie auf ihre Ecken und beenden Sie mit einem Doppelklick oder mit der Eingabetaste. Bild auf und Bild ab ändern ihre Höhe, ein Klick auf das Modell übernimmt die Höhe des angeklickten Punkts, und ein Klick auf ein Handrad setzt die Bühne auf die Höhe, mit der sie das Handrad erreicht. Leiter (*Ladder*) setzt eine Leiter an die Kante einer Bühne, hinunter bis zum Boden darunter, mit Rückenschutz ab 3 m. Treppe (*Stairway*) setzt eine Treppe an eine Kante, und \[ und \] ändern ihre Neigung von 30 bis 45 Grad. Bearbeiten (*Edit*) ändert das Geländer, den Namen, die Höhe oder den Rückenschutz eines Elements oder entfernt es. Bei einem importierten Modell sind die Bühnen nur Daten über seinem Stahlbau: Sie liefern den Boden, das Klettern und die Studie, und ein Umriss zeigt sie an, während Sie bearbeiten.
+
+
+
+
+![Eine Bühne, die mit dem Werkzeug Bühne der Kategorie Zugang als Umriss gezeichnet wurde.](images/screens_3d/access_platform.jpg)
+
+*Eine Bühne, die mit dem Werkzeug Bühne der Kategorie Zugang als Umriss gezeichnet wurde.*
+
+
+
+**Vorschläge und Erkennung:** Wenn das Fließbild ein importiertes Modell oder Zugänge des Benutzers enthält, fügt DWSIM Bühnen nicht von selbst hinzu. Vorschläge (*Proposals*) listet die Ventile auf, die noch kein Zugang erreicht, mit einer Bühne für jedes, und Sie übernehmen oder verwerfen jeden Vorschlag. Im Modell suchen (*Find in the model*) liest das importierte Modell und die Ebenen der Punktwolken und findet die Bühnen (ebene Platten höher als 0.5 m mit mehr als 1 m²), die Leitern (Paare von Holmen mit Sprossen und ihre Rückenschutze) und die Treppen (Wangen mit Stufen). Sie behalten oder verwerfen, was gefunden wird. Die Klassen einer IFC-Datei und die Namen eines E3D-Baums helfen dort, wo die Form allein nicht entscheidet.
+
+
+
+
+![Die Bühnen, die DWSIM an den Ventilen vorschlägt, die noch kein Zugang erreicht.](images/screens_3d/access_proposals.jpg)
+
+*Die Bühnen, die DWSIM an den Ventilen vorschlägt, die noch kein Zugang erreicht.*
+
+
+
+**Mit dem Fließbild gespeichert:** Der Zugang des Benutzers wird im Fließbild mit der Quelle jedes Elements gespeichert: vom Benutzer gezeichnet, aus einem Vorschlag übernommen, im importierten Modell gefunden oder in einer Punktwolke gefunden. Die Studie zum Arbeiten in der Höhe der PrHA liest alles davon, zusammen mit dem Zugang, den DWSIM zeichnet.
+
+#### Das Entlastungssystem
+
+Die Kategorie Entlastung (*Relief*) des Menüs Gelände (*Site*) zeichnet das Entlastungssystem, das die Anlage braucht, aus einem Screening nach API 520 und API 521. Jeder Behälter, jede Trommel, jede Kolonne und jeder Drucktank erhält ein Sicherheitsventil, das auf seinen Auslegungsdruck eingestellt ist. Das ist der größere Wert aus dem Betriebsdruck plus 10 % und plus 1.7 bar (Überdruck), sofern Sie keinen eigenen eingeben. Seine Last ist der größere Wert aus dem Brandfall, berechnet aus der benetzten Fläche bis 7.6 m über dem Boden, und dem blockierten Auslass des Dampfes, und seine Düsenfläche ist der API-526-Buchstabe, den API 520 verlangt. Ein Fluid, das brennt oder vergiftet, geht zur Fackel, und Wasser, Stickstoff, Sauerstoff, Argon, Kohlendioxid, Helium und Luft gehen in die Atmosphäre. Ein drucklos betriebener Tank atmet über Druck- und Vakuumventile (API 2000), deshalb erhält er kein Sicherheitsventil.
+
+**Das Panel:** Entlastungssystem (*Relief system*) öffnet das Panel. Es enthält den Schalter, der das System in der Anlage zeichnet, einen Satz mit der Fackel, die Bereiche des Fackeltyps und eine Zeile für jedes Ventil mit seinem Apparat, seinem Ansprechdruck (hier geben Sie Ihren eigenen ein), seiner Last, dem maßgebenden Fall, seiner Düsenfläche und dem Ort, an dem es entlastet. Ein Ventil kann ausgelassen werden.
+
+
+
+
+![Das Panel des Entlastungssystems mit den Ventilen der Anlage und der Fackel, die sie brauchen.](images/screens_3d/relief_panel.png)
+
+*Das Panel des Entlastungssystems mit den Ventilen der Anlage und der Fackel, die sie brauchen.*
+
+
+
+**In der Anlage:** Jedes Ventil steht auf einem Steigrohr oben auf seinem Apparat, mit seinem Lüfthebel, damit der Zugang der Anlage es erreicht. Die Stichleitungen fallen 1 zu 100 zur Sammelleitung, und die Sammelleitung verläuft oben auf der Rohrbrücke und fällt 1 zu 500 zum Fackelabscheider, 15 m vor der Fackel. Eine geschlossene Bodenfackel nimmt bis zu 50 t/h auf, eine Hochfackel bis zu 500 t/h, und darüber eine Hochfackel mit einem größeren Fackelabscheider und einem Tauchtopf. Sie können diese Bereiche im Panel ändern. DWSIM setzt die Fackel auf die Seite der Anlage, die von der Leitwarte abgewandt ist, in dem Abstand, der am nächsten Apparat 1.58 kW/m² einhält, und Fackel versetzen (*Move the flare*) setzt sie dorthin, wo Sie klicken. Ein Ventil, das in die Atmosphäre entlastet, erhält eine Entlüftung, die 3 m über den Bühnen im Umkreis von 15 m endet.
+
+
+
+
+![Die Sicherheitsventile an den Abscheidern, die Sammelleitung zum Fackelabscheider und die Hochfackel.](images/screens_3d/relief_plant.jpg)
+
+*Die Sicherheitsventile an den Abscheidern, die Sammelleitung zum Fackelabscheider und die Hochfackel.*
+
+
+
+**Das Fackelnetz:** Mit dem Rohrnetz (*Pipe Network*) von DWSIM Premium+ wandelt Das Fackelnetz im Fließbild aufbauen (*Build the flare network in the flowsheet*) das System in ein Netz um, das das Fließbild berechnet (RELIEF-NET). Das Netz enthält für jedes Ventil eine Entlastungseinrichtung, die Stichleitungen und die Sammelleitung mit den Längen und den Steigungen ihrer Verläufe in der Anlage, den Fackelabscheider, die Leitung zur Fackel, den Schornstein und die Spitze. Jedes Ventil entlastet seine maßgebende Last gleichzeitig, deshalb prüft das Netz die Gegendrücke der Sammelleitung konservativ, und seine Entlastungsszenarien (*Relief Scenarios*) teilen die Lasten nach Störfällen auf. Um es erneut aufzubauen, löschen Sie zuerst das Netz. Ohne Premium+ zeigt das Panel nur das Screening.
+
+#### Die Entwässerung
+
+Die Kategorie Entwässerung (*Drainage*) des Menüs Gelände (*Site*) zeichnet die Entwässerung der Anlage. Ein handbetätigtes Entleerungsventil sitzt am Boden jedes Behälters, jeder Kolonne und jedes Tanks, am Gehäuse jeder Pumpe und an den Tiefpunkten der Flüssigkeitsleitungen. Wenn eine Entleerung ein Fluid aufnimmt, das brennt oder vergiftet, geht sie in die geschlossene Entwässerung: eine erdverlegte Sammelleitung zur Trommel der geschlossenen Entwässerung, deren Pumpe die Flüssigkeit zum Slop-Tank schickt. Wenn sie Wasser oder ein inertes Fluid aufnimmt, geht sie in einen Trichter der ölhaltigen Entwässerung, die zum Öl-Wasser-Abscheider läuft. Eine gefährliche Entleerung über 10 barg erhält zwei Ventile in Reihe.
+
+**Regenwasser:** Die befestigte Prozessfläche, 3 m rund um die Apparate, hat eine Randeinfassung, und ihr Regen läuft über einen Einlauf je 400 m² zum Abscheider. Der Abfluss folgt dem Rationalverfahren, Q = C i A, mit 120 mm/h und C = 0.9, sofern Sie diese Werte nicht ändern, und die Leitung zum Abscheider wird nach Manning bei Vollfüllung ausgelegt. Der Abscheider folgt API 421: Öltröpfchen von 150 µm steigen mit 1.8 mm/s auf, seine horizontale Fläche ist 1.6 Q / Vt, und seine Länge ist das Fünffache seiner Breite. Er schickt sein Öl zum Slop-Tank und sein Wasser zur Abwasserbehandlung, die am Auslauf einleitet.
+
+
+
+
+![Die Entwässerung neben der Anlage: die Trommel der geschlossenen Entwässerung in ihrer Grube mit ihrer Pumpe, der Öl-Wasser-Abscheider, der Slop-Tank in seiner Auffangwanne und die Abwasserbehandlung.](images/screens_3d/drainage_plant.jpg)
+
+*Die Entwässerung neben der Anlage: die Trommel der geschlossenen Entwässerung in ihrer Grube mit ihrer Pumpe, der Öl-Wasser-Abscheider, der Slop-Tank in seiner Auffangwanne und die Abwasserbehandlung.*
+
+
+
+**Das Panel:** Entwässerung (*Drainage*) öffnet das Panel. Es enthält den Schalter, drei Sätze mit der Trommel und ihrer Pumpe, dem Regenwasser und dem Abscheider, die Felder für den Regen, den Abfluss und den Druck der Doppelabsperrung sowie eine Zeile für jede Entleerungsstelle mit ihrer Art, ihrem Fluid, ihrer Temperatur und ihrem Druck, der Entwässerung, in die sie geht, und ihren Ventilen. Sie können eine Entleerung in die andere Entwässerung schicken oder sie auslassen, und zwei Werkzeuge versetzen den Abscheider und den Slop-Tank. Die erdverlegten Leitungen bleiben unterirdisch, und das Fenster hält das Gelände über ihnen auf Bodenniveau.
+
+
+
+
+![Das Panel der Entwässerung mit den Entleerungsstellen der Anlage.](images/screens_3d/drainage_panel.png)
+
+*Das Panel der Entwässerung mit den Entleerungsstellen der Anlage.*
+
+
+
+**In der Studie:** Die Entleerungsventile sind handbetätigte Ventile der Anlage, deshalb finden der Zugang und die Ergonomie der PrHA sie. Die PrHA prüft außerdem, was jede Entleerung aufnimmt, wohin sie geht und durch wie viele Ventile.
 
 #### Ein 3D-Modell der Anlage importieren
 

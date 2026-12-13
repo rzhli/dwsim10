@@ -60,7 +60,18 @@ namespace DWSIM.Reports.Sections
         public static List<ISimulationObject> Objects(ReportContext context, ReportSectionEntry entry, Func<ISimulationObject, bool> filter)
         {
             var all = context.Flowsheet.SimulationObjects.Values.Where(o => o != null && o.GraphicObject != null && filter(o)).ToList();
-            if (entry.Objects == null || entry.Objects.Count == 0) return all.OrderBy(Tag, NaturalOrder).ToList();
+            if (entry.Objects == null || entry.Objects.Count == 0)
+            {
+                // a report of one plant system: the objects of that system
+                var id = context.Definition?.PlantSystem;
+                if (!string.IsNullOrEmpty(id))
+                {
+                    var systems = DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(context.Flowsheet);
+                    if (systems.Find(id) != null)
+                        all = all.Where(o => string.Equals(systems.SystemIdOf(o.GraphicObject), id, StringComparison.OrdinalIgnoreCase)).ToList();
+                }
+                return all.OrderBy(Tag, NaturalOrder).ToList();
+            }
             var chosen = new List<ISimulationObject>();
             foreach (var name in entry.Objects)
             {

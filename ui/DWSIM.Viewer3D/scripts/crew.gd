@@ -3,6 +3,13 @@
 ## writes a note on a clipboard (the values the window has for the unit, or the alarm or the error
 ## it is in), and goes back in. Units in alarm are visited first. The notes appear over the head of
 ## whoever writes them and in the Rounds panel (K). At most four people are out at a time.
+## The people of the rounds are the crew of the plant (the "crew" of the scene, saved with the
+## flowsheet): each one goes out with its name, its role, its character and the colour of its
+## coverall, and someone who is out doesn't go out again. The Rounds panel lists the crew, and the
+## user renames, adds and takes away its members there (DWSIM saves the change, "crew.edit").
+## An inspection sends a member of the crew to chosen units (from the panel, or from DWSIM with
+## "inspect.start"): the person visits them in the order of the way, notes each one, and once back in
+## the window sends DWSIM what was noted ("inspect.report"), with the time and the distance walked.
 class_name PlantCrew
 extends Node3D
 
@@ -26,6 +33,19 @@ var _next := 3.0
 var _rng := RandomNumberGenerator.new()
 var _count := {"Operator": 0, "Engineer": 0}
 var _log: Array = []
+## The crew of the plant, as the scene gives it: [{id, name, role, model, cloth}].
+var members: Array = []
+var _rows: VBoxContainer
+var _insp_member: OptionButton
+var _insp_scope: OptionButton
+## The last report the window sent (for the self-test).
+var last_report := {}
+const ROLE_NAMES := ["Operator", "Mechanic", "Engineer"]
+const ROLE_IDS := ["operator", "mechanic", "engineer"]
+const MODEL_NAMES := ["Any character", "Character A", "Character B", "Character C", "Character D"]
+const MODEL_IDS := ["", "operator-a", "operator-b", "operator-c", "operator-d"]
+const CLOTH_IDS := ["", "orange", "red", "royal blue", "navy", "grey", "green", "khaki"]
+const CLOTH_NAMES := ["Colours of the role", "Orange", "Red", "Royal blue", "Navy", "Grey", "Green", "Khaki"]
 
 
 func _init(owner_main: Node3D) -> void:
@@ -43,10 +63,171 @@ func build_panel(style: StyleBox) -> PanelContainer:
 	title.text = "Rounds and maintenance"
 	title.add_theme_color_override("font_color", Color(0.11, 0.15, 0.2))
 	vb.add_child(title)
+	var crew_title := Label.new()
+	crew_title.text = "Crew"
+	crew_title.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	vb.add_child(crew_title)
+	_rows = VBoxContainer.new()
+	_rows.name = "crew_rows"
+	vb.add_child(_rows)
+	var add := Button.new()
+	add.name = "crew_add"
+	add.text = "Add a person"
+	add.focus_mode = Control.FOCUS_NONE
+	add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add.pressed.connect(func():
+		_edit({"op": "add", "name": tr("Operator %d") % (members.size() + 1), "role": "operator"}))
+	vb.add_child(add)
+	# an inspection: who, which units, go
+	var insp := HBoxContainer.new()
+	insp.name = "inspect_row"
+	var il := Label.new()
+	il.text = "Inspection"
+	il.add_theme_color_override("font_color", Color(0.27, 0.32, 0.38))
+	insp.add_child(il)
+	_insp_member = OptionButton.new()
+	_insp_member.name = "member"
+	_insp_member.focus_mode = Control.FOCUS_NONE
+	_insp_member.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	insp.add_child(_insp_member)
+	_insp_scope = OptionButton.new()
+	_insp_scope.name = "scope"
+	_insp_scope.focus_mode = Control.FOCUS_NONE
+	_insp_scope.add_item("All units")
+	_insp_scope.add_item("Selected units")
+	insp.add_child(_insp_scope)
+	var go := Button.new()
+	go.name = "go"
+	go.text = "Send"
+	go.focus_mode = Control.FOCUS_NONE
+	go.tooltip_text = "Sends the person on an inspection of the units; the report goes to DWSIM when the person is back in."
+	go.pressed.connect(_inspect_from_panel)
+	insp.add_child(go)
+	vb.add_child(insp)
+	vb.add_child(HSeparator.new())
 	_lines = VBoxContainer.new()
 	vb.add_child(_lines)
 	panel.visible = false
 	return panel
+
+
+## The crew of the scene: the people the rounds send out, and the rows of the panel.
+func set_crew(list) -> void:
+	members = list if list is Array else []
+	if _rows == null:
+		return
+	for c in _rows.get_children():
+		c.queue_free()
+	for m in members:
+		if m is Dictionary:
+			_rows.add_child(_row(m))
+	if _insp_member != null:
+		var was := _insp_member.get_item_text(_insp_member.selected) if _insp_member.selected >= 0 else ""
+		_insp_member.clear()
+		for m in members:
+			if m is Dictionary:
+				_insp_member.add_item(str(m.get("name", "")))
+		for i in _insp_member.item_count:
+			if _insp_member.get_item_text(i) == was:
+				_insp_member.select(i)
+	panel.size = Vector2.ZERO
+
+
+func _inspect_from_panel() -> void:
+	if _insp_member == null or _insp_member.selected < 0 or _insp_member.selected >= members.size():
+		return
+	var units := []
+	if _insp_scope.selected == 1:
+		var all := _units()
+		units = main.selected.filter(func(id): return all.has(id))
+		if units.is_empty():
+			main._show_toast("Select the units to inspect first.")
+			return
+	var err := inspect(str(members[_insp_member.selected].get("id", "")), units, "insp-%d" % int(Time.get_unix_time_from_system()))
+	if err != "":
+		main._show_toast(err)
+
+
+## Sends a member of the crew (id or name) on an inspection of units (all of them when the list is
+## empty). A member out on a round goes on the inspection at once; "" when the person went out, else
+## why not.
+func inspect(member: String, units: Array, id: String) -> String:
+	var who := {}
+	for m in members:
+		if m is Dictionary and (str(m.get("id", "")) == member or str(m.get("name", "")).to_lower() == member.to_lower()):
+			who = m
+	if who.is_empty():
+		return tr("The crew doesn't have %s.") % member
+	var mid := str(who.get("id", ""))
+	if busy(mid):
+		return tr("%s is on an inspection already.") % str(who.get("name", ""))
+	var all := _units()
+	var picks := units.filter(func(u): return all.has(str(u))).map(func(u): return str(u))
+	if picks.is_empty():
+		picks = all
+	if picks.is_empty() or main.props == null or main.props.doors.is_empty():
+		return tr("The plant doesn't have units to inspect or a door to go out of.")
+	for p in _people.duplicate():
+		if str(p.get("member", "")) == mid:
+			if is_instance_valid(p["node"]):
+				p["node"].queue_free()
+			if is_instance_valid(p["bubble"]):
+				p["bubble"].queue_free()
+			_people.erase(p)
+	_spawn(who, picks, {"id": id, "entries": []})
+	return ""
+
+
+## One member: its name, role, character and colour of coverall, and a button that takes it away.
+func _row(m: Dictionary) -> HBoxContainer:
+	var id := str(m.get("id", ""))
+	var row := HBoxContainer.new()
+	row.name = "crew_" + id
+	var name_edit := LineEdit.new()
+	name_edit.name = "name"
+	name_edit.text = str(m.get("name", ""))
+	name_edit.custom_minimum_size = Vector2(110, 0)
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var send_name := func(_t = ""):
+		var t := name_edit.text.strip_edges()
+		if t != "" and t != str(m.get("name", "")):
+			_edit({"op": "rename", "id": id, "value": t})
+	name_edit.text_submitted.connect(send_name)
+	name_edit.focus_exited.connect(send_name)
+	row.add_child(name_edit)
+	row.add_child(_pick("role", ROLE_NAMES, ROLE_IDS, str(m.get("role", "operator")), id, "role"))
+	row.add_child(_pick("model", MODEL_NAMES, MODEL_IDS, str(m.get("model", "")), id, "model"))
+	row.add_child(_pick("cloth", CLOTH_NAMES, CLOTH_IDS, str(m.get("cloth", "")), id, "cloth"))
+	var rm := Button.new()
+	rm.name = "remove"
+	rm.text = "Remove"
+	rm.focus_mode = Control.FOCUS_NONE
+	rm.pressed.connect(func(): _edit({"op": "remove", "id": id}))
+	row.add_child(rm)
+	return row
+
+
+func _pick(node_name: String, names: Array, ids: Array, value: String, id: String, op: String) -> OptionButton:
+	var o := OptionButton.new()
+	o.name = node_name
+	o.focus_mode = Control.FOCUS_NONE
+	o.fit_to_longest_item = true
+	o.custom_minimum_size = Vector2(80, 0)
+	for n in names:
+		o.add_item(n)
+	o.select(maxi(0, ids.find(value)))
+	o.item_selected.connect(func(i): _edit({"op": op, "id": id, "value": ids[i]}))
+	return o
+
+
+## Sends a change of the crew to DWSIM, which saves it with the flowsheet and sends the crew back.
+func _edit(m: Dictionary) -> void:
+	m["type"] = "crew.edit"
+	if main.link == null:
+		return
+	if main.link.state != "connected":
+		main._show_toast("Open the 3D window from DWSIM to change the crew.")
+	main.link.send(m)
 
 
 ## Everyone goes back in: the scene changed and the paths with it.
@@ -59,6 +240,14 @@ func clear() -> void:
 
 
 # --- the path round the plant ----------------------------------------------------------------
+
+## Whether a member of the crew is held for something else (an inspection, see inspections.gd).
+func busy(id: String) -> bool:
+	for p in _people:
+		if str(p.get("member", "")) == id and p.has("inspection"):
+			return true
+	return false
+
 
 ## The units the rounds visit: equipment with a body, not badges, instruments or buildings.
 func _units() -> Array:
@@ -142,16 +331,28 @@ static func _walk_along(r: Rect2, s0: float, s1: float) -> Array:
 
 # --- people ----------------------------------------------------------------------------------
 
-func _spawn() -> void:
+func _spawn(forced := {}, forced_units := [], inspection := {}) -> void:
 	var doors: Array = main.props.doors if main.props != null else []
 	var units := _units()
 	if doors.is_empty() or units.is_empty():
 		return
 	var engineer := _rng.randf() < 0.45
 	var role := "Engineer" if engineer else "Operator"
-	_count[role] += 1
 	var model: String = (ENGINEERS[_rng.randi() % ENGINEERS.size()] if engineer else OPERATORS[0])
-	var n := PlantPeople.make(model, _rng, "engineer" if engineer else "operator")
+	# a member of the crew who isn't out already, when the plant has a crew
+	var member: Dictionary = forced
+	if member.is_empty() and not members.is_empty():
+		var out_now := _people.map(func(p): return str(p.get("member", "")))
+		var free := members.filter(func(c): return c is Dictionary and not out_now.has(str(c.get("id", ""))) and not busy(str(c.get("id", ""))))
+		if free.is_empty():
+			return
+		member = free[_rng.randi() % free.size()]
+	if not member.is_empty():
+		engineer = str(member.get("role", "")) == "engineer"
+		role = "Engineer" if engineer else "Operator"
+		model = ENGINEERS[_rng.randi() % ENGINEERS.size()] if engineer else OPERATORS[0]
+	_count[role] += 1
+	var n := PlantPeople.make_member(member, model, _rng) if not member.is_empty() else PlantPeople.make(model, _rng, "engineer" if engineer else "operator")
 	if n == null:
 		return
 	var door: Array = doors[_rng.randi() % doors.size()]
@@ -217,6 +418,23 @@ func _spawn() -> void:
 	var want := _rng.randi_range(2, 4)
 	while picks.size() < want and not rest.is_empty():
 		picks.append(rest.pop_at(_rng.randi() % rest.size()))
+	if not forced_units.is_empty():
+		# an inspection: the units asked for, the nearest one next from the door on
+		picks = []
+		var left := forced_units.duplicate()
+		var from := Vector3(at.x, 0, at.z)
+		while not left.is_empty():
+			var best = left[0]
+			var best_d := INF
+			for u in left:
+				var c: Vector3 = (main._node_bounds(main.entries[u]["node"]) as AABB).get_center()
+				var d := Vector2(c.x - from.x, c.z - from.z).length()
+				if d < best_d:
+					best_d = d
+					best = u
+			picks.append(best)
+			left.erase(best)
+			from = (main._node_bounds(main.entries[best]["node"]) as AABB).get_center()
 
 	var r := _ring()
 	var blocks := _blocks(y)
@@ -240,8 +458,13 @@ func _spawn() -> void:
 		steps.append({"walk": Vector3(q.x, y, q.y)})
 	steps.append({"walk": at})
 	steps.append({"enter": true})
-	_people.append({"node": n, "clip": clip, "bubble": bubble, "steps": steps, "i": 0, "t": 0.0,
-		"name": (tr("Engineer %d") if role == "Engineer" else tr("Operator %d")) % _count[role], "anim": ""})
+	var who: String = str(member.get("name", "")) if not member.is_empty() else (tr("Engineer %d") if role == "Engineer" else tr("Operator %d")) % _count[role]
+	var p := {"node": n, "clip": clip, "bubble": bubble, "steps": steps, "i": 0, "t": 0.0,
+		"name": who, "member": str(member.get("id", "")), "anim": "", "elapsed": 0.0, "dist": 0.0}
+	if not inspection.is_empty():
+		p["inspection"] = inspection
+		_write(who, tr("goes out on an inspection of %d units") % picks.size())
+	_people.append(p)
 
 
 ## The ground plans of what a person cannot stand in: the items of the scene and the pieces of the
@@ -540,10 +763,13 @@ func _step(p: Dictionary, delta: float) -> void:
 		return
 	var n: Node3D = p["node"]
 	var st: Dictionary = p["steps"][p["i"]]
+	p["elapsed"] = float(p.get("elapsed", 0.0)) + delta
 	if st.has("walk"):
 		_play(p, "walk")
+		var was := n.position
 		if walk_to(p, st["walk"], SPEED * delta, delta, main):
 			p["i"] += 1
+		p["dist"] = float(p.get("dist", 0.0)) + Vector2(n.position.x - was.x, n.position.z - was.z).length()
 	elif st.has("look"):
 		var id: String = st["look"]
 		if p["t"] == 0.0:
@@ -556,6 +782,8 @@ func _step(p: Dictionary, delta: float) -> void:
 			p["bubble"].text = p["name"] + "\n" + note
 			p["bubble"].visible = true
 			_write(p["name"], note)
+			if p.has("inspection"):
+				p["inspection"]["entries"].append({"id": id, "note": note})
 		p["t"] += delta
 		p["bubble"].position = n.position + Vector3(0, 2.4, 0)
 		if p["t"] >= float(st["dur"]):
@@ -565,9 +793,22 @@ func _step(p: Dictionary, delta: float) -> void:
 			n.set_meta("reading", false)
 			p["i"] += 1
 	else:
+		if p.has("inspection"):
+			_report(p)
 		p["bubble"].queue_free()
 		n.queue_free()
 		_people.erase(p)
+
+
+## The person is back in from an inspection: DWSIM gets what was noted, the time and the distance.
+func _report(p: Dictionary) -> void:
+	var insp: Dictionary = p["inspection"]
+	last_report = {"type": "inspect.report", "id": str(insp.get("id", "")), "member": str(p.get("member", "")),
+		"entries": insp.get("entries", []), "seconds": snappedf(float(p.get("elapsed", 0.0)), 0.1),
+		"distance": snappedf(float(p.get("dist", 0.0)), 0.1)}
+	if main.link != null:
+		main.link.send(last_report)
+	_write(p["name"], tr("back from the inspection: %d units in %d s") % [(insp.get("entries", []) as Array).size(), int(float(p.get("elapsed", 0.0)))])
 
 
 # --- notes -----------------------------------------------------------------------------------

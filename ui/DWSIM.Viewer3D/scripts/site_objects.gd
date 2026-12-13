@@ -970,8 +970,6 @@ static func _tree(parent: Node3D, rng: RandomNumberGenerator, seed_value: int) -
 		parent.add_child(crown)
 
 
-## A lamp post facing +z: the head and the light lean that way. Lit at night by the environment
-## (groups lamp_head and lamp_light).
 ## Where the lens of a security camera is in the frame of its pole, and where it looks (down and
 ## along +z, the way the object is turned).
 const CCTV_EYE := Vector3(0, 5.8, 0.72)
@@ -997,6 +995,8 @@ static func cctv_model(parent: Node3D) -> void:
 	parent.set_meta("cctv", true)
 
 
+## A lamp post facing +z: an arm leaves the top of the pole that way and holds the head, with the
+## light under it. Lit at night by the environment (groups lamp_head and lamp_light).
 static func _lamp(parent: Node3D) -> void:
 	var pole := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
@@ -1012,7 +1012,9 @@ static func _lamp(parent: Node3D) -> void:
 	hm.emission_enabled = true
 	hm.emission = Color(1.0, 0.86, 0.62)
 	hm.emission_energy_multiplier = 0.0
-	var head := _box(parent, Vector3(0.7, 0.15, 0.35), Vector3(0, 9.0, 0.6), hm)
+	# the arm from inside the top of the pole out to the head, and the head along it
+	_box(parent, Vector3(0.07, 0.07, 0.9), Vector3(0, 8.92, 0.45), _mat("steel"))
+	var head := _box(parent, Vector3(0.32, 0.13, 0.7), Vector3(0, 8.9, 1.15), hm)
 	head.set_meta("lamp", hm)
 	head.add_to_group("lamp_head")
 	var light := SpotLight3D.new()

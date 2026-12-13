@@ -146,6 +146,8 @@ Panel Pengaturan mengatur jam dalam sehari (atau membiarkan satu hari berlalu da
 
 - **Bloom dan HDR:** lampu, jendela yang menyala, nyala api, busur las, dan alarm lebih terang daripada tanah yang terkena sinar matahari, sehingga tampak berpendar. Jika layar dan sistem mengaktifkan HDR, opsi tampilan HDR mengirim gambar dalam rentang dinamis tinggi, sehingga cahaya ini bisa lebih terang daripada putih; jika tidak, opsi itu berwarna abu-abu.
 
+- **Logo perusahaan:** Pilih pada baris Logo perusahaan mengambil gambar logo perusahaan Anda (PNG, JPEG, atau WebP, paling baik dengan latar transparan). Orang-orang realistis lalu memakainya di punggung dan di saku dada coverall mereka, dan setiap tangki menampilkannya di sisi dindingnya yang menghadap ke luar pabrik. Kotak Coverall dan Tangki mematikan masing-masing tempat, Hapus menghilangkan logo, dan jendela menyimpan salinan gambar itu di antara sesi.
+
 
 
 
@@ -172,6 +174,10 @@ Panel Pengaturan mengatur jam dalam sehari (atau membiarkan satu hari berlalu da
 Anda dapat membangun ruang kendali dari kategori Bangunan (*Buildings*) pada menu Lokasi (lihat Membangun lokasi, di bawah). Dari waktu ke waktu seorang operator atau insinyur keluar dari ruang itu, mengunjungi dua sampai empat unit (yang beralarm lebih dahulu), berhenti di setiap unit untuk menulis catatan tentang alarm, kesalahan, atau nilai utamanya, lalu berjalan kembali. Kru pemeliharaan juga keluar, memasang kerucut dan pita di sekitar sebuah unit, dan mengelas, menggerinda, memalu, atau mengencangkan baut di sana untuk beberapa waktu, dengan percikan api dan suara, sementara orang kedua berjaga api selama tukang las bekerja. K, atau baris terakhir menu Lokasi, menampilkan panel berisi catatan dan pekerjaan terbaru.
 
 Orang-orangnya memiliki beragam warna kulit, dan mereka mengenakan alat pelindung yang dibutuhkan pekerjaannya: semua orang memakai helm pengaman (putih untuk insinyur), kacamata pengaman, sarung tangan, dan rompi berdaya lihat tinggi, tukang las menambahkan topeng las dan celemek kulit, siapa pun yang menggerinda menambahkan pelindung wajah, dan siapa pun yang menggerinda atau memalu menambahkan penutup telinga.
+
+Orang-orang yang berpatroli adalah tim pabrik, yang disimpan DWSIM bersama flowsheet. Sebuah flowsheet dimulai dengan empat orang, Carlos Lima, Ana Ribeiro, Daniel Wagner, dan Nicolas Spogis, satu untuk setiap karakter realistis, dan panel patroli (K) mencantumkan mereka. Di sana Anda dapat mengganti nama seseorang, mengubah perannya (operator, mekanik, atau insinyur), karakternya, dan warna coverall-nya, menambah orang, atau menghapusnya. Orang yang sedang di luar tidak keluar lagi sampai ia kembali.
+
+Baris Inspeksi pada panel mengirim seseorang untuk menginspeksi semua unit atau unit yang dipilih. Orang itu mendatanginya sesuai urutan jalan, menulis catatan di setiap unit, dan setelah kembali ke dalam mengirim laporan ke DWSIM: catatan, keadaan, dan nilai setiap unit, waktu, serta jarak yang ditempuh. DWSIM menyimpan 50 laporan terakhir bersama flowsheet. FluentAPI melakukan hal yang sama dengan Plant3D.Of(flowsheet).Crew: Inspect menjalankan inspeksi di jendela yang terbuka dan menunggu laporannya, atau langsung menghitungnya saat jendela tidak terbuka, dan Reports membaca laporan-laporannya. DWSIM Assistant memiliki alat dwsim_3d_crew, dwsim_3d_crew_edit, dwsim_3d_crew_inspect, dan dwsim_3d_crew_inspections.
 
 #### Di dalam ruang kendali
 
@@ -314,6 +320,103 @@ Kedua opsi nonaktif secara bawaan, dan hanya tersedia jika simulasi memiliki lok
 *Tab Biaya modal pada Analisis Tekno-Ekonomi dengan opsi aktif: Site Preparation, Auxiliary Buildings, dan Site Facilities berasal dari lokasi yang dibangun pada jendela 3D.*
 
 
+
+#### Platform, Tangga Vertikal, dan Tangga
+
+DWSIM menggambar akses yang digunakan operator untuk mencapai bagian-bagian pabrik. Bejana vertikal yang lebih tinggi dari 8 m mendapat cincin platform setiap 6 m, lengkap dengan pegangan tangan, rel tengah, dan papan kaki, serta tangga vertikal bersangkar dari permukaan tanah. Jika roda tangan katup manual berada lebih tinggi dari 1.83 m di atas permukaan tanah dan tidak terjangkau oleh platform, DWSIM menambahkan platform di bawah roda tangan itu, dengan roda tangan berjarak 300 mm di dalam tepinya. Jalur naiknya berupa tangga jika katup itu mengatur aliran (katup globe atau katup sudut) karena sering dioperasikan, dan berupa tangga vertikal untuk katup lainnya, dengan sangkar pengaman di atas 3 m (ISO 14122).
+
+Ketika roda tangan atau tuas berada di atas kepala bejana yang memiliki cincin, platform bertumpu pada bejana dan menjorok di atas cincin tertingginya, tempat sebuah tangga vertikal pendek dimulai. Operator menaiki tangga vertikal bersangkar milik bejana sampai cincin itu lalu tangga pendek tersebut, sehingga satu bagian tangga tidak naik lebih dari 10 m (ISO 14122-4).
+
+
+
+
+![Operator dalam mode berjalan menaiki tangga vertikal bersangkar pada sebuah kolom, dengan cincin-cincin platform di atasnya.](images/screens_3d/access_climb.jpg)
+
+*Operator dalam mode berjalan menaiki tangga vertikal bersangkar pada sebuah kolom, dengan cincin-cincin platform di atasnya.*
+
+
+
+**Memanjat:** dalam mode berjalan, E di kaki tangga vertikal atau di atas platform akan menaiki tangga itu. W memanjat dengan kecepatan 0.45 m/s dan S turun, pemanjatan berhenti di setiap platform, dan E melangkah keluar di sana atau di kaki tangga. Operator berjalan naik dan turun pada tangga dan berjalan di atas cincin serta platform, dan pagar pengaman menahan operator kecuali di tempat tangga vertikal atau tangga tiba. Katup atau alat ukur dapat dijangkau pada ketinggian dari 0.6 m di bawah kaki hingga 2.4 m di atasnya.
+
+**Menggambar akses Anda sendiri:** jika Anda mengimpor model pabrik atau membangunnya, kategori Akses (*Access*) pada menu Lokasi (*Site*) memiliki alat-alat untuk platformnya. Platform menggambar platform sebagai garis luar: klik sudut-sudutnya dan akhiri dengan klik ganda atau Enter. PgUp dan PgDn mengubah ketinggiannya, klik pada model mengambil ketinggian titik yang Anda klik, dan klik pada roda tangan menempatkan platform pada ketinggian yang menjangkau roda tangan itu. Tangga vertikal (*Ladder*) memasang tangga vertikal di tepi platform, turun ke lantai di bawahnya, dengan sangkar pengaman di atas 3 m. Tangga (*Stairway*) memasang tangga di sebuah tepi, dan \[ serta \] mengubah kemiringannya dari 30 hingga 45 derajat. Sunting (*Edit*) mengubah pelindung, nama, ketinggian, atau sangkar pengaman suatu item, atau menghapusnya. Pada model yang diimpor, platform hanyalah data di atas bajanya: platform itu memberikan lantai, pemanjatan, dan studi, dan garis luar menampilkannya selama Anda menyunting.
+
+
+
+
+![Platform yang digambar sebagai garis luar dengan alat Platform dari kategori Akses.](images/screens_3d/access_platform.jpg)
+
+*Platform yang digambar sebagai garis luar dengan alat Platform dari kategori Akses.*
+
+
+
+**Usulan dan pengenalan:** jika flowsheet memiliki model yang diimpor atau akses buatan pengguna, DWSIM tidak menambahkan platform dengan sendirinya. Usulan (*Proposals*) mendaftar katup yang belum terjangkau oleh suatu akses, dengan sebuah platform untuk masing-masing, dan Anda menerima atau membuang setiap usulan. Cari di model (*Find in the model*) membaca model yang diimpor serta bidang-bidang awan titik, lalu menemukan platform (pelat datar yang lebih tinggi dari 0.5 m dengan luas lebih dari 1 m²), tangga vertikal (pasangan rel dengan anak tangga, beserta sangkarnya), dan tangga (balok tepi dengan pijakan). Anda menyimpan atau membuang apa yang ditemukannya. Kelas-kelas pada berkas IFC dan nama-nama pada pohon E3D membantu jika bentuknya saja tidak menentukan.
+
+
+
+
+![Platform yang diusulkan DWSIM pada katup-katup yang belum terjangkau oleh suatu akses.](images/screens_3d/access_proposals.jpg)
+
+*Platform yang diusulkan DWSIM pada katup-katup yang belum terjangkau oleh suatu akses.*
+
+
+
+**Disimpan bersama flowsheet:** akses buatan pengguna disimpan dalam flowsheet beserta sumber setiap itemnya: digambar oleh pengguna, diterima dari usulan, ditemukan di model yang diimpor, atau ditemukan di awan titik. Studi bekerja di ketinggian pada PrHA membaca semuanya, bersama dengan akses yang digambar DWSIM.
+
+#### Sistem Pelepasan
+
+Kategori Pelepasan (*Relief*) pada menu Lokasi menggambar sistem pelepasan yang dibutuhkan pabrik, berdasarkan penapisan menurut API 520 dan API 521. Setiap bejana, drum, kolom, dan tangki bertekanan mendapat katup pelepas tekanan yang disetel pada tekanan desainnya, yaitu nilai yang lebih besar antara tekanan operasi ditambah 10 % dan ditambah 1.7 bar (gauge), kecuali jika Anda mengetikkan nilai sendiri. Bebannya adalah nilai yang lebih besar antara beban kebakaran, dari luas permukaan basah hingga 7.6 m di atas permukaan tanah, dan beban keluaran uap yang tersumbat, dan orifisnya adalah huruf API 526 yang diminta oleh API 520. Fluida yang terbakar atau beracun dialirkan ke flare, sedangkan air, nitrogen, oksigen, argon, karbon dioksida, helium, dan udara dialirkan ke atmosfer. Tangki atmosferik bernapas melalui katup tekanan dan vakum (API 2000), sehingga tidak mendapat katup pelepas tekanan.
+
+**Panel:** Sistem pelepasan (*Relief system*) membuka panel. Panel ini memiliki sakelar yang menggambar sistem itu di pabrik, sebuah kalimat tentang flare, rentang jenis flare, dan satu baris untuk setiap katup yang memuat peralatannya, tekanan setelannya (ketikkan tekanan Anda di sana), bebannya, kasus yang menentukan, orifisnya, dan tujuan pelepasannya. Sebuah katup dapat dikecualikan.
+
+
+
+
+![Panel sistem pelepasan, dengan katup-katup pabrik dan flare yang dibutuhkannya.](images/screens_3d/relief_panel.png)
+
+*Panel sistem pelepasan, dengan katup-katup pabrik dan flare yang dibutuhkannya.*
+
+
+
+**Di pabrik:** setiap katup berdiri pada pipa tegak di atas peralatannya, dengan tuas pengangkatnya, sehingga akses pabrik menjangkaunya. Pipa cabang turun 1 banding 100 menuju header, dan header berjalan di atas rak pipa serta turun 1 banding 500 menuju knock-out drum, 15 m sebelum flare. Flare darat tertutup menerima hingga 50 t/h, flare elevasi hingga 500 t/h, dan di atas itu digunakan flare elevasi dengan knock-out drum yang lebih besar dan seal drum. Anda dapat mengubah rentang ini di panel. DWSIM menempatkan flare di sisi pabrik yang jauh dari ruang kendali, pada jarak yang menjaga 1.58 kW/m² pada peralatan terdekat, dan Pindahkan flare (*Move the flare*) menempatkannya di tempat Anda mengklik. Katup yang melepas ke atmosfer mendapat ventilasi yang berakhir 3 m di atas platform dalam radius 15 m darinya.
+
+
+
+
+![Katup pelepas tekanan pada separator, header menuju knock-out drum, dan flare elevasi.](images/screens_3d/relief_plant.jpg)
+
+*Katup pelepas tekanan pada separator, header menuju knock-out drum, dan flare elevasi.*
+
+
+
+**Jaringan flare:** dengan Jaringan Pipa (*Pipe Network*) dari DWSIM Premium+, Bangun jaringan flare di flowsheet mengubah sistem itu menjadi jaringan yang dihitung oleh flowsheet (RELIEF-NET). Jaringan ini memiliki perangkat pelepas untuk setiap katup, pipa cabang dan header dengan panjang serta kenaikan rutenya di pabrik, knock-out drum, jalur menuju flare, cerobong, dan ujungnya. Setiap katup melepas bebannya yang menentukan sekaligus, sehingga jaringan memeriksa tekanan balik header secara konservatif, dan Skenario Pelepasan (*Relief Scenarios*) membagi beban menurut kontingensi. Untuk membangunnya kembali, hapus jaringan itu terlebih dahulu. Tanpa Premium+, panel hanya menampilkan penapisan.
+
+#### Drainase
+
+Kategori Drainase (*Drainage*) pada menu Lokasi menggambar drainase pabrik. Katup drain manual dipasang di dasar setiap bejana, kolom, dan tangki, pada rumah setiap pompa, dan pada titik-titik rendah jalur cairan. Jika drain menerima fluida yang terbakar atau beracun, drain itu menuju drain tertutup: header terkubur menuju drum drain tertutup, yang pompanya mengirim cairan ke tangki slop. Jika drain menerima air atau fluida inert, drain itu menuju corong drain air berminyak, yang mengalir ke separator minyak-air. Drain berbahaya di atas 10 barg mendapat dua katup yang dipasang seri.
+
+**Air hujan:** area proses yang diperkeras, 3 m di sekeliling peralatan, memiliki tepi beton, dan air hujannya mengalir melalui satu bak penangkap untuk setiap 400 m² menuju separator. Aliran mengikuti metode rasional, Q = C i A, dengan 120 mm/h dan C = 0.9 kecuali jika Anda mengubahnya, dan pipa menuju separator diukur menurut Manning, mengalir penuh. Separator mengikuti API 421: tetesan minyak 150 µm naik pada 1.8 mm/s, luas horizontalnya adalah 1.6 Q / Vt, dan panjangnya lima kali lebarnya. Separator mengirim minyaknya ke tangki slop dan airnya ke pengolahan efluen, yang membuang di titik keluaran.
+
+
+
+
+![Drainase di samping pabrik: drum drain tertutup di dalam lubangnya dengan pompanya, separator minyak-air, tangki slop di dalam tanggulnya, dan pengolahan efluen.](images/screens_3d/drainage_plant.jpg)
+
+*Drainase di samping pabrik: drum drain tertutup di dalam lubangnya dengan pompanya, separator minyak-air, tangki slop di dalam tanggulnya, dan pengolahan efluen.*
+
+
+
+**Panel:** Drainase (*Drainage*) membuka panel. Panel ini memiliki sakelar, tiga kalimat tentang drum beserta pompanya, air hujan, dan separator, kolom isian untuk hujan, limpasan, dan tekanan blok ganda, serta satu baris untuk setiap titik drain yang memuat jenisnya, fluidanya, suhu dan tekanannya, drain tujuannya, dan katup-katupnya. Anda dapat mengirim sebuah drain ke drain yang lain atau mengecualikannya, dan dua alat memindahkan separator dan tangki slop. Jalur yang terkubur tetap berada di bawah tanah, dan jendela menjaga tanah pada permukaan tanah di atasnya.
+
+
+
+
+![Panel drainase, dengan titik-titik drain pabrik.](images/screens_3d/drainage_panel.png)
+
+*Panel drainase, dengan titik-titik drain pabrik.*
+
+
+
+**Dalam studi:** katup drain adalah katup manual pabrik, sehingga akses dan ergonomi pada PrHA menemukannya. PrHA juga memeriksa apa yang diterima setiap drain, ke mana drain itu mengalir, dan melalui berapa banyak katup.
 
 #### Mengimpor model 3D pabrik
 

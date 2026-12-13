@@ -469,6 +469,10 @@ Namespace GraphicObjects
 
         Public Property Description As String = "" Implements IGraphicObject.Description
 
+        Public Property PlantSystem As String = "" Implements IGraphicObject.PlantSystem
+
+        Public Property PlantArea As String = "" Implements IGraphicObject.PlantArea
+
         Public Property FlippedH As Boolean = False Implements IGraphicObject.FlippedH
 
         Public Property FlippedV As Boolean = False Implements IGraphicObject.FlippedV

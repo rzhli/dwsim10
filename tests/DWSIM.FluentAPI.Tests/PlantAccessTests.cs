@@ -95,6 +95,32 @@ namespace DWSIM.FluentAPI.Tests
         }
 
         [Test]
+        public void AValveOnTopOfAColumnIsReachedFromItsTopRing()
+        {
+            var model = new PlantModel();
+            var column = Column("T-100", 0, 0);
+            model.Equipment.Add(column);
+            var top = column.Envelope.ZTop;
+            // a relief valve on the column's head, its lever 2 m above the top
+            model.Equipment.Add(Line("PSV-1", "relief valve lever", 100, 0, top + 2000));
+            var a = PlantAccess.Build(model);
+            var ring = a.Decks.Where(d => d.Kind == "ring").OrderBy(d => d.Top).Last();
+            var deck = a.Decks.Single(d => d.Kind == "rect");
+            var ladder = a.Ladders.Single(l => l.Decks.Contains(deck.Id));
+            Assert.That(deck.Top, Is.GreaterThan(top), "the deck stands over the head");
+            Assert.That(ladder.Foot.Z, Is.EqualTo(ring.Top), "its ladder starts on the highest ring, not on grade");
+            Assert.That(deck.Top - ladder.Foot.Z, Is.LessThan(6000), "one short flight");
+            var r = System.Math.Sqrt(ladder.Foot.X * ladder.Foot.X + ladder.Foot.Y * ladder.Foot.Y);
+            Assert.That(r, Is.InRange(ring.Inner + 200, ring.Outer - 200), "the ladder stands on the ring's walkway");
+            var back = ladder.Foot + ladder.Out * 350;
+            Assert.That(System.Math.Sqrt(back.X * back.X + back.Y * back.Y), Is.LessThan(ring.Outer), "and so does the climber at its back");
+            Assert.That(PlantAccess.Outside(deck, new Vec3(100, 0, top + 2000)), Is.EqualTo(0), "the lever is within the deck's handrail");
+            var item = model.Equipment.Single(e => e.Name == deck.Id);
+            Assert.That(item.Parts.Where(p => p.Name == "platform post").All(p => p.Point.Z - p.SizeZ / 2 >= ring.Top - 1), "its posts stand on the head and on the ring, not on grade");
+            Assert.That(item.Parts.Where(p => p.Name == "ladder rail").All(p => p.Point.Z >= ring.Top - 1), "the ladder's rails start on the ring");
+        }
+
+        [Test]
         public void AValveNearARingIsReachedFromIt()
         {
             var model = new PlantModel();

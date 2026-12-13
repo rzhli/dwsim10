@@ -23,6 +23,7 @@ using DWSIM.Interfaces;
 using DWSIM.Localization;
 using PsvSizing = DWSIM.Thermodynamics.Utilities.PSV.Sizing;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace DWSIM.Extensions.SolidCraft
 {
@@ -60,6 +61,8 @@ namespace DWSIM.Extensions.SolidCraft
         /// <summary>The place of the flare the user dragged it to (x, y mm), or null for DWSIM's.</summary>
         [JsonProperty("flare", NullValueHandling = NullValueHandling.Ignore)] public double[] FlareAt;
         [JsonProperty("items")] public List<ReliefItem> Items = new List<ReliefItem>();
+        /// <summary>The user generated the relief system: the plant model draws it (see <see cref="ReliefLayout"/>).</summary>
+        [JsonProperty("generated", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool Generated;
 
         static IDictionary<string, object> Props(IFlowsheet fs) => fs?.ExtraProperties as IDictionary<string, object>;
 
@@ -99,6 +102,62 @@ namespace DWSIM.Extensions.SolidCraft
             if (props == null) return;
             if (text == null) props.Remove(Key);
             else props[Key] = text;
+        }
+
+        /// <summary>
+        /// Applies an edit of the window ("relief.edit"): {op: "generate", on}, {op: "design", object, barg (null for
+        /// DWSIM's)}, {op: "off", object, off}, {op: "bands", ground, elevated (kg/h)} or {op: "flare", at: [x, y] mm
+        /// (null for DWSIM's place)}. Gives what is wrong, or null.
+        /// </summary>
+        public string Apply(JObject m, IFlowsheet fs)
+        {
+            var op = (string)m?["op"] ?? "";
+            Func<string, string> known = o =>
+                o != null && fs?.SimulationObjects != null && fs.SimulationObjects.ContainsKey(o) ? null : L10n.T("there is no object '{0}' in the flowsheet", o ?? "");
+            switch (op)
+            {
+                case "generate":
+                    Generated = (bool?)m["on"] ?? true;
+                    return null;
+                case "design":
+                    {
+                        var o = (string)m["object"];
+                        var wrong = known(o);
+                        if (wrong != null) return wrong;
+                        var v = m["barg"];
+                        if (v == null || v.Type == JTokenType.Null) { ItemOf(o, true).DesignPa = double.NaN; return null; }
+                        var barg = (double)v;
+                        if (double.IsNaN(barg) || barg <= 0 || barg > 1000) return L10n.T("the design pressure must be between 0 and 1000 barg");
+                        ItemOf(o, true).DesignPa = barg * 1e5 + 101325;
+                        return null;
+                    }
+                case "off":
+                    {
+                        var o = (string)m["object"];
+                        var wrong = known(o);
+                        if (wrong != null) return wrong;
+                        ItemOf(o, true).Off = (bool?)m["off"] ?? true;
+                        return null;
+                    }
+                case "bands":
+                    {
+                        var g = (double?)m["ground"] ?? GroundMaxKgh;
+                        var e = (double?)m["elevated"] ?? ElevatedMaxKgh;
+                        if (double.IsNaN(g) || double.IsNaN(e) || g < 0 || e <= g) return L10n.T("the band of the elevated flare must end above the band of the ground flare");
+                        GroundMaxKgh = g;
+                        ElevatedMaxKgh = e;
+                        return null;
+                    }
+                case "flare":
+                    {
+                        var at = m["at"] as JArray;
+                        if (at == null) { FlareAt = null; return null; }
+                        if (at.Count < 2) return L10n.T("the place of the flare must be two numbers: x, y");
+                        FlareAt = new[] { (double)at[0], (double)at[1] };
+                        return null;
+                    }
+            }
+            return L10n.T("the relief doesn't have an edit '{0}'", op);
         }
 
         public ReliefItem ItemOf(string obj, bool create)
@@ -235,7 +294,7 @@ namespace DWSIM.Extensions.SolidCraft
 
         static string KindOf(string type) => type == "Tank" ? "tank" : type.Contains("Column") || type.Contains("Absorber") ? "column" : "vessel";
 
-        static IEnumerable<IMaterialStream> Streams(IFlowsheet fs, ISimulationObject obj, bool inlets)
+        internal static IEnumerable<IMaterialStream> Streams(IFlowsheet fs, ISimulationObject obj, bool inlets)
         {
             var go = obj.GraphicObject;
             if (go == null) yield break;
@@ -517,7 +576,7 @@ namespace DWSIM.Extensions.SolidCraft
         }
 
         /// <summary>A fluid burns or poisons unless it is all water, nitrogen, oxygen, argon, carbon dioxide, helium, neon or air (99 % or more of its moles).</summary>
-        static bool Flammable(IFlowsheet fs, IMaterialStream m)
+        internal static bool Flammable(IFlowsheet fs, IMaterialStream m)
         {
             double inert = 0;
             foreach (var kv in m.Phases[0].Compounds)

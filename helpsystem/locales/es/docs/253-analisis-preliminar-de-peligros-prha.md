@@ -20,12 +20,12 @@ Los botones de la parte superior son **Construir el inventario** (*Build the inv
 
 | **Grupo** | **Pestañas** | **Qué contienen** |
 |:---|:---|:---|
-| Planta (*Plant*) | Inventario, Áreas, Datos de los compuestos | Lo que contiene la planta y dónde |
-| Liberaciones y efectos (*Releases and effects*) | Liberaciones, Efectos, Edificios | Lo que puede fugarse, hasta dónde llegan sus efectos y a qué edificios llegan |
-| Disposición (*Layout*) | Plano de implantación, Áreas peligrosas, Ubicación de edificios, Cobertura contra incendios, Rutas de escape, Mapa de riesgos | Los estudios que dependen de la posición de los equipos y de los edificios, y el mapa de riesgos de la planta |
-| Riesgo (*Risk*) | Hoja de trabajo del PrHA, Matriz de riesgo, Contornos de riesgo | Las hipótesis de accidente con su frecuencia, su severidad y su riesgo, y el riesgo individual y social de la planta |
-| Salud ocupacional (*Occupational health*) | Puntos de trabajo y grupos, Ruido, Agentes químicos, Calor, Válvulas manuales, Inventario de riesgos | La exposición diaria de las personas que trabajan en la planta |
-| Configuración (*Settings*) |  | Los supuestos del estudio |
+| Planta | Inventario, Áreas, Datos de los compuestos | Qué contiene la planta y dónde |
+| Liberaciones y efectos | Liberaciones, Efectos, Edificios | Qué puede fugarse, hasta dónde llegan sus efectos y a qué edificios llegan |
+| Distribución | Plano de implantación, Áreas peligrosas, Ubicación de edificios, Cobertura contra incendios, Rutas de escape, Mapa de riesgos | Los estudios que dependen de la posición de los equipos y de los edificios, y el mapa de riesgos de la planta |
+| Riesgo | Hoja de trabajo del PrHA, Matriz de riesgo, Contornos de riesgo | Las hipótesis de accidente con su frecuencia, severidad y riesgo, y el riesgo individual y social de la planta |
+| Salud ocupacional | Puntos de trabajo y grupos, Ruido, Agentes químicos, Calor, Válvulas manuales, Trabajo en altura, Inventario de riesgos | La exposición diaria de las personas que trabajan en la planta |
+| Configuración |  | Los supuestos del estudio |
 
 Tabla 1: Los grupos de pestañas de la ventana del PrHA.
 
@@ -341,9 +341,19 @@ La pestaña **Calor** (*Heat*) encuentra las superficies calientes del modelo 3D
 
 La pestaña **Válvulas manuales** (*Manual valves*) verifica las válvulas manuales del modelo 3D de la planta según la ABS Guide for Ergonomic Notations \[22\] y la EN 12570 \[23\]. Para cada válvula, DWSIM encuentra la superficie sobre la que está de pie el operador, el nivel del suelo o una plataforma a menos de 600 mm de la válvula, y si el operador tiene que alcanzarla por encima de una barandilla. Compara la altura del volante o de la palanca sobre esa superficie con las bandas de la categoría de la válvula, y la fuerza en el aro con 450 N para despegar la válvula y con la fuerza de accionamiento de la EN 12570. La fuerza viene de una estimación de cribado del par a partir de la presión sobre la válvula cerrada, hasta que el equipo escribe el valor del fabricante. El veredicto es *necesita un cambio*, *debería mejorarse* o *adecuada*, y los hallazgos dicen qué corrige la válvula.
 
+Cuando el drenaje de la planta se dibuja en la ventana 3D, sus válvulas de drenaje son válvulas manuales como las demás. Un drenaje se abre pocas veces, para mantenimiento, por lo que sus válvulas son de categoría 3. La primera válvula de cada drenaje también indica qué recibe el drenaje y adónde va. Un fluido que arde o envenena enviado a un embudo abierto, y un drenaje peligroso por encima de la presión del doble bloqueo con una sola válvula, necesitan un cambio, porque el drenaje cerrado y dos válvulas en serie son la práctica habitual. Un drenaje más caliente que 60 °C debe mejorarse, porque el fluido quema la piel que salpica (ISO 13732-1 \[32\]): el operador necesita guantes y una careta, o el drenaje necesita un enfriador.
+
+Un drenaje más frío que 0 °C debería mejorarse, porque la válvula y su línea se congelan y el frío quema la piel (ISO 13732-3 \[33\]): el operador necesita guantes aislantes y una careta. Un drenaje más frío que $-29$ °C necesita un cambio, porque el acero al carbono de un sistema de drenaje común se vuelve frágil por debajo del límite que ASME B31.3 \[34\] fija para él sin ensayos de impacto. Ese drenaje necesita un tambor de drenaje frío o un vaporizador, o que el recipiente se caliente antes de drenarlo.
+
+##### Trabajo en altura
+
+La pestaña **Trabajo en altura** (*Work at height*) enumera las plataformas, las escaleras marineras y las escaleras del modelo 3D de la planta: los anillos de los recipientes altos, las plataformas que DWSIM agrega en las válvulas a más de 1.83 m, y el acceso que el usuario dibuja, acepta de una propuesta, o encuentra en un modelo importado o en una nube de puntos. La columna Fuente indica de dónde viene cada lugar. Una plataforma donde una caída es mayor que 0.5 m necesita un pasamanos a 1.1 m, una barandilla intermedia y un rodapié (ISO 14122-3 \[29\]). Una escalera marinera que sube más de 3 m necesita una jaula o un sistema anticaídas, y por encima de 10 m sube en tramos desplazados de 6 m como máximo (ISO 14122-4). Una escalera tiene una pendiente de 20 a 45 grados y un ancho de al menos 600 mm. Una válvula que regula el flujo se maniobra con frecuencia, por lo que se alcanza mejor por una escalera que por una escalera marinera (ISO 14122-1). El trabajo en un lugar a más de 2 m es trabajo en altura según la NR-35 \[30\]. El tiempo para llegar a un lugar, y a cada válvula manual, es una cifra de tamizado: una caminata desde la sala de control por una ruta 30 % más larga que la línea recta, 5 s para tomar una escalera marina, y un ascenso de 0.25 m/s en una escalera marinera o de 0.35 m/s en una escalera.
+
+Cuando el sistema de alivio de la planta está dibujado, la columna Antorcha da la radiación de su antorcha elevada en cada lugar mientras quema el alivio máximo, con el método simple de API 521 \[31\]: 20 % del calor del gas se irradia desde un punto en la punta de la chimenea, sin viento y sin sol. Las personas pueden permanecer donde la radiación llega hasta 1.58 kW/m$^2$, actuar durante 2 a 3 minutos hasta 4.73 kW/m$^2$, y actuar hasta 30 s hasta 6.31 kW/m$^2$, por lo que un lugar por encima de 4.73 kW/m$^2$ necesita un cambio y un lugar por encima de 1.58 kW/m$^2$ debe mejorarse. Una antorcha de piso cerrada mantiene su llama dentro de su carcasa, por lo que el estudio no cuenta su radiación. Un venteo de una válvula de alivio a la atmósfera termina 3 m por encima de las plataformas situadas a menos de 15 m de él, y una plataforma que no cumple esto necesita un cambio.
+
 ##### El inventario de riesgos
 
-La pestaña **Inventario de riesgos** (*Risk inventory*) (**Inventario del PGR** (*PGR inventory*) en el marco Brasil) lleva los resultados de las demás pestañas a un solo inventario: para cada grupo, su ruido, su calor, cada compuesto que respira, su mezcla, y las válvulas manuales cuando el grupo trabaja en la planta, con la fuente, el daño posible y la exposición frente a su límite. DWSIM califica la probabilidad de 1 a 4 a partir de la exposición sobre el límite, según las categorías de exposición de la estrategia de la AIHA \[28\], y la severidad de 1 a 4 a partir del daño del agente, según las calificaciones de efectos sobre la salud de la misma estrategia. El nivel es su producto: bajo hasta 3, moderado hasta 6, alto hasta 9 y crítico desde 12. El equipo escribe sus propias calificaciones donde las de DWSIM no se aplican, los controles existentes y la acción del plan, y el estudio guarda solo lo que escribió el equipo, así que el inventario sigue cada cambio de las demás pestañas.
+La pestaña **Inventario de riesgos** (**Inventario del PGR** en el marco de Brasil) reúne los resultados de las otras pestañas en un solo inventario: para cada grupo, su ruido, su calor, cada compuesto que respira, su mezcla, las válvulas manuales, el trabajo en altura, los drenajes y la radiación de la antorcha cuando el grupo trabaja en la planta, con la fuente, el posible daño y la exposición frente a su límite. DWSIM califica la probabilidad de 1 a 4 a partir de la exposición sobre el límite, según las categorías de exposición de la estrategia de la AIHA \[28\], y la severidad de 1 a 4 a partir del daño del agente, según las calificaciones de efecto sobre la salud de la misma estrategia. El nivel es su producto: bajo hasta 3, moderado hasta 6, alto hasta 9 y crítico desde 12. El equipo escribe sus propias calificaciones donde las de DWSIM no se aplican, los controles existentes y la acción del plan, y el estudio conserva solo lo que el equipo escribió, por lo que el inventario sigue todos los cambios de las otras pestañas.
 
 
 
@@ -523,4 +533,16 @@ ACGIH, TLVs and BEIs, American Conference of Governmental Industrial Hygienists,
 ISO 45001:2018, Occupational health and safety management systems, Requirements with guidance for use, International Organization for Standardization, Ginebra, 2018.
 
 Jahn, S. D., Bullock, W. H., Ignacio, J. S., A Strategy for Assessing and Managing Occupational Exposures, 4.ª ed., AIHA, Falls Church, 2015.
+
+ISO 14122, Safety of machinery, Permanent means of access to machinery, Parts 1, 3 and 4, International Organization for Standardization, Geneva, 2016.
+
+Ministério do Trabalho e Emprego, NR-35, Trabalho em Altura.
+
+API Standard 521, Pressure-relieving and Depressuring Systems, 7th ed., American Petroleum Institute, Washington, 2020.
+
+ISO 13732-1:2006, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 1: Hot surfaces, International Organization for Standardization, Geneva, 2006.
+
+ISO 13732-3:2005, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 3: Cold surfaces, International Organization for Standardization, Geneva, 2005.
+
+ASME B31.3-2022, Process Piping, The American Society of Mechanical Engineers, New York, 2022.
 

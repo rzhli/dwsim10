@@ -79,6 +79,17 @@ namespace DWSIM.Extensions.SolidCraft
         public static ProcessFlowDiagram.Result ExportPFD(IFlowsheet flowsheet, string dxf = null)
             => ProcessFlowDiagramExtender.Export(flowsheet, CADCraft(), false, null, false, Base(dxf));
 
+        /// <summary>Draws the process flow diagram of one plant system, with off-page connectors at its boundary.</summary>
+        public static ProcessFlowDiagram.Result ExportSystemPFD(IFlowsheet flowsheet, string systemId, string folder = null, bool pid = false)
+            => ProcessFlowDiagramExtender.Export(flowsheet, CADCraft(), false, folder, pid, null, null, systemId);
+
+        /// <summary>
+        /// Makes the documents of one plant system in a folder of its own: its PFD and P&amp;ID, the data sheets and
+        /// drawings of its equipment, and the system as a simulation file. Without CADCraft only the file is written.
+        /// </summary>
+        public static SystemDocuments.Result ExportSystemDocuments(IFlowsheet flowsheet, string systemId, SystemDocuments.Options options = null, string folder = null)
+            => SystemDocuments.Export(flowsheet, systemId, CADCraftFolder, options, folder);
+
         /// <summary>Draws the P&amp;ID and its legend sheet into <paramref name="dxf"/>.</summary>
         public static ProcessFlowDiagram.Result ExportPID(IFlowsheet flowsheet, string dxf = null)
             => ProcessFlowDiagramExtender.Export(flowsheet, CADCraft(), false, null, true, Base(dxf));

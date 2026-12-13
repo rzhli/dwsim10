@@ -67,10 +67,18 @@ namespace DWSIM.Reports
             var options = flowsheet.FlowsheetOptions;
             var b = definition.Branding ?? new ReportBranding();
             var title = First(definition.Title, options.SimulationName, ReportL10n.T("Simulation Report"));
+            // a report of one plant system names it under the title
+            var subtitle = definition.Subtitle ?? "";
+            var system = string.IsNullOrEmpty(definition.PlantSystem) ? null : DWSIM.SharedClasses.PlantSystems.PlantSystemSet.Load(flowsheet).Find(definition.PlantSystem);
+            if (system != null)
+            {
+                var name = ReportL10n.T("Plant system: {0}", system.DisplayCode + " " + system.DisplayName);
+                subtitle = string.IsNullOrWhiteSpace(subtitle) ? name : subtitle + " - " + name;
+            }
             var doc = new ReportDocument
             {
                 Title = title,
-                Subtitle = definition.Subtitle ?? "",
+                Subtitle = subtitle,
                 PageSize = definition.PageSize,
                 Landscape = definition.Landscape,
                 TableOfContents = definition.IncludeTableOfContents,
@@ -86,7 +94,7 @@ namespace DWSIM.Reports
             };
             if (definition.IncludeCover)
             {
-                doc.Cover = new ReportCover { Title = title, Subtitle = definition.Subtitle ?? "", Logo = b.Logo }
+                doc.Cover = new ReportCover { Title = title, Subtitle = subtitle, Logo = b.Logo }
                     .Field(ReportL10n.T("Company"), b.Company)
                     .Field(ReportL10n.T("Project"), b.Project)
                     .Field(ReportL10n.T("Document"), b.DocumentNumber)

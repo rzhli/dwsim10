@@ -58,6 +58,15 @@ Public Interface IGraphicObject
 
     Property Tag() As String
 
+    ''' <summary>
+    ''' The id of the plant system the object belongs to (see DWSIM.SharedClasses.PlantSystems), or an empty string
+    ''' for the main process.
+    ''' </summary>
+    Property PlantSystem() As String
+
+    ''' <summary>The plant area or unit the object belongs to, as the user names it, or an empty string.</summary>
+    Property PlantArea() As String
+
     Property AutoSize() As Boolean
 
     Property IsConnector() As Boolean
