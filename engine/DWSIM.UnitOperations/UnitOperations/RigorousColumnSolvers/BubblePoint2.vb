@@ -1821,6 +1821,17 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                     Next
                 End If
 
+                ' Murphree efficiencies: the stage takes the temperature at which its Murphree vapour
+                ' sums to one, so that the component balances, which take that vapour as the one leaving
+                ' the stage, close. With the same efficiency for every component it is the bubble point.
+                For i = 0 To ns
+                    If i = 0 AndAlso noliq0 Then Continue For
+                    If rc.IsThreePhaseStage(i) OrElse Not HasMurphreeEfficiencies(_effc, eff, i, nc) Then Continue For
+                    Dim ynext As Double() = If(i < ns, yc(i + 1), If(refabs AndAlso Fj(ns) > 0.0, fcj(ns), Nothing))
+                    If ynext Is Nothing Then Continue For
+                    Tj(i) = MurphreeStageTemperature(rc, pp, i, xc(i), yc(i), P(i), Tj(i), K(i), _effc, eff, ynext)
+                Next
+
                 Tj(0) = Tj(0) - _subcoolingdeltat
 
                 dTj = Tj.SubtractY(Tj_ant)

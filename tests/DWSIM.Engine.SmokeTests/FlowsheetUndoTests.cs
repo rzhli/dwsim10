@@ -118,5 +118,40 @@ namespace DWSIM.Engine.SmokeTests
             Assert.That(Upstream(ByTag(fb, "P1"))?.Tag, Is.EqualTo("SPL-1"));
             AssertCanvasMatchesFlowsheet(fb, 6);
         }
+
+        /// <summary>
+        /// A snapshot of the whole flowsheet (what Undo restores after a tool that adds many objects, compounds and
+        /// property packages at once) wrote only the data of the objects, so Undo left the new drawings on the canvas
+        /// without their objects and kept the new compounds and packages.
+        /// </summary>
+        [Test]
+        public void UndoOfAWholeFlowsheetChangeTakesBackObjectsCompoundsAndPackages()
+        {
+            var fb = Build();
+            var tags = fb.GraphicObjects.Values.Where(g => !g.IsConnector).Select(g => g.Tag).OrderBy(t => t).ToList();
+            var compounds = fb.SelectedCompounds.Keys.OrderBy(k => k).ToList();
+            var packages = fb.PropertyPackages.Count;
+
+            // the tool registers one snapshot and switches the undo steps of its own changes off
+            fb.RegisterSnapshot(DWSIM.Interfaces.Enums.SnapshotType.All);
+            fb.Options.EnabledUndoRedo = false;
+            fb.AddCompound("Methane");
+            fb.AddPropertyPackage(new DWSIM.Thermodynamics.PropertyPackages.PengRobinsonPropertyPackage());
+            var extra = fb.AddObject(DWSIM.Interfaces.Enums.GraphicObjects.ObjectType.MaterialStream, 500, 500, "EXTRA");
+            var pump = fb.AddObject(DWSIM.Interfaces.Enums.GraphicObjects.ObjectType.Pump, 600, 500, "P-EXTRA");
+            fb.ConnectObjects(ByTag(fb, "P2"), pump.GraphicObject, 0, 0);
+            fb.ConnectObjects(pump.GraphicObject, extra.GraphicObject, 0, 0);
+            fb.Options.EnabledUndoRedo = true;
+
+            fb.ProcessUndo();
+
+            Assert.That(fb.GraphicObjects.Values.Where(g => !g.IsConnector).Select(g => g.Tag).OrderBy(t => t), Is.EqualTo(tags));
+            Assert.That(fb.SimulationObjects.Values.Select(o => o.GraphicObject.Tag).OrderBy(t => t), Is.EqualTo(tags));
+            Assert.That(fb.SelectedCompounds.Keys.OrderBy(k => k), Is.EqualTo(compounds));
+            Assert.That(fb.PropertyPackages.Count, Is.EqualTo(packages));
+            Assert.That(ByTag(fb, "P2").OutputConnectors[0].IsAttached, Is.False, "P2 is free again");
+            Assert.That(fb.Options.EnabledUndoRedo, Is.True, "Undo stays on");
+            AssertCanvasMatchesFlowsheet(fb, 6);
+        }
     }
 }

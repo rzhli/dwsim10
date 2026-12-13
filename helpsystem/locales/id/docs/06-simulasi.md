@@ -842,7 +842,7 @@ Utilitas yang Ditambahkan/Dilampirkan akan terlihat pada menu konteks yang terle
 
 
 
-- ***Kurva Distilasi*** - kurva TBP, ASTM D86, D1160, D2887, dan EFV suatu aliran, beserta properti produk minyak bumi (titik nyala, densitas, viskositas, titik aliran dingin, dan indeks setana). Lihat Bagian [Kurva Distilasi dan Properti Produk Minyak Bumi](266-properti-lainnya.md#sec:distillation-curves).
+- ***Kurva Distilasi*** - kurva TBP, ASTM D86, D1160, D2887, dan EFV suatu aliran, beserta properti produk minyak bumi (titik nyala, densitas, viskositas, titik aliran dingin, dan indeks setana). Lihat Bagian [Kurva Distilasi dan Properti Produk Minyak Bumi](267-properti-lainnya.md#sec:distillation-curves).
 
 - ***Properti Aliran Dingin Minyak Bumi*** - properti khusus fraksi minyak bumi, seperti indeks setana, titik nyala, indeks bias, dan sebagainya (Gambar [38](#fig:figura-utDB-1)).
 

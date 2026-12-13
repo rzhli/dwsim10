@@ -1060,6 +1060,114 @@ msgstr "Destillationskolonne"
 msgid "Absorption column"
 msgstr "Absorptionskolonne"
 
+#: scripts/colour_mode.gd
+msgid "Temperature (%s)"
+msgstr "Temperatur (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Pressure (%s)"
+msgstr "Druck (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Mass flow (%s)"
+msgstr "Massenstrom (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Velocity (%s)"
+msgstr "Geschwindigkeit (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Density (%s)"
+msgstr "Dichte (%s)"
+
+#: scripts/colour_mode.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor fraction"
+msgstr "Dampfanteil"
+
+#: scripts/colour_mode.gd
+msgid "Mass fraction of %s"
+msgstr "Massenanteil von %s"
+
+#: scripts/colour_mode.gd
+msgid "Mole fraction of %s"
+msgstr "Stoffmengenanteil von %s"
+
+#: scripts/colour_mode.gd
+msgid "Off"
+msgstr "Aus"
+
+#: scripts/colour_mode.gd
+msgid "Mole"
+msgstr "Molar"
+
+#: scripts/colour_mode.gd
+msgid "Mass"
+msgstr "Masse"
+
+#: scripts/colour_mode.gd
+msgid "Bottom of the scale; empty for the lowest value of the plant"
+msgstr "Unteres Ende der Skala; leer für den niedrigsten Wert der Anlage"
+
+#: scripts/colour_mode.gd
+msgid "Top of the scale; empty for the highest value of the plant"
+msgstr "Oberes Ende der Skala; leer für den höchsten Wert der Anlage"
+
+#: scripts/colour_mode.gd
+msgid "The top of the scale must be above its bottom."
+msgstr "Das obere Ende der Skala muss über dem unteren liegen."
+
+#: scripts/colour_mode.gd
+msgid "Colour by"
+msgstr "Einfärben nach"
+
+#: scripts/colour_mode.gd
+msgid "From"
+msgstr "Von"
+
+#: scripts/colour_mode.gd
+msgid "to"
+msgstr "bis"
+
+#: scripts/colour_mode.gd
+msgid "Auto"
+msgstr "Auto"
+
+#: scripts/colour_mode.gd
+msgid "The scale goes from the lowest to the highest value of the plant."
+msgstr "Die Skala reicht vom niedrigsten bis zum höchsten Wert der Anlage."
+
+#: scripts/colour_mode.gd
+msgid "Log"
+msgstr "Log"
+
+#: scripts/colour_mode.gd
+msgid "A logarithmic scale, for flows that span several decades."
+msgstr "Eine logarithmische Skala, für Ströme über mehrere Größenordnungen."
+
+#: scripts/colour_mode.gd
+msgid "Temperature"
+msgstr "Temperatur"
+
+#: scripts/colour_mode.gd
+msgid "Pressure"
+msgstr "Druck"
+
+#: scripts/colour_mode.gd
+msgid "Mass flow"
+msgstr "Massenstrom"
+
+#: scripts/colour_mode.gd
+msgid "Velocity"
+msgstr "Geschwindigkeit"
+
+#: scripts/colour_mode.gd
+msgid "Density"
+msgstr "Dichte"
+
+#: scripts/colour_mode.gd
+msgid "Fraction of a compound"
+msgstr "Anteil einer Komponente"
+
 #: scripts/command_search.gd
 msgid "Left bar"
 msgstr "Linke Leiste"
@@ -1287,6 +1395,10 @@ msgstr "Alle Beschriftungen"
 #: scripts/dock.gd scripts/main.gd
 msgid "Values on the plant"
 msgstr "Werte in der Anlage"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Colour the plant by a process variable"
+msgstr "Die Anlage nach einer Prozessgröße einfärben"
 
 #: scripts/dock.gd
 msgid "Live gauges and twin labels"
@@ -4725,11 +4837,7 @@ msgstr "Massenstrom (kg/h)"
 msgid "Volumetric flow (m3/h)"
 msgstr "Volumenstrom (m3/h)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Vapor fraction"
-msgstr "Dampfanteil"
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Velocity (m/s)"
 msgstr "Geschwindigkeit (m/s)"
 
@@ -4737,27 +4845,27 @@ msgstr "Geschwindigkeit (m/s)"
 msgid "Phases"
 msgstr "Phasen"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas holdup"
 msgstr "Gas-Holdup"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas velocity (m/s)"
 msgstr "Gasgeschwindigkeit (m/s)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid holdup"
 msgstr "Flüssigkeits-Holdup"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid velocity (m/s)"
 msgstr "Flüssigkeitsgeschwindigkeit (m/s)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid holdup"
 msgstr "Feststoff-Holdup"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid velocity (m/s)"
 msgstr "Feststoffgeschwindigkeit (m/s)"
 

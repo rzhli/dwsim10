@@ -67,6 +67,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         JObject scene;
         PlantModel model;
+        /// <summary>The values go to the window at the next sync even when the results didn't change (the colour mode asks for a compound).</summary>
+        volatile bool valuesDue;
         string fingerprint, results, selection;
         int nextRef;
 
@@ -514,11 +516,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         // the window takes the properties of the new scene: everything goes again
                         sentValues.Clear();
                     }
-                    else if (res != results)
+                    else if (res != results || valuesDue)
                     {
                         values = SceneBuilder.Values(fs, scene);
                         results = res;
                     }
+                    if (values != null) valuesDue = false;
                     // a digital twin's view changes with the plant even when the model doesn't
                     var twin = TwinJson();
                     if (twin != lastTwin)
@@ -2683,6 +2686,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.ReliefNetwork: return ReliefNetworkBuild();
                 case SceneProtocol.DrainageBasis: return DrainageInfo();
                 case SceneProtocol.DrainageEdit: return DrainageEdit(m);
+                case SceneProtocol.ColourBasis: return ColourInfo();
+                case SceneProtocol.ColourEdit: return ColourEdit(m);
                 case SceneProtocol.CrewEdit: return CrewEdit(m);
                 case SceneProtocol.SiteAdopt: return SiteAdopt(m);
                 case SceneProtocol.Terrain: return SetTerrain(m);
@@ -3419,6 +3424,30 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             Remember();
             CrewSettings.Save(fs, s);
             return SceneProtocol.Message(SceneProtocol.Ack);
+        }
+
+        /// <summary>The colour mode for the window's panel: the settings, the compounds of the simulation and the flowsheet's units.</summary>
+        JObject ColourInfo()
+        {
+            var answer = SceneProtocol.Message(SceneProtocol.ColourInfo);
+            answer["settings"] = ColourSettings.Load(fs).ToJson();
+            answer["compounds"] = new JArray(fs.SelectedCompounds.Keys.ToArray());
+            answer["units"] = ColourSettings.Units(fs);
+            return answer;
+        }
+
+        /// <summary>
+        /// The user changed the colour mode in the window. It is a way of looking at the plant, so it isn't a step of the
+        /// undo; the values go again so that the lines carry the fraction of a new compound.
+        /// </summary>
+        JObject ColourEdit(JObject m)
+        {
+            var s = ColourSettings.Load(fs);
+            var wrong = s.Apply(m, fs);
+            if (wrong != null) return Error(wrong, SceneProtocol.ColourEdit);
+            ColourSettings.Save(fs, s);
+            valuesDue = true;
+            return ColourInfo();
         }
 
         /// <summary>The drainage of the plant for the window's panel: the basis of the model the window shows.</summary>

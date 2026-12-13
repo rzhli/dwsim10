@@ -16297,6 +16297,14 @@ msgid "Run a HAZOP, a preliminary hazard analysis, a LOPA or a management of cha
 msgstr "在流程圖上進行 HAZOP、預先危險性分析、LOPA 或變更管理。"
 
 #: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Auxiliary Systems"
+msgstr "輔助系統"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Add the relief, the drains, the effluent treatment and the utilities around a process, each in a plant system of its own."
+msgstr "在製程周圍新增洩放、排放、污水處理和公用工程,每項都放在其自己的工廠系統中。"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
 msgid "Integrated Production"
 msgstr "一體化生產"
 
@@ -20744,61 +20752,61 @@ msgstr "操縱變數量程"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Ratio to the Wild Variable"
-msgstr ""
+msgstr "相對主動量的比值"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Ratio Bias"
-msgstr ""
+msgstr "比值偏置"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Split Point"
-msgstr ""
+msgstr "分程點"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "First Manipulated Variable at Minimum Output"
-msgstr ""
+msgstr "第一操縱變數（輸出下限時）"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "First Manipulated Variable at the Split Point"
-msgstr ""
+msgstr "第一操縱變數（分程點時）"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Second Manipulated Variable at the Split Point"
-msgstr ""
+msgstr "第二操縱變數（分程點時）"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Second Manipulated Variable at Maximum Output"
-msgstr ""
+msgstr "第二操縱變數（輸出上限時）"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Control"
-msgstr ""
+msgstr "開關控制"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off High Switch Point"
-msgstr ""
+msgstr "開關控制高切換點"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Low Switch Point"
-msgstr ""
+msgstr "開關控制低切換點"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Output at the High Switch"
-msgstr ""
+msgstr "開關控制高切換點輸出"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Output at the Low Switch"
-msgstr ""
+msgstr "開關控制低切換點輸出"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the controller has both a cascade master and a ratio variable; the cascade master sets the setpoint and the ratio is not used."
-msgstr ""
+msgstr "{0}：控制器同時有串級主控和比值變數；由串級主控設定設定值，不使用比值。"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the ratio variable's object is no longer in the flowsheet; the setpoint stays at {1}."
-msgstr ""
+msgstr "{0}：比值變數的物件已不在流程圖中；設定值保持為 {1}。"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
@@ -20808,12 +20816,12 @@ msgstr "{0}：前饋增益為{1}，但控制器沒有測量擾動，因此前饋
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the on-off high switch point ({1}) is not above the low switch point ({2}); the output holds its value until they are corrected."
-msgstr ""
+msgstr "{0}：開關控制的高切換點（{1}）不高於低切換點（{2}）；在修正之前，輸出保持原值。"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the split range is spread over the output limits {1} to {2}, with the split point at {3}; set the minimum and maximum output to the range the split is meant for (0 and 100 for valve openings)."
-msgstr ""
+msgstr "{0}：分程覆蓋輸出限值 {1} 至 {2}，分程點為 {3}；請將輸出下限和上限設為分程所針對的範圍（閥門開度為 0 和 100）。"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb engine/DWSIM.UnitOperations/Controllers/PythonController.vb
 msgid "SP/PV"

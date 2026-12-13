@@ -169,6 +169,38 @@ The Settings panel sets the hour of the day (or lets a day pass in 4 minutes), t
 
 - **Sound:** pumps hum, compressors and expanders whine, and burners and flares roar. You hear the equipment near the middle of the view.
 
+#### Colouring the plant by a process variable
+
+Shift+V, or Colour the plant by a process variable in the Layers menu, colours each line by a value of the stream that it carries: temperature, pressure, vapor fraction, mass flow, velocity, density, or the mole or mass fraction of a compound that you choose. When the plant is coloured by temperature or pressure, the equipment takes the colour of its operating conditions, which DWSIM reads from its first outlet stream. With the other variables the equipment fades behind the lines, and a line that doesn’t carry a stream turns grey.
+
+
+
+
+![The plant coloured by temperature: the hot lines and equipment are red, the cold ones are blue, and the panel at the bottom left shows the scale.](images/screens_3d/colour_temperature.jpg)
+
+*The plant coloured by temperature: the hot lines and equipment are red, the cold ones are blue, and the panel at the bottom left shows the scale.*
+
+
+
+- **The scale:** temperature and pressure run from blue through grey to red, with the grey at 25 °C and 1 atm, so that you can tell the hot lines from the cold ones and the pressure from the vacuum at a glance. The other variables run from a light to a dark blue. Mass flow starts on a logarithmic scale, because the flows of a plant often span several orders of magnitude, and the Log box turns that scale on or off for the other variables that can’t be negative.
+
+- **The range:** the scale runs from the lowest to the highest value of the plant. If you type a bottom or a top in the panel, in the units of the flowsheet, the scale keeps them, and Auto takes it back to the range of the plant.
+
+- **Reading a value:** when you hover over a line or an item, the card under the pointer adds its value. The insulation hides while the mode is on, so that you can see the colour of the lines.
+
+- **Dynamic simulations:** while a dynamic simulation runs, the colours follow the new values, and the velocity is the one in the pipe that the window draws.
+
+- **Saving and scripts:** DWSIM saves the mode with the simulation, and the window takes it again when it opens, also when it records a flyby. In a script, Plant3D.Of(fs).Colour sets the mode (By, ByFraction, Range, Log and Off) and reads the value that colours each line (Values).
+
+
+
+
+![The lines coloured by the mole fraction of ethanol, with the equipment faded behind them.](images/screens_3d/colour_fraction.jpg)
+
+*The lines coloured by the mole fraction of ethanol, with the equipment faded behind them.*
+
+
+
 #### Control room, rounds and maintenance
 
 You can build a control room from the Buildings category of the Site menu (see Building the site, below). From time to time an operator or an engineer walks out of it, visits two to four units (the ones in alarm first), stops by each one to write a note about its alarm, its error or its main values, and walks back. Maintenance crews also come out, set cones and tape around a unit, and weld, grind, hammer or tighten bolts there for a while, with sparks and sounds, and a second person keeps fire watch while the welder works. K, or the last row of the Site menu, shows the panel with the latest notes and jobs.

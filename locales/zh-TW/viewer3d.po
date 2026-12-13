@@ -1060,6 +1060,114 @@ msgstr "精餾塔"
 msgid "Absorption column"
 msgstr "吸收塔"
 
+#: scripts/colour_mode.gd
+msgid "Temperature (%s)"
+msgstr "溫度 (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Pressure (%s)"
+msgstr "壓力 (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Mass flow (%s)"
+msgstr "質量流量 (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Velocity (%s)"
+msgstr "流速 (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Density (%s)"
+msgstr "密度 (%s)"
+
+#: scripts/colour_mode.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor fraction"
+msgstr "氣相分率"
+
+#: scripts/colour_mode.gd
+msgid "Mass fraction of %s"
+msgstr "%s 的質量分數"
+
+#: scripts/colour_mode.gd
+msgid "Mole fraction of %s"
+msgstr "%s 的摩爾分數"
+
+#: scripts/colour_mode.gd
+msgid "Off"
+msgstr "關閉"
+
+#: scripts/colour_mode.gd
+msgid "Mole"
+msgstr "摩爾"
+
+#: scripts/colour_mode.gd
+msgid "Mass"
+msgstr "質量"
+
+#: scripts/colour_mode.gd
+msgid "Bottom of the scale; empty for the lowest value of the plant"
+msgstr "色標下限；留空則取裝置的最低值"
+
+#: scripts/colour_mode.gd
+msgid "Top of the scale; empty for the highest value of the plant"
+msgstr "色標上限；留空則取裝置的最高值"
+
+#: scripts/colour_mode.gd
+msgid "The top of the scale must be above its bottom."
+msgstr "色標的上限必須高於下限。"
+
+#: scripts/colour_mode.gd
+msgid "Colour by"
+msgstr "著色依據"
+
+#: scripts/colour_mode.gd
+msgid "From"
+msgstr "從"
+
+#: scripts/colour_mode.gd
+msgid "to"
+msgstr "到"
+
+#: scripts/colour_mode.gd
+msgid "Auto"
+msgstr "自動"
+
+#: scripts/colour_mode.gd
+msgid "The scale goes from the lowest to the highest value of the plant."
+msgstr "色標從裝置的最低值到最高值。"
+
+#: scripts/colour_mode.gd
+msgid "Log"
+msgstr "對數"
+
+#: scripts/colour_mode.gd
+msgid "A logarithmic scale, for flows that span several decades."
+msgstr "對數色標，適用於跨越多個數量級的流量。"
+
+#: scripts/colour_mode.gd
+msgid "Temperature"
+msgstr "溫度"
+
+#: scripts/colour_mode.gd
+msgid "Pressure"
+msgstr "壓力"
+
+#: scripts/colour_mode.gd
+msgid "Mass flow"
+msgstr "質量流量"
+
+#: scripts/colour_mode.gd
+msgid "Velocity"
+msgstr "流速"
+
+#: scripts/colour_mode.gd
+msgid "Density"
+msgstr "密度"
+
+#: scripts/colour_mode.gd
+msgid "Fraction of a compound"
+msgstr "組分分數"
+
 #: scripts/command_search.gd
 msgid "Left bar"
 msgstr "左側欄"
@@ -1287,6 +1395,10 @@ msgstr "全部標籤"
 #: scripts/dock.gd scripts/main.gd
 msgid "Values on the plant"
 msgstr "工廠中的數值"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Colour the plant by a process variable"
+msgstr "按工藝變數為裝置著色"
 
 #: scripts/dock.gd
 msgid "Live gauges and twin labels"
@@ -4725,11 +4837,7 @@ msgstr "質量流量（kg/h）"
 msgid "Volumetric flow (m3/h)"
 msgstr "體積流量（m3/h）"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Vapor fraction"
-msgstr "氣相分率"
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Velocity (m/s)"
 msgstr "流速（m/s）"
 
@@ -4737,27 +4845,27 @@ msgstr "流速（m/s）"
 msgid "Phases"
 msgstr "相"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas holdup"
 msgstr "持氣率"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas velocity (m/s)"
 msgstr "氣相流速（m/s）"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid holdup"
 msgstr "持液率"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid velocity (m/s)"
 msgstr "液相流速（m/s）"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid holdup"
 msgstr "持固率"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid velocity (m/s)"
 msgstr "固相流速（m/s）"
 

@@ -549,6 +549,29 @@ an extraction or a deviation map that takes longer than 40 s goes on in the back
 would send them (values, a selection), and `--audio-driver Dummy` (a Godot option) runs it without
 any sound reaching the speakers.
 
+## Colour by a process variable
+
+Shift+V (or "Colour the plant by a process variable" in the Layers menu) colours each line by a value of its
+stream: temperature, pressure, vapor fraction, mass flow, velocity, density or the mole or mass fraction of a
+compound (colour_mode.gd). With temperature or pressure the equipment takes the colour of its operating
+conditions; with the other variables it fades behind the lines, and a line without a stream turns grey.
+Temperature and pressure use a red and blue scale with grey at 25 °C and 1 atm; the other variables use one
+blue from light to dark, and mass flow starts on a logarithmic scale. The scale runs from the lowest to the
+highest value of the plant, or between the ends the user types in the panel at the bottom left, in the
+flowsheet's units; the hover adds the value of the object. The insulation hides while the mode is on.
+
+The lines and items carry their values as numbers in SI ("num": t, p, m, vf, v, rho, and x when the mode asks
+for a compound), in the scene and in each "values" message; the velocity is the one in the pipe the window
+draws ("di"). DWSIM keeps the mode with the flowsheet (Plant3DColour): the window asks "colour.basis" once a
+connection, sends "colour.edit" for each change, and DWSIM answers "colour.info" with the settings, the
+compounds and the units. The mode is a way of looking at the plant, so it isn't a step of the undo. A
+window that connects asks again and takes the saved mode, and so does the window that records a flyby.
+`Plant3D.Of(fs).Colour` sets the mode from a script (By, ByFraction, Range, Log, Off) and reads the value of
+each line (Values); the window reports the variable in "ui.state" ("colour"), which the Assistant sees.
+`--selftest-item=colourby`, with the scene Viewer3DColourTests writes to COLOUR_SCENE_OUT, checks the ends of
+the scale, the typed range, the logarithmic scale, the fraction of a compound, the mode turned off and the
+centres of each row of the panel at 100 % and 200 %.
+
 ## Flyby videos
 
 B plays a flyby in the window (B or Esc stops it): a perspective camera opens on the whole plant,
@@ -793,6 +816,16 @@ vapour of its equipment), each lateral with the length and the rise of its route
 as pipes between the tie-ins and on to the knock-out drum, the drum, the seal drum of the largest
 flares, the line to the flare, the stack and the tip. Every valve relieves its governing load at once.
 The flowsheet keeps one such network: the user deletes it to build it again.
+
+## Fire and gas detectors
+
+The fire and gas mapping of the PrHA (DWSIM Premium and Premium+) draws its detectors with "detector" items of the
+hazard message (hazard.gd): a point detector on its post with the sphere of the reference cloud it sees, an open
+path as its two heads and the beam between them, and a flame detector as its head with its cone of vision, faint
+and at most 12 m long. The graded zones come as contours and their coverage as heat maps. In edit mode (F3) the user
+drags a detector on a 0.5 m grid, and the window sends "hazard.move" with its id ("fg:" for a detector, "fgp:" for a
+proposal); the PrHA moves it, works the coverage out again and sends the drawing back. `--selftest-item=firegas`,
+with the scene and the message that FireGasTests writes to FIREGAS_3D_OUT, checks the drawing and a drag.
 
 ## The drainage
 

@@ -954,6 +954,16 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
 
         End Function
 
+        ''' <summary>The sum of the vapour fractions leaving stage i: K x at equilibrium, the Murphree vapour when the stage has efficiencies.</summary>
+        Private Function StageVapourSum(i As Integer, ns As Integer, Ki() As Double, xi() As Double, yc()() As Double, fcj()() As Double,
+                                        refabs As Boolean, Fj() As Double, eff() As Double) As Double
+            If HasMurphreeEfficiencies(_effc, eff, i, xi.Length) Then
+                If i < ns Then Return MurphreeVapourSum(_effc, eff, i, Ki, xi, yc(i + 1))
+                If refabs AndAlso Fj(ns) > 0.0 Then Return MurphreeVapourSum(_effc, eff, i, Ki, xi, fcj(ns))
+            End If
+            Return Ki.MultiplyY(xi).SumY()
+        End Function
+
         Public Function Solve_Internal(rc As Column, nc As Integer, ns As Integer, maxits As Integer,
                                  tolerance As Double, F As Double(), V As Double(),
                                  Q As Double(), L As Double(),
@@ -1579,6 +1589,17 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                         Next
                     End If
 
+                    ' Murphree efficiencies: the stage takes the temperature at which its Murphree vapour
+                    ' sums to one, so that the component balances, which take that vapour as the one leaving
+                    ' the stage, close. With the same efficiency for every component it is the bubble point.
+                    For i = 0 To ns
+                        If i = 0 AndAlso noliq0 Then Continue For
+                        If rc.IsThreePhaseStage(i) OrElse Not HasMurphreeEfficiencies(_effc, eff, i, nc) Then Continue For
+                        Dim ynext As Double() = If(i < ns, yc(i + 1), If(refabs AndAlso Fj(ns) > 0.0, fcj(ns), Nothing))
+                        If ynext Is Nothing Then Continue For
+                        Tj(i) = MurphreeStageTemperature(rc, pp, i, xc(i), yc(i), P(i), Tj(i), K(i), _effc, eff, ynext)
+                    Next
+
                     Tj(0) = Tj(0) - _subcoolingdeltat
 
                     dTj = Tj.SubtractY(Tj_ant)
@@ -1610,7 +1631,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                 Else
 
                     For i = 0 To ns
-                        fx(i) = 1 - K(i).MultiplyY(xc(i)).SumY()
+                        fx(i) = 1 - StageVapourSum(i, ns, K(i), xc(i), yc, fcj, refabs, Fj, eff)
                     Next
 
                     xtj = Tj
@@ -1708,7 +1729,7 @@ Namespace UnitOperations.Auxiliary.SepOps.SolvingMethods
                     bpres = 0.0
                     For i = 0 To ns
                         If i = 0 AndAlso noliq0 Then Continue For
-                        bpres = Math.Max(bpres, Math.Abs(1.0 - K(i).MultiplyY(xc(i)).SumY()))
+                        bpres = Math.Max(bpres, Math.Abs(1.0 - StageVapourSum(i, ns, K(i), xc(i), yc, fcj, refabs, Fj, eff)))
                     Next
                 End If
 

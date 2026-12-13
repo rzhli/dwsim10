@@ -68,6 +68,8 @@ func _groups() -> Array:
 				"on": func(): return m.surroundings != null and m.surroundings.all_labels},
 			{"icon": "numbers", "text": "Values on the plant", "key": [KEY_V], "hint": "V",
 				"on": func(): return m.values_root != null and m.values_root.visible},
+			{"icon": "palette", "text": "Colour the plant by a process variable", "key": [KEY_V, true], "hint": "Shift+V",
+				"on": func(): return m.colour_mode != null and m.colour_mode.is_on()},
 			{"icon": "gauge", "text": "Live gauges and twin labels", "key": [KEY_H], "hint": "H",
 				"on": func(): return m.live != null and m.live.shown, "show": func(): return m.live != null},
 			{"icon": "wall", "text": "Insulation", "key": [KEY_I], "hint": "I",

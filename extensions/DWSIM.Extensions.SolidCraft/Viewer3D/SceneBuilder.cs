@@ -1,4 +1,4 @@
-//    Copyright 2026 Daniel Wagner O. de Medeiros
+﻿//    Copyright 2026 Daniel Wagner O. de Medeiros
 //
 //    This file is part of DWSIM.
 //
@@ -77,6 +77,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     ["inst"] = item.IsInstrument,
                     ["label"] = item.Label,
                     ["props"] = WebViewer.Props(item.Properties),
+                    ["num"] = ItemNumbers(fs, item.Name),
                     ["style"] = StyleOf(item),
                     ["parts"] = parts,
                     ["ports"] = Ports(item, fs),
@@ -99,6 +100,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             foreach (var item in model.Equipment)
                 if (item.Tag != null && !owners.ContainsKey(item.Tag)) owners[item.Tag] = item.Name;
             var lines = new JArray();
+            var colour = ColourSettings.Load(fs);
             foreach (var run in model.Pipes.Where(r => r.Path.Count > 1))
                 lines.Add(new JObject
                 {
@@ -108,6 +110,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     ["desc"] = L10n.T("Line {0} ({1}, {2}), {3} to {4}", run.Tag, run.Size, (run.Phase ?? "").ToLowerInvariant(), run.From, run.To),
                     ["c"] = run.Color,
                     ["od"] = run.OuterDiameter,
+                    ["di"] = Math.Round(run.OuterDiameter - 2 * run.Wall, 2),
+                    ["num"] = LineNumbers(fs, run.Name, run.Velocity, colour),
                     ["ins"] = run.Insulation,
                     ["v"] = Math.Round(run.Velocity, 3),
                     ["phase"] = run.Phase,
@@ -342,6 +346,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             var warnings = new List<string>();
             var itemIds = new HashSet<string>((scene?["items"] as JArray ?? new JArray()).Select(i => (string)i["id"]));
             var lineIds = new HashSet<string>((scene?["lines"] as JArray ?? new JArray()).Select(l => (string)l["id"]).Where(id => id != null));
+            // the inside diameter each line was drawn with: the velocity goes with the pipe the window shows
+            var bores = new Dictionary<string, double>();
+            foreach (var l in (scene?["lines"] as JArray ?? new JArray()).OfType<JObject>())
+            {
+                var id = (string)l["id"];
+                var di = (double?)l["di"] ?? 0;
+                if (id != null && di > 0) bores[id] = di;
+            }
+            var colour = ColourSettings.Load(fs);
             foreach (var obj in fs.SimulationObjects.Values)
             {
                 var go = obj.GraphicObject;
@@ -351,7 +364,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                     if (lineIds.Contains(obj.Name) && obj is IMaterialStream ms)
                     {
                         var run = PlantModelBuilder.SizePipe(ms, go.Tag);
-                        lines[obj.Name] = new JObject { ["props"] = WebViewer.Props(run.Properties), ["v"] = Math.Round(run.Velocity, 3), ["phase"] = run.Phase, ["pf"] = Fractions(run.Flow), ["pv"] = Velocities(run.Flow), ["c"] = run.Color };
+                        double di;
+                        if (bores.TryGetValue(obj.Name, out di)) OnBore(run, ms, di);
+                        lines[obj.Name] = new JObject { ["props"] = WebViewer.Props(run.Properties), ["v"] = Math.Round(run.Velocity, 3), ["phase"] = run.Phase, ["pf"] = Fractions(run.Flow), ["pv"] = Velocities(run.Flow), ["c"] = run.Color, ["num"] = LineNumbers(fs, obj.Name, run.Velocity, colour) };
                     }
                     else if (itemIds.Contains(obj.Name))
                     {
@@ -365,6 +380,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                             item.Tag = go.Tag;
                             PlantModelBuilder.AddOperatingData(item, obj);
                             var entry = new JObject { ["props"] = WebViewer.Props(item.Properties) };
+                            var num = ItemNumbers(fs, obj.Name);
+                            if (num != null) entry["num"] = num;
                             var dyn = Dynamics(obj, (JObject)entry["props"]);
                             if (dyn != null) entry["dyn"] = dyn;
                             items[obj.Name] = entry;
@@ -385,6 +402,89 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             message["field"] = FieldOperations.Readings(fs);
             return message;
         }
+
+        /// <summary>
+        /// Works the velocities of a line out again for the inside diameter it was drawn with (mm): a new flow in a
+        /// running simulation changes the velocity in the pipe, not the pipe. The size the window shows stays.
+        /// </summary>
+        static void OnBore(PipeRun run, IMaterialStream ms, double di)
+        {
+            var ci = CultureInfo.InvariantCulture;
+            var q = Finite(ms.GetVolumetricFlow());
+            run.Velocity = q > 0 ? q / (Math.PI * Math.Pow(di / 1000, 2) / 4) : 0;
+            run.Flow = PhaseFlow.Of(ms, di);
+            run.Properties.Remove("Size");
+            run.Properties["Velocity (m/s)"] = run.Velocity.ToString("0.##", ci);
+            if (run.Properties.ContainsKey("Gas velocity (m/s)")) run.Properties["Gas velocity (m/s)"] = run.Flow.GasVelocity.ToString("0.##", ci);
+            if (run.Properties.ContainsKey("Liquid velocity (m/s)")) run.Properties["Liquid velocity (m/s)"] = run.Flow.LiquidVelocity.ToString("0.##", ci);
+            if (run.Properties.ContainsKey("Solid velocity (m/s)")) run.Properties["Solid velocity (m/s)"] = run.Flow.SolidVelocity.ToString("0.##", ci);
+            if (run.Properties.ContainsKey("Gas holdup")) run.Properties["Gas holdup"] = run.Flow.Gas.ToString("0.###", ci);
+            if (run.Properties.ContainsKey("Liquid holdup")) run.Properties["Liquid holdup"] = (run.Flow.Liquid + run.Flow.HeavyLiquid).ToString("0.###", ci);
+            if (run.Properties.ContainsKey("Solid holdup")) run.Properties["Solid holdup"] = run.Flow.Solid.ToString("0.####", ci);
+        }
+
+        /// <summary>
+        /// The values of a line as numbers in SI units, for the colour mode: temperature (K), pressure (Pa), mass flow
+        /// (kg/s), molar vapour fraction, velocity (m/s), density (kg/m³) and, when the mode colours by a compound,
+        /// its fraction ("x", on the basis the mode asks for). Null for a line without a stream.
+        /// </summary>
+        public static JObject LineNumbers(IFlowsheet fs, string stream, double velocity, ColourSettings colour)
+        {
+            if (fs == null || stream == null) return null;
+            ISimulationObject obj;
+            if (!fs.SimulationObjects.TryGetValue(stream, out obj)) return null;
+            var ms = obj as IMaterialStream;
+            if (ms == null) return null;
+            try
+            {
+                var q = Finite(ms.GetVolumetricFlow());
+                var m = Finite(ms.GetMassFlow());
+                var n = new JObject
+                {
+                    ["t"] = Math.Round(Finite(ms.GetTemperature()), 3),
+                    ["p"] = Math.Round(Finite(ms.GetPressure()), 1),
+                    ["m"] = Round(m),
+                    ["vf"] = Math.Round(Finite(ms.Phases[2].Properties.molarfraction.GetValueOrDefault()), 5),
+                    ["v"] = Math.Round(velocity, 3),
+                    ["rho"] = Math.Round(q > 0 ? m / q : 0, 3)
+                };
+                var compound = colour?.FractionOf;
+                if (compound != null && ms.Phases[0].Compounds.ContainsKey(compound))
+                {
+                    var c = ms.Phases[0].Compounds[compound];
+                    n["x"] = Math.Round(Finite(colour.Basis == "mass" ? c.MassFraction.GetValueOrDefault() : c.MoleFraction.GetValueOrDefault()), 6);
+                }
+                return n;
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>The operating temperature (K) and pressure (Pa) of an item as numbers, from its operating stream; null when it has none.</summary>
+        public static JObject ItemNumbers(IFlowsheet fs, string name)
+        {
+            if (fs == null || name == null) return null;
+            ISimulationObject obj;
+            if (!fs.SimulationObjects.TryGetValue(name, out obj) || obj is IMaterialStream || obj is IEnergyStream) return null;
+            try
+            {
+                var ms = PlantModelBuilder.OperatingStream(obj);
+                if (ms == null) return null;
+                var p = Finite(ms.GetPressure());
+                if (!(p > 0)) return null;
+                return new JObject { ["t"] = Math.Round(Finite(ms.GetTemperature()), 3), ["p"] = Math.Round(p, 1) };
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>Four significant figures, enough for a colour and stable from one sync to the next.</summary>
+        static double Round(double x)
+        {
+            if (x == 0) return 0;
+            var digits = 3 - (int)Math.Floor(Math.Log10(Math.Abs(x)));
+            return digits >= 0 && digits <= 15 ? Math.Round(x, digits) : x;
+        }
+
+        static double Finite(double x) => double.IsNaN(x) || double.IsInfinity(x) ? 0 : x;
 
         /// <summary>
         /// What moves on an item while the plant runs, for the window to animate: the liquid level of a vessel

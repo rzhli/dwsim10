@@ -169,6 +169,38 @@ Das Feld Einstellungen legt die Uhrzeit fest (oder lässt einen Tag in 4 Minuten
 
 - **Ton** (*Sound*): Pumpen summen, Verdichter und Expander heulen, und Brenner und Fackeln dröhnen. Sie hören die Ausrüstung nahe der Mitte der Ansicht.
 
+#### Die Anlage nach einer Prozessgröße einfärben
+
+Shift+V oder „Die Anlage nach einer Prozessgröße einfärben“ (Colour the plant by a process variable) im Menü Ebenen (Layers) färbt jede Leitung nach einem Wert des Stroms ein, den sie führt: Temperatur, Druck, Dampfanteil, Massenstrom, Geschwindigkeit, Dichte oder der Stoffmengen- oder Massenanteil einer Komponente, die Sie wählen. Wenn die Anlage nach Temperatur oder Druck eingefärbt wird, nehmen die Apparate die Farbe ihrer Betriebsbedingungen an, die DWSIM aus ihrem ersten Austrittsstrom liest. Bei den anderen Größen treten die Apparate hinter die Leitungen zurück, und eine Leitung, die keinen Strom führt, wird grau.
+
+
+
+
+![Die Anlage nach Temperatur eingefärbt: die heißen Leitungen und Apparate sind rot, die kalten blau, und das Feld unten links zeigt die Skala.](images/screens_3d/colour_temperature.jpg)
+
+*Die Anlage nach Temperatur eingefärbt: die heißen Leitungen und Apparate sind rot, die kalten blau, und das Feld unten links zeigt die Skala.*
+
+
+
+- **Die Skala:** Temperatur und Druck reichen von Blau über Grau bis Rot, mit dem Grau bei 25 °C und 1 atm, sodass Sie heiße von kalten Leitungen und Druck von Vakuum auf einen Blick unterscheiden. Die anderen Größen reichen von einem hellen zu einem dunklen Blau. Der Massenstrom beginnt auf einer logarithmischen Skala, weil die Ströme einer Anlage oft mehrere Größenordnungen umfassen, und das Feld Log schaltet diese Skala für die anderen Größen, die nicht negativ sein können, ein oder aus.
+
+- **Der Bereich:** die Skala reicht vom niedrigsten bis zum höchsten Wert der Anlage. Wenn Sie im Feld ein unteres oder oberes Ende in den Einheiten des Fließbilds eingeben, behält die Skala sie bei, und Auto setzt sie auf den Bereich der Anlage zurück.
+
+- **Einen Wert ablesen:** wenn Sie mit der Maus über eine Leitung oder ein Objekt fahren, fügt die Karte unter dem Zeiger dessen Wert hinzu. Die Isolierung wird ausgeblendet, solange der Modus aktiv ist, damit Sie die Farbe der Leitungen sehen.
+
+- **Dynamische Simulationen:** während eine dynamische Simulation läuft, folgen die Farben den neuen Werten, und die Geschwindigkeit ist die in dem Rohr, das das Fenster zeichnet.
+
+- **Speichern und Skripte:** DWSIM speichert den Modus mit der Simulation, und das Fenster übernimmt ihn beim Öffnen wieder, auch wenn es einen Rundflug (Flyby) aufzeichnet. In einem Skript setzt Plant3D.Of(fs).Colour den Modus (By, ByFraction, Range, Log und Off) und liest den Wert, der jede Leitung einfärbt (Values).
+
+
+
+
+![Die Leitungen nach dem Stoffmengenanteil von Ethanol eingefärbt, mit den Apparaten zurückgenommen dahinter.](images/screens_3d/colour_fraction.jpg)
+
+*Die Leitungen nach dem Stoffmengenanteil von Ethanol eingefärbt, mit den Apparaten zurückgenommen dahinter.*
+
+
+
 #### Leitstand, Rundgänge und Instandhaltung
 
 Sie können einen Leitstand aus der Kategorie Gebäude (*Buildings*) des Menüs Gelände (*Site*) bauen (siehe Aufbau des Geländes, weiter unten). Von Zeit zu Zeit geht ein Bediener oder ein Ingenieur hinaus, besucht zwei bis vier Einheiten (zuerst die, die im Alarm sind), bleibt bei jeder stehen, um eine Notiz über ihren Alarm, ihren Fehler oder ihre wichtigsten Werte zu schreiben, und geht zurück. Auch Instandhaltungsmannschaften kommen heraus, stellen Leitkegel auf und spannen Absperrband um eine Einheit und schweißen, schleifen, hämmern oder ziehen dort eine Weile Schrauben an, mit Funken und Geräuschen, und eine zweite Person hält Brandwache, während der Schweißer arbeitet. K oder die letzte Zeile des Menüs Gelände zeigt das Feld mit den letzten Notizen und Aufträgen.

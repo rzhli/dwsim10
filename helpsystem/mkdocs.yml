@@ -312,50 +312,51 @@ nav:
     - Importing Documents with the AI Assistant: 248-importing-documents-with-the-ai-assistant.md
     - DEXPI Models: 249-dexpi-models.md
     - CAD Tools from Scripts: 250-cad-tools-from-scripts.md
-    - Notes and Limitations: 251-notes-and-limitations.md
+    - Plant Systems and Auxiliary Systems: 251-plant-systems-and-auxiliary-systems.md
+    - Notes and Limitations: 252-notes-and-limitations.md
   - Process Safety:
-    - Overview: 252-process-safety.md
-    - Preliminary Hazard Analysis (PrHA): 253-preliminary-hazard-analysis-prha.md
-    - HAZOP Study: 254-hazop-study.md
-    - LOPA Study: 255-lopa-study.md
-    - Management of Change: 256-management-of-change.md
+    - Overview: 253-process-safety.md
+    - Preliminary Hazard Analysis (PrHA): 254-preliminary-hazard-analysis-prha.md
+    - HAZOP Study: 255-hazop-study.md
+    - LOPA Study: 256-lopa-study.md
+    - Management of Change: 257-management-of-change.md
   - "Technical Basis: Methods and Procedures":
-    - Introduction: 258-introduction.md
-    - Thermodynamic Properties: 259-thermodynamic-properties.md
-    - Transport Properties: 260-transport-properties.md
-    - Thermal Properties: 261-thermal-properties.md
-    - Aqueous Solution Properties: 262-aqueous-solution-properties.md
-    - Specialized Models / Property Packages: 263-specialized-models-property-packages.md
-    - Reactions: 264-reactions.md
-    - Property Estimation Methods: 265-property-estimation-methods.md
-    - Other Properties: 266-other-properties.md
-    - "Corrosion & Scaling Monitor": 267-corrosion-scaling-monitor.md
+    - Introduction: 259-introduction.md
+    - Thermodynamic Properties: 260-thermodynamic-properties.md
+    - Transport Properties: 261-transport-properties.md
+    - Thermal Properties: 262-thermal-properties.md
+    - Aqueous Solution Properties: 263-aqueous-solution-properties.md
+    - Specialized Models / Property Packages: 264-specialized-models-property-packages.md
+    - Reactions: 265-reactions.md
+    - Property Estimation Methods: 266-property-estimation-methods.md
+    - Other Properties: 267-other-properties.md
+    - "Corrosion & Scaling Monitor": 268-corrosion-scaling-monitor.md
   - How-To Tutorials:
-    - Methane Steam Reforming: 269-methane-steam-reforming.md
-    - Pressure-Swing Distillation: 270-pressure-swing-distillation.md
-    - Flowsheet Control with Python Scripts: 271-flowsheet-control-with-python-scripts.md
-    - Basic Dynamic Simulation Tutorial: 272-basic-dynamic-simulation-tutorial.md
+    - Methane Steam Reforming: 270-methane-steam-reforming.md
+    - Pressure-Swing Distillation: 271-pressure-swing-distillation.md
+    - Flowsheet Control with Python Scripts: 272-flowsheet-control-with-python-scripts.md
+    - Basic Dynamic Simulation Tutorial: 273-basic-dynamic-simulation-tutorial.md
   - Advanced Topics:
-    - Python Scripting: 274-python-scripting.md
-    - Model Customization: 275-model-customization.md
-    - Overriding Calculated Properties: 276-overriding-calculated-properties.md
-    - Automation: 277-automation.md
-    - Excel Add-In for Thermo Calculations: 278-excel-add-in-for-thermo-calculations.md
-    - Property Package Methods and Correlation Profiles: 279-property-package-methods-and-correlation-profiles.md
-    - CAPE-OPEN Subsystem: 280-cape-open-subsystem.md
+    - Python Scripting: 275-python-scripting.md
+    - Model Customization: 276-model-customization.md
+    - Overriding Calculated Properties: 277-overriding-calculated-properties.md
+    - Automation: 278-automation.md
+    - Excel Add-In for Thermo Calculations: 279-excel-add-in-for-thermo-calculations.md
+    - Property Package Methods and Correlation Profiles: 280-property-package-methods-and-correlation-profiles.md
+    - CAPE-OPEN Subsystem: 281-cape-open-subsystem.md
   - Additional Resources:
-    - Online Courses and Videos: 282-online-courses-and-videos.md
-    - Learning Resources: 283-learning-resources.md
-    - Programming Help: 284-programming-help.md
+    - Online Courses and Videos: 283-online-courses-and-videos.md
+    - Learning Resources: 284-learning-resources.md
+    - Programming Help: 285-programming-help.md
   - "Appendix: Analytical Thermodynamic Derivatives":
-    - Overview: 285-appendix-analytical-thermodynamic-derivatives.md
-    - Scope and Notation: 286-scope-and-notation.md
-    - "Cubic Equations of State (PR, SRK, PR78)": 287-cubic-equations-of-state-pr-srk-pr78.md
-    - Peng-Robinson-Stryjek-Vera 2 (PRSV2 and PRSV2-VL): 288-peng-robinson-stryjek-vera-2-prsv2-and-prsv2-vl.md
-    - Chao-Seader and Grayson-Streed: 289-chao-seader-and-grayson-streed.md
-    - Lee-Kesler-Plocker: 290-lee-kesler-plocker.md
-    - Activity-Coefficient Models: 291-activity-coefficient-models.md
-    - Electrolyte Activity Models: 292-electrolyte-activity-models.md
-    - Add-on Activity Models: 293-add-on-activity-models.md
-    - Advanced Equation-of-State Packages: 294-advanced-equation-of-state-packages.md
-    - Use in the Flash and Column Solvers: 295-use-in-the-flash-and-column-solvers.md
+    - Overview: 286-appendix-analytical-thermodynamic-derivatives.md
+    - Scope and Notation: 287-scope-and-notation.md
+    - "Cubic Equations of State (PR, SRK, PR78)": 288-cubic-equations-of-state-pr-srk-pr78.md
+    - Peng-Robinson-Stryjek-Vera 2 (PRSV2 and PRSV2-VL): 289-peng-robinson-stryjek-vera-2-prsv2-and-prsv2-vl.md
+    - Chao-Seader and Grayson-Streed: 290-chao-seader-and-grayson-streed.md
+    - Lee-Kesler-Plocker: 291-lee-kesler-plocker.md
+    - Activity-Coefficient Models: 292-activity-coefficient-models.md
+    - Electrolyte Activity Models: 293-electrolyte-activity-models.md
+    - Add-on Activity Models: 294-add-on-activity-models.md
+    - Advanced Equation-of-State Packages: 295-advanced-equation-of-state-packages.md
+    - Use in the Flash and Column Solvers: 296-use-in-the-flash-and-column-solvers.md

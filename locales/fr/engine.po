@@ -16318,6 +16318,14 @@ msgid "Run a HAZOP, a preliminary hazard analysis, a LOPA or a management of cha
 msgstr "Réalisez un HAZOP, une analyse préliminaire des risques, une LOPA ou une gestion des modifications sur un schéma de procédé."
 
 #: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Auxiliary Systems"
+msgstr "Systèmes auxiliaires"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Add the relief, the drains, the effluent treatment and the utilities around a process, each in a plant system of its own."
+msgstr "Ajoutez la décharge, les purges, le traitement des effluents et les utilités autour d'un procédé, chacun dans un système de l'usine qui lui est propre."
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
 msgid "Integrated Production"
 msgstr "Production intégrée"
 
@@ -20765,61 +20773,61 @@ msgstr "Plage de la variable manipulée"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Ratio to the Wild Variable"
-msgstr ""
+msgstr "Rapport à la grandeur pilote"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Ratio Bias"
-msgstr ""
+msgstr "Biais du rapport"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Split Point"
-msgstr ""
+msgstr "Point de partage"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "First Manipulated Variable at Minimum Output"
-msgstr ""
+msgstr "Première variable manipulée à la sortie minimale"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "First Manipulated Variable at the Split Point"
-msgstr ""
+msgstr "Première variable manipulée au point de partage"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Second Manipulated Variable at the Split Point"
-msgstr ""
+msgstr "Seconde variable manipulée au point de partage"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Second Manipulated Variable at Maximum Output"
-msgstr ""
+msgstr "Seconde variable manipulée à la sortie maximale"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Control"
-msgstr ""
+msgstr "Régulation tout ou rien"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off High Switch Point"
-msgstr ""
+msgstr "Seuil haut du tout ou rien"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Low Switch Point"
-msgstr ""
+msgstr "Seuil bas du tout ou rien"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Output at the High Switch"
-msgstr ""
+msgstr "Sortie du tout ou rien au seuil haut"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Output at the Low Switch"
-msgstr ""
+msgstr "Sortie du tout ou rien au seuil bas"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the controller has both a cascade master and a ratio variable; the cascade master sets the setpoint and the ratio is not used."
-msgstr ""
+msgstr "{0}: le régulateur a à la fois un maître de cascade et une grandeur de rapport; le maître de cascade fixe la consigne et le rapport n'est pas utilisé."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the ratio variable's object is no longer in the flowsheet; the setpoint stays at {1}."
-msgstr ""
+msgstr "{0}: l'objet de la grandeur de rapport n'est plus dans le schéma de procédé; la consigne reste à {1}."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
@@ -20829,12 +20837,12 @@ msgstr "{0}: le gain d'anticipation vaut {1}, mais le régulateur n'a pas de per
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the on-off high switch point ({1}) is not above the low switch point ({2}); the output holds its value until they are corrected."
-msgstr ""
+msgstr "{0}: le seuil haut du tout ou rien ({1}) n'est pas au-dessus du seuil bas ({2}); la sortie garde sa valeur jusqu'à ce qu'ils soient corrigés."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the split range is spread over the output limits {1} to {2}, with the split point at {3}; set the minimum and maximum output to the range the split is meant for (0 and 100 for valve openings)."
-msgstr ""
+msgstr "{0}: le partage d'échelle s'étend sur les limites de sortie de {1} à {2}, avec le point de partage à {3}; réglez la sortie minimale et la sortie maximale sur la plage prévue pour le partage (0 et 100 pour des ouvertures de vanne)."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb engine/DWSIM.UnitOperations/Controllers/PythonController.vb
 msgid "SP/PV"

@@ -1,4 +1,4 @@
-//    Copyright 2026 Daniel Wagner O. de Medeiros
+﻿//    Copyright 2026 Daniel Wagner O. de Medeiros
 //
 //    This file is part of DWSIM.
 //
@@ -790,10 +790,7 @@ namespace DWSIM.Extensions.SolidCraft
         internal static void AddOperatingData(EquipmentItem item, ISimulationObject obj)
         {
             item.Label = item.Tag;
-            var go = obj.GraphicObject;
-            IMaterialStream ms = null;
-            for (var i = 0; i < go.OutputConnectors.Count && ms == null; i++) ms = OutletStream(go, i);
-            if (ms == null) ms = InletStreams(obj).FirstOrDefault();
+            var ms = OperatingStream(obj);
             if (ms == null) return;
 
             var t = Finite(ms.GetTemperature()) - 273.15;
@@ -802,6 +799,16 @@ namespace DWSIM.Extensions.SolidCraft
             item.Properties["Operating temperature (C)"] = Fmt(t, "0.0");
             item.Properties["Operating pressure (bar)"] = Fmt(p, "0.###");
             item.Label = item.Tag + "\n" + Fmt(t, "0.#") + " °C  " + Fmt(p, "0.##") + " bar";
+        }
+
+        /// <summary>The stream that gives an item its operating conditions: its first outlet, else its first inlet.</summary>
+        internal static IMaterialStream OperatingStream(ISimulationObject obj)
+        {
+            var go = obj?.GraphicObject;
+            if (go == null) return null;
+            IMaterialStream ms = null;
+            for (var i = 0; i < go.OutputConnectors.Count && ms == null; i++) ms = OutletStream(go, i);
+            return ms ?? InletStreams(obj).FirstOrDefault();
         }
 
         static string Fmt(double x, string format) => x.ToString(format, CultureInfo.InvariantCulture);

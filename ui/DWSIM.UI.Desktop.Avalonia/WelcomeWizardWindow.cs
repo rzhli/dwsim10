@@ -47,6 +47,7 @@ internal sealed class WelcomeWizardWindow : Window
 {
     private readonly WelcomeWizard _wizard;
     private readonly StackPanel _stepRows = new();
+    private ScrollViewer? _stepScroll;
     private readonly TextBlock _stepTitle;
     private readonly TextBlock _stepDescription;
     private readonly StackPanel _fieldsHost;
@@ -104,9 +105,17 @@ internal sealed class WelcomeWizardWindow : Window
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(S(20), S(24), S(20), S(24))
         };
-        var sideStack = new StackPanel();
+        // the steps scroll under the title when the window is too short for all of them
+        var sideStack = new DockPanel();
+        DockPanel.SetDock(wizardTitle, global::Avalonia.Controls.Dock.Top);
         sideStack.Children.Add(wizardTitle);
-        sideStack.Children.Add(_stepRows);
+        _stepScroll = new ScrollViewer
+        {
+            Content = _stepRows,
+            HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
+        };
+        sideStack.Children.Add(_stepScroll);
         var sidebar = new Border { Name = "WizardSteps", Width = S(232), Background = Brush("#1E2733"), Child = sideStack };
         DockPanel.SetDock(sidebar, global::Avalonia.Controls.Dock.Left);
 
@@ -505,7 +514,10 @@ internal sealed class WelcomeWizardWindow : Window
                 };
             }
             _stepRows.Children.Add(row);
+            if (current) Dispatcher.UIThread.Post(() => row.BringIntoView(), DispatcherPriority.Loaded);
         }
+        // after Finish every step is done: the list shows its end
+        if (_showingResult) Dispatcher.UIThread.Post(() => _stepScroll?.ScrollToEnd(), DispatcherPriority.Loaded);
     }
 
     // -------------------------------------------------------------------------

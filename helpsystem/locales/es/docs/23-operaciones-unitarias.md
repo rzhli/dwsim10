@@ -1538,7 +1538,7 @@ Las especificaciones del condensador y del rehervidor fijan magnitudes de la pro
 
 - **Producto (*Product*):** el producto de la columna en el que se lee la propiedad (destilado, vapor de cabeza, fondo o una extracción lateral).
 
-- **Propiedad (*Property*):** un punto de una curva de destilación, como `D86 95%` o `TBP 10%`, una propiedad de producto de la herramienta Curvas de destilación (*Distillation Curves*), como `Punto de inflamación (copa cerrada)` (*Flash Point (Closed Cup)*) o `Density @ 20 C` (Sección [Curvas de destilación y propiedades de productos del petróleo](266-otras-propiedades.md#sec:distillation-curves)), o el ID de cualquier propiedad de corriente de materia.
+- **Propiedad (*Property*):** un punto de una curva de destilación, como `D86 95%` o `TBP 10%`, una propiedad de producto de la herramienta Curvas de destilación (*Distillation Curves*), como `Punto de inflamación (copa cerrada)` (*Flash Point (Closed Cup)*) o `Density @ 20 C` (Sección [Curvas de destilación y propiedades de productos del petróleo](267-otras-propiedades.md#sec:distillation-curves)), o el ID de cualquier propiedad de corriente de materia.
 
 - **Objetivo y tolerancia:** el valor que se debe alcanzar y la mayor diferencia aceptable respecto de él. Si la tolerancia es cero, se toma el 0.1 % del objetivo.
 

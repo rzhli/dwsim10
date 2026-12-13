@@ -16297,6 +16297,14 @@ msgid "Run a HAZOP, a preliminary hazard analysis, a LOPA or a management of cha
 msgstr "Lakukan HAZOP, analisis bahaya awal, LOPA, atau manajemen perubahan pada sebuah flowsheet."
 
 #: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Auxiliary Systems"
+msgstr "Sistem Penunjang"
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
+msgid "Add the relief, the drains, the effluent treatment and the utilities around a process, each in a plant system of its own."
+msgstr "Tambahkan sistem pelepas tekanan, drain, pengolahan limbah cair dan utilitas di sekitar proses, masing-masing dalam sistem pabriknya sendiri."
+
+#: engine/DWSIM.SharedClasses/Welcome/WelcomeCatalog.vb
 msgid "Integrated Production"
 msgstr "Produksi Terintegrasi"
 
@@ -20744,61 +20752,61 @@ msgstr "Rentang Variabel Termanipulasi"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Ratio to the Wild Variable"
-msgstr ""
+msgstr "Rasio terhadap Variabel Bebas"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Ratio Bias"
-msgstr ""
+msgstr "Bias Rasio"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Split Point"
-msgstr ""
+msgstr "Titik Pembagian"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "First Manipulated Variable at Minimum Output"
-msgstr ""
+msgstr "Variabel Pertama yang Dimanipulasi pada Keluaran Minimum"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "First Manipulated Variable at the Split Point"
-msgstr ""
+msgstr "Variabel Pertama yang Dimanipulasi pada Titik Pembagian"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Second Manipulated Variable at the Split Point"
-msgstr ""
+msgstr "Variabel Kedua yang Dimanipulasi pada Titik Pembagian"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "Second Manipulated Variable at Maximum Output"
-msgstr ""
+msgstr "Variabel Kedua yang Dimanipulasi pada Keluaran Maksimum"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Control"
-msgstr ""
+msgstr "Kendali On-Off"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off High Switch Point"
-msgstr ""
+msgstr "Titik Sakelar Tinggi On-Off"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Low Switch Point"
-msgstr ""
+msgstr "Titik Sakelar Rendah On-Off"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Output at the High Switch"
-msgstr ""
+msgstr "Keluaran On-Off pada Sakelar Tinggi"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 msgid "On-Off Output at the Low Switch"
-msgstr ""
+msgstr "Keluaran On-Off pada Sakelar Rendah"
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the controller has both a cascade master and a ratio variable; the cascade master sets the setpoint and the ratio is not used."
-msgstr ""
+msgstr "{0}: pengendali memiliki master kaskade dan variabel rasio sekaligus; master kaskade menetapkan set point dan rasio tidak digunakan."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the ratio variable's object is no longer in the flowsheet; the setpoint stays at {1}."
-msgstr ""
+msgstr "{0}: objek variabel rasio tidak lagi ada di diagram alir; set point tetap pada {1}."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
@@ -20808,12 +20816,12 @@ msgstr "{0}: penguatan feedforward bernilai {1}, tetapi pengendali tidak memilik
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the on-off high switch point ({1}) is not above the low switch point ({2}); the output holds its value until they are corrected."
-msgstr ""
+msgstr "{0}: titik sakelar tinggi on-off ({1}) tidak berada di atas titik sakelar rendah ({2}); keluaran mempertahankan nilainya sampai keduanya diperbaiki."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb
 #, csharp-format
 msgid "{0}: the split range is spread over the output limits {1} to {2}, with the split point at {3}; set the minimum and maximum output to the range the split is meant for (0 and 100 for valve openings)."
-msgstr ""
+msgstr "{0}: rentang terbagi tersebar pada batas keluaran {1} sampai {2}, dengan titik pembagian pada {3}; atur keluaran minimum dan maksimum ke rentang yang dimaksud untuk pembagian (0 dan 100 untuk bukaan katup)."
 
 #: engine/DWSIM.UnitOperations/Controllers/PIDController.vb engine/DWSIM.UnitOperations/Controllers/PythonController.vb
 msgid "SP/PV"

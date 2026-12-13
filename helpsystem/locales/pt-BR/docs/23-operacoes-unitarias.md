@@ -1538,7 +1538,7 @@ As especificações do condensador e do refervedor fixam grandezas da própria c
 
 - **Produto (*Product*):** o produto da coluna em que a propriedade é lida (destilado, vapor de topo, produto de fundo ou uma retirada lateral).
 
-- **Propriedade (*Property*):** um ponto de uma curva de destilação, como `D86 95%` ou `TBP 10%`, uma propriedade de produto do utilitário Curvas de Destilação (*Distillation Curves*), como `Ponto de Fulgor (Vaso Fechado)` (*Flash Point (Closed Cup)*) ou `Density @ 20 C` (Seção [Curvas de destilação e propriedades de derivados de petróleo](266-outras-propriedades.md#sec:distillation-curves)), ou o ID de qualquer propriedade de corrente de matéria.
+- **Propriedade (*Property*):** um ponto de uma curva de destilação, como `D86 95%` ou `TBP 10%`, uma propriedade de produto do utilitário Curvas de Destilação (*Distillation Curves*), como `Ponto de Fulgor (Vaso Fechado)` (*Flash Point (Closed Cup)*) ou `Density @ 20 C` (Seção [Curvas de destilação e propriedades de derivados de petróleo](267-outras-propriedades.md#sec:distillation-curves)), ou o ID de qualquer propriedade de corrente de matéria.
 
 - **Alvo e tolerância (*Target and tolerance*):** o valor a atingir e a maior diferença aceitável em relação a ele. Se a tolerância for zero, ela passa a ser 0.1 % do alvo.
 

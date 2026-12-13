@@ -45,7 +45,7 @@ namespace DWSIM.Engine.SmokeTests
         public void Cards_HaveUniqueIdsKnownGroupsAndLevels()
         {
             var cards = WelcomeCatalog.Cards();
-            Assert.That(cards.Count, Is.EqualTo(12));
+            Assert.That(cards.Count, Is.EqualTo(13));
             Assert.That(cards.Select(c => c.Id).Distinct().Count(), Is.EqualTo(cards.Count), "card ids repeat");
             foreach (var c in cards)
             {

@@ -169,6 +169,38 @@ El panel Configuración (*Settings*) define la hora del día (o deja pasar un d�
 
 - **Sonido (*Sound*):** las bombas zumban, los compresores y los expansores silban, y los quemadores y las antorchas rugen. Usted oye los equipos que están cerca del centro de la vista.
 
+#### Colorear la planta por una variable de proceso
+
+Shift+V, o Colorear la planta por una variable de proceso (Colour the plant by a process variable) en el menú Capas (Layers), colorea cada línea por un valor de la corriente que transporta: temperatura, presión, fracción de vapor, caudal másico, velocidad, densidad, o la fracción molar o másica de un compuesto que usted elija. Cuando la planta se colorea por temperatura o presión, los equipos toman el color de sus condiciones de operación, que DWSIM lee de su primera corriente de salida. Con las otras variables, los equipos se atenúan detrás de las líneas, y una línea que no transporta una corriente queda gris.
+
+
+
+
+![La planta coloreada por temperatura: las líneas y los equipos calientes son rojos, los fríos son azules, y el panel de la esquina inferior izquierda muestra la escala.](images/screens_3d/colour_temperature.jpg)
+
+*La planta coloreada por temperatura: las líneas y los equipos calientes son rojos, los fríos son azules, y el panel de la esquina inferior izquierda muestra la escala.*
+
+
+
+- **La escala:** la temperatura y la presión van del azul al rojo pasando por el gris, con el gris en 25 °C y 1 atm, para que distinga de un vistazo las líneas calientes de las frías y la presión del vacío. Las otras variables van de un azul claro a un azul oscuro. El caudal másico empieza en una escala logarítmica, porque los caudales de una planta a menudo abarcan varios órdenes de magnitud, y la casilla Log activa o desactiva esa escala para las otras variables que no pueden ser negativas.
+
+- **El rango:** la escala va del valor más bajo al más alto de la planta. Si escribe una base o un tope en el panel, en las unidades del diagrama de flujo, la escala los mantiene, y Auto la devuelve al rango de la planta.
+
+- **Leer un valor:** cuando pasa el ratón sobre una línea o un elemento, la tarjeta bajo el puntero añade su valor. El aislamiento se oculta mientras el modo está activo, para que vea el color de las líneas.
+
+- **Simulaciones dinámicas:** mientras corre una simulación dinámica, los colores siguen los nuevos valores, y la velocidad es la de la tubería que dibuja la ventana.
+
+- **Guardado y scripts:** DWSIM guarda el modo con la simulación, y la ventana lo vuelve a tomar al abrirse, también cuando graba un vuelo (flyby). En un script, Plant3D.Of(fs).Colour fija el modo (By, ByFraction, Range, Log y Off) y lee el valor que colorea cada línea (Values).
+
+
+
+
+![Las líneas coloreadas por la fracción molar de etanol, con los equipos atenuados detrás de ellas.](images/screens_3d/colour_fraction.jpg)
+
+*Las líneas coloreadas por la fracción molar de etanol, con los equipos atenuados detrás de ellas.*
+
+
+
 #### Sala de control, rondas y mantenimiento
 
 Usted puede construir una sala de control a partir de la categoría Edificios (*Buildings*) del menú Área de la planta (*Site*) (consulte Construcción del área de la planta, más abajo). De vez en cuando, un operador o un ingeniero sale de ella, visita de dos a cuatro unidades (primero las que están en alarma), se detiene en cada una para escribir una nota sobre su alarma, su error o sus valores principales, y regresa. También salen cuadrillas de mantenimiento, ponen conos y cinta alrededor de una unidad, y sueldan, amolan, martillan o ajustan pernos allí durante un rato, con chispas y sonidos, y una segunda persona hace guardia de incendio mientras el soldador trabaja. K, o la última fila del menú Área de la planta, muestra el panel con las últimas notas y trabajos.

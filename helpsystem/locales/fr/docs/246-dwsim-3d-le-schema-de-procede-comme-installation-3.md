@@ -169,6 +169,38 @@ Le panneau Paramètres règle l’heure de la journée (ou laisse passer un jour
 
 - **Son** (*Sound*) : les pompes ronronnent, les compresseurs et les détendeurs sifflent, et les brûleurs et les torches rugissent. Vous entendez les équipements proches du milieu de la vue.
 
+#### Colorer l’installation selon une variable de procédé
+
+Shift+V, ou Colorer l’installation selon une variable de procédé (Colour the plant by a process variable) dans le menu Calques (Layers), colore chaque ligne selon une valeur du courant qu’elle transporte : température, pression, fraction vaporisée, débit massique, vitesse, masse volumique, ou la fraction molaire ou massique d’un composé que vous choisissez. Lorsque l’installation est colorée selon la température ou la pression, les équipements prennent la couleur de leurs conditions de service, que DWSIM lit dans leur premier courant de sortie. Avec les autres variables, les équipements s’estompent derrière les lignes, et une ligne qui ne transporte pas de courant devient grise.
+
+
+
+
+![L’installation colorée selon la température : les lignes et les équipements chauds sont rouges, les froids sont bleus, et le panneau en bas à gauche montre l’échelle.](images/screens_3d/colour_temperature.jpg)
+
+*L’installation colorée selon la température : les lignes et les équipements chauds sont rouges, les froids sont bleus, et le panneau en bas à gauche montre l’échelle.*
+
+
+
+- **L’échelle :** la température et la pression vont du bleu au rouge en passant par le gris, avec le gris à 25 °C et 1 atm, de sorte que vous distinguez d’un coup d’œil les lignes chaudes des froides et la pression du vide. Les autres variables vont d’un bleu clair à un bleu foncé. Le débit massique commence sur une échelle logarithmique, car les débits d’une installation couvrent souvent plusieurs ordres de grandeur, et la case Log active ou désactive cette échelle pour les autres variables qui ne peuvent pas être négatives.
+
+- **La plage :** l’échelle va de la plus petite à la plus grande valeur de l’installation. Si vous tapez un bas ou un haut dans le panneau, dans les unités du schéma, l’échelle les garde, et Auto la ramène à la plage de l’installation.
+
+- **Lire une valeur :** lorsque vous survolez une ligne ou un élément, la carte sous le pointeur ajoute sa valeur. Le calorifuge se masque tant que le mode est actif, afin que vous voyiez la couleur des lignes.
+
+- **Simulations dynamiques :** pendant qu’une simulation dynamique tourne, les couleurs suivent les nouvelles valeurs, et la vitesse est celle dans le tuyau que la fenêtre dessine.
+
+- **Enregistrement et scripts :** DWSIM enregistre le mode avec la simulation, et la fenêtre le reprend à son ouverture, y compris lorsqu’elle enregistre un survol (flyby). Dans un script, Plant3D.Of(fs).Colour fixe le mode (By, ByFraction, Range, Log et Off) et lit la valeur qui colore chaque ligne (Values).
+
+
+
+
+![Les lignes colorées selon la fraction molaire d’éthanol, avec les équipements estompés derrière elles.](images/screens_3d/colour_fraction.jpg)
+
+*Les lignes colorées selon la fraction molaire d’éthanol, avec les équipements estompés derrière elles.*
+
+
+
 #### Salle de contrôle, tournées et maintenance
 
 Vous pouvez construire une salle de contrôle à partir de la catégorie Bâtiments du menu Site (voir Construire le site, plus loin). De temps en temps, un opérateur ou un ingénieur en sort, visite de deux à quatre unités (celles en alarme d’abord), s’arrête devant chacune pour écrire une note sur son alarme, son erreur ou ses principales valeurs, puis revient. Des équipes de maintenance sortent aussi, posent des cônes et des rubans autour d’une unité, et y soudent, meulent, martèlent ou serrent des boulons pendant un moment, avec des étincelles et des sons, et une seconde personne assure la surveillance incendie pendant que le soudeur travaille. K, ou la dernière ligne du menu Site, affiche le panneau avec les dernières notes et les derniers travaux.

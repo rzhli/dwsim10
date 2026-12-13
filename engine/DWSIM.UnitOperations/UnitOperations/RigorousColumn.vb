@@ -9148,6 +9148,58 @@ Namespace UnitOperations.Auxiliary.SepOps
             Return Math.Min(e, (ynext - 0.5 * Math.Max(ystar, 0.0)) / (ynext - Math.Max(ystar, 0.0)))
         End Function
 
+        ''' <summary>True when a component of stage i has a Murphree efficiency other than 1.</summary>
+        Protected Shared Function HasMurphreeEfficiencies(effc()() As Double, eff() As Double, i As Integer, nc As Integer) As Boolean
+            For j = 0 To nc - 1
+                If Ef(effc, eff, i, j) <> 1.0 Then Return True
+            Next
+            Return False
+        End Function
+
+        ''' <summary>The sum of the Murphree vapour fractions leaving stage i, y = E K x + (1 - E) y_next, with the
+        ''' liquid x, the K-values K and the vapour ynext arriving from below.</summary>
+        Protected Shared Function MurphreeVapourSum(effc()() As Double, eff() As Double, i As Integer, K() As Double, x() As Double, ynext() As Double) As Double
+            Dim s As Double = 0.0
+            For j = 0 To x.Length - 1
+                Dim ystar = K(j) * x(j)
+                Dim e = Ef(effc, eff, i, j, ystar, ynext(j))
+                s += e * ystar + (1.0 - e) * ynext(j)
+            Next
+            Return s
+        End Function
+
+        ''' <summary>
+        ''' The temperature of stage i at which the Murphree vapour sums to one, from the bubble point T0 and its K-values K.
+        ''' With the same efficiency for every component this is the bubble point itself. When the components have
+        ''' different efficiencies (rate-based mode), or an efficiency above 1 is held back on a stripped component, the
+        ''' Murphree vapour at the bubble point does not sum to one, and the component balances that take it as the vapour
+        ''' leaving the stage can't close: the temperature that the stage has to take is the one at which it does. K comes
+        ''' back with the values at the temperature returned. If the search fails, the bubble point is kept.
+        ''' </summary>
+        Protected Shared Function MurphreeStageTemperature(rc As Column, pp As PropertyPackage, i As Integer, x() As Double, y() As Double, P As Double,
+                                                           T0 As Double, ByRef K() As Double, effc()() As Double, eff() As Double, ynext() As Double) As Double
+            Dim fa As Double = MurphreeVapourSum(effc, eff, i, K, x, ynext) - 1.0
+            If Double.IsNaN(fa) OrElse Math.Abs(fa) < 0.0000000001 Then Return T0
+            Dim Ta As Double = T0
+            Dim Tb As Double = T0 + If(fa > 0.0, -0.1, 0.1)
+            Dim Kb As Double() = rc.StageKvalues(pp, i, x, y, Tb, P)
+            Dim fb As Double = MurphreeVapourSum(effc, eff, i, Kb, x, ynext) - 1.0
+            For it As Integer = 1 To 25
+                If Double.IsNaN(fb) OrElse fb = fa Then Exit For
+                If Math.Abs(fb) < 0.0000000001 Then Exit For
+                Dim Tn As Double = Tb - fb * (Tb - Ta) / (fb - fa)
+                If Double.IsNaN(Tn) OrElse Math.Abs(Tn - T0) > 25.0 Then Exit For
+                Ta = Tb : fa = fb
+                Tb = Tn
+                Kb = rc.StageKvalues(pp, i, x, y, Tb, P)
+                If Kb.Any(Function(v) Double.IsNaN(v) OrElse Double.IsInfinity(v)) Then Exit For
+                fb = MurphreeVapourSum(effc, eff, i, Kb, x, ynext) - 1.0
+            Next
+            If Double.IsNaN(fb) OrElse Math.Abs(fb) > 0.0000001 Then Return T0
+            K = Kb
+            Return Tb
+        End Function
+
         Public MustOverride ReadOnly Property Name As String
 
         Public MustOverride ReadOnly Property Description As String

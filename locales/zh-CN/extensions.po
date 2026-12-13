@@ -2348,6 +2348,30 @@ msgstr "高差 (m)"
 msgid "OD / ID (in)"
 msgstr "外径 / 内径 (in)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ColourSettings.cs
+#, csharp-format
+msgid "The lines can't be coloured by {0}."
+msgstr "管线不能按{0}着色。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ColourSettings.cs
+#, csharp-format
+msgid "The simulation doesn't have the compound {0}."
+msgstr "模拟中没有组分{0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ColourSettings.cs
+#, csharp-format
+msgid "The basis of a fraction is mole or mass, not {0}."
+msgstr "分数的基准是摩尔或质量，而不是{0}。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ColourSettings.cs
+msgid "The top of the scale must be above its bottom."
+msgstr "色标的上限必须高于下限。"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ColourSettings.cs
+#, csharp-format
+msgid "The colour mode doesn't have a change called {0}."
+msgstr "着色模式没有名为{0}的更改。"
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ControlRoomHooks.cs
 #, csharp-format
 msgid "Console {0}"

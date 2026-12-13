@@ -227,7 +227,10 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// to the end of its axis); heatmap {x0, y0, dx, dy, nx, ny, z, values, levels, colors, alpha} and
         /// section {at, dir, s0, ds, ns, z0, dz, nz, values, levels, colors, alpha} (a field in bands on the
         /// ground and on a vertical plane); polyline {points, closed, normal, color, text}; label {at, text,
-        /// color, size}. A "legend" {title, items: [{color, text}]} draws the colours in a corner.
+        /// color, size}; detector {id, type: "gas" | "toxic" | "path" | "flame", at, r (the sphere of the cloud it
+        /// sees), end (an open path), az, el, cone (degrees), range (m), color, text, movable} (a fixed detector of a
+        /// fire and gas study; when movable, the user drags it in edit mode and the window sends "hazard.move"). A
+        /// "legend" {title, items: [{color, text}]} draws the colours in a corner.
         /// </summary>
         public const string Hazard = "hazard";
 
@@ -391,6 +394,18 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>{op, ...}: the user changed the drainage in the window (see <see cref="DrainageSettings.Apply"/>).</summary>
         public const string DrainageEdit = "drainage.edit";
+
+        /// <summary>
+        /// (): the window asks for the colour mode (see <see cref="ColourSettings"/>); the answer is "colour.info"
+        /// {settings: {variable, compound, basis, min, max, log}, compounds: [names], units: {variable: {unit, a, b}}}, where the
+        /// value shown in the flowsheet's units is a · SI + b. Lines carry their values as "num" {t (K), p (Pa), m (kg/s), vf, v (m/s),
+        /// rho (kg/m³), x (the fraction of the mode's compound)} and items as "num" {t, p}, in the scene and in "values".
+        /// </summary>
+        public const string ColourBasis = "colour.basis";
+        public const string ColourInfo = "colour.info";
+
+        /// <summary>{op, ...}: the user changed the colour mode in the window (see <see cref="ColourSettings.Apply"/>); the answer is "colour.info".</summary>
+        public const string ColourEdit = "colour.edit";
         /// <summary>{op: "rename" | "role" | "model" | "cloth" (id, value) | "add" (name, role?, model?, cloth?) | "remove" (id)}: the user changed the crew in the window (see <see cref="CrewSettings"/>).</summary>
         public const string CrewEdit = "crew.edit";
         /// <summary>{id, member, units: [ids]}: DWSIM asks the window to send a member of the crew on an inspection of the units (all of them when the list is empty).</summary>
@@ -413,7 +428,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// <summary>
         /// The window to DWSIM, no answer: what the user does in it, sent when it changes
         /// {focused, view, mode (view, field, build, flyby), selected (ids), hour, weather, effect, builder_tool,
-        /// editing (true in edit mode; the window opens in simulation mode, with the layout locked)}.
+        /// editing (true in edit mode; the window opens in simulation mode, with the layout locked), colour (the variable of
+        /// the colour mode, "" when it is off)}.
         /// </summary>
         public const string UiState = "ui.state";
 

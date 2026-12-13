@@ -96,6 +96,7 @@ Namespace Welcome
         Public Const DigitalTwin As String = "digital-twin"
         Public Const OperatorTraining As String = "operator-training"
         Public Const CompoundsData As String = "compounds-data"
+        Public Const AuxiliarySystems As String = "auxiliary-systems"
 
         Private Shared ReadOnly _registered As New Dictionary(Of String, List(Of IWelcomeCardHandler))(StringComparer.OrdinalIgnoreCase)
         Private Shared ReadOnly _scanned As New HashSet(Of Assembly)
@@ -132,6 +133,9 @@ Namespace Welcome
                 New WelcomeCard With {.Id = ProcessSafety, .Group = WelcomeGroup.SafetyRelief, .Picture = "process-safety", .RequiredLevel = 2, .PatreonEdition = True,
                     .Title = L10n.T("Process Safety Study"),
                     .Description = L10n.T("Run a HAZOP, a preliminary hazard analysis, a LOPA or a management of change on a flowsheet.")},
+                New WelcomeCard With {.Id = AuxiliarySystems, .Group = WelcomeGroup.SafetyRelief, .Picture = "auxiliary-systems", .PatreonEdition = True,
+                    .Title = L10n.T("Auxiliary Systems"),
+                    .Description = L10n.T("Add the relief, the drains, the effluent treatment and the utilities around a process, each in a plant system of its own.")},
                 New WelcomeCard With {.Id = IntegratedProduction, .Group = WelcomeGroup.FlowProduction, .Picture = "integrated-production", .RequiredLevel = 3, .PatreonEdition = True,
                     .Title = L10n.T("Integrated Production"),
                     .Description = L10n.T("Couple the reservoir, the wells and the gathering network up to the inlet of the plant.")},

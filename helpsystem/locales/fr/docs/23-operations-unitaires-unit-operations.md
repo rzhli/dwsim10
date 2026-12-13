@@ -1538,7 +1538,7 @@ Les spécifications du condenseur et du rebouilleur fixent des grandeurs de la c
 
 - **Produit (*Product*):** le produit de la colonne sur lequel la propriété est lue (distillat, vapeur de tête, résidu ou soutirage latéral).
 
-- **Propriété (*Property*):** un point de courbe de distillation comme `D86 95%` ou `TBP 10%`, une propriété de produit de l’utilitaire Courbes de distillation (*Distillation Curves*) comme `Flash Point (Closed Cup)` (point d’éclair en vase clos) ou `Density @ 20 C` (Section [Courbes de distillation et propriétés des produits pétroliers](266-autres-proprietes.md#sec:distillation-curves)), ou l’identifiant de n’importe quelle propriété d’un courant de matière.
+- **Propriété (*Property*):** un point de courbe de distillation comme `D86 95%` ou `TBP 10%`, une propriété de produit de l’utilitaire Courbes de distillation (*Distillation Curves*) comme `Flash Point (Closed Cup)` (point d’éclair en vase clos) ou `Density @ 20 C` (Section [Courbes de distillation et propriétés des produits pétroliers](267-autres-proprietes.md#sec:distillation-curves)), ou l’identifiant de n’importe quelle propriété d’un courant de matière.
 
 - **Cible et tolérance:** la valeur à atteindre et l’écart le plus grand acceptable par rapport à celle-ci. Une tolérance nulle prend 0.1 % de la cible.
 

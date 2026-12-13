@@ -169,6 +169,38 @@ Panel Pengaturan mengatur jam dalam sehari (atau membiarkan satu hari berlalu da
 
 - **Suara:** pompa berdengung, kompresor dan ekspander mendesing, dan pembakar serta flare menderu. Anda mendengar peralatan di dekat bagian tengah tampilan.
 
+#### Mewarnai pabrik menurut variabel proses
+
+Shift+V, atau Warnai pabrik menurut variabel proses (Colour the plant by a process variable) di menu Lapisan (Layers), mewarnai setiap jalur menurut nilai aliran yang dibawanya: suhu, tekanan, fraksi uap, laju alir massa, kecepatan, densitas, atau fraksi mol atau massa suatu senyawa yang Anda pilih. Jika pabrik diwarnai menurut suhu atau tekanan, peralatan mengambil warna kondisi operasinya, yang dibaca DWSIM dari aliran keluar pertamanya. Dengan variabel lain, peralatan memudar di belakang jalur, dan jalur yang tidak membawa aliran menjadi abu-abu.
+
+
+
+
+![Pabrik yang diwarnai menurut suhu: jalur dan peralatan yang panas berwarna merah, yang dingin berwarna biru, dan panel di kiri bawah menunjukkan skala.](images/screens_3d/colour_temperature.jpg)
+
+*Pabrik yang diwarnai menurut suhu: jalur dan peralatan yang panas berwarna merah, yang dingin berwarna biru, dan panel di kiri bawah menunjukkan skala.*
+
+
+
+- **Skala:** suhu dan tekanan berjalan dari biru melalui abu-abu ke merah, dengan abu-abu pada 25 °C dan 1 atm, sehingga Anda dapat membedakan jalur panas dari yang dingin dan tekanan dari vakum dalam sekilas. Variabel lain berjalan dari biru muda ke biru tua. Laju alir massa dimulai pada skala logaritmik, karena laju alir sebuah pabrik sering mencakup beberapa orde besaran, dan kotak Log menyalakan atau mematikan skala itu untuk variabel lain yang tidak bisa negatif.
+
+- **Rentang:** skala berjalan dari nilai terendah sampai tertinggi di pabrik. Jika Anda mengetik batas bawah atau atas di panel, dalam satuan diagram alir, skala mempertahankannya, dan Auto mengembalikannya ke rentang pabrik.
+
+- **Membaca nilai:** saat Anda mengarahkan penunjuk ke sebuah jalur atau item, kartu di bawah penunjuk menambahkan nilainya. Insulasi disembunyikan selama mode menyala, agar Anda dapat melihat warna jalur.
+
+- **Simulasi dinamis:** selama simulasi dinamis berjalan, warna mengikuti nilai baru, dan kecepatannya adalah kecepatan di pipa yang digambar jendela.
+
+- **Penyimpanan dan skrip:** DWSIM menyimpan mode bersama simulasi, dan jendela mengambilnya lagi saat dibuka, juga saat merekam penerbangan (flyby). Dalam skrip, Plant3D.Of(fs).Colour mengatur mode (By, ByFraction, Range, Log, dan Off) dan membaca nilai yang mewarnai setiap jalur (Values).
+
+
+
+
+![Jalur yang diwarnai menurut fraksi mol etanol, dengan peralatan memudar di belakangnya.](images/screens_3d/colour_fraction.jpg)
+
+*Jalur yang diwarnai menurut fraksi mol etanol, dengan peralatan memudar di belakangnya.*
+
+
+
 #### Ruang kendali, putaran, dan pemeliharaan
 
 Anda dapat membangun ruang kendali dari kategori Bangunan (*Buildings*) pada menu Lokasi (lihat Membangun lokasi, di bawah). Dari waktu ke waktu seorang operator atau insinyur keluar dari ruang itu, mengunjungi dua sampai empat unit (yang beralarm lebih dahulu), berhenti di setiap unit untuk menulis catatan tentang alarm, kesalahan, atau nilai utamanya, lalu berjalan kembali. Kru pemeliharaan juga keluar, memasang kerucut dan pita di sekitar sebuah unit, dan mengelas, menggerinda, memalu, atau mengencangkan baut di sana untuk beberapa waktu, dengan percikan api dan suara, sementara orang kedua berjaga api selama tukang las bekerja. K, atau baris terakhir menu Lokasi, menampilkan panel berisi catatan dan pekerjaan terbaru.

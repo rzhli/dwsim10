@@ -313,50 +313,51 @@ nav:
     - Importação de documentos com o Assistente de IA: 248-importacao-de-documentos-com-o-assistente-de-ia.md
     - Modelos DEXPI: 249-modelos-dexpi.md
     - Ferramentas de CAD a partir de scripts: 250-ferramentas-de-cad-a-partir-de-scripts.md
-    - Observações e limitações: 251-observacoes-e-limitacoes.md
+    - Sistemas da planta e sistemas auxiliares: 251-sistemas-da-planta-e-sistemas-auxiliares.md
+    - Observações e limitações: 252-observacoes-e-limitacoes.md
   - Segurança de processos:
-    - Visão geral: 252-seguranca-de-processos.md
-    - Análise Preliminar de Riscos (APR): 253-analise-preliminar-de-riscos-apr.md
-    - Estudo de HAZOP: 254-estudo-de-hazop.md
-    - Estudo de LOPA: 255-estudo-de-lopa.md
-    - Gestão de mudanças: 256-gestao-de-mudancas.md
+    - Visão geral: 253-seguranca-de-processos.md
+    - Análise Preliminar de Riscos (APR): 254-analise-preliminar-de-riscos-apr.md
+    - Estudo de HAZOP: 255-estudo-de-hazop.md
+    - Estudo de LOPA: 256-estudo-de-lopa.md
+    - Gestão de mudanças: 257-gestao-de-mudancas.md
   - "Base técnica: métodos e procedimentos":
-    - Introdução: 258-introducao.md
-    - Propriedades termodinâmicas: 259-propriedades-termodinamicas.md
-    - Propriedades de transporte: 260-propriedades-de-transporte.md
-    - Propriedades térmicas: 261-propriedades-termicas.md
-    - Propriedades de soluções aquosas: 262-propriedades-de-solucoes-aquosas.md
-    - Modelos especializados / pacotes de propriedades: 263-modelos-especializados-pacotes-de-propriedades.md
-    - Reações: 264-reacoes.md
-    - Métodos de estimativa de propriedades: 265-metodos-de-estimativa-de-propriedades.md
-    - Outras propriedades: 266-outras-propriedades.md
-    - "Monitor de Corrosão e Incrustação (Corrosion & Scaling Monitor)": 267-monitor-de-corrosao-e-incrustacao-corrosion-scalin.md
+    - Introdução: 259-introducao.md
+    - Propriedades termodinâmicas: 260-propriedades-termodinamicas.md
+    - Propriedades de transporte: 261-propriedades-de-transporte.md
+    - Propriedades térmicas: 262-propriedades-termicas.md
+    - Propriedades de soluções aquosas: 263-propriedades-de-solucoes-aquosas.md
+    - Modelos especializados / pacotes de propriedades: 264-modelos-especializados-pacotes-de-propriedades.md
+    - Reações: 265-reacoes.md
+    - Métodos de estimativa de propriedades: 266-metodos-de-estimativa-de-propriedades.md
+    - Outras propriedades: 267-outras-propriedades.md
+    - "Monitor de Corrosão e Incrustação (Corrosion & Scaling Monitor)": 268-monitor-de-corrosao-e-incrustacao-corrosion-scalin.md
   - Tutoriais práticos:
-    - Reforma a vapor do metano: 269-reforma-a-vapor-do-metano.md
-    - Destilação com variação de pressão: 270-destilacao-com-variacao-de-pressao.md
-    - Controle do fluxograma com scripts Python: 271-controle-do-fluxograma-com-scripts-python.md
-    - Tutorial básico de simulação dinâmica: 272-tutorial-basico-de-simulacao-dinamica.md
+    - Reforma a vapor do metano: 270-reforma-a-vapor-do-metano.md
+    - Destilação com variação de pressão: 271-destilacao-com-variacao-de-pressao.md
+    - Controle do fluxograma com scripts Python: 272-controle-do-fluxograma-com-scripts-python.md
+    - Tutorial básico de simulação dinâmica: 273-tutorial-basico-de-simulacao-dinamica.md
   - Tópicos avançados:
-    - Scripts em Python: 274-scripts-em-python.md
-    - Personalização de modelos: 275-personalizacao-de-modelos.md
-    - Substituição de propriedades calculadas: 276-substituicao-de-propriedades-calculadas.md
-    - Automação: 277-automacao.md
-    - Suplemento do Excel para cálculos termodinâmicos: 278-suplemento-do-excel-para-calculos-termodinamicos.md
-    - Métodos e perfis de correlações dos pacotes de propriedades: 279-metodos-e-perfis-de-correlacoes-dos-pacotes-de-pro.md
-    - Subsistema CAPE-OPEN: 280-subsistema-cape-open.md
+    - Scripts em Python: 275-scripts-em-python.md
+    - Personalização de modelos: 276-personalizacao-de-modelos.md
+    - Substituição de propriedades calculadas: 277-substituicao-de-propriedades-calculadas.md
+    - Automação: 278-automacao.md
+    - Suplemento do Excel para cálculos termodinâmicos: 279-suplemento-do-excel-para-calculos-termodinamicos.md
+    - Métodos e perfis de correlações dos pacotes de propriedades: 280-metodos-e-perfis-de-correlacoes-dos-pacotes-de-pro.md
+    - Subsistema CAPE-OPEN: 281-subsistema-cape-open.md
   - Recursos adicionais:
-    - Cursos e vídeos on-line: 282-cursos-e-videos-on-line.md
-    - Recursos de aprendizagem: 283-recursos-de-aprendizagem.md
-    - Ajuda para programação: 284-ajuda-para-programacao.md
+    - Cursos e vídeos on-line: 283-cursos-e-videos-on-line.md
+    - Recursos de aprendizagem: 284-recursos-de-aprendizagem.md
+    - Ajuda para programação: 285-ajuda-para-programacao.md
   - "Apêndice: derivadas termodinâmicas analíticas":
-    - Visão geral: 285-apendice-derivadas-termodinamicas-analiticas.md
-    - Escopo e notação: 286-escopo-e-notacao.md
-    - "Equações de estado cúbicas (PR, SRK, PR78)": 287-equacoes-de-estado-cubicas-pr-srk-pr78.md
-    - Peng-Robinson-Stryjek-Vera 2 (PRSV2 e PRSV2-VL): 288-peng-robinson-stryjek-vera-2-prsv2-e-prsv2-vl.md
-    - Chao-Seader e Grayson-Streed: 289-chao-seader-e-grayson-streed.md
-    - Lee-Kesler-Plocker: 290-lee-kesler-plocker.md
-    - Modelos de coeficiente de atividade: 291-modelos-de-coeficiente-de-atividade.md
-    - Modelos de atividade para eletrólitos: 292-modelos-de-atividade-para-eletrolitos.md
-    - Modelos de atividade de extensões: 293-modelos-de-atividade-de-extensoes.md
-    - Pacotes avançados de equações de estado: 294-pacotes-avancados-de-equacoes-de-estado.md
-    - Uso nos solvers de flash e de colunas: 295-uso-nos-solvers-de-flash-e-de-colunas.md
+    - Visão geral: 286-apendice-derivadas-termodinamicas-analiticas.md
+    - Escopo e notação: 287-escopo-e-notacao.md
+    - "Equações de estado cúbicas (PR, SRK, PR78)": 288-equacoes-de-estado-cubicas-pr-srk-pr78.md
+    - Peng-Robinson-Stryjek-Vera 2 (PRSV2 e PRSV2-VL): 289-peng-robinson-stryjek-vera-2-prsv2-e-prsv2-vl.md
+    - Chao-Seader e Grayson-Streed: 290-chao-seader-e-grayson-streed.md
+    - Lee-Kesler-Plocker: 291-lee-kesler-plocker.md
+    - Modelos de coeficiente de atividade: 292-modelos-de-coeficiente-de-atividade.md
+    - Modelos de atividade para eletrólitos: 293-modelos-de-atividade-para-eletrolitos.md
+    - Modelos de atividade de extensões: 294-modelos-de-atividade-de-extensoes.md
+    - Pacotes avançados de equações de estado: 295-pacotes-avancados-de-equacoes-de-estado.md
+    - Uso nos solvers de flash e de colunas: 296-uso-nos-solvers-de-flash-e-de-colunas.md

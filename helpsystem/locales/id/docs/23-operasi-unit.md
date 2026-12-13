@@ -1538,7 +1538,7 @@ Spesifikasi kondensor dan reboiler menetapkan besaran kolom itu sendiri: rasio r
 
 - **Produk:** produk kolom tempat properti dibaca (distilat, uap atas, produk bawah, atau pengambilan samping).
 
-- **Properti:** titik kurva distilasi seperti `D86 95%` atau `TBP 10%`, properti produk dari utilitas Kurva Distilasi (*Distillation Curves*) seperti `Flash Point (Closed Cup)` atau `Density @ 20 C` (Bagian [Kurva Distilasi dan Properti Produk Minyak Bumi](266-properti-lainnya.md#sec:distillation-curves)), atau ID properti aliran material mana pun.
+- **Properti:** titik kurva distilasi seperti `D86 95%` atau `TBP 10%`, properti produk dari utilitas Kurva Distilasi (*Distillation Curves*) seperti `Flash Point (Closed Cup)` atau `Density @ 20 C` (Bagian [Kurva Distilasi dan Properti Produk Minyak Bumi](267-properti-lainnya.md#sec:distillation-curves)), atau ID properti aliran material mana pun.
 
 - **Target dan toleransi:** nilai yang akan dicapai dan selisih terbesar yang dapat diterima darinya. Toleransi nol menggunakan 0.1 % dari target.
 

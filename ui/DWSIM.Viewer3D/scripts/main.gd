@@ -74,6 +74,7 @@ const SHORTCUTS := [
 	["Layers", [
 		["L", "All labels (else the selected ones)"],
 		["V", "Values on the plant"],
+		["Shift+V", "Colour the plant by a process variable"],
 		["H", "Live gauges, twin labels and trends"],
 		["I", "Insulation"],
 		["R", "Pipe rack"],
@@ -99,6 +100,8 @@ var site_builder: SiteBuilder
 ## The tools that draw and edit the platforms, ladders and stairways (category Access of the Site menu).
 var access_tools: AccessTools
 var relief_tools: ReliefTools
+## The colour mode: the lines and the equipment in the colour of a process variable (Shift+V).
+var colour_mode: ColourMode
 var drainage_tools: DrainageTools
 ## The look and sound of building and demolishing (effects.gd).
 var effects: SiteEffects
@@ -392,6 +395,8 @@ func _ready() -> void:
 	add_child(access_tools)
 	relief_tools = ReliefTools.new(self)
 	add_child(relief_tools)
+	colour_mode = ColourMode.new(self)
+	add_child(colour_mode)
 	drainage_tools = DrainageTools.new(self)
 	add_child(drainage_tools)
 	effects = SiteEffects.new(self)
@@ -763,6 +768,8 @@ func _on_message(m: Dictionary) -> void:
 			site_builder.set_catalog(m.get("site", []))
 			_update_title()
 		"scene.full":
+			if colour_mode != null:
+				colour_mode.reset_ask()
 			_load_scene(m.get("scene", {}))
 			_retint_highlight()
 			if _focus_arg != "":
@@ -802,6 +809,9 @@ func _on_message(m: Dictionary) -> void:
 		"relief.info":
 			if relief_tools != null:
 				relief_tools.on_info(m)
+		"colour.info":
+			if colour_mode != null:
+				colour_mode.on_info(m)
 		"drainage.info":
 			if drainage_tools != null:
 				drainage_tools.on_info(m)
@@ -1411,6 +1421,8 @@ func _after_change() -> void:
 		maintenance.clear()
 	if mascot != null:
 		mascot.rebuild()
+	if colour_mode != null:
+		colour_mode.refresh()
 	_value_tags()
 	_update_title()
 
@@ -1622,6 +1634,10 @@ func _overlay_for(id: String, selected_on: bool) -> Material:
 		return _highlight_mat
 	if errors.has(id):
 		return _error_mat
+	if colour_mode != null and colour_mode.is_on():
+		var cm := colour_mode.overlay(id)
+		if cm != null:
+			return cm
 	return _system_overlay(id)
 
 
@@ -1784,6 +1800,9 @@ func _set_hover(id: String) -> void:
 	if d.has("site"):
 		# an object of the site: its estimated cost instead of its bounds
 		size = tr("about %s") % SiteBuilder.money(SiteObjects.cost_of(d))
+	var colour_line := colour_mode.hover_text(id) if colour_mode != null else ""
+	if colour_line != "":
+		size = colour_line if size == "" else size + "\n" + colour_line
 	_hover_tip.text = shown_tag(d) + ("
 " + size if size != "" else "")
 	_hover_tip.size = Vector2.ZERO
@@ -1974,7 +1993,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_A:
 					animate = not animate
 				KEY_V:
-					values_root.visible = not values_root.visible
+					if (event as InputEventKey).shift_pressed:
+						if colour_mode != null:
+							colour_mode.toggle()
+					else:
+						values_root.visible = not values_root.visible
 				KEY_H:
 					if live != null:
 						live.set_shown(not live.shown)
@@ -2022,6 +2045,8 @@ func _apply_values(m: Dictionary) -> void:
 				for k in fresh.keys():
 					props[k] = fresh[k]
 			e["data"]["props"] = props
+			if v.has("num"):
+				e["data"]["num"] = v["num"]
 			if v.has("v"):
 				for k in ["v", "phase", "pf", "pv"]:
 					if v.has(k):
@@ -2036,6 +2061,8 @@ func _apply_values(m: Dictionary) -> void:
 		errors[str(id)] = true
 	for id in before + alarms.keys() + errors.keys():
 		_tint(str(id), selected.has(str(id)))
+	if colour_mode != null and colour_mode.is_on():
+		colour_mode.refresh()
 	_show_info()
 	_value_tags()
 
@@ -2274,7 +2301,8 @@ func dock_regions() -> Dictionary:
 			crew.panel if crew != null else null,
 			live.trend_panel if live != null else null],
 		"left": [tw.maint_panel if tw != null else null],
-		"left_bottom": [hazard.legend_panel if hazard != null else null,
+		"left_bottom": [colour_mode.panel if colour_mode != null else null,
+			hazard.legend_panel if hazard != null else null,
 			hud.get_node_or_null("environment_panel")],
 	}
 
@@ -2925,7 +2953,7 @@ var _ui_state_t := 0.0
 
 ## Sends "ui.state" when what the window shows changes, at most twice a second: whether it has the
 ## focus, the view, the mode (view, field, build, flyby), the selected ids, the hour, the weather,
-## the effect drawn over the plant and the tool of the build bar.
+## the effect drawn over the plant, the tool of the build bar and the variable of the colour mode.
 func _report_ui_state(delta: float) -> void:
 	_ui_state_t += delta
 	if _ui_state_t < 0.5:
@@ -2967,6 +2995,7 @@ func ui_state() -> Dictionary:
 		"effect": effect,
 		"builder_tool": tool,
 		"editing": edit_mode,
+		"colour": colour_mode.variable if colour_mode != null else "",
 	}
 
 

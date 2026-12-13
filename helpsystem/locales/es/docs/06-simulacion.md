@@ -842,7 +842,7 @@ Las utilidades agregadas/adjuntas se ven en el menú contextual ubicado en los e
 
 
 
-- ***Curvas de destilación*** (*Distillation Curves*) - las curvas TBP, ASTM D86, D1160, D2887 y EFV de una corriente, con las propiedades de un producto de petróleo (punto de inflamación, densidades, viscosidades, puntos de flujo en frío e índice de cetano). Consulte la Sección [Curvas de destilación y propiedades de productos del petróleo](266-otras-propiedades.md#sec:distillation-curves).
+- ***Curvas de destilación*** (*Distillation Curves*) - las curvas TBP, ASTM D86, D1160, D2887 y EFV de una corriente, con las propiedades de un producto de petróleo (punto de inflamación, densidades, viscosidades, puntos de flujo en frío e índice de cetano). Consulte la Sección [Curvas de destilación y propiedades de productos del petróleo](267-otras-propiedades.md#sec:distillation-curves).
 
 - ***Propiedades de flujo en frío del petróleo*** (*Petroleum Cold Flow Properties*) - propiedades especiales de las fracciones de petróleo, como el índice de cetano, el punto de inflamación, el índice de refracción, etc. (Figura [38](#fig:figura-utDB-1)).
 

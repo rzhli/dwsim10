@@ -313,50 +313,51 @@ nav:
     - 使用 AI 助手导入文档: 248-ai.md
     - DEXPI 模型: 249-dexpi.md
     - 通过脚本使用 CAD 工具: 250-cad.md
-    - 说明与局限性: 251.md
+    - 装置系统与辅助系统: 251.md
+    - 说明与局限性: 252.md
   - 过程安全:
-    - 概述: 252.md
-    - 预先危险性分析 (PrHA): 253-prha.md
-    - HAZOP 研究: 254-hazop.md
-    - LOPA 研究: 255-lopa.md
-    - 变更管理: 256.md
+    - 概述: 253.md
+    - 预先危险性分析 (PrHA): 254-prha.md
+    - HAZOP 研究: 255-hazop.md
+    - LOPA 研究: 256-lopa.md
+    - 变更管理: 257.md
   - 技术基础：方法与步骤:
-    - 简介: 258.md
-    - 热力学性质: 259.md
-    - 传递性质: 260.md
-    - 热性质: 261.md
-    - 水溶液性质: 262.md
-    - 专用模型/物性包: 263.md
-    - 反应: 264.md
-    - 性质估算方法: 265.md
-    - 其他性质: 266.md
-    - "腐蚀 & 结垢监测器": 267.md
+    - 简介: 259.md
+    - 热力学性质: 260.md
+    - 传递性质: 261.md
+    - 热性质: 262.md
+    - 水溶液性质: 263.md
+    - 专用模型/物性包: 264.md
+    - 反应: 265.md
+    - 性质估算方法: 266.md
+    - 其他性质: 267.md
+    - "腐蚀 & 结垢监测器": 268.md
   - 操作教程:
-    - 甲烷蒸汽重整: 269.md
-    - 变压精馏: 270.md
-    - 使用 Python 脚本控制流程图: 271-python.md
-    - 基础动态模拟教程: 272.md
+    - 甲烷蒸汽重整: 270.md
+    - 变压精馏: 271.md
+    - 使用 Python 脚本控制流程图: 272-python.md
+    - 基础动态模拟教程: 273.md
   - 高级主题:
-    - Python 脚本: 274-python.md
-    - 模型定制: 275.md
-    - 覆盖计算所得的性质: 276.md
-    - 自动化: 277.md
-    - 用于热力学计算的 Excel 加载项: 278-excel.md
-    - 物性包的方法和关联式概览: 279.md
-    - CAPE-OPEN 子系统: 280-cape-open.md
+    - Python 脚本: 275-python.md
+    - 模型定制: 276.md
+    - 覆盖计算所得的性质: 277.md
+    - 自动化: 278.md
+    - 用于热力学计算的 Excel 加载项: 279-excel.md
+    - 物性包的方法和关联式概览: 280.md
+    - CAPE-OPEN 子系统: 281-cape-open.md
   - 其他资源:
-    - 在线课程和视频: 282.md
-    - 学习资源: 283.md
-    - 编程帮助: 284.md
+    - 在线课程和视频: 283.md
+    - 学习资源: 284.md
+    - 编程帮助: 285.md
   - 附录：解析热力学导数:
-    - 概述: 285.md
-    - 范围和符号: 286.md
-    - 立方型状态方程（PR、SRK、PR78）: 287-prsrkpr78.md
-    - Peng-Robinson-Stryjek-Vera 2（PRSV2 和 PRSV2-VL）: 288-peng-robinson-stryjek-vera-2-prsv2-prsv2-vl.md
-    - Chao-Seader 和 Grayson-Streed: 289-chao-seader-grayson-streed.md
-    - Lee-Kesler-Plocker: 290-lee-kesler-plocker.md
-    - 活度系数模型: 291.md
-    - 电解质活度模型: 292.md
-    - 附加活度模型: 293.md
-    - 高级状态方程物性包: 294.md
-    - 在闪蒸和精馏塔求解器中的应用: 295.md
+    - 概述: 286.md
+    - 范围和符号: 287.md
+    - 立方型状态方程（PR、SRK、PR78）: 288-prsrkpr78.md
+    - Peng-Robinson-Stryjek-Vera 2（PRSV2 和 PRSV2-VL）: 289-peng-robinson-stryjek-vera-2-prsv2-prsv2-vl.md
+    - Chao-Seader 和 Grayson-Streed: 290-chao-seader-grayson-streed.md
+    - Lee-Kesler-Plocker: 291-lee-kesler-plocker.md
+    - 活度系数模型: 292.md
+    - 电解质活度模型: 293.md
+    - 附加活度模型: 294.md
+    - 高级状态方程物性包: 295.md
+    - 在闪蒸和精馏塔求解器中的应用: 296.md

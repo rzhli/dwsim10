@@ -12557,15 +12557,15 @@ msgstr "Le gain d'anticipation n'agit pas tant qu'une perturbation mesurée n'es
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Setpoint = Ratio x the ratio variable + Ratio Bias, in the units chosen for the two variables. Acts when a ratio variable is chosen; a cascade master takes precedence. Leave it at (none) for a fixed setpoint."
-msgstr ""
+msgstr "Consigne = Rapport x la grandeur de rapport + Biais du rapport, dans les unités choisies pour les deux grandeurs. Agit lorsqu'une grandeur de rapport est choisie; un maître de cascade est prioritaire. Laissez (aucun) pour une consigne fixe."
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "The absolute output, between its minimum and maximum, is split at the split point: the manipulated variable acts below it and the second manipulated variable above it, each holding its end value on the other side. Acts when a second manipulated variable is chosen. Leave it at (none) for one manipulated variable."
-msgstr ""
+msgstr "La sortie absolue, entre son minimum et son maximum, est partagée au point de partage: la variable manipulée agit en dessous et la seconde variable manipulée au-dessus, chacune gardant sa valeur extrême de l'autre côté. Agit lorsqu'une seconde variable manipulée est choisie. Laissez (aucun) pour une seule variable manipulée."
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Instead of the PID law, the output goes to its high value when the process variable reaches the high switch point, to its low value when it falls to the low one, and keeps its value between them. The high switch point must be above the low one."
-msgstr ""
+msgstr "Au lieu de la loi PID, la sortie passe à sa valeur haute lorsque la grandeur réglée atteint le seuil de commutation haut, à sa valeur basse lorsqu'elle descend au seuil bas, et garde sa valeur entre les deux. Le seuil haut doit être au-dessus du seuil bas."
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Disturbance Variable"
@@ -12585,15 +12585,15 @@ msgstr "Ajoutez d'abord au moins une variable contrôlée et une variable manipu
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Ratio"
-msgstr ""
+msgstr "Rapport"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Split Range"
-msgstr ""
+msgstr "Partage d'échelle"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "On-Off"
-msgstr ""
+msgstr "Tout ou rien"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "The controller is off, so it doesn't have an output yet."
@@ -12681,43 +12681,43 @@ msgstr "Plage de la variable manipulée"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Ratio Bias"
-msgstr ""
+msgstr "Biais du rapport"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Split Point"
-msgstr ""
+msgstr "Point de partage"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "First MV at Min. Output"
-msgstr ""
+msgstr "1re VM à la sortie min."
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "First MV at Split Point"
-msgstr ""
+msgstr "1re VM au point de partage"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Second MV at Split Point"
-msgstr ""
+msgstr "2e VM au point de partage"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Second MV at Max. Output"
-msgstr ""
+msgstr "2e VM à la sortie max."
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "High Switch Point"
-msgstr ""
+msgstr "Seuil de commutation haut"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Low Switch Point"
-msgstr ""
+msgstr "Seuil de commutation bas"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Output at High Switch"
-msgstr ""
+msgstr "Sortie au seuil haut"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Output at Low Switch"
-msgstr ""
+msgstr "Sortie au seuil bas"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Prediction Horizon"
@@ -12777,7 +12777,7 @@ msgstr "Utiliser la dérivée sur la PV"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "On-Off Control"
-msgstr ""
+msgstr "Régulation tout ou rien"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Use Measured Disturbances"
@@ -12833,7 +12833,7 @@ msgstr "Avancé"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/ControllerEditors.cs
 msgid "Modes"
-msgstr ""
+msgstr "Modes"
 
 #: ui/DWSIM.UI.Desktop.Editors.Avalonia/UnitOperations/EnergyStreamEditor.cs
 msgid "The energy flow comes from the object connected upstream."

@@ -68,6 +68,8 @@ func clear() -> void:
 	_movable_id = ""
 	_movable_parts.clear()
 	_dragging = false
+	_detectors.clear()
+	_drag_id = ""
 	position = Vector3.ZERO
 
 
@@ -119,6 +121,8 @@ func show_effect(m: Dictionary) -> void:
 				_polyline(it)
 			"label":
 				_text_item(it)
+			"detector":
+				_detector(it)
 		kinds.append(str(it.get("kind", "")))
 	var lg = m.get("legend")
 	if lg is Dictionary:
@@ -1110,7 +1114,11 @@ func _flare_flame(it: Dictionary) -> void:
 ## new base ("hazard.move"), which works the field out again for the new place. True when the event
 ## was the drag's.
 func handle(event: InputEvent) -> bool:
-	if _movable_id == "" or main == null:
+	if main == null:
+		return false
+	if _handle_detector(event):
+		return true
+	if _movable_id == "":
 		return false
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var mb := event as InputEventMouseButton
@@ -1222,3 +1230,180 @@ func _process(_delta: float) -> void:
 				var r := float(a["r"]) * clampf(k, 0.02, 1.0)
 				node.scale = Vector3(r, 2.0 * r * 0.35, r)
 				(a["mat"] as StandardMaterial3D).albedo_color.a = 0.35 * (1.0 - k)
+
+# --- the detectors of a fire and gas study ---------------------------------------------------------
+
+## The detectors the user can drag: id -> {"node": the node of its parts, "base": its foot on the ground (Godot frame)}.
+var _detectors := {}
+## The detector being dragged, "" when none.
+var _drag_id := ""
+
+
+## A fixed detector of a fire and gas study ("detector", type "gas", "toxic", "path" or "flame"): a point detector
+## on its post with the sphere of the reference cloud it sees ("r", mm), an open path as its two heads and the beam to
+## "end", a flame detector as its head with the cone it sees ("az" and "el" in degrees in DWSIM's frame, "cone" the
+## full angle, "range" in m, drawn up to 12 m). With "movable" and an "id", the user drags it along the ground and the
+## window sends "hazard.move" with the id and the new foot.
+func _detector(it: Dictionary) -> void:
+	var first := get_child_count()
+	var at := SceneBuilder.vec(it.get("at", [0, 0, 0]))
+	var foot := Vector3(at.x, 0.0, at.z)
+	var c := _color(it, "#1971c2")
+	var body := _steel(c, 0.2)
+	var post := _steel(Color(0.45, 0.47, 0.5), 0.6)
+	_cylinder(foot, at, 0.035, post, 8)
+	match str(it.get("type", "gas")):
+		"path":
+			var end := SceneBuilder.vec(it.get("end", it.get("at", [0, 0, 0])))
+			_cylinder(Vector3(end.x, 0.0, end.z), end, 0.035, post, 8)
+			_part_box(at, Vector3(0.3, 0.25, 0.3), body)
+			_part_box(end, Vector3(0.3, 0.25, 0.3), body)
+			_cylinder(at, end, 0.03, _glow(c, 0.75), 8)
+			_keep(end)
+		"flame":
+			_part_box(at, Vector3(0.28, 0.25, 0.32), body)
+			var az := deg_to_rad(float(it.get("az", 0.0)))
+			var el := deg_to_rad(float(it.get("el", 0.0)))
+			# DWSIM's frame has x east, y north and z up; Godot has x east, y up and -z north
+			var d := Vector3(cos(el) * cos(az), sin(el), -cos(el) * sin(az)).normalized()
+			# the cone is drawn faint and at most 12 m long, so that several of them don't hide the plant
+			var length := clampf(float(it.get("range", 10.0)), 1.0, 12.0)
+			var half := deg_to_rad(clampf(float(it.get("cone", 90.0)), 1.0, 170.0) / 2.0)
+			_part_cone(at, d, length, length * tan(half), _glow(c, 0.05))
+		_:
+			_cylinder(at + Vector3(0, -0.13, 0), at + Vector3(0, 0.13, 0), 0.1, body, 12)
+			var r := float(it.get("r", 0.0)) * MM
+			if r > 0.05:
+				_part_sphere(at, r, _glow(c, 0.1))
+	var text := str(it.get("text", ""))
+	if text != "":
+		_label(text, at + Vector3(0, 0.9, 0), c, 22)
+	_keep(at)
+	_keep(foot)
+	var parts: Array = []
+	for i in range(first, get_child_count()):
+		parts.append(get_child(i))
+	var holder := Node3D.new()
+	holder.name = "detector_" + str(it.get("id", first))
+	add_child(holder)
+	for p in parts:
+		p.reparent(holder)
+	var id := str(it.get("id", ""))
+	if bool(it.get("movable", false)) and id != "":
+		_detectors[id] = {"node": holder, "base": foot}
+
+
+func _part_box(at: Vector3, size: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = size
+	mi.mesh = b
+	mi.material_override = mat
+	mi.position = at
+	add_child(mi)
+
+
+func _part_sphere(at: Vector3, r: float, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = 2.0 * r
+	sm.radial_segments = 24
+	sm.rings = 12
+	mi.mesh = sm
+	mi.material_override = mat
+	mi.position = at
+	add_child(mi)
+
+
+## A cone with its apex at a point, its axis along d and its base the given radius at the given length.
+func _part_cone(apex: Vector3, d: Vector3, length: float, radius: float, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.0
+	cm.bottom_radius = radius
+	cm.height = length
+	cm.radial_segments = 32
+	cm.rings = 1
+	mi.mesh = cm
+	mi.material_override = mat
+	# the cylinder's top (+Y) is the apex: +Y points back from the base to the apex
+	mi.basis = _along(-d)
+	mi.position = apex + d * length / 2.0
+	add_child(mi)
+
+
+## A see-through colour that light doesn't shade, seen from both sides.
+static func _glow(c: Color, alpha: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.no_depth_test = false
+	var cc := c
+	cc.a = alpha
+	m.albedo_color = cc
+	return m
+
+
+## The detector under the cursor (by the boxes of its solid parts), or "".
+func _detector_at(screen: Vector2) -> String:
+	var cam: Camera3D = main.rig.camera
+	var from := cam.project_ray_origin(screen)
+	var dirv := cam.project_ray_normal(screen)
+	var best := ""
+	var best_d := INF
+	for id in _detectors.keys():
+		var node: Node3D = _detectors[id]["node"]
+		if not is_instance_valid(node):
+			continue
+		for mi in node.find_children("*", "MeshInstance3D", true, false):
+			var mat = (mi as MeshInstance3D).material_override
+			# the sphere and the cone are only what the detector sees: they aren't picked
+			if mat is StandardMaterial3D and (mat as StandardMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var box: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			var hit = box.grow(0.4).intersects_ray(from, dirv)
+			if hit != null and from.distance_to(hit) < best_d:
+				best_d = from.distance_to(hit)
+				best = str(id)
+	return best
+
+
+## A press on a detector starts its drag on a 0.5 m grid; the release sends "hazard.move" with its new foot (mm).
+func _handle_detector(event: InputEvent) -> bool:
+	if _detectors.is_empty():
+		return false
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and not mb.double_click:
+			var id := _detector_at(mb.position)
+			if id == "":
+				return false
+			var g = _ground(mb.position)
+			if g == null:
+				return false
+			_drag_id = id
+			_drag_anchor = g
+			_drag_offset = Vector3.ZERO
+			_press_screen = mb.position
+			return true
+		if not mb.pressed and _drag_id != "":
+			var id := _drag_id
+			_drag_id = ""
+			if _drag_offset.length() >= 0.25:
+				var b: Vector3 = _detectors[id]["base"] + _drag_offset
+				last_move = {"type": "hazard.move", "id": id, "at": [snappedf(b.x * 1000.0, 1.0), snappedf(-b.z * 1000.0, 1.0), 0.0]}
+				if main.link != null:
+					main.link.send(last_move)
+			return true
+	if event is InputEventMouseMotion and _drag_id != "":
+		var g = _ground((event as InputEventMouseMotion).position)
+		if g != null:
+			var d: Vector3 = g - _drag_anchor
+			_drag_offset = Vector3(snappedf(d.x, 0.5), 0.0, snappedf(d.z, 0.5))
+			var node: Node3D = _detectors[_drag_id]["node"]
+			if is_instance_valid(node):
+				node.position = _drag_offset
+		return true
+	return false

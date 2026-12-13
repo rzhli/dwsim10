@@ -1538,7 +1538,7 @@ Die Spezifikationen von Kondensator und Verdampfer legen Größen der Kolonne se
 
 - **Produkt** (*Product*): das Produkt der Kolonne, an dem die Eigenschaft gelesen wird (Destillat, Dampf am Kopf, Sumpfprodukt oder ein Seitenabzug).
 
-- **Eigenschaft** (*Property*): ein Punkt einer Destillationskurve wie `D86 95%` oder `TBP 10%`, eine Produkteigenschaft des Werkzeugs Destillationskurven (*Distillation Curves*) wie `Flash Point (Closed Cup)` oder `Density @ 20 C` (Abschnitt [Destillationskurven und Eigenschaften von Erdölprodukten](266-weitere-eigenschaften.md#sec:distillation-curves)) oder die ID einer beliebigen Eigenschaft eines Stoffstroms.
+- **Eigenschaft** (*Property*): ein Punkt einer Destillationskurve wie `D86 95%` oder `TBP 10%`, eine Produkteigenschaft des Werkzeugs Destillationskurven (*Distillation Curves*) wie `Flash Point (Closed Cup)` oder `Density @ 20 C` (Abschnitt [Destillationskurven und Eigenschaften von Erdölprodukten](267-weitere-eigenschaften.md#sec:distillation-curves)) oder die ID einer beliebigen Eigenschaft eines Stoffstroms.
 
 - **Target and tolerance:** der Wert, der erreicht werden soll, und die größte zulässige Abweichung davon. Bei einer Toleranz von null werden 0.1 % des Zielwerts verwendet.
 

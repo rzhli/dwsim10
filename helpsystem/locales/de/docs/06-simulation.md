@@ -842,7 +842,7 @@ Hinzugefügte beziehungsweise angefügte Hilfsprogramme sind im Kontextmenü Ang
 
 
 
-- ***Destillationskurven*** (***Distillation Curves***) - die TBP-, ASTM-D86-, D1160-, D2887- und EFV-Kurven eines Stroms mit den Eigenschaften eines Erdölprodukts (Flammpunkt, Dichten, Viskositäten, Kälteflusspunkte und Cetanindex). Siehe Abschnitt [Destillationskurven und Eigenschaften von Erdölprodukten](266-weitere-eigenschaften.md#sec:distillation-curves).
+- ***Destillationskurven*** (***Distillation Curves***) - die TBP-, ASTM-D86-, D1160-, D2887- und EFV-Kurven eines Stroms mit den Eigenschaften eines Erdölprodukts (Flammpunkt, Dichten, Viskositäten, Kälteflusspunkte und Cetanindex). Siehe Abschnitt [Destillationskurven und Eigenschaften von Erdölprodukten](267-weitere-eigenschaften.md#sec:distillation-curves).
 
 - ***Kälteflusseigenschaften von Erdöl*** (***Petroleum Cold Flow Properties***) - besondere Eigenschaften von Erdölfraktionen, zum Beispiel Cetanindex, Flammpunkt, Brechungsindex usw. (Abbildung [38](#fig:figura-utDB-1)).
 

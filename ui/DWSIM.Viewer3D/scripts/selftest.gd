@@ -51,6 +51,10 @@ func _ready() -> void:
 		_run_accesstools()
 	elif item_id == "relief":
 		_run_relief()
+	elif item_id == "colourby":
+		_run_colourby()
+	elif item_id == "firegas":
+		_run_firegas()
 	elif item_id == "reliefpanel":
 		_run_reliefpanel()
 	elif item_id == "drainage":
@@ -4962,6 +4966,168 @@ func _run_relief() -> void:
 	await _grab("relief_3_site")
 	_save_json("selftest_relief.json", res)
 	get_tree().quit()
+
+
+## The fire and gas self-test ("--selftest-item=firegas", with the scene and the hazard message FireGasTests writes to
+## FIREGAS_3D_OUT): the detectors drawn as point detectors with their spheres, open paths with their beams and flame
+## detectors with their cones; in edit mode a press on a detector drags it on a 0.5 m grid, and the release sends
+## "hazard.move" with its id and its new foot.
+func _run_firegas() -> void:
+	main.set_edit_mode(true)
+	OS.low_processor_usage_mode = false
+	var hz = main.hazard
+	for i in 300:
+		if not hz._detectors.is_empty():
+			break
+		await _wait(0.1)
+	var res := {}
+	res["kinds"] = {}
+	for k in hz.kinds:
+		res["kinds"][k] = int(res["kinds"].get(k, 0)) + 1
+	res["detectors"] = hz._detectors.size()
+	main.rig.fit_points(main._corners(), main._aspect())
+	await _wait(1.5)
+	await _grab("firegas_1_plant")
+	if not hz._detectors.is_empty():
+		var id: String = hz._detectors.keys()[0]
+		var base: Vector3 = hz._detectors[id]["base"]
+		main.rig.glide_to(base, 14.0, 0.3)
+		await _wait(1.5)
+		await _grab("firegas_2_close")
+		# the head of the detector stands on its post: aim at the middle of the post
+		var node: Node3D = hz._detectors[id]["node"]
+		var box := AABB()
+		var first := true
+		for mi in node.find_children("*", "MeshInstance3D", true, false):
+			var mat = (mi as MeshInstance3D).material_override
+			if mat is StandardMaterial3D and (mat as StandardMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		var at: Vector2 = main.rig.camera.unproject_position(box.get_center())
+		res["picked"] = hz._detector_at(at)
+		_mouse_move(at, 0)
+		_mouse_button(at, true)
+		await get_tree().process_frame
+		res["dragging"] = hz._drag_id
+		for k in range(1, 7):
+			_mouse_move(at + Vector2(15.0 * k, 0))
+			await get_tree().process_frame
+		res["offset"] = [hz._drag_offset.x, hz._drag_offset.z]
+		await _grab("firegas_3_dragging")
+		_mouse_button(at + Vector2(90, 0), false)
+		await get_tree().process_frame
+		res["sent"] = hz.last_move
+		res["drag_ended"] = hz._drag_id == ""
+	_save_json("selftest_firegas.json", res)
+	get_tree().quit()
+
+
+## The colour mode ("--selftest-item=colourby", with the scene of Viewer3DColourTests): the lines by temperature, mass
+## flow (logarithmic) and the fraction of ethanol, a range typed by the user, the hover value and the mode turned off.
+func _run_colourby() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 600:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.5)
+	var cm: ColourMode = main.colour_mode
+	var res := {}
+	var lines := []
+	for id in main.entries.keys():
+		if main.entries[id]["kind"] == "line" and main.entries[id]["data"].get("num") is Dictionary:
+			lines.append(str(id))
+	res["lines"] = lines.size()
+	var ins_before: bool = main.insulation_root.visible
+	main.rig.fit_points(main._corners(), main._aspect())
+	# Shift+V, as the user presses it
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_V
+		e.physical_keycode = KEY_V
+		e.shift_pressed = true
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	await _wait(1.0)
+	res["on"] = cm.is_on()
+	res["variable"] = cm.variable
+	res["panel"] = cm.panel.visible
+	res["title"] = cm._title.text
+	res["insulation_hidden"] = not main.insulation_root.visible
+	# the hottest and the coldest line take the two ends of the scale
+	var hot := ""
+	var cold := ""
+	for id in lines:
+		var v = cm.value_of(id)
+		if hot == "" or float(v) > float(cm.value_of(hot)):
+			hot = id
+		if cold == "" or float(v) < float(cm.value_of(cold)):
+			cold = id
+	res["hot"] = _overlay_hex(hot)
+	res["cold"] = _overlay_hex(cold)
+	res["range"] = [snappedf(cm.lo, 0.01), snappedf(cm.hi, 0.01)]
+	res["hover"] = cm.hover_text(hot)
+	var item_ids := []
+	for id in main.entries.keys():
+		if main.entries[id]["kind"] == "item" and main.entries[id]["data"].get("num") is Dictionary:
+			item_ids.append(str(id))
+	res["items_coloured"] = item_ids.filter(func(i): return cm.value_of(i) != null).size()
+	await _grab("colour_1_temperature")
+	cm.set_range(cm.from_shown(20.0), cm.from_shown(80.0))
+	await _wait(0.5)
+	res["typed_range"] = [snappedf(cm.shown(cm.lo), 0.01), snappedf(cm.shown(cm.hi), 0.01)]
+	res["hot_typed"] = _overlay_hex(hot)
+	cm.set_variable("massFlow")
+	await _wait(0.8)
+	res["log"] = cm.log_scale
+	res["items_faded"] = item_ids.all(func(i): return main._overlay_for(i, false) == main._system_mat("#ffffff", 0.55))
+	await _grab("colour_2_massflow")
+	cm.compounds = ["Water", "Ethanol"]
+	cm.compound = "Ethanol"
+	cm.set_variable("fraction")
+	await _wait(0.8)
+	res["fraction_title"] = cm._title.text
+	res["fraction_values"] = lines.filter(func(i): return cm.value_of(i) != null).size()
+	await _grab("colour_3_ethanol")
+	# the controls on each row of the panel share their vertical centre, at 100 % and at 200 %
+	var win := get_window()
+	for scale in [1.0, 2.0]:
+		win.content_scale_factor = scale
+		await _wait(0.6)
+		var spread := 0.0
+		for row_name in ["colour_head", "colour_compound_row", "colour_range"]:
+			var row := cm.panel.find_child(row_name, true, false) as HBoxContainer
+			if row == null or not row.visible:
+				continue
+			var centres := []
+			for c in row.get_children():
+				if c is Control and (c as Control).visible:
+					var r := (c as Control).get_global_rect()
+					centres.append(r.position.y + r.size.y / 2.0)
+			if centres.size() > 1:
+				spread = maxf(spread, float(centres.max()) - float(centres.min()))
+		res["centre_spread_%d" % int(scale * 100)] = snappedf(spread, 0.01)
+		if scale == 2.0:
+			await _grab("colour_4_scaled")
+	win.content_scale_factor = 1.0
+	await _wait(0.3)
+	cm.toggle()
+	await _wait(0.5)
+	res["off"] = not cm.is_on()
+	res["overlay_off"] = lines.all(func(i): return main._overlay_for(i, false) == null)
+	res["insulation_back"] = main.insulation_root.visible == ins_before
+	res["panel_off"] = not cm.panel.visible
+	_save_json("selftest_colourby.json", res)
+	get_tree().quit()
+
+
+func _overlay_hex(id: String) -> String:
+	var m = main._overlay_for(id, false)
+	if m is StandardMaterial3D:
+		return (m as StandardMaterial3D).albedo_color.to_html(false)
+	return ""
 
 
 ## The frame budget of the control room ("--selftest-item=budget", with DWSIM on the other side):

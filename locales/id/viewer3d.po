@@ -1060,6 +1060,114 @@ msgstr "Kolom distilasi"
 msgid "Absorption column"
 msgstr "Kolom absorpsi"
 
+#: scripts/colour_mode.gd
+msgid "Temperature (%s)"
+msgstr "Suhu (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Pressure (%s)"
+msgstr "Tekanan (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Mass flow (%s)"
+msgstr "Laju alir massa (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Velocity (%s)"
+msgstr "Kecepatan (%s)"
+
+#: scripts/colour_mode.gd
+msgid "Density (%s)"
+msgstr "Densitas (%s)"
+
+#: scripts/colour_mode.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor fraction"
+msgstr "Fraksi uap"
+
+#: scripts/colour_mode.gd
+msgid "Mass fraction of %s"
+msgstr "Fraksi massa %s"
+
+#: scripts/colour_mode.gd
+msgid "Mole fraction of %s"
+msgstr "Fraksi mol %s"
+
+#: scripts/colour_mode.gd
+msgid "Off"
+msgstr "Mati"
+
+#: scripts/colour_mode.gd
+msgid "Mole"
+msgstr "Mol"
+
+#: scripts/colour_mode.gd
+msgid "Mass"
+msgstr "Massa"
+
+#: scripts/colour_mode.gd
+msgid "Bottom of the scale; empty for the lowest value of the plant"
+msgstr "Batas bawah skala; kosongkan untuk nilai terendah di pabrik"
+
+#: scripts/colour_mode.gd
+msgid "Top of the scale; empty for the highest value of the plant"
+msgstr "Batas atas skala; kosongkan untuk nilai tertinggi di pabrik"
+
+#: scripts/colour_mode.gd
+msgid "The top of the scale must be above its bottom."
+msgstr "Batas atas skala harus berada di atas batas bawahnya."
+
+#: scripts/colour_mode.gd
+msgid "Colour by"
+msgstr "Warnai menurut"
+
+#: scripts/colour_mode.gd
+msgid "From"
+msgstr "Dari"
+
+#: scripts/colour_mode.gd
+msgid "to"
+msgstr "sampai"
+
+#: scripts/colour_mode.gd
+msgid "Auto"
+msgstr "Otomatis"
+
+#: scripts/colour_mode.gd
+msgid "The scale goes from the lowest to the highest value of the plant."
+msgstr "Skala berjalan dari nilai terendah sampai tertinggi di pabrik."
+
+#: scripts/colour_mode.gd
+msgid "Log"
+msgstr "Log"
+
+#: scripts/colour_mode.gd
+msgid "A logarithmic scale, for flows that span several decades."
+msgstr "Skala logaritmik, untuk laju alir yang mencakup beberapa orde besaran."
+
+#: scripts/colour_mode.gd
+msgid "Temperature"
+msgstr "Suhu"
+
+#: scripts/colour_mode.gd
+msgid "Pressure"
+msgstr "Tekanan"
+
+#: scripts/colour_mode.gd
+msgid "Mass flow"
+msgstr "Laju alir massa"
+
+#: scripts/colour_mode.gd
+msgid "Velocity"
+msgstr "Kecepatan"
+
+#: scripts/colour_mode.gd
+msgid "Density"
+msgstr "Densitas"
+
+#: scripts/colour_mode.gd
+msgid "Fraction of a compound"
+msgstr "Fraksi suatu senyawa"
+
 #: scripts/command_search.gd
 msgid "Left bar"
 msgstr "Bilah kiri"
@@ -1287,6 +1395,10 @@ msgstr "Semua label"
 #: scripts/dock.gd scripts/main.gd
 msgid "Values on the plant"
 msgstr "Nilai di pabrik"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Colour the plant by a process variable"
+msgstr "Warnai pabrik menurut variabel proses"
 
 #: scripts/dock.gd
 msgid "Live gauges and twin labels"
@@ -4725,11 +4837,7 @@ msgstr "Laju alir massa (kg/h)"
 msgid "Volumetric flow (m3/h)"
 msgstr "Laju alir volumetrik (m3/h)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Vapor fraction"
-msgstr "Fraksi uap"
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Velocity (m/s)"
 msgstr "Kecepatan (m/s)"
 
@@ -4737,27 +4845,27 @@ msgstr "Kecepatan (m/s)"
 msgid "Phases"
 msgstr "Fasa"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas holdup"
 msgstr "Holdup gas"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas velocity (m/s)"
 msgstr "Kecepatan gas (m/s)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid holdup"
 msgstr "Holdup cair"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid velocity (m/s)"
 msgstr "Kecepatan cairan (m/s)"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid holdup"
 msgstr "Holdup padat"
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid velocity (m/s)"
 msgstr "Kecepatan padatan (m/s)"
 

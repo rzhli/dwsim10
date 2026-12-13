@@ -842,7 +842,7 @@ Les utilitaires ajoutés/attachés (*Attached Utilities*) sont visibles dans le 
 
 
 
-- ***Courbes de distillation*** (*Distillation Curves*) - les courbes TBP, ASTM D86, D1160, D2887 et EFV d’un courant, avec les propriétés d’un produit pétrolier (point d’éclair, masses volumiques, viscosités, points d’écoulement à froid et indice de cétane). Voir la Section [Courbes de distillation et propriétés des produits pétroliers](266-autres-proprietes.md#sec:distillation-curves).
+- ***Courbes de distillation*** (*Distillation Curves*) - les courbes TBP, ASTM D86, D1160, D2887 et EFV d’un courant, avec les propriétés d’un produit pétrolier (point d’éclair, masses volumiques, viscosités, points d’écoulement à froid et indice de cétane). Voir la Section [Courbes de distillation et propriétés des produits pétroliers](267-autres-proprietes.md#sec:distillation-curves).
 
 - ***Propriétés à froid des produits pétroliers*** (*Petroleum Cold Flow Properties*) - propriétés spéciales des fractions pétrolières, comme l’indice de cétane, le point d’éclair, l’indice de réfraction, etc. (Figure [38](#fig:figura-utDB-1)).
 

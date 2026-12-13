@@ -82,6 +82,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             Relief = new Plant3DRelief(this);
             Drainage = new Plant3DDrainage(this);
             Crew = new Plant3DCrew(this);
+            Colour = new Plant3DColour(this);
         }
 
         public IFlowsheet Flowsheet => fs;
@@ -109,6 +110,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
 
         /// <summary>The crew of the plant: the people, by name, that the rounds and the inspections send out.</summary>
         public Plant3DCrew Crew { get; }
+
+        /// <summary>The colour mode of the window: the lines and the equipment in the colour of a process variable.</summary>
+        public Plant3DColour Colour { get; }
 
         /// <summary>
         /// The link of the open 3D window, or a link of this object's own when no window is open. The

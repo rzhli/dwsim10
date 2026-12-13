@@ -1034,6 +1034,7 @@ Namespace Reactors
 
             ' Heat exchange tracking variables
             Dim _coolantTempProfile As Double() = Nothing
+            Dim lastCoCurrentCoolantIndex As Integer = 0
             Dim _totalHeatExchanged As Double = 0.0
             Dim _counterCurrentConverged As Boolean = False
             Dim _counterCurrentIter As Integer = 0
@@ -1616,7 +1617,8 @@ Namespace Reactors
                                             End If
                                         End If
                                         If mCp > 0 Then
-                                            _coolantTempProfile(counter + 1) = Tc_local - Q_local * 1000.0 / mCp
+                                            lastCoCurrentCoolantIndex = counter + 1
+                                            _coolantTempProfile(lastCoCurrentCoolantIndex) = Tc_local - Q_local * 1000.0 / mCp
                                         End If
                                     End If
 
@@ -1999,8 +2001,7 @@ Namespace Reactors
                     If HeatExchangeCoolantFlowDirection = HeatExchangeCoolantMode.ConstantTemperature Then
                         CoolantOutletTemperature = CoolantInletTemperature
                     ElseIf HeatExchangeCoolantFlowDirection = HeatExchangeCoolantMode.CoCurrent Then
-                        Dim nloopsCO As Integer = CInt(1.0 / deltaV)
-                        CoolantOutletTemperature = _coolantTempProfile(nloopsCO)
+                        CoolantOutletTemperature = _coolantTempProfile(lastCoCurrentCoolantIndex)
                     End If
                     ' Counter-current outlet is already set during convergence loop
 

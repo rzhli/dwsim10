@@ -1059,6 +1059,114 @@ msgstr ""
 msgid "Absorption column"
 msgstr ""
 
+#: scripts/colour_mode.gd
+msgid "Temperature (%s)"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Pressure (%s)"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Mass flow (%s)"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Velocity (%s)"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Density (%s)"
+msgstr ""
+
+#: scripts/colour_mode.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Vapor fraction"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Mass fraction of %s"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Mole fraction of %s"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Off"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Mole"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Mass"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Bottom of the scale; empty for the lowest value of the plant"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Top of the scale; empty for the highest value of the plant"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "The top of the scale must be above its bottom."
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Colour by"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "From"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "to"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Auto"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "The scale goes from the lowest to the highest value of the plant."
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Log"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "A logarithmic scale, for flows that span several decades."
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Temperature"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Pressure"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Mass flow"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Velocity"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Density"
+msgstr ""
+
+#: scripts/colour_mode.gd
+msgid "Fraction of a compound"
+msgstr ""
+
 #: scripts/command_search.gd
 msgid "Left bar"
 msgstr ""
@@ -1285,6 +1393,10 @@ msgstr ""
 
 #: scripts/dock.gd scripts/main.gd
 msgid "Values on the plant"
+msgstr ""
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Colour the plant by a process variable"
 msgstr ""
 
 #: scripts/dock.gd
@@ -4720,11 +4832,7 @@ msgstr ""
 msgid "Volumetric flow (m3/h)"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Vapor fraction"
-msgstr ""
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Velocity (m/s)"
 msgstr ""
 
@@ -4732,27 +4840,27 @@ msgstr ""
 msgid "Phases"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas holdup"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Gas velocity (m/s)"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid holdup"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Liquid velocity (m/s)"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid holdup"
 msgstr ""
 
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/SceneBuilder.cs
 msgid "Solid velocity (m/s)"
 msgstr ""
 
