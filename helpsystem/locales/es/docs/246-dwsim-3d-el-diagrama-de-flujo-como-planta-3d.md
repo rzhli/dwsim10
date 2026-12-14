@@ -201,6 +201,155 @@ Shift+V, o Colorear la planta por una variable de proceso (Colour the plant by a
 
 
 
+#### Distancias entre los equipos
+
+X, o Verificación de distancias entre los equipos en el menú Capas, verifica las distancias mínimas entre los equipos y entre los equipos y el área de la planta. DWSIM asigna a cada equipo una clase según su operación unitaria y su tamaño (horno, compresor, bomba, reactor, columna, recipiente, intercambiador de calor, aeroenfriador, tanque, almacenamiento a presión, antorcha, torre de enfriamiento y pipe rack), y también asigna una clase a cada objeto del área de la planta (edificio ocupado, otro edificio, vía y cerca). Una tabla de distancias típicas entre las clases, tomada de la práctica pública, indica a qué distancia deben estar unos de otros, medida de borde a borde en planta. Cuando dos de ellos están más cerca de lo que indica la tabla, una línea roja une sus puntos más próximos y muestra la distancia que hay y la que exige la tabla.
+
+
+
+
+![La verificación de distancias mientras se arrastra una bomba: las líneas ámbar muestran los pares que quedarían demasiado cerca, y el panel lista los pares y permite editar la tabla.](images/screens_3d/spacing.jpg)
+
+*La verificación de distancias mientras se arrastra una bomba: las líneas ámbar muestran los pares que quedarían demasiado cerca, y el panel lista los pares y permite editar la tabla.*
+
+
+
+- **Mientras arrastra:** en el modo de edición, la ventana mide en cada fotograma los equipos que usted arrastra respecto a sus vecinos y dibuja en ámbar los pares que quedarían demasiado cerca. Cuando usted los suelta, DWSIM verifica de nuevo la planta, y su resultado es el que cuenta.
+
+- **La tabla:** el panel de la parte inferior izquierda lista los pares (un clic los encuadra), define la distancia de un par de clases o le devuelve el valor predeterminado, y cambia la clase del equipo seleccionado o lo deja fuera de la verificación. Las distancias típicas son un punto de partida, y conviene reemplazarlas por las distancias de su empresa o de la norma del proyecto. En un script, Plant3D.Of(fs).Spacing define las distancias y las clases, verifica la planta, y exporta e importa la tabla como CSV.
+
+- **Verificación del diagrama de flujo:** una vez que la planta se ha dispuesto en la ventana 3D, la Verificación del diagrama de flujo también lista los pares que están demasiado cerca.
+
+#### Envolventes de mantenimiento, áreas de acopio y bases de grúa
+
+Shift+X, o Envolventes de mantenimiento y bases de grúa en el menú Capas, muestra el espacio que necesita el mantenimiento de la planta. DWSIM reserva una envolvente para cada trabajo a partir de la plantilla y del tamaño del equipo: el haz de tubos de un intercambiador de carcasa y tubos sale por el lado del cabezal, los tubos de un aeroenfriador salen a lo largo de su longitud, el rotor y el motor de una bomba o de un compresor salen por el lado del accionamiento, y los internos de una columna y el catalizador de un reactor bajan a una zona de descarga a nivel del suelo. Los filtros reciben el espacio para retirar sus elementos, y las válvulas en líneas de 8 in o más reciben el espacio para izarlas. Una envolvente aparece en verde cuando está libre y en rojo cuando un equipo, una línea o un edificio del área de la planta está dentro de ella, y su etiqueta indica qué la obstruye. Las líneas del propio equipo no cuentan, porque se conectan a sus boquillas.
+
+
+
+
+![La capa de mantenimiento: las envolventes de la bomba y del intercambiador, las áreas de acopio en ámbar y la base de grúa para el haz de tubos, con el recorrido del gancho desde la base hasta el izaje.](images/screens_3d/maintenance.jpg)
+
+*La capa de mantenimiento: las envolventes de la bomba y del intercambiador, las áreas de acopio en ámbar y la base de grúa para el haz de tubos, con el recorrido del gancho desde la base hasta el izaje.*
+
+
+
+- **Áreas de acopio:** DWSIM propone un área de acopio junto a cada grupo de equipos, lo bastante larga para que salga la pieza más grande del grupo, en el primer lado que esté libre. En el modo de edición, usted puede arrastrar un área de acopio a otro lugar, y DWSIM la mantiene allí.
+
+- **Acceso:** un vehículo de 3 m de ancho tiene que llegar a cada zona de descarga, haz de tubos y área de acopio desde una vía del área de la planta, sin atravesar equipos, edificios, cercas ni muros. Cuando una vía cruza una cerca, ese cruce es su portón. Si el área de la planta no tiene vías, el vehículo llega desde el borde de la planta. Los lugares a los que un vehículo no llega se vuelven rojos.
+
+- **Bases de grúa:** cada izaje pesado (un haz de tubos, el rotor de un compresor, los internos de una columna o el catalizador de un reactor) recibe una base de grúa de 8 por 8 m en terreno libre, dentro del radio de trabajo de la grúa (20 m por defecto) y con acceso desde una vía. La línea azul muestra el recorrido del gancho: sube desde la base, pasa a la altura del objeto más alto entre la base y el izaje más 3 m de holgura, y baja hasta el izaje. Un izaje se vuelve rojo cuando hay algo encima de él, cuando ese recorrido es más alto que el gancho más alto de la grúa (40 m por defecto) o cuando la base está fuera del radio de trabajo. En el modo de edición, usted puede arrastrar una base a otro lugar. DWSIM no verifica la capacidad de la grúa, porque no conoce los pesos de los equipos.
+
+- **El panel:** el panel de la parte inferior izquierda lista primero los lugares que necesitan espacio o acceso. Cuando usted elige una envolvente, Otro lado la gira al otro lado de su equipo, y Dejar fuera la quita de la planta cuando el equipo de trabajo hace esa tarea de otra forma. La lista que está junto a ellos recupera una envolvente que usted dejó fuera, y debajo se definen el radio de trabajo y el gancho más alto de la grúa.
+
+- **Scripts y el asistente:** Plant3D.Of(fs).Maintenance lista las envolventes, las áreas de acopio, el acceso y las bases de grúa, y permite girarlas, dejarlas fuera y ubicarlas. El asistente de IA lee y cambia lo mismo con sus herramientas spacing, maintenance y maintenance_edit.
+
+- **El área de la planta propia de la ventana:** mientras la ventana dibuja un área de la planta propia (la cerca, la vía, la sala de control y los vehículos) porque usted no adoptó una, DWSIM la tiene en cuenta en las áreas de acopio, el acceso y las bases de grúa, como tiene en cuenta un área de la planta que usted adoptó.
+
+#### Medición y caja de corte
+
+Shift+M, o Medir entre dos puntos de la planta en el menú Capas, mide sobre la planta. Haga clic donde empieza la medida y donde termina: cada clic pone un punto sobre la superficie que está bajo el puntero (un equipo, una línea, una estructura o un edificio del área de la planta, o el suelo donde no hay nada más). La ventana dibuja la distancia con sus tramos horizontal y vertical, y el panel de la parte inferior izquierda da los dos puntos en el sistema de coordenadas de la planta, la distancia, su parte horizontal con sus partes este y norte, y la diferencia de altura. Un tercer clic inicia una nueva medida, y Esc o un clic derecho terminan la medición.
+
+
+
+
+![Una medida entre una plataforma de válvula y un controlador de nivel: la distancia, sus tramos horizontal y vertical, y los dos puntos en el panel.](images/screens_3d/measure.jpg)
+
+*Una medida entre una plataforma de válvula y un controlador de nivel: la distancia, sus tramos horizontal y vertical, y los dos puntos en el panel.*
+
+
+
+Shift+S, o Caja de corte en el menú Capas, corta la planta con una caja, para que usted pueda ver el interior de una unidad, un nivel de una estructura o las tuberías detrás de un recipiente. La caja empieza alrededor de toda la planta, y el panel mueve cada una de sus seis caras. Ajustar a la selección la coloca alrededor de los equipos seleccionados, 2 m más allá de ellos, y Planta entera la devuelve alrededor de la planta. La ventana corta las piezas en la tarjeta gráfica y pinta su interior en naranja, para que un recipiente o una tubería cortados se vean macizos. Las etiquetas y las piezas con materiales propios, como el vidrio y las personas, solo se muestran mientras están dentro de la caja, y las nubes de puntos usan la misma caja como corte. Mientras la caja está activa, una medida solo cae sobre lo que la caja muestra, y la caja sigue los cambios de la planta hasta que usted la desactiva.
+
+
+
+
+![La planta cortada a 2.5 m por la caja de corte: los recipientes y las tuberías muestran su interior en naranja.](images/screens_3d/section.jpg)
+
+*La planta cortada a 2.5 m por la caja de corte: los recipientes y las tuberías muestran su interior en naranja.*
+
+
+
+#### Exportación de la planta
+
+Exportar la planta, en la barra inferior, escribe la planta en un archivo para otros programas o para personas que no tienen DWSIM. Por defecto, el archivo se guarda junto a la simulación, y usted elige uno de tres formatos:
+
+- **Modelo 3D (glTF, .glb):** la planta tal como se dibuja, con sus equipos, líneas, rack de tuberías, aislamiento, modelo de la planta, estructuras y área de la planta. Cada equipo y cada línea es un nodo con el nombre de su tag, y lleva su tipo y los valores de su tarjeta como extras de glTF. Blender, los visores web, los motores de juegos y PowerPoint lo leen.
+
+- **Modelo IFC 4 (.ifc):** cada equipo y cada línea se convierte en un elemento IFC de su tipo (una bomba, un compresor, un intercambiador de calor, un tanque, una válvula o un segmento de tubería, y si no, un proxy), con sus triángulos en metros en el sistema de coordenadas de la planta, sus colores y un conjunto de propiedades llamado DWSIM con su tag, su tipo y los valores de su tarjeta. El rack de tuberías, las estructuras y los edificios del área de la planta se exportan como proxies. Navisworks, Revit, BIMcollab y otros visores IFC lo abren.
+
+- **Página web para cualquier navegador (.html):** un solo archivo con la planta dentro y un pequeño visor propio, que se abre en cualquier navegador sin DWSIM y sin red. Arrastre para girar la planta, arrastre con el botón derecho para moverla y use la rueda para el zoom. Un clic en un equipo muestra su tarjeta.
+
+
+
+
+![La página web exportada en un navegador: un clic en V-200 muestra su tarjeta.](images/screens_3d/web_page.jpg)
+
+*La página web exportada en un navegador: un clic en V-200 muestra su tarjeta.*
+
+
+
+En un script, Plant3D.Of(fs).Export(path) escribe los mismos archivos sin abrir la ventana, según la extensión de la ruta, y el asistente de IA lo hace con su herramienta dwsim_3d_export.
+
+Los árboles, los vehículos y las personas alrededor de la planta quedan fuera del GLB y de la página web, porque hacen los archivos varias veces más grandes. Si los quiere, marque **Incluir los árboles, los vehículos y las personas alrededor de la planta** en el cuadro de diálogo de guardar. El menú CAD del diagrama de flujo tiene la misma exportación en **Exportar planta 3D (GLB, IFC, página web)**, y su cuadro de diálogo de guardar ofrece cada formato con o sin los alrededores. DWSIM escribe el archivo en segundo plano y avisa en el registro cuando está listo.
+
+#### Secuencia de construcción (4D)
+
+Shift+C, o **Secuencia de construcción (4D)** en el menú Capas, muestra la planta en una fecha de su construcción. DWSIM propone la secuencia en seis etapas a lo largo del período de construcción, que es el período del análisis tecnoeconómico (TEA) cuando el diagrama de flujo tiene uno, y si no, 24 meses.
+
+- **Preparación del terreno y cimentaciones:** desde el inicio hasta el 20 % del período: el área de la planta, sus edificios y sus elementos decorativos.
+
+- **Estructuras metálicas y racks de tuberías:** del 12 % al 40 %: los racks de tuberías y las estructuras de acceso.
+
+- **Montaje de los equipos:** del 30 % al 62 %: los equipos uno tras otro, primero los más grandes.
+
+- **Tuberías e instrumentos:** del 45 % al 82 %: las líneas después de los equipos que unen, y luego las válvulas de control y los instrumentos.
+
+- **Aislamiento y pintura:** del 72 % al 92 %: el aislamiento.
+
+- **Puesta en marcha:** del 90 % hasta el final.
+
+El control deslizante del panel elige el día, y **Reproducir** lo hace avanzar a una semana, un mes o tres meses por segundo. Un elemento terminado se muestra como de costumbre, un equipo en construcción tiene una caja naranja translúcida a su alrededor, una línea en construcción es naranja, y un elemento que todavía no ha empezado está oculto. El panel muestra la fecha, la etapa, la fracción de los equipos y las líneas terminados y, cuando el diagrama de flujo tiene un análisis TEA, el costo a la fecha. El costo reparte el precio de compra de cada equipo entre sus días, y el resto del capital entre las demás etapas según su duración. La tabla del panel cambia la etapa, el inicio y la duración de un elemento, y **Volver a las fechas de DWSIM** y **Reiniciar la secuencia** devuelven a DWSIM un elemento o toda la secuencia; cada cambio es un paso de deshacer. El inicio y la duración de la construcción están en la parte superior del panel.
+
+
+
+
+![La planta de separación en dos etapas el primer día de su segundo año de construcción: V-200 se está montando y tres líneas se están tendiendo.](images/screens_3d/construction.jpg)
+
+*La planta de separación en dos etapas el primer día de su segundo año de construcción: V-200 se está montando y tres líneas se están tendiendo.*
+
+
+
+En un script, Plant3D.Of(fs).Construction da el plan con sus fechas y su costo, y cambia el inicio, la duración, una etapa o un elemento; el asistente de IA hace lo mismo con sus herramientas de construcción.
+
+#### Realidad virtual
+
+Usted puede recorrer la planta como el operador de campo con un visor de RV para PC, como un Meta Quest con Link o Air Link, un Valve Index, un HTC Vive o un visor Windows Mixed Reality. Primero inicie el runtime OpenXR del visor (SteamVR o la aplicación Meta Quest Link) y configúrelo como el activo. Luego elija **CAD \> Recorrer la planta en RV (DWSIM 3D)** en DWSIM. Si la ventana 3D ya está abierta para el diagrama de flujo, DWSIM la cierra y la vuelve a abrir en RV, porque el visor se inicia junto con la ventana. Usted empieza en la puerta de la sala de control, como lo hace el operador de campo en la pantalla, y el equipo de protección se abre en la tableta. Los controles reemplazan a las teclas:
+
+- **Palanca izquierda:** camina hacia donde usted mira, y corre cuando usted la presiona.
+
+- **Palanca derecha:** lo gira 30 grados a la izquierda o a la derecha. Cuando usted la empuja hacia adelante, apunta un arco de teletransporte, y usted salta a su extremo cuando la suelta.
+
+- **Gatillo derecho:** apunta a un elemento y muestra su tarjeta sobre su muñeca izquierda.
+
+- **A:** usa lo que está cerca: toma una válvula, lee un indicador, y sube o baja de una escalera marinera.
+
+- **B:** suelta una válvula o cierra el panel que está abierto.
+
+- **X:** abre la radio.
+
+- **Y o el botón de menú:** muestra u oculta la tableta en su mano izquierda.
+
+Mientras usted sostiene una válvula, la palanca derecha la abre y la cierra. Cuando usted lee un indicador, aparece un teclado numérico en la tableta, y usted escribe la lectura con el puntero derecho y el gatillo. La tableta lleva los paneles de la ventana, así que la radio, el equipo de protección y los menús funcionan en RV de la misma manera que en la pantalla. En RV, la ventana usa como máximo la calidad media, para que el visor mantenga su tasa de fotogramas. Si el visor no se inicia, la ventana indica el motivo y se queda en la pantalla.
+
+
+
+
+![El operador de campo en RV junto a V-200, con la tarjeta del recipiente sobre la muñeca izquierda.](images/screens_3d/vr.jpg)
+
+*El operador de campo en RV junto a V-200, con la tarjeta del recipiente sobre la muñeca izquierda.*
+
+
+
 #### Sala de control, rondas y mantenimiento
 
 Usted puede construir una sala de control a partir de la categoría Edificios (*Buildings*) del menú Área de la planta (*Site*) (consulte Construcción del área de la planta, más abajo). De vez en cuando, un operador o un ingeniero sale de ella, visita de dos a cuatro unidades (primero las que están en alarma), se detiene en cada una para escribir una nota sobre su alarma, su error o sus valores principales, y regresa. También salen cuadrillas de mantenimiento, ponen conos y cinta alrededor de una unidad, y sueldan, amolan, martillan o ajustan pernos allí durante un rato, con chispas y sonidos, y una segunda persona hace guardia de incendio mientras el soldador trabaja. K, o la última fila del menú Área de la planta, muestra el panel con las últimas notas y trabajos.

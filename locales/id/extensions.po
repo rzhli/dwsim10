@@ -431,6 +431,82 @@ msgid "{0} file from an earlier export will be replaced: {1}. Changes made to it
 msgid_plural "{0} files from an earlier export will be replaced: {1}. Changes made to them in CADCraft or another CAD program are lost unless the old files are kept."
 msgstr[0] "{0} berkas dari ekspor sebelumnya akan diganti: {1}. Perubahan yang dibuat pada berkas tersebut di CADCraft atau program CAD lain akan hilang kecuali berkas lama disimpan."
 
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Site preparation and foundations"
+msgstr "Persiapan lahan dan fondasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Steel structures and pipe racks"
+msgstr "Struktur baja dan rak pipa"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Equipment setting"
+msgstr "Pemasangan peralatan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Piping and instruments"
+msgstr "Perpipaan dan instrumen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Insulation and painting"
+msgstr "Insulasi dan pengecatan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Commissioning"
+msgstr "Komisioning"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Site and buildings"
+msgstr "Lahan dan bangunan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Pipe racks and access structures"
+msgstr "Rak pipa dan struktur akses"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Insulation"
+msgstr "Insulasi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Type the date as year-month-day, such as 2026-12-31."
+msgstr "Ketik tanggal sebagai tahun-bulan-hari, misalnya 2026-12-31."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The construction takes 1 to 240 months, or 0 to take the TEA's period."
+msgstr "Konstruksi berlangsung 1 sampai 240 bulan, atau 0 untuk memakai periode TEA."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The item is missing."
+msgstr "Item tidak ada."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The stage is one of site, structures, equipment, piping, insulation or commissioning."
+msgstr "Tahap adalah salah satu dari site, structures, equipment, piping, insulation, atau commissioning."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The start needs a number of days of 0 or more."
+msgstr "Mulai memerlukan jumlah hari 0 atau lebih."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The length needs a number of days of 0 or more."
+msgstr "Durasi memerlukan jumlah hari 0 atau lebih."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "A stage needs a start and an end as shares of the period, from 0 to 1, with the end after the start."
+msgstr "Sebuah tahap memerlukan mulai dan akhir sebagai bagian dari periode, dari 0 sampai 1, dengan akhir setelah mulai."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The change is start, months, item, stage or reset."
+msgstr "Perubahan adalah start, months, item, stage, atau reset."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CraneLift.cs
+msgid "a swing higher than the crane's hook"
+msgstr "ayunan lebih tinggi dari kait crane"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CraneLift.cs
+msgid "beyond the working radius"
+msgstr "di luar radius kerja"
+
 #: extensions/DWSIM.Extensions.SolidCraft/DataSheets.cs
 #, csharp-format
 msgid "CADCraft: data sheet {0} of {1}, {2}"
@@ -1095,6 +1171,38 @@ msgstr "Atur Peralatan dari Lembar Data..."
 msgid "Reset 3D Plant Layout..."
 msgstr "Atur Ulang Tata Letak 3D Pabrik..."
 
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Tube bundle pull-out"
+msgstr "Penarikan bundel tabung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Tube removal"
+msgstr "Pelepasan tabung"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Rotor and motor removal"
+msgstr "Pelepasan rotor dan motor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Drop zone"
+msgstr "Area penurunan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Internals drop zone"
+msgstr "Area penurunan internal"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Catalyst unloading"
+msgstr "Pembongkaran katalis"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Element withdrawal"
+msgstr "Penarikan elemen"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Valve lift-out"
+msgstr "Pengangkatan katup"
+
 #: extensions/DWSIM.Extensions.SolidCraft/PipingIsometrics.cs
 #, csharp-format
 msgid "CADCraft: drawing {0} of {1}, line {2}"
@@ -1263,6 +1371,84 @@ msgstr "SolidCraft: mengatur tampilan"
 msgid "SolidCraft: rendering the preview ({0} x {1})"
 msgstr "SolidCraft: me-render pratinjau ({0} x {1})"
 
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Fired heater"
+msgstr "Pemanas berapi"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Compressor"
+msgstr "Kompresor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Pump"
+msgstr "Pompa"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Reactor"
+msgstr "Reaktor"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Vessel or drum"
+msgstr "Bejana atau drum"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Heat exchanger"
+msgstr "Penukar panas"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Air cooler"
+msgstr "Pendingin udara"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Atmospheric tank"
+msgstr "Tangki atmosferik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Pressure storage"
+msgstr "Penyimpanan bertekanan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Flare"
+msgstr "Flare"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Cooling tower"
+msgstr "Menara pendingin"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Occupied building"
+msgstr "Bangunan berpenghuni"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Unoccupied building"
+msgstr "Bangunan tidak berpenghuni"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Road"
+msgstr "Jalan"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Fence"
+msgstr "Pagar"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The spacing table doesn't have the class {0}."
+msgstr "Tabel jarak tidak memiliki kelas {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "A distance needs a number from 0 to 1000 m."
+msgstr "Jarak memerlukan angka dari 0 sampai 1000 m."
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "The table needs a header with the classes and a row for each class."
+msgstr "Tabel memerlukan baris judul dengan kelas-kelas dan satu baris untuk setiap kelas."
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+#, csharp-format
+msgid "{0} ({1}) stands {2} m from {3} ({4}); the spacing table asks for {5} m."
+msgstr "{0} ({1}) berjarak {2} m dari {3} ({4}); tabel jarak meminta {5} m."
+
 #: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
 #, csharp-format
 msgid "Simulation file: {0}"
@@ -1414,10 +1600,6 @@ msgstr "Baca terlebih dahulu posisi item yang dipindahkan di SolidCraft"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Labels over the items"
 msgstr "Label di atas item"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
-msgid "Insulation"
-msgstr "Insulasi"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Platforms and ladders"
@@ -1897,6 +2079,15 @@ msgstr "Buat profil hidraulik"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
 msgid "Section | quantity | length (m) | rise (m) | OD / ID (in) | material"
 msgstr "Bagian | jumlah | panjang (m) | kenaikan (m) | OD / ID (in) | material"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/Plant3DExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/Plant3DExportPrompt.cs
+msgid "Export the 3D plant"
+msgstr "Ekspor pabrik 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/Plant3DExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+#, csharp-format
+msgid "The 3D plant could not be exported: {0}"
+msgstr "Pabrik 3D tidak dapat diekspor: {0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
 #, csharp-format
@@ -3263,6 +3454,15 @@ msgid "there is no object of the site '{0}'"
 msgstr "objek lokasi '{0}' tidak ada"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The change of a class needs the id of the item."
+msgstr "Perubahan kelas memerlukan id item."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The spacing check doesn't have a change called {0}."
+msgstr "Pemeriksaan jarak tidak memiliki perubahan bernama {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
 msgid "The crew doesn't have {0}."
 msgstr "Tim tidak memiliki {0}."
@@ -3315,6 +3515,15 @@ msgstr "Asisten DWSIM tidak terpasang di DWSIM ini"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the DWSIM Assistant didn't give its address"
 msgstr "Asisten DWSIM tidak memberikan alamatnya"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hazard.add needs a kind and a place"
+msgstr "hazard.add membutuhkan jenis dan tempat"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "nothing in DWSIM adds '{0}'"
+msgstr "tidak ada di DWSIM yang menambahkan '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "a hazard.move needs an id and a place"
@@ -3423,6 +3632,33 @@ msgstr[0] "{0} elbow"
 msgid "{0} tee"
 msgid_plural "{0} tees"
 msgstr[0] "{0} tee"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+msgid "The change of an envelope needs its id."
+msgstr "Perubahan amplop membutuhkan id-nya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+msgid "The change of a crane pad needs its id."
+msgstr "Perubahan landasan crane membutuhkan id-nya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+msgid "The change of a laydown area needs its id."
+msgstr "Perubahan area penumpukan membutuhkan id-nya."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+#, csharp-format
+msgid "The maintenance setting {0} needs a number."
+msgstr "Pengaturan pemeliharaan {0} membutuhkan angka."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+#, csharp-format
+msgid "The maintenance doesn't have a setting called {0}."
+msgstr "Pemeliharaan tidak memiliki pengaturan bernama {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+#, csharp-format
+msgid "The maintenance doesn't have a change called {0}."
+msgstr "Pemeliharaan tidak memiliki perubahan bernama {0}."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
 msgid "The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx)."
@@ -4054,6 +4290,40 @@ msgid "The trends start when the plant sends its values."
 msgstr "Tren dimulai saat pabrik mengirimkan nilainya."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "DWSIM 3D opens in virtual reality: put the headset on. The left stick walks, the right stick turns and teleports, A uses a valve, a dial or a ladder, and the menu button opens the tablet."
+msgstr "DWSIM 3D terbuka dalam realitas virtual: pakai headset. Stik kiri berjalan, stik kanan berbelok dan berteleportasi, A memakai katup, penunjuk, atau tangga, dan tombol menu membuka tablet."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D model (glTF), plant only"
+msgstr "Model 3D (glTF), hanya pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D model (glTF), with the trees, vehicles and people around the plant"
+msgstr "Model 3D (glTF), dengan pohon, kendaraan, dan orang di sekitar pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "IFC 4 model"
+msgstr "Model IFC 4"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Web page for any browser, plant only"
+msgstr "Halaman web untuk peramban apa pun, hanya pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Web page for any browser, with the trees, vehicles and people around the plant"
+msgstr "Halaman web untuk peramban apa pun, dengan pohon, kendaraan, dan orang di sekitar pabrik"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+#, csharp-format
+msgid "Exporting the 3D plant to {0}..."
+msgstr "Mengekspor pabrik 3D ke {0}..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+#, csharp-format
+msgid "The 3D plant was saved to {0}."
+msgstr "Pabrik 3D disimpan ke {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"
 msgstr "Desainer/Penampil 3D"
 
@@ -4061,9 +4331,20 @@ msgstr "Desainer/Penampil 3D"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Rekam Video Terbang Lintas 3D (DWSIM 3D)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Walk the Plant in VR (DWSIM 3D)"
+msgstr "Jelajahi Pabrik dalam VR (DWSIM 3D)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Export 3D Plant (GLB, IFC, Web Page)..."
+msgstr "Ekspor Pabrik 3D (GLB, IFC, Halaman Web)..."
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D tertutup secara tak terduga dengan Vulkan atau Direct3D, yang terjadi pada beberapa driver grafis. DWSIM 3D dibuka lagi dengan OpenGL, dan DWSIM akan menggunakan OpenGL untuk DWSIM 3D mulai sekarang. Anda dapat mengubahnya di pengaturan."
+
+#~ msgid "Piping"
+#~ msgstr "Perpipaan"
 
 #~ msgid "Effluent treatment"
 #~ msgstr "Pengolahan limbah cair"

@@ -660,7 +660,7 @@ msgstr "Comparer"
 msgid "DWSIM measures the distance of every point of the cloud to the reference and keeps it beside the cache of the cloud; the cloud is then coloured by it (Cloud colour, Deviation). The simulation is not changed."
 msgstr "DWSIM mesure la distance de chaque point du nuage à la référence et la conserve à côté du cache du nuage ; le nuage est ensuite coloré selon cette distance (Couleur du nuage, Écart). La simulation n'est pas modifiée."
 
-#: scripts/cloud_check.gd scripts/model_review.gd
+#: scripts/cloud_check.gd scripts/measure_tool.gd scripts/model_review.gd
 msgid "Clear"
 msgstr "Effacer"
 
@@ -1212,6 +1212,98 @@ msgstr "Rechercher des commandes, des équipements et des repères"
 msgid "The 3D window could not read that picture."
 msgstr "La fenêtre 3D n'a pas pu lire cette image."
 
+#: scripts/construction.gd
+msgid "Pause"
+msgstr "Pause"
+
+#: scripts/construction.gd
+msgid "Play"
+msgstr "Lecture"
+
+#: scripts/construction.gd
+msgid "Item"
+msgstr "Élément"
+
+#: scripts/construction.gd
+msgid "Stage"
+msgstr "Étape"
+
+#: scripts/construction.gd scripts/field_station.gd
+msgid "Start"
+msgstr "Démarrer"
+
+#: scripts/construction.gd
+msgid "Days"
+msgstr "Jours"
+
+#: scripts/construction.gd
+msgid "Type the date as year-month-day, such as 2026-12-31."
+msgstr "Saisissez la date sous la forme année-mois-jour, par exemple 2026-12-31."
+
+#: scripts/construction.gd
+msgid "The length needs a number of days of 0 or more."
+msgstr "La durée demande un nombre de jours de 0 ou plus."
+
+#: scripts/construction.gd
+msgid "Waiting for the sequence from DWSIM..."
+msgstr "En attente de la séquence de DWSIM..."
+
+#: scripts/construction.gd
+msgid "Day %d of %d, %s"
+msgstr "Jour %d sur %d, %s"
+
+#: scripts/construction.gd
+msgid "Stage: %s"
+msgstr "Étape : %s"
+
+#: scripts/construction.gd
+msgid "Equipment and lines finished: %d %%"
+msgstr "Équipements et lignes terminés : %d %%"
+
+#: scripts/construction.gd
+msgid "Cost to date: %s of %s"
+msgstr "Coût à date : %s sur %s"
+
+#: scripts/construction.gd
+msgid "Run the techno-economic analysis to see the cost by date."
+msgstr "Lancez l'analyse technico-économique pour voir le coût par date."
+
+#: scripts/construction.gd
+msgid "Construction sequence"
+msgstr "Séquence de construction"
+
+#: scripts/construction.gd
+msgid "Months"
+msgstr "Mois"
+
+#: scripts/construction.gd scripts/section_box.gd
+msgid "Turn off"
+msgstr "Désactiver"
+
+#: scripts/construction.gd
+msgid "yyyy-mm-dd"
+msgstr "aaaa-mm-jj"
+
+#: scripts/construction.gd
+msgid "A week a second"
+msgstr "Une semaine par seconde"
+
+#: scripts/construction.gd
+msgid "A month a second"
+msgstr "Un mois par seconde"
+
+#: scripts/construction.gd
+msgid "Three months a second"
+msgstr "Trois mois par seconde"
+
+#: scripts/construction.gd
+msgid "Back to DWSIM's dates"
+msgstr "Revenir aux dates de DWSIM"
+
+#: scripts/construction.gd
+msgid "Reset the sequence"
+msgstr "Réinitialiser la séquence"
+
 #: scripts/control_room.gd scripts/room.gd
 msgid "Console %d"
 msgstr "Console %d"
@@ -1380,7 +1472,7 @@ msgstr "Kaki"
 msgid "Equipment"
 msgstr "Équipement"
 
-#: scripts/dock.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+#: scripts/dock.gd scripts/plant_export.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Site"
 msgstr "Site"
 
@@ -1399,6 +1491,26 @@ msgstr "Valeurs sur l'installation"
 #: scripts/dock.gd scripts/main.gd
 msgid "Colour the plant by a process variable"
 msgstr "Colorer l'installation selon une variable de procédé"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Spacing check between the equipment"
+msgstr "Vérification des distances entre les équipements"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Maintenance envelopes and crane pads"
+msgstr "Enveloppes de maintenance et aires de grue"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Measure between two points of the plant"
+msgstr "Mesurer entre deux points de l'installation"
+
+#: scripts/dock.gd scripts/main.gd scripts/section_box.gd
+msgid "Section box"
+msgstr "Boîte de coupe"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Construction sequence (4D)"
+msgstr "Séquence de construction (4D)"
 
 #: scripts/dock.gd
 msgid "Live gauges and twin labels"
@@ -1551,6 +1663,22 @@ msgstr "Disposition de la salle de contrôle"
 #: scripts/dock.gd
 msgid "Flyby of the plant"
 msgstr "Survol de l'installation"
+
+#: scripts/dock.gd
+msgid "Export the plant"
+msgstr "Exporter l'installation"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "3D model (glTF, .glb)"
+msgstr "Modèle 3D (glTF, .glb)"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "IFC 4 model (.ifc)"
+msgstr "Modèle IFC 4 (.ifc)"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Web page for any browser (.html)"
+msgstr "Page web pour tout navigateur (.html)"
 
 #: scripts/dock.gd
 msgid "Follow a person"
@@ -1783,6 +1911,90 @@ msgstr "Place le séparateur eau-huile là où vous cliquez sur le sol"
 #: scripts/drainage_tools.gd
 msgid "Puts the slop tank where you click on the ground"
 msgstr "Place le bac à slops là où vous cliquez sur le sol"
+
+#: scripts/envelopes.gd
+msgid "%s: %s, blocked by %s"
+msgstr "%s : %s, bloquée par %s"
+
+#: scripts/envelopes.gd
+msgid "%s: %s, out of a vehicle's reach"
+msgstr "%s : %s, hors de portée d'un véhicule"
+
+#: scripts/envelopes.gd
+msgid "Laydown area for %s"
+msgstr "Aire de dépose pour %s"
+
+#: scripts/envelopes.gd
+msgid "Laydown area for %s, out of a vehicle's reach"
+msgstr "Aire de dépose pour %s, hors de portée d'un véhicule"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s: %s m away, hook at %s m"
+msgstr "Aire de grue pour %s : à %s m, crochet à %s m"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s: %s"
+msgstr "Aire de grue pour %s : %s"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s, out of a vehicle's reach"
+msgstr "Aire de grue pour %s, hors de portée d'un véhicule"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: asking DWSIM"
+msgstr "Maintenance : DWSIM est consulté"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: %d places need room or access"
+msgstr "Maintenance : %d endroits ont besoin de place ou d'accès"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: %d envelopes clear"
+msgstr "Maintenance : %d enveloppes dégagées"
+
+#: scripts/envelopes.gd
+msgid "%s: a crane doesn't find a place within reach"
+msgstr "%s : une grue ne trouve pas de place à portée"
+
+#: scripts/envelopes.gd
+msgid "Bring back a left-out envelope"
+msgstr "Rétablir une enveloppe laissée de côté"
+
+#: scripts/envelopes.gd
+msgid "The maintenance changes in DWSIM's own 3D window."
+msgstr "La maintenance se modifie dans la fenêtre 3D de DWSIM."
+
+#: scripts/envelopes.gd
+msgid "Other side"
+msgstr "Autre côté"
+
+#: scripts/envelopes.gd
+msgid "Turns the picked envelope to the other side of its item."
+msgstr "Tourne l'enveloppe choisie de l'autre côté de son équipement."
+
+#: scripts/envelopes.gd
+msgid "Leave out"
+msgstr "Laisser de côté"
+
+#: scripts/envelopes.gd
+msgid "Leaves the picked envelope out of the plant, when the team does that job another way."
+msgstr "Laisse l'enveloppe choisie hors de l'unité, quand l'équipe fait ce travail autrement."
+
+#: scripts/envelopes.gd scripts/room_screens.gd scripts/spacing.gd
+msgid "Set"
+msgstr "Appliquer"
+
+#: scripts/envelopes.gd
+msgid "Keeps the crane's working radius and highest hook with the plant."
+msgstr "Garde avec l'unité le rayon de travail et le crochet le plus haut de la grue."
+
+#: scripts/envelopes.gd scripts/spacing.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Check"
+msgstr "Vérification"
+
+#: scripts/envelopes.gd
+msgid "Turns the maintenance check of the plant on or off."
+msgstr "Active ou désactive la vérification de maintenance de l'unité."
 
 #: scripts/environment.gd
 msgid "s per unit"
@@ -2055,8 +2267,16 @@ msgid "Connecting..."
 msgstr "Connexion..."
 
 #: scripts/field_mode.gd
+msgid "Left stick forward: climb up, back: climb down; A: step off at a platform or at the foot of the ladder"
+msgstr "Stick gauche vers l'avant : monter, vers l'arrière : descendre ; A : descendre à une plateforme ou au pied de l'échelle"
+
+#: scripts/field_mode.gd
 msgid "W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder"
 msgstr "W : monter, S : descendre ; E : descendre sur une plateforme ou au pied de l'échelle"
+
+#: scripts/field_mode.gd
+msgid "A: take the ladder"
+msgstr "A : prendre l'échelle"
 
 #: scripts/field_mode.gd
 msgid "E: take the ladder"
@@ -2075,8 +2295,20 @@ msgid "%s bypass"
 msgstr "bypass de %s"
 
 #: scripts/field_ops.gd
+msgid "%s: %d %%   the right stick turns it open or shut, A or B lets go"
+msgstr "%s : %d %%   le stick droit l'ouvre ou la ferme, A ou B la lâche"
+
+#: scripts/field_ops.gd
 msgid "%s: %d %%   W / S turn it open or shut, E or Esc lets go"
 msgstr "%s: %d %%   W / S ouvre ou ferme, E ou Esc relâche"
+
+#: scripts/field_ops.gd
+msgid "A: read %s"
+msgstr "A : lire %s"
+
+#: scripts/field_ops.gd
+msgid "A: turn %s"
+msgstr "A : tourner %s"
 
 #: scripts/field_ops.gd
 msgid "E: read %s"
@@ -2281,10 +2513,6 @@ msgstr "mot de passe"
 #: scripts/field_station.gd
 msgid "The password the field operator types (4 characters or more)."
 msgstr "Le mot de passe que saisit l'opérateur extérieur (4 caractères ou plus)."
-
-#: scripts/field_station.gd
-msgid "Start"
-msgstr "Démarrer"
 
 #: scripts/field_station.gd
 msgid "Lets the 3D window of a field operator on another computer connect to this simulation over the network."
@@ -2587,6 +2815,14 @@ msgid "%s (estimated)"
 msgstr "%s (estimé)"
 
 #: scripts/main.gd
+msgid "Include the trees, vehicles and people around the plant"
+msgstr "Inclure les arbres, les véhicules et les personnes autour de l'installation"
+
+#: scripts/main.gd
+msgid "The plant was saved to %s."
+msgstr "L'installation a été enregistrée dans %s."
+
+#: scripts/main.gd
 msgid "The DWSIM Assistant opened in the DWSIM window with your question."
 msgstr "L'Assistant DWSIM s'est ouvert dans la fenêtre de DWSIM avec votre question."
 
@@ -2822,6 +3058,42 @@ msgstr "Shiba Inu"
 msgid "Cat (calico)"
 msgstr "Chat (tricolore)"
 
+#: scripts/measure_tool.gd
+msgid "Click on the plant where the measure starts."
+msgstr "Cliquez sur l'installation à l'endroit où la mesure commence."
+
+#: scripts/measure_tool.gd
+msgid "A: x %s, y %s, elevation %s m"
+msgstr "A : x %s, y %s, altitude %s m"
+
+#: scripts/measure_tool.gd
+msgid "Click where the measure ends."
+msgstr "Cliquez à l'endroit où la mesure se termine."
+
+#: scripts/measure_tool.gd
+msgid "B: x %s, y %s, elevation %s m"
+msgstr "B : x %s, y %s, altitude %s m"
+
+#: scripts/measure_tool.gd
+msgid "Distance: %s m"
+msgstr "Distance : %s m"
+
+#: scripts/measure_tool.gd
+msgid "Horizontal: %s m (x %s, y %s)"
+msgstr "Horizontale : %s m (x %s, y %s)"
+
+#: scripts/measure_tool.gd
+msgid "Vertical: %s m"
+msgstr "Verticale : %s m"
+
+#: scripts/measure_tool.gd scripts/point_cloud.gd
+msgid "Measure"
+msgstr "Mesurer"
+
+#: scripts/measure_tool.gd
+msgid "Done"
+msgstr "Terminé"
+
 #: scripts/model_review.gd
 msgid "%d equipment groups: %d chosen, %d proposed."
 msgstr "%d groupes d'équipements: %d choisis, %d proposés."
@@ -3054,6 +3326,34 @@ msgstr "réacteur"
 msgid "other equipment"
 msgstr "autre équipement"
 
+#: scripts/plant_export.gd
+msgid "The plant exports to .glb, .ifc or .html files."
+msgstr "L'installation s'exporte en fichiers .glb, .ifc ou .html."
+
+#: scripts/plant_export.gd
+msgid "The plant couldn't be written as glTF."
+msgstr "L'installation n'a pas pu être écrite en glTF."
+
+#: scripts/plant_export.gd
+msgid "The file %s can't be written."
+msgstr "Le fichier %s ne peut pas être écrit."
+
+#: scripts/plant_export.gd
+msgid "The viewer of the web page is missing from the window."
+msgstr "Le visualiseur de la page web manque dans la fenêtre."
+
+#: scripts/plant_export.gd
+msgid "Drag to turn, right-drag to move, wheel to zoom. Click an item for its values."
+msgstr "Faites glisser pour tourner, glisser avec le bouton droit pour déplacer, la molette pour zoomer. Cliquez sur un élément pour voir ses valeurs."
+
+#: scripts/plant_export.gd
+msgid "Made with DWSIM"
+msgstr "Réalisé avec DWSIM"
+
+#: scripts/plant_export.gd
+msgid "The plant doesn't have anything drawn to export."
+msgstr "L'installation n'a rien de dessiné à exporter."
+
 #: scripts/plant_model.gd
 msgid "The 3D window could not read the plant model's view file."
 msgstr "La fenêtre 3D n'a pas pu lire le fichier de vue du modèle de l'installation."
@@ -3209,10 +3509,6 @@ msgstr "Ajoute un nuage de points de l'installation (un scan laser au format E57
 #: scripts/point_cloud.gd
 msgid "The flowsheet stops using the point cloud picked below (Ctrl+Z brings it back). Its file stays where it is."
 msgstr "Le schéma de procédé cesse d'utiliser le nuage de points choisi ci-dessous (Ctrl+Z le rétablit). Son fichier reste où il est."
-
-#: scripts/point_cloud.gd
-msgid "Measure"
-msgstr "Mesurer"
 
 #: scripts/point_cloud.gd
 msgid "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
@@ -3534,9 +3830,25 @@ msgstr "Le terrain n'a pas encore appelé."
 msgid "Message to the field"
 msgstr "Message au terrain"
 
-#: scripts/room_screens.gd
-msgid "Set"
-msgstr "Appliquer"
+#: scripts/section_box.gd
+msgid "Select the equipment to fit the box round."
+msgstr "Sélectionnez les équipements autour desquels placer la boîte."
+
+#: scripts/section_box.gd
+msgid "Fit to the selection"
+msgstr "Ajuster à la sélection"
+
+#: scripts/section_box.gd
+msgid "Puts the box round the selected equipment, 2 m beyond it."
+msgstr "Place la boîte autour des équipements sélectionnés, 2 m au-delà."
+
+#: scripts/section_box.gd
+msgid "Whole plant"
+msgstr "Installation entière"
+
+#: scripts/section_box.gd
+msgid "Puts the box round the whole plant again."
+msgstr "Replace la boîte autour de toute l'installation."
 
 #: scripts/site_builder.gd
 msgid "Site: %s"
@@ -3828,6 +4140,54 @@ msgstr "CANTINE"
 #: scripts/site_objects.gd
 msgid "GATE"
 msgstr "POSTE DE GARDE"
+
+#: scripts/spacing.gd
+msgid "%s m of %s m"
+msgstr "%s m sur %s m"
+
+#: scripts/spacing.gd
+msgid "Spacing: %d pairs too close"
+msgstr "Distances : %d paires trop proches"
+
+#: scripts/spacing.gd
+msgid "Spacing: every pair keeps its distance"
+msgstr "Distances : toutes les paires gardent leur distance"
+
+#: scripts/spacing.gd
+msgid "%s and %s: %s m of %s m"
+msgstr "%s et %s : %s m sur %s m"
+
+#: scripts/spacing.gd
+msgid "DWSIM's class"
+msgstr "Classe de DWSIM"
+
+#: scripts/spacing.gd
+msgid "Left out of the check"
+msgstr "Exclu de la vérification"
+
+#: scripts/spacing.gd
+msgid "The spacing table changes in DWSIM's own 3D window."
+msgstr "La table des distances se modifie dans la fenêtre 3D de DWSIM."
+
+#: scripts/spacing.gd
+msgid "Turns the spacing check of the plant on or off."
+msgstr "Active ou désactive la vérification des distances de l'installation."
+
+#: scripts/spacing.gd
+msgid "Minimum distance, m"
+msgstr "Distance minimale, m"
+
+#: scripts/spacing.gd
+msgid "Default"
+msgstr "Par défaut"
+
+#: scripts/spacing.gd
+msgid "Gives the pair back DWSIM's typical distance."
+msgstr "Rend à la paire la distance typique de DWSIM."
+
+#: scripts/spacing.gd
+msgid "Class of the selection"
+msgstr "Classe de la sélection"
 
 #: scripts/twin3d.gd
 msgid "Digital twin following %s"
@@ -4160,6 +4520,14 @@ msgstr "DROITE"
 #: scripts/view_cube.gd
 msgid "LEFT"
 msgstr "GAUCHE"
+
+#: scripts/vr.gd
+msgid "The headset didn't start. Check that it is connected and that its OpenXR runtime (SteamVR or the Meta Quest Link app) is running and set as the active one, then open the window in VR again."
+msgstr "Le casque n'a pas démarré. Vérifiez qu'il est branché et que son runtime OpenXR (SteamVR ou l'application Meta Quest Link) est lancé et défini comme actif, puis rouvrez la fenêtre en RV."
+
+#: scripts/vr.gd
+msgid "OK"
+msgstr "OK"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Pressure changers"
@@ -4776,10 +5144,6 @@ msgstr "Coudes"
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Pressure drop (bar)"
 msgstr "Perte de charge (bar)"
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Check"
-msgstr "Vérification"
 
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Service"

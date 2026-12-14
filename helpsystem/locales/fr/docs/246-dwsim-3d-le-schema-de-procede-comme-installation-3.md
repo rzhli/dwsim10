@@ -201,6 +201,155 @@ Shift+V, ou Colorer l’installation selon une variable de procédé (Colour the
 
 
 
+#### Distances entre les équipements
+
+X, ou Vérification des distances entre les équipements dans le menu Calques, vérifie les distances minimales entre les équipements, et entre les équipements et le site. DWSIM attribue à chaque équipement une classe d’après son opération unitaire et sa taille (four, compresseur, pompe, réacteur, colonne, capacité, échangeur de chaleur, aéroréfrigérant, réservoir, stockage sous pression, torche, tour de refroidissement et rack de tuyauteries), et il attribue aussi une classe à chaque objet du site (bâtiment occupé, autre bâtiment, route et clôture). Une table de distances typiques entre les classes, tirée des pratiques publiques, indique à quelle distance ils doivent se trouver les uns des autres, mesurée de bord à bord sur le plan. Lorsque deux d’entre eux sont plus proches que cela, une ligne rouge relie leurs points les plus proches et affiche la distance réelle et celle que demande la table.
+
+
+
+
+![La vérification des distances pendant qu’on déplace une pompe: les lignes ambrées montrent les paires qui seraient trop proches, et le panneau liste les paires et permet de modifier la table.](images/screens_3d/spacing.jpg)
+
+*La vérification des distances pendant qu’on déplace une pompe: les lignes ambrées montrent les paires qui seraient trop proches, et le panneau liste les paires et permet de modifier la table.*
+
+
+
+- **Pendant le déplacement:** en mode édition, la fenêtre mesure à chaque image la distance entre les équipements que vous déplacez et leurs voisins, et elle trace en ambre les paires qui seraient trop proches. Lorsque vous les déposez, DWSIM vérifie à nouveau l’installation, et c’est son résultat qui fait foi.
+
+- **La table:** le panneau en bas à gauche liste les paires (un clic les cadre), fixe la distance d’une paire de classes ou lui rend sa valeur par défaut, et change la classe de l’équipement sélectionné ou l’exclut de la vérification. Les distances typiques sont un point de départ: remplacez-les par les distances de votre entreprise ou de la norme du projet. Dans un script, Plant3D.Of(fs).Spacing fixe les distances et les classes, vérifie l’installation, et exporte et importe la table au format CSV.
+
+- **Vérification du schéma de procédé:** une fois que l’installation a été disposée dans la fenêtre 3D, la Vérification du schéma de procédé liste elle aussi les paires trop proches.
+
+#### Enveloppes de maintenance, aires de dépose et aires de grue
+
+Shift+X, ou Enveloppes de maintenance et aires de grue dans le menu Calques, montre l’espace dont la maintenance de l’installation a besoin. DWSIM réserve une enveloppe pour chaque intervention, d’après le modèle et la taille de l’équipement: le faisceau tubulaire d’un échangeur à tubes et calandre sort du côté de la boîte de distribution, les tubes d’un aéroréfrigérant sortent dans le sens de sa longueur, le rotor et le moteur d’une pompe ou d’un compresseur sortent du côté de l’entraînement, et les internes d’une colonne et le catalyseur d’un réacteur descendent jusqu’à une zone de dépose au sol. Les filtres reçoivent l’espace nécessaire pour retirer leurs éléments, et les vannes des lignes à partir de 8 in reçoivent l’espace nécessaire pour les lever. Une enveloppe est verte lorsqu’elle est dégagée, et elle est rouge lorsqu’un équipement, une ligne ou un bâtiment du site s’y trouve; son étiquette indique alors ce qui gêne. Les lignes de l’équipement lui-même ne comptent pas, parce qu’elles se raccordent à ses piquages.
+
+
+
+
+![Le calque de maintenance: les enveloppes de la pompe et de l’échangeur, les aires de dépose en ambre, et l’aire de grue pour le faisceau tubulaire, avec le trajet du crochet entre l’aire et le levage.](images/screens_3d/maintenance.jpg)
+
+*Le calque de maintenance: les enveloppes de la pompe et de l’échangeur, les aires de dépose en ambre, et l’aire de grue pour le faisceau tubulaire, avec le trajet du crochet entre l’aire et le levage.*
+
+
+
+- **Aires de dépose:** DWSIM propose une aire de dépose à côté de chaque groupe d’équipements, sur le premier côté dégagé, et elle est assez longue pour que la plus grande pièce du groupe puisse sortir. En mode édition, vous pouvez faire glisser une aire de dépose vers un autre endroit, et DWSIM la garde à cet endroit.
+
+- **Accès:** un véhicule de 3 m de large doit pouvoir atteindre chaque zone de dépose, chaque faisceau et chaque aire de dépose depuis une route du site, sans traverser d’équipements, de bâtiments, de clôtures ou de murs. Lorsqu’une route traverse une clôture, ce point est le portail de la clôture. Si le site n’a pas de routes, le véhicule arrive depuis le bord de l’installation. Les endroits qu’un véhicule n’atteint pas deviennent rouges.
+
+- **Aires de grue:** chaque levage lourd (un faisceau tubulaire, un rotor de compresseur, les internes d’une colonne ou le catalyseur d’un réacteur) reçoit une aire de grue de 8 m sur 8 m sur un terrain libre, dans le rayon de travail de la grue (20 m par défaut) et accessible depuis une route. La ligne bleue montre le trajet du crochet: il monte depuis l’aire, passe à la hauteur de l’élément le plus haut entre l’aire et le levage, plus une marge de 3 m, puis descend jusqu’au levage. Un levage devient rouge lorsque quelque chose se trouve au-dessus de lui, lorsque ce passage est plus haut que le crochet le plus haut de la grue (40 m par défaut), ou lorsque l’aire se trouve au-delà du rayon de travail. Vous pouvez faire glisser une aire vers un autre endroit en mode édition. DWSIM ne vérifie pas la capacité de la grue, parce qu’il ne connaît pas les poids des équipements.
+
+- **Le panneau:** le panneau en bas à gauche liste en premier les endroits qui ont besoin d’espace ou d’accès. Lorsque vous choisissez une enveloppe, Autre côté la tourne de l’autre côté de son équipement, et Laisser de côté la retire de l’installation lorsque l’équipe fait cette intervention autrement. La liste à côté de ces boutons rétablit une enveloppe que vous avez laissée de côté, et vous réglez en dessous le rayon de travail et le crochet le plus haut de la grue.
+
+- **Scripts et assistant:** Plant3D.Of(fs).Maintenance liste les enveloppes, les aires de dépose, l’accès et les aires de grue, et il permet de les tourner, de les laisser de côté et de les placer. L’assistant IA lit et modifie les mêmes éléments avec ses outils spacing, maintenance et maintenance_edit.
+
+- **Le site propre de la fenêtre :** tant que la fenêtre dessine un site à elle (la clôture, la route, la salle de contrôle et les véhicules) parce que vous n’en avez pas adopté, DWSIM tient compte de ce site pour les aires de dépose, l’accès et les aires de grue, comme d’un site que vous avez adopté.
+
+#### Mesures et boîte de coupe
+
+Shift+M, ou Mesurer entre deux points de l’installation dans le menu Calques, effectue des mesures sur l’installation. Cliquez à l’endroit où la mesure commence et à l’endroit où elle se termine : chaque clic place un point sur la surface située sous le pointeur (un équipement, une ligne, une structure ou un bâtiment du site, ou le sol lorsqu’il n’y a rien d’autre). La fenêtre trace la distance avec ses composantes horizontale et verticale, et le panneau en bas à gauche donne les deux points dans le repère de l’installation, la distance, sa partie horizontale avec ses composantes est et nord, et la différence de hauteur. Un troisième clic commence une nouvelle mesure, et Esc ou un clic droit termine les mesures.
+
+
+
+
+![Une mesure entre une plateforme de vanne et un régulateur de niveau : la distance, ses composantes horizontale et verticale, et les deux points dans le panneau.](images/screens_3d/measure.jpg)
+
+*Une mesure entre une plateforme de vanne et un régulateur de niveau : la distance, ses composantes horizontale et verticale, et les deux points dans le panneau.*
+
+
+
+Shift+S, ou Boîte de coupe dans le menu Calques, coupe l’installation avec une boîte, de sorte que vous pouvez voir l’intérieur d’une unité, un niveau d’une structure ou les tuyauteries derrière une capacité. La boîte entoure d’abord toute l’installation, et le panneau déplace chacune de ses six faces. Ajuster à la sélection la place autour des équipements sélectionnés, 2 m au-delà, et Installation entière la remet autour de l’installation. La fenêtre coupe les pièces sur la carte graphique et peint leur intérieur en orange, si bien qu’une capacité ou une tuyauterie coupée se lit comme un solide. Les étiquettes et les pièces qui ont leurs propres matériaux, comme le verre et les personnes, ne s’affichent que tant qu’elles se trouvent à l’intérieur de la boîte, et les nuages de points prennent la même boîte comme coupe. Tant que la boîte est active, une mesure ne se pose que sur ce que la boîte montre, et la boîte suit les modifications de l’installation jusqu’à ce que vous la désactiviez.
+
+
+
+
+![L’installation coupée à 2,5 m par la boîte de coupe : les capacités et les tuyauteries montrent leur intérieur en orange.](images/screens_3d/section.jpg)
+
+*L’installation coupée à 2,5 m par la boîte de coupe : les capacités et les tuyauteries montrent leur intérieur en orange.*
+
+
+
+#### Exporter l’installation
+
+Exporter l’installation, dans la barre du bas, écrit l’installation dans un fichier pour d’autres programmes, ou pour des personnes qui n’ont pas DWSIM. Par défaut, le fichier est enregistré à côté de la simulation, et vous choisissez l’un des trois formats suivants :
+
+- **Modèle 3D (glTF, .glb) :** l’installation telle qu’elle est dessinée, avec ses équipements, ses lignes, son rack de tuyauteries, son calorifuge, son modèle d’installation, ses structures et son site. Chaque équipement et chaque ligne est un nœud nommé d’après son repère, et il porte son type et les valeurs de sa fiche sous forme d’extras glTF. Blender, les visionneuses web, les moteurs de jeu et PowerPoint le lisent.
+
+- **Modèle IFC 4 (.ifc) :** chaque équipement et chaque ligne devient un élément IFC de son type (une pompe, un compresseur, un échangeur de chaleur, un réservoir, une vanne ou un segment de tuyauterie, sinon un proxy), avec ses triangles en mètres dans le repère de l’installation, ses couleurs, et un jeu de propriétés nommé DWSIM qui contient son repère, son type et les valeurs de sa fiche. Le rack de tuyauteries, les structures et les bâtiments du site sont exportés comme des proxys. Navisworks, Revit, BIMcollab et les autres visionneuses IFC l’ouvrent.
+
+- **Page web pour tout navigateur (.html) :** un seul fichier qui contient l’installation et sa propre petite visionneuse, et qui s’ouvre dans n’importe quel navigateur sans DWSIM et sans réseau. Faites glisser pour tourner l’installation, faites glisser avec le bouton droit pour la déplacer, et utilisez la molette pour zoomer. Un clic sur un équipement affiche sa fiche.
+
+
+
+
+![La page web exportée dans un navigateur : un clic sur V-200 affiche sa fiche.](images/screens_3d/web_page.jpg)
+
+*La page web exportée dans un navigateur : un clic sur V-200 affiche sa fiche.*
+
+
+
+Dans un script, Plant3D.Of(fs).Export(path) écrit les mêmes fichiers sans ouvrir la fenêtre, d’après l’extension du chemin, et l’assistant IA le fait avec son outil dwsim_3d_export.
+
+Les arbres, les véhicules et les personnes autour de l’installation restent hors du GLB et de la page web, car ils rendent les fichiers plusieurs fois plus gros. Si vous les voulez, cochez **Inclure les arbres, les véhicules et les personnes autour de l’installation** dans la boîte de dialogue d’enregistrement. Le menu CAO du schéma de procédé propose le même export sous **Exporter l’installation 3D (GLB, IFC, page web)**, et sa boîte de dialogue d’enregistrement offre chaque format avec ou sans les environs. DWSIM écrit le fichier en arrière-plan et indique dans le journal quand il est prêt.
+
+#### Séquence de construction (4D)
+
+Shift+C, ou **Séquence de construction (4D)** dans le menu Calques, montre l’installation à une date de sa construction. DWSIM propose la séquence en six étapes sur la durée de la construction : la durée de l’analyse technico-économique (TEA) lorsque le schéma de procédé en a une, sinon 24 mois.
+
+- **Préparation du site et fondations :** du début jusqu’à 20 % de la durée, pour le site, ses bâtiments et ses éléments de décor.
+
+- **Charpente métallique et racks de tuyauterie :** de 12 % à 40 %, pour les racks de tuyauterie et les structures d’accès.
+
+- **Pose des équipements :** de 30 % à 62 %, pour les équipements, l’un après l’autre, en commençant par les plus grands.
+
+- **Tuyauterie et instruments :** de 45 % à 82 %, pour les lignes, après les équipements qu’elles relient, puis les vannes de régulation et les instruments.
+
+- **Calorifugeage et peinture :** de 72 % à 92 %, pour le calorifuge.
+
+- **Mise en service :** de 90 % jusqu’à la fin.
+
+Le curseur du panneau choisit le jour, et **Lecture** le fait avancer à une semaine, un mois ou trois mois par seconde. Un équipement ou une ligne terminé s’affiche normalement, un équipement en construction est entouré d’une boîte orange translucide, une ligne en construction est orange, et un élément qui n’a pas commencé est masqué. Le panneau affiche la date, l’étape, la part des équipements et des lignes terminés et, lorsque le schéma de procédé a une analyse TEA, le coût à date. Le coût répartit le prix d’achat de chaque équipement sur ses jours, et le reste de l’investissement sur les autres étapes selon leur durée. La table du panneau modifie l’étape, le début et la durée d’un élément, et **Revenir aux dates de DWSIM** et **Réinitialiser la séquence** rendent un élément ou toute la séquence à DWSIM ; chaque modification peut être annulée séparément. Le début et la durée de la construction se trouvent en haut du panneau.
+
+
+
+
+![L’installation de séparation à deux étages le premier jour de sa deuxième année de construction : V-200 est en cours de pose et trois lignes sont en cours de montage.](images/screens_3d/construction.jpg)
+
+*L’installation de séparation à deux étages le premier jour de sa deuxième année de construction : V-200 est en cours de pose et trois lignes sont en cours de montage.*
+
+
+
+Dans un script, Plant3D.Of(fs).Construction donne le planning avec ses dates et son coût, et modifie le début, la durée, une étape ou un élément ; l’assistant IA fait de même avec ses outils de construction.
+
+#### Réalité virtuelle
+
+Vous pouvez parcourir l’installation en tant qu’opérateur extérieur avec un casque de RV pour PC, par exemple un Meta Quest avec Link ou Air Link, un Valve Index, un HTC Vive ou un casque Windows Mixed Reality. Démarrez d’abord le runtime OpenXR du casque (SteamVR ou l’application Meta Quest Link) et définissez-le comme runtime actif. Choisissez ensuite **CAO \> Parcourir l’installation en RV (DWSIM 3D)** dans DWSIM. Si la fenêtre 3D est déjà ouverte pour le schéma de procédé, DWSIM la ferme et la rouvre en RV, parce que le casque démarre en même temps que la fenêtre. Vous commencez à la porte de la salle de contrôle, comme l’opérateur extérieur le fait à l’écran, et le kit d’équipement de protection s’ouvre sur la tablette. Les manettes remplacent les touches :
+
+- **Stick gauche :** vous fait marcher dans la direction où vous regardez, et vous fait courir lorsque vous l’enfoncez.
+
+- **Stick droit :** vous fait pivoter de 30 degrés vers la gauche ou vers la droite. Lorsque vous le poussez vers l’avant, il vise avec un arc de téléportation, et vous sautez à l’extrémité de l’arc lorsque vous le relâchez.
+
+- **Gâchette droite :** pointe un équipement et affiche sa fiche au-dessus de votre poignet gauche.
+
+- **A :** utilise ce qui est proche : il prend une vanne, lit un cadran, et prend ou quitte une échelle.
+
+- **B :** lâche une vanne ou ferme le panneau ouvert.
+
+- **X :** ouvre la radio.
+
+- **Y ou le bouton de menu :** affiche ou masque la tablette dans votre main gauche.
+
+Pendant que vous tenez une vanne, le stick droit l’ouvre et la ferme. Lorsque vous lisez un cadran, un pavé numérique s’affiche sur la tablette, et vous saisissez la valeur lue avec le pointeur droit et la gâchette. La tablette porte les panneaux de la fenêtre, si bien que la radio, le kit et les menus fonctionnent en RV de la même façon qu’à l’écran. En RV, la fenêtre utilise au plus la qualité moyenne, pour que le casque garde sa fréquence d’images. Si le casque ne démarre pas, la fenêtre indique pourquoi et reste à l’écran.
+
+
+
+
+![L’opérateur extérieur en RV à côté de V-200, avec la fiche de la capacité au-dessus du poignet gauche.](images/screens_3d/vr.jpg)
+
+*L’opérateur extérieur en RV à côté de V-200, avec la fiche de la capacité au-dessus du poignet gauche.*
+
+
+
 #### Salle de contrôle, tournées et maintenance
 
 Vous pouvez construire une salle de contrôle à partir de la catégorie Bâtiments du menu Site (voir Construire le site, plus loin). De temps en temps, un opérateur ou un ingénieur en sort, visite de deux à quatre unités (celles en alarme d’abord), s’arrête devant chacune pour écrire une note sur son alarme, son erreur ou ses principales valeurs, puis revient. Des équipes de maintenance sortent aussi, posent des cônes et des rubans autour d’une unité, et y soudent, meulent, martèlent ou serrent des boulons pendant un moment, avec des étincelles et des sons, et une seconde personne assure la surveillance incendie pendant que le soudeur travaille. K, ou la dernière ligne du menu Site, affiche le panneau avec les dernières notes et les derniers travaux.

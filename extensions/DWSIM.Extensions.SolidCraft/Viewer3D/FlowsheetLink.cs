@@ -2589,6 +2589,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             {
                 case SceneProtocol.Place: return Place(m);
                 case SceneProtocol.HazardMove: return MoveHazard(m);
+                case SceneProtocol.HazardAdd: return AddHazard(m);
                 case SceneProtocol.LayoutReset: return ResetLayout(m);
                 case SceneProtocol.Size: return Size(m);
                 case SceneProtocol.Undo: return Undo(true);
@@ -2686,7 +2687,12 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                 case SceneProtocol.ReliefNetwork: return ReliefNetworkBuild();
                 case SceneProtocol.DrainageBasis: return DrainageInfo();
                 case SceneProtocol.DrainageEdit: return DrainageEdit(m);
+                case SceneProtocol.SpacingEdit: return SpacingEdit(m);
                 case SceneProtocol.ColourBasis: return ColourInfo();
+                case SceneProtocol.MaintenanceBasis: return MaintenanceInfo(m);
+                case SceneProtocol.MaintenanceEdit: return MaintenanceEdit(m);
+                case SceneProtocol.ConstructionBasis: return ConstructionInfo();
+                case SceneProtocol.ConstructionEdit: return ConstructionEdit(m);
                 case SceneProtocol.ColourEdit: return ColourEdit(m);
                 case SceneProtocol.CrewEdit: return CrewEdit(m);
                 case SceneProtocol.SiteAdopt: return SiteAdopt(m);
@@ -2871,6 +2877,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             public string Access;
             public string Relief;
             public string Drainage;
+            public string Spacing;
+            public string Maintenance;
+            public string Construction;
             public string Crew;
             public System.Xml.Linq.XDocument Flowsheet;
         }
@@ -2886,7 +2895,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         Step Capture(bool flowsheet)
         {
-            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs), Clouds = PointCloud.CloudStore.Text(fs), Access = AccessLayout.Text(fs), Relief = ReliefSettings.Text(fs), Drainage = DrainageSettings.Text(fs), Crew = CrewSettings.Text(fs) };
+            var step = new Step { Layout = LayoutText(), Sizes = PlantSizes.Text(fs), Site = SiteLayout.Text(fs), Terrain = SiteLayout.TerrainText(fs), Model = ModelImport.ModelStore.Text(fs), Clouds = PointCloud.CloudStore.Text(fs), Access = AccessLayout.Text(fs), Relief = ReliefSettings.Text(fs), Drainage = DrainageSettings.Text(fs), Spacing = SpacingTable.Text(fs), Maintenance = MaintenanceSettings.Text(fs), Construction = ConstructionSettings.Text(fs), Crew = CrewSettings.Text(fs) };
             if (flowsheet)
                 try { step.Flowsheet = fs.GetSnapshot(SnapshotType.ObjectAddedOrRemoved); }
                 catch (Exception) { step.Flowsheet = null; }
@@ -2920,6 +2929,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             AccessLayout.SetText(fs, step.Access);
             ReliefSettings.SetText(fs, step.Relief);
             DrainageSettings.SetText(fs, step.Drainage);
+            SpacingTable.SetText(fs, step.Spacing);
+            MaintenanceSettings.SetText(fs, step.Maintenance);
+            ConstructionSettings.SetText(fs, step.Construction);
             CrewSettings.SetText(fs, step.Crew);
             return null;
         }
@@ -3384,6 +3396,51 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             return SceneProtocol.Message(SceneProtocol.Ack);
         }
 
+        /// <summary>
+        /// The user changed the spacing check in the window: {op: "distance", a, b, m (null for DWSIM's default)},
+        /// {op: "class", id, value (a class, "" to leave the item out, null for DWSIM's class)}, {op: "on", value}, or
+        /// {op: "csv", text} (a table to import). The scene comes back with the new check.
+        /// </summary>
+        JObject SpacingEdit(JObject m)
+        {
+            var t = SpacingTable.Load(fs);
+            var op = (string)m["op"] ?? "";
+            try
+            {
+                switch (op)
+                {
+                    case "distance":
+                        var v = m["m"];
+                        t.Set((string)m["a"], (string)m["b"], v == null || v.Type == JTokenType.Null ? (double?)null : (double)v);
+                        break;
+                    case "class":
+                        var id = (string)m["id"];
+                        var cls = m["value"]?.Type == JTokenType.Null ? null : (string)m["value"];
+                        if (string.IsNullOrEmpty(id)) return Error(L10n.T("The change of a class needs the id of the item."), SceneProtocol.SpacingEdit);
+                        if (cls == null) t.ItemClasses.Remove(id);
+                        else
+                        {
+                            if (cls != "" && !SpacingTable.Classes.Contains(cls)) return Error(L10n.T("The spacing table doesn't have the class {0}.", cls), SceneProtocol.SpacingEdit);
+                            t.ItemClasses[id] = cls;
+                        }
+                        break;
+                    case "on":
+                        t.On = (bool?)m["value"] ?? true;
+                        break;
+                    case "csv":
+                        var wrong = t.ImportCsv((string)m["text"]);
+                        if (wrong != null) return Error(wrong, SceneProtocol.SpacingEdit);
+                        break;
+                    default:
+                        return Error(L10n.T("The spacing check doesn't have a change called {0}.", op), SceneProtocol.SpacingEdit);
+                }
+            }
+            catch (ArgumentException ex) { return Error(ex.Message, SceneProtocol.SpacingEdit); }
+            Remember();
+            SpacingTable.Save(fs, t);
+            return SceneProtocol.Message(SceneProtocol.Ack);
+        }
+
         JObject DrainageEdit(JObject m)
         {
             var s = DrainageSettings.Load(fs);
@@ -3427,6 +3484,65 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         /// <summary>The colour mode for the window's panel: the settings, the compounds of the simulation and the flowsheet's units.</summary>
+        /// <summary>The site the window draws until the user adopts it, from the question ("site", as site.adopt sends it), or null.</summary>
+        List<SiteObject> _windowSite;
+
+        JObject MaintenanceInfo(JObject m = null)
+        {
+            var answer = SceneProtocol.Message(SceneProtocol.MaintenanceInfo);
+            try
+            {
+                if (m != null && m["site"] is JArray drawn)
+                {
+                    List<SiteLayout.Building> buildings;
+                    _windowSite = !SiteLayout.LoadSite(fs).Adopted && ReadSites(drawn, out buildings) == null
+                        ? SitePlan.From(buildings.Select((b, i) => { b.Id = "window-" + (i + 1); return b; })) : null;
+                }
+                if (SiteLayout.LoadSite(fs).Adopted) _windowSite = null;
+                foreach (var kv in MaintenanceScene.Info(fs, _windowSite)) answer[kv.Key] = kv.Value;
+            }
+            catch (Exception ex) { return Error(ex.Message, SceneProtocol.MaintenanceBasis); }
+            return answer;
+        }
+
+        /// <summary>The user changed the maintenance in the window: a step of the undo; the answer is the maintenance again.</summary>
+        JObject MaintenanceEdit(JObject m)
+        {
+            var s = MaintenanceSettings.Load(fs);
+            string wrong;
+            try { wrong = MaintenanceScene.Apply(s, m); }
+            catch (Exception ex) { wrong = ex.Message; }
+            if (wrong != null) return Error(wrong, SceneProtocol.MaintenanceEdit);
+            Remember();
+            MaintenanceSettings.Save(fs, s);
+            return MaintenanceInfo(m);
+        }
+
+        /// <summary>The construction sequence (4D) of the plant for the window's panel.</summary>
+        JObject ConstructionInfo()
+        {
+            var answer = SceneProtocol.Message(SceneProtocol.ConstructionInfo);
+            try
+            {
+                foreach (var kv in ConstructionSchedule.ToJson(ConstructionSchedule.Plan(fs, model ?? SceneBuilder.Model(fs)))) answer[kv.Key] = kv.Value;
+            }
+            catch (Exception ex) { return Error(ex.Message, SceneProtocol.ConstructionBasis); }
+            return answer;
+        }
+
+        /// <summary>The user changed the construction sequence in the window: a step of the undo; the answer is the sequence again.</summary>
+        JObject ConstructionEdit(JObject m)
+        {
+            var s = ConstructionSettings.Load(fs);
+            string wrong;
+            try { wrong = ConstructionSchedule.Apply(s, m); }
+            catch (Exception ex) { wrong = ex.Message; }
+            if (wrong != null) return Error(wrong, SceneProtocol.ConstructionEdit);
+            Remember();
+            ConstructionSettings.Save(fs, s);
+            return ConstructionInfo();
+        }
+
         JObject ColourInfo()
         {
             var answer = SceneProtocol.Message(SceneProtocol.ColourInfo);
@@ -3817,6 +3933,25 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// The study or the tool that drew the item keeps the place (with its undo) and sends the effect again.
         /// </summary>
         public static event Action<IFlowsheet, string, double, double> HazardMoved;
+
+        /// <summary>
+        /// Raised on the UI thread when the user places a new item of the hazard message in the window: the flowsheet,
+        /// the kind the legend offered and the place, m in the plant's frame (X east, Y north).
+        /// </summary>
+        public static event Action<IFlowsheet, string, double, double> HazardAdded;
+
+        JObject AddHazard(JObject m)
+        {
+            var kind = (string)m["kind"];
+            var at = m["at"] as JArray;
+            double x, y;
+            if (string.IsNullOrEmpty(kind) || at == null || at.Count < 2 || !Finite(at[0], out x) || !Finite(at[1], out y))
+                return Error(L10n.T("a hazard.add needs a kind and a place"), SceneProtocol.HazardAdd);
+            var handlers = HazardAdded;
+            if (handlers == null) return Error(L10n.T("nothing in DWSIM adds '{0}'", kind), SceneProtocol.HazardAdd);
+            handlers(fs, kind, x / 1000.0, y / 1000.0);
+            return null;
+        }
 
         JObject MoveHazard(JObject m)
         {

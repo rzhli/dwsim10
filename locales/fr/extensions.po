@@ -432,6 +432,82 @@ msgid_plural "{0} files from an earlier export will be replaced: {1}. Changes ma
 msgstr[0] "{0} fichier d'un export précédent sera remplacé: {1}. Les modifications qui y ont été apportées dans CADCraft ou un autre logiciel de CAO seront perdues, sauf si l'ancien fichier est conservé."
 msgstr[1] "{0} fichiers d'un export précédent seront remplacés: {1}. Les modifications qui y ont été apportées dans CADCraft ou un autre logiciel de CAO seront perdues, sauf si les anciens fichiers sont conservés."
 
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Site preparation and foundations"
+msgstr "Préparation du site et fondations"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Steel structures and pipe racks"
+msgstr "Charpente métallique et racks de tuyauterie"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Equipment setting"
+msgstr "Pose des équipements"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Piping and instruments"
+msgstr "Tuyauterie et instruments"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Insulation and painting"
+msgstr "Calorifugeage et peinture"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Commissioning"
+msgstr "Mise en service"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Site and buildings"
+msgstr "Site et bâtiments"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Pipe racks and access structures"
+msgstr "Racks de tuyauterie et structures d'accès"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
+msgid "Insulation"
+msgstr "Isolation"
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "Type the date as year-month-day, such as 2026-12-31."
+msgstr "Saisissez la date sous la forme année-mois-jour, par exemple 2026-12-31."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The construction takes 1 to 240 months, or 0 to take the TEA's period."
+msgstr "La construction dure de 1 à 240 mois, ou 0 pour prendre la durée de la TEA."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The item is missing."
+msgstr "L'élément manque."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The stage is one of site, structures, equipment, piping, insulation or commissioning."
+msgstr "L'étape est l'une de site, structures, equipment, piping, insulation ou commissioning."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The start needs a number of days of 0 or more."
+msgstr "Le début demande un nombre de jours de 0 ou plus."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The length needs a number of days of 0 or more."
+msgstr "La durée demande un nombre de jours de 0 ou plus."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "A stage needs a start and an end as shares of the period, from 0 to 1, with the end after the start."
+msgstr "Une étape demande un début et une fin en fractions de la durée, de 0 à 1, avec la fin après le début."
+
+#: extensions/DWSIM.Extensions.SolidCraft/ConstructionSchedule.cs
+msgid "The change is start, months, item, stage or reset."
+msgstr "La modification est start, months, item, stage ou reset."
+
+#: extensions/DWSIM.Extensions.SolidCraft/CraneLift.cs
+msgid "a swing higher than the crane's hook"
+msgstr "une rotation plus haute que le crochet de la grue"
+
+#: extensions/DWSIM.Extensions.SolidCraft/CraneLift.cs
+msgid "beyond the working radius"
+msgstr "au-delà du rayon de travail"
+
 #: extensions/DWSIM.Extensions.SolidCraft/DataSheets.cs
 #, csharp-format
 msgid "CADCraft: data sheet {0} of {1}, {2}"
@@ -1098,6 +1174,38 @@ msgstr "Configurer un équipement depuis une fiche technique..."
 msgid "Reset 3D Plant Layout..."
 msgstr "Réinitialiser l'implantation 3D de l'installation..."
 
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Tube bundle pull-out"
+msgstr "Extraction du faisceau tubulaire"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Tube removal"
+msgstr "Retrait des tubes"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Rotor and motor removal"
+msgstr "Dépose du rotor et du moteur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Drop zone"
+msgstr "Zone de dépose"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Internals drop zone"
+msgstr "Zone de dépose des internes"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Catalyst unloading"
+msgstr "Déchargement du catalyseur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Element withdrawal"
+msgstr "Retrait des éléments"
+
+#: extensions/DWSIM.Extensions.SolidCraft/MaintenanceLayout.cs
+msgid "Valve lift-out"
+msgstr "Levage de la vanne"
+
 #: extensions/DWSIM.Extensions.SolidCraft/PipingIsometrics.cs
 #, csharp-format
 msgid "CADCraft: drawing {0} of {1}, line {2}"
@@ -1266,6 +1374,84 @@ msgstr "SolidCraft: réglage de la vue"
 msgid "SolidCraft: rendering the preview ({0} x {1})"
 msgstr "SolidCraft: rendu de l'aperçu ({0} x {1})"
 
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Fired heater"
+msgstr "Four"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Compressor"
+msgstr "Compresseur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Pump"
+msgstr "Pompe"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Reactor"
+msgstr "Réacteur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Vessel or drum"
+msgstr "Capacité ou ballon"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Heat exchanger"
+msgstr "Échangeur de chaleur"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Air cooler"
+msgstr "Aéroréfrigérant"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Atmospheric tank"
+msgstr "Réservoir atmosphérique"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Pressure storage"
+msgstr "Stockage sous pression"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Flare"
+msgstr "Torche"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Cooling tower"
+msgstr "Tour de refroidissement"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Occupied building"
+msgstr "Bâtiment occupé"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Unoccupied building"
+msgstr "Bâtiment inoccupé"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Road"
+msgstr "Route"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "Fence"
+msgstr "Clôture"
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The spacing table doesn't have the class {0}."
+msgstr "La table des distances n'a pas la classe {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "A distance needs a number from 0 to 1000 m."
+msgstr "Une distance demande un nombre de 0 à 1000 m."
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+msgid "The table needs a header with the classes and a row for each class."
+msgstr "La table demande un en-tête avec les classes et une ligne pour chaque classe."
+
+#: extensions/DWSIM.Extensions.SolidCraft/SpacingCheck.cs
+#, csharp-format
+msgid "{0} ({1}) stands {2} m from {3} ({4}); the spacing table asks for {5} m."
+msgstr "{0} ({1}) est à {2} m de {3} ({4}) ; la table des distances demande {5} m."
+
 #: extensions/DWSIM.Extensions.SolidCraft/SystemDocuments.cs
 #, csharp-format
 msgid "Simulation file: {0}"
@@ -1417,10 +1603,6 @@ msgstr "Lire d'abord les positions des éléments déplacés dans SolidCraft"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Labels over the items"
 msgstr "Étiquettes au-dessus des éléments"
-
-#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
-msgid "Insulation"
-msgstr "Isolation"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/CadToolWindow.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/CadToolDialog.Designer.cs
 msgid "Platforms and ladders"
@@ -1900,6 +2082,15 @@ msgstr "Créer le profil hydraulique"
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/IsometricImportWindow.cs
 msgid "Section | quantity | length (m) | rise (m) | OD / ID (in) | material"
 msgstr "Section | quantité | longueur (m) | dénivelé (m) | DE / DI (in) | matériau"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/Plant3DExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/Plant3DExportPrompt.cs
+msgid "Export the 3D plant"
+msgstr "Exporter l'installation 3D"
+
+#: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/Plant3DExportPrompt.cs extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+#, csharp-format
+msgid "The 3D plant could not be exported: {0}"
+msgstr "L'installation 3D n'a pas pu être exportée : {0}"
 
 #: extensions/DWSIM.Extensions.SolidCraft/UI/Avalonia/WorkIndicator.cs extensions/DWSIM.Extensions.SolidCraft/UI/WinForms/WorkIndicator.cs
 #, csharp-format
@@ -3266,6 +3457,15 @@ msgid "there is no object of the site '{0}'"
 msgstr "il n'y a pas d'objet du site '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "The change of a class needs the id of the item."
+msgstr "Le changement de classe demande l'id de l'élément."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "The spacing check doesn't have a change called {0}."
+msgstr "La vérification des distances n'a pas de modification appelée {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 #, csharp-format
 msgid "The crew doesn't have {0}."
 msgstr "L'équipe n'a pas de membre {0}."
@@ -3318,6 +3518,15 @@ msgstr "l'Assistant DWSIM n'est pas installé dans ce DWSIM"
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "the DWSIM Assistant didn't give its address"
 msgstr "l'Assistant DWSIM n'a pas donné son adresse"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+msgid "a hazard.add needs a kind and a place"
+msgstr "un hazard.add a besoin d'un type et d'un emplacement"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
+#, csharp-format
+msgid "nothing in DWSIM adds '{0}'"
+msgstr "rien dans DWSIM n'ajoute '{0}'"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/FlowsheetLink.cs
 msgid "a hazard.move needs an id and a place"
@@ -3432,6 +3641,33 @@ msgid "{0} tee"
 msgid_plural "{0} tees"
 msgstr[0] "{0} té"
 msgstr[1] "{0} tés"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+msgid "The change of an envelope needs its id."
+msgstr "La modification d'une enveloppe a besoin de son id."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+msgid "The change of a crane pad needs its id."
+msgstr "La modification d'une aire de grue a besoin de son id."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+msgid "The change of a laydown area needs its id."
+msgstr "La modification d'une aire de dépose a besoin de son id."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+#, csharp-format
+msgid "The maintenance setting {0} needs a number."
+msgstr "Le réglage de maintenance {0} a besoin d'un nombre."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+#, csharp-format
+msgid "The maintenance doesn't have a setting called {0}."
+msgstr "La maintenance n'a pas de réglage appelé {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/MaintenanceScene.cs
+#, csharp-format
+msgid "The maintenance doesn't have a change called {0}."
+msgstr "La maintenance n'a pas de modification appelée {0}."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/ModelImport/DwfReader.cs
 msgid "The DWF file is not a package DWSIM can read (DWF 6 or later, or DWFx)."
@@ -4080,6 +4316,40 @@ msgid "The trends start when the plant sends its values."
 msgstr "Les tendances commencent quand l'installation envoie ses valeurs."
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "DWSIM 3D opens in virtual reality: put the headset on. The left stick walks, the right stick turns and teleports, A uses a valve, a dial or a ladder, and the menu button opens the tablet."
+msgstr "DWSIM 3D s'ouvre en réalité virtuelle : mettez le casque. Le stick gauche fait marcher, le droit tourne et téléporte, A manœuvre une vanne, un cadran ou une échelle, et le bouton de menu ouvre la tablette."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D model (glTF), plant only"
+msgstr "Modèle 3D (glTF), installation seule"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "3D model (glTF), with the trees, vehicles and people around the plant"
+msgstr "Modèle 3D (glTF), avec les arbres, les véhicules et les personnes autour de l'installation"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "IFC 4 model"
+msgstr "Modèle IFC 4"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Web page for any browser, plant only"
+msgstr "Page web pour tout navigateur, installation seule"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Web page for any browser, with the trees, vehicles and people around the plant"
+msgstr "Page web pour tout navigateur, avec les arbres, les véhicules et les personnes autour de l'installation"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+#, csharp-format
+msgid "Exporting the 3D plant to {0}..."
+msgstr "Export de l'installation 3D vers {0}..."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+#, csharp-format
+msgid "The 3D plant was saved to {0}."
+msgstr "L'installation 3D a été enregistrée dans {0}."
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
 msgid "3D Designer/Viewer"
 msgstr "Concepteur/visionneuse 3D"
 
@@ -4087,9 +4357,20 @@ msgstr "Concepteur/visionneuse 3D"
 msgid "Record 3D Flyby Video (DWSIM 3D)"
 msgstr "Enregistrer une vidéo de survol 3D (DWSIM 3D)"
 
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Walk the Plant in VR (DWSIM 3D)"
+msgstr "Parcourir l'installation en RV (DWSIM 3D)"
+
+#: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DExtender.cs
+msgid "Export 3D Plant (GLB, IFC, Web Page)..."
+msgstr "Exporter l'installation 3D (GLB, IFC, page web)..."
+
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Viewer3DSession.cs
 msgid "DWSIM 3D closed unexpectedly with Vulkan or Direct3D, which happens with some graphics drivers. It opens again with OpenGL, and DWSIM will use OpenGL for DWSIM 3D from now on. You can change this in the settings."
 msgstr "DWSIM 3D s'est fermé de façon inattendue avec Vulkan ou Direct3D, ce qui arrive avec certains pilotes graphiques. Il s'ouvre de nouveau avec OpenGL, et DWSIM utilisera désormais OpenGL pour DWSIM 3D. Vous pouvez modifier cela dans les paramètres."
+
+#~ msgid "Piping"
+#~ msgstr "Tuyauterie"
 
 #~ msgid "Effluent treatment"
 #~ msgstr "Traitement des effluents"

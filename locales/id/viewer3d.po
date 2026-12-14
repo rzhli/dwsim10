@@ -660,7 +660,7 @@ msgstr "Bandingkan"
 msgid "DWSIM measures the distance of every point of the cloud to the reference and keeps it beside the cache of the cloud; the cloud is then coloured by it (Cloud colour, Deviation). The simulation is not changed."
 msgstr "DWSIM mengukur jarak setiap titik point cloud ke referensi dan menyimpannya di samping cache point cloud; lalu point cloud diwarnai berdasarkan jarak itu (Warna point cloud, Deviasi). Simulasi tidak diubah."
 
-#: scripts/cloud_check.gd scripts/model_review.gd
+#: scripts/cloud_check.gd scripts/measure_tool.gd scripts/model_review.gd
 msgid "Clear"
 msgstr "Bersihkan"
 
@@ -1212,6 +1212,98 @@ msgstr "Cari perintah, peralatan, dan tag"
 msgid "The 3D window could not read that picture."
 msgstr "Jendela 3D tidak dapat membaca gambar itu."
 
+#: scripts/construction.gd
+msgid "Pause"
+msgstr "Jeda"
+
+#: scripts/construction.gd
+msgid "Play"
+msgstr "Putar"
+
+#: scripts/construction.gd
+msgid "Item"
+msgstr "Item"
+
+#: scripts/construction.gd
+msgid "Stage"
+msgstr "Tahap"
+
+#: scripts/construction.gd scripts/field_station.gd
+msgid "Start"
+msgstr "Mulai"
+
+#: scripts/construction.gd
+msgid "Days"
+msgstr "Hari"
+
+#: scripts/construction.gd
+msgid "Type the date as year-month-day, such as 2026-12-31."
+msgstr "Ketik tanggal sebagai tahun-bulan-hari, misalnya 2026-12-31."
+
+#: scripts/construction.gd
+msgid "The length needs a number of days of 0 or more."
+msgstr "Durasi memerlukan jumlah hari 0 atau lebih."
+
+#: scripts/construction.gd
+msgid "Waiting for the sequence from DWSIM..."
+msgstr "Menunggu urutan dari DWSIM..."
+
+#: scripts/construction.gd
+msgid "Day %d of %d, %s"
+msgstr "Hari %d dari %d, %s"
+
+#: scripts/construction.gd
+msgid "Stage: %s"
+msgstr "Tahap: %s"
+
+#: scripts/construction.gd
+msgid "Equipment and lines finished: %d %%"
+msgstr "Peralatan dan jalur yang selesai: %d %%"
+
+#: scripts/construction.gd
+msgid "Cost to date: %s of %s"
+msgstr "Biaya sampai tanggal ini: %s dari %s"
+
+#: scripts/construction.gd
+msgid "Run the techno-economic analysis to see the cost by date."
+msgstr "Jalankan analisis tekno-ekonomi untuk melihat biaya per tanggal."
+
+#: scripts/construction.gd
+msgid "Construction sequence"
+msgstr "Urutan konstruksi"
+
+#: scripts/construction.gd
+msgid "Months"
+msgstr "Bulan"
+
+#: scripts/construction.gd scripts/section_box.gd
+msgid "Turn off"
+msgstr "Matikan"
+
+#: scripts/construction.gd
+msgid "yyyy-mm-dd"
+msgstr "tttt-bb-hh"
+
+#: scripts/construction.gd
+msgid "A week a second"
+msgstr "Satu minggu per detik"
+
+#: scripts/construction.gd
+msgid "A month a second"
+msgstr "Satu bulan per detik"
+
+#: scripts/construction.gd
+msgid "Three months a second"
+msgstr "Tiga bulan per detik"
+
+#: scripts/construction.gd
+msgid "Back to DWSIM's dates"
+msgstr "Kembali ke tanggal DWSIM"
+
+#: scripts/construction.gd
+msgid "Reset the sequence"
+msgstr "Atur ulang urutan"
+
 #: scripts/control_room.gd scripts/room.gd
 msgid "Console %d"
 msgstr "Konsol %d"
@@ -1380,7 +1472,7 @@ msgstr "Khaki"
 msgid "Equipment"
 msgstr "Peralatan"
 
-#: scripts/dock.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+#: scripts/dock.gd scripts/plant_export.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Site"
 msgstr "Lokasi"
 
@@ -1399,6 +1491,26 @@ msgstr "Nilai di pabrik"
 #: scripts/dock.gd scripts/main.gd
 msgid "Colour the plant by a process variable"
 msgstr "Warnai pabrik menurut variabel proses"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Spacing check between the equipment"
+msgstr "Pemeriksaan jarak antarperalatan"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Maintenance envelopes and crane pads"
+msgstr "Amplop pemeliharaan dan landasan crane"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Measure between two points of the plant"
+msgstr "Ukur antara dua titik pabrik"
+
+#: scripts/dock.gd scripts/main.gd scripts/section_box.gd
+msgid "Section box"
+msgstr "Kotak potong"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Construction sequence (4D)"
+msgstr "Urutan konstruksi (4D)"
 
 #: scripts/dock.gd
 msgid "Live gauges and twin labels"
@@ -1551,6 +1663,22 @@ msgstr "Tata letak ruang kendali"
 #: scripts/dock.gd
 msgid "Flyby of the plant"
 msgstr "Terbang lintas pabrik"
+
+#: scripts/dock.gd
+msgid "Export the plant"
+msgstr "Ekspor pabrik"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "3D model (glTF, .glb)"
+msgstr "Model 3D (glTF, .glb)"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "IFC 4 model (.ifc)"
+msgstr "Model IFC 4 (.ifc)"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Web page for any browser (.html)"
+msgstr "Halaman web untuk peramban apa pun (.html)"
 
 #: scripts/dock.gd
 msgid "Follow a person"
@@ -1783,6 +1911,90 @@ msgstr "Menempatkan separator minyak-air di tempat Anda mengklik tanah"
 #: scripts/drainage_tools.gd
 msgid "Puts the slop tank where you click on the ground"
 msgstr "Menempatkan tangki slop di tempat Anda mengklik tanah"
+
+#: scripts/envelopes.gd
+msgid "%s: %s, blocked by %s"
+msgstr "%s: %s, terhalang oleh %s"
+
+#: scripts/envelopes.gd
+msgid "%s: %s, out of a vehicle's reach"
+msgstr "%s: %s, di luar jangkauan kendaraan"
+
+#: scripts/envelopes.gd
+msgid "Laydown area for %s"
+msgstr "Area penumpukan untuk %s"
+
+#: scripts/envelopes.gd
+msgid "Laydown area for %s, out of a vehicle's reach"
+msgstr "Area penumpukan untuk %s, di luar jangkauan kendaraan"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s: %s m away, hook at %s m"
+msgstr "Landasan crane untuk %s: berjarak %s m, kait pada %s m"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s: %s"
+msgstr "Landasan crane untuk %s: %s"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s, out of a vehicle's reach"
+msgstr "Landasan crane untuk %s, di luar jangkauan kendaraan"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: asking DWSIM"
+msgstr "Pemeliharaan: menanyakan DWSIM"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: %d places need room or access"
+msgstr "Pemeliharaan: %d tempat membutuhkan ruang atau akses"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: %d envelopes clear"
+msgstr "Pemeliharaan: %d amplop bebas"
+
+#: scripts/envelopes.gd
+msgid "%s: a crane doesn't find a place within reach"
+msgstr "%s: crane tidak menemukan tempat dalam jangkauan"
+
+#: scripts/envelopes.gd
+msgid "Bring back a left-out envelope"
+msgstr "Kembalikan amplop yang dikecualikan"
+
+#: scripts/envelopes.gd
+msgid "The maintenance changes in DWSIM's own 3D window."
+msgstr "Pemeliharaan diubah di jendela 3D DWSIM sendiri."
+
+#: scripts/envelopes.gd
+msgid "Other side"
+msgstr "Sisi lain"
+
+#: scripts/envelopes.gd
+msgid "Turns the picked envelope to the other side of its item."
+msgstr "Memutar amplop yang dipilih ke sisi lain itemnya."
+
+#: scripts/envelopes.gd
+msgid "Leave out"
+msgstr "Kecualikan"
+
+#: scripts/envelopes.gd
+msgid "Leaves the picked envelope out of the plant, when the team does that job another way."
+msgstr "Mengecualikan amplop yang dipilih dari pabrik, jika tim mengerjakan pekerjaan itu dengan cara lain."
+
+#: scripts/envelopes.gd scripts/room_screens.gd scripts/spacing.gd
+msgid "Set"
+msgstr "Terapkan"
+
+#: scripts/envelopes.gd
+msgid "Keeps the crane's working radius and highest hook with the plant."
+msgstr "Menyimpan radius kerja dan kait tertinggi crane bersama pabrik."
+
+#: scripts/envelopes.gd scripts/spacing.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Check"
+msgstr "Pemeriksaan"
+
+#: scripts/envelopes.gd
+msgid "Turns the maintenance check of the plant on or off."
+msgstr "Menyalakan atau mematikan pemeriksaan pemeliharaan pabrik."
 
 #: scripts/environment.gd
 msgid "s per unit"
@@ -2055,8 +2267,16 @@ msgid "Connecting..."
 msgstr "Menghubungkan..."
 
 #: scripts/field_mode.gd
+msgid "Left stick forward: climb up, back: climb down; A: step off at a platform or at the foot of the ladder"
+msgstr "Stik kiri ke depan: naik, ke belakang: turun; A: turun di platform atau di kaki tangga"
+
+#: scripts/field_mode.gd
 msgid "W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder"
 msgstr "W: naik, S: turun; E: turun di platform atau di kaki tangga"
+
+#: scripts/field_mode.gd
+msgid "A: take the ladder"
+msgstr "A: ambil tangga"
 
 #: scripts/field_mode.gd
 msgid "E: take the ladder"
@@ -2075,8 +2295,20 @@ msgid "%s bypass"
 msgstr "bypass %s"
 
 #: scripts/field_ops.gd
+msgid "%s: %d %%   the right stick turns it open or shut, A or B lets go"
+msgstr "%s: %d %%   stik kanan membuka atau menutupnya, A atau B melepaskannya"
+
+#: scripts/field_ops.gd
 msgid "%s: %d %%   W / S turn it open or shut, E or Esc lets go"
 msgstr "%s: %d %%   W / S membuka atau menutup, E atau Esc melepas"
+
+#: scripts/field_ops.gd
+msgid "A: read %s"
+msgstr "A: baca %s"
+
+#: scripts/field_ops.gd
+msgid "A: turn %s"
+msgstr "A: putar %s"
 
 #: scripts/field_ops.gd
 msgid "E: read %s"
@@ -2281,10 +2513,6 @@ msgstr "kata sandi"
 #: scripts/field_station.gd
 msgid "The password the field operator types (4 characters or more)."
 msgstr "Kata sandi yang diketik operator lapangan (4 karakter atau lebih)."
-
-#: scripts/field_station.gd
-msgid "Start"
-msgstr "Mulai"
 
 #: scripts/field_station.gd
 msgid "Lets the 3D window of a field operator on another computer connect to this simulation over the network."
@@ -2587,6 +2815,14 @@ msgid "%s (estimated)"
 msgstr "%s (estimasi)"
 
 #: scripts/main.gd
+msgid "Include the trees, vehicles and people around the plant"
+msgstr "Sertakan pohon, kendaraan, dan orang di sekitar pabrik"
+
+#: scripts/main.gd
+msgid "The plant was saved to %s."
+msgstr "Pabrik disimpan ke %s."
+
+#: scripts/main.gd
 msgid "The DWSIM Assistant opened in the DWSIM window with your question."
 msgstr "Asisten DWSIM terbuka di jendela DWSIM dengan pertanyaan Anda."
 
@@ -2822,6 +3058,42 @@ msgstr "Shiba Inu"
 msgid "Cat (calico)"
 msgstr "Kucing (belang tiga)"
 
+#: scripts/measure_tool.gd
+msgid "Click on the plant where the measure starts."
+msgstr "Klik pada pabrik di tempat pengukuran dimulai."
+
+#: scripts/measure_tool.gd
+msgid "A: x %s, y %s, elevation %s m"
+msgstr "A: x %s, y %s, elevasi %s m"
+
+#: scripts/measure_tool.gd
+msgid "Click where the measure ends."
+msgstr "Klik di tempat pengukuran berakhir."
+
+#: scripts/measure_tool.gd
+msgid "B: x %s, y %s, elevation %s m"
+msgstr "B: x %s, y %s, elevasi %s m"
+
+#: scripts/measure_tool.gd
+msgid "Distance: %s m"
+msgstr "Jarak: %s m"
+
+#: scripts/measure_tool.gd
+msgid "Horizontal: %s m (x %s, y %s)"
+msgstr "Horizontal: %s m (x %s, y %s)"
+
+#: scripts/measure_tool.gd
+msgid "Vertical: %s m"
+msgstr "Vertikal: %s m"
+
+#: scripts/measure_tool.gd scripts/point_cloud.gd
+msgid "Measure"
+msgstr "Ukur"
+
+#: scripts/measure_tool.gd
+msgid "Done"
+msgstr "Selesai"
+
 #: scripts/model_review.gd
 msgid "%d equipment groups: %d chosen, %d proposed."
 msgstr "%d kelompok peralatan: %d dipilih, %d diusulkan."
@@ -3054,6 +3326,34 @@ msgstr "reaktor"
 msgid "other equipment"
 msgstr "peralatan lain"
 
+#: scripts/plant_export.gd
+msgid "The plant exports to .glb, .ifc or .html files."
+msgstr "Pabrik diekspor ke berkas .glb, .ifc, atau .html."
+
+#: scripts/plant_export.gd
+msgid "The plant couldn't be written as glTF."
+msgstr "Pabrik tidak dapat ditulis sebagai glTF."
+
+#: scripts/plant_export.gd
+msgid "The file %s can't be written."
+msgstr "Berkas %s tidak dapat ditulis."
+
+#: scripts/plant_export.gd
+msgid "The viewer of the web page is missing from the window."
+msgstr "Penampil halaman web tidak ada di jendela."
+
+#: scripts/plant_export.gd
+msgid "Drag to turn, right-drag to move, wheel to zoom. Click an item for its values."
+msgstr "Seret untuk memutar, seret dengan tombol kanan untuk menggeser, roda untuk memperbesar. Klik sebuah item untuk melihat nilainya."
+
+#: scripts/plant_export.gd
+msgid "Made with DWSIM"
+msgstr "Dibuat dengan DWSIM"
+
+#: scripts/plant_export.gd
+msgid "The plant doesn't have anything drawn to export."
+msgstr "Pabrik tidak memiliki gambar apa pun untuk diekspor."
+
 #: scripts/plant_model.gd
 msgid "The 3D window could not read the plant model's view file."
 msgstr "Jendela 3D tidak dapat membaca berkas tampilan model pabrik."
@@ -3209,10 +3509,6 @@ msgstr "Menambahkan awan titik pabrik (pindaian laser dalam format E57, LAS, PTS
 #: scripts/point_cloud.gd
 msgid "The flowsheet stops using the point cloud picked below (Ctrl+Z brings it back). Its file stays where it is."
 msgstr "Diagram alir berhenti menggunakan awan titik yang dipilih di bawah (Ctrl+Z mengembalikannya). Berkasnya tetap di tempatnya."
-
-#: scripts/point_cloud.gd
-msgid "Measure"
-msgstr "Ukur"
 
 #: scripts/point_cloud.gd
 msgid "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
@@ -3534,9 +3830,25 @@ msgstr "Lapangan belum memanggil."
 msgid "Message to the field"
 msgstr "Pesan ke lapangan"
 
-#: scripts/room_screens.gd
-msgid "Set"
-msgstr "Terapkan"
+#: scripts/section_box.gd
+msgid "Select the equipment to fit the box round."
+msgstr "Pilih peralatan yang akan dikelilingi kotak."
+
+#: scripts/section_box.gd
+msgid "Fit to the selection"
+msgstr "Sesuaikan dengan pilihan"
+
+#: scripts/section_box.gd
+msgid "Puts the box round the selected equipment, 2 m beyond it."
+msgstr "Menempatkan kotak di sekeliling peralatan yang dipilih, 2 m di luarnya."
+
+#: scripts/section_box.gd
+msgid "Whole plant"
+msgstr "Seluruh pabrik"
+
+#: scripts/section_box.gd
+msgid "Puts the box round the whole plant again."
+msgstr "Menempatkan kotak di sekeliling seluruh pabrik lagi."
 
 #: scripts/site_builder.gd
 msgid "Site: %s"
@@ -3828,6 +4140,54 @@ msgstr "KANTIN"
 #: scripts/site_objects.gd
 msgid "GATE"
 msgstr "POS JAGA"
+
+#: scripts/spacing.gd
+msgid "%s m of %s m"
+msgstr "%s m dari %s m"
+
+#: scripts/spacing.gd
+msgid "Spacing: %d pairs too close"
+msgstr "Jarak: %d pasangan terlalu dekat"
+
+#: scripts/spacing.gd
+msgid "Spacing: every pair keeps its distance"
+msgstr "Jarak: setiap pasangan menjaga jaraknya"
+
+#: scripts/spacing.gd
+msgid "%s and %s: %s m of %s m"
+msgstr "%s dan %s: %s m dari %s m"
+
+#: scripts/spacing.gd
+msgid "DWSIM's class"
+msgstr "Kelas DWSIM"
+
+#: scripts/spacing.gd
+msgid "Left out of the check"
+msgstr "Dikeluarkan dari pemeriksaan"
+
+#: scripts/spacing.gd
+msgid "The spacing table changes in DWSIM's own 3D window."
+msgstr "Tabel jarak diubah di jendela 3D DWSIM sendiri."
+
+#: scripts/spacing.gd
+msgid "Turns the spacing check of the plant on or off."
+msgstr "Menyalakan atau mematikan pemeriksaan jarak pabrik."
+
+#: scripts/spacing.gd
+msgid "Minimum distance, m"
+msgstr "Jarak minimum, m"
+
+#: scripts/spacing.gd
+msgid "Default"
+msgstr "Bawaan"
+
+#: scripts/spacing.gd
+msgid "Gives the pair back DWSIM's typical distance."
+msgstr "Mengembalikan jarak tipikal DWSIM ke pasangan itu."
+
+#: scripts/spacing.gd
+msgid "Class of the selection"
+msgstr "Kelas pilihan"
 
 #: scripts/twin3d.gd
 msgid "Digital twin following %s"
@@ -4160,6 +4520,14 @@ msgstr "KANAN"
 #: scripts/view_cube.gd
 msgid "LEFT"
 msgstr "KIRI"
+
+#: scripts/vr.gd
+msgid "The headset didn't start. Check that it is connected and that its OpenXR runtime (SteamVR or the Meta Quest Link app) is running and set as the active one, then open the window in VR again."
+msgstr "Headset tidak mulai. Periksa bahwa headset terhubung dan runtime OpenXR-nya (SteamVR atau aplikasi Meta Quest Link) berjalan dan disetel sebagai yang aktif, lalu buka jendela dalam VR lagi."
+
+#: scripts/vr.gd
+msgid "OK"
+msgstr "OK"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Pressure changers"
@@ -4776,10 +5144,6 @@ msgstr "Belokan"
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Pressure drop (bar)"
 msgstr "Penurunan tekanan (bar)"
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Check"
-msgstr "Pemeriksaan"
 
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Service"

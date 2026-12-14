@@ -17707,6 +17707,22 @@ msgstr "Энтальпия отсчитывается от опорного со
 msgid "Pick one property package for each fluid, for example one for the process gas and one for a cooling water loop, and assign it to every stream of that fluid and to the units it passes through. Then solve the flowsheet again."
 msgstr "Выберите один пакет свойств для каждой среды, например один для технологического газа и один для контура охлаждающей воды, и назначьте его всем потокам этой среды и аппаратам, через которые она проходит. Затем рассчитайте схему заново."
 
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Equipment too close"
+msgstr "Оборудование слишком близко"
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Two pieces of equipment of the 3D plant, or a piece and a building, road or fence of the site, stand closer than the spacing table allows."
+msgstr "Два аппарата 3D-установки, или аппарат и здание, дорога или ограждение площадки, стоят ближе, чем позволяет таблица расстояний."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Spacing tables keep a fire or a release in one piece of equipment from reaching the next, keep sources of ignition away from what can leak, and leave room for people and vehicles. The distance is measured edge to edge on the plan. DWSIM's table holds typical values of public practice, and the company's own table usually replaces it."
+msgstr "Таблицы расстояний не дают пожару или выбросу на одном аппарате достичь соседнего, удерживают источники воспламенения вдали от того, что может протечь, и оставляют место для людей и транспорта. Расстояние измеряется на плане от края до края. Таблица DWSIM содержит типичные значения общепринятой практики, и обычно её заменяет таблица компании."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Move one of the two in the 3D window, or change the distance of the pair in the spacing table when the company's standard allows less."
+msgstr "Переместите один из двух в 3D-окне или измените расстояние для пары в таблице расстояний, если стандарт компании допускает меньше."
+
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "The flowsheet doesn't have any objects."
 msgstr "В схеме нет объектов."

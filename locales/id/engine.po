@@ -17665,6 +17665,22 @@ msgstr "Entalpi diukur dari suatu keadaan acuan, dan setiap paket memiliki acuan
 msgid "Pick one property package for each fluid, for example one for the process gas and one for a cooling water loop, and assign it to every stream of that fluid and to the units it passes through. Then solve the flowsheet again."
 msgstr "Pilih satu paket properti untuk setiap fluida, misalnya satu untuk gas proses dan satu untuk loop air pendingin, lalu tetapkan paket tersebut ke setiap aliran fluida itu dan ke unit yang dilaluinya. Kemudian selesaikan diagram alir kembali."
 
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Equipment too close"
+msgstr "Peralatan terlalu dekat"
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Two pieces of equipment of the 3D plant, or a piece and a building, road or fence of the site, stand closer than the spacing table allows."
+msgstr "Dua peralatan pabrik 3D, atau satu peralatan dan sebuah bangunan, jalan, atau pagar lokasi, berdiri lebih dekat daripada yang diizinkan tabel jarak."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Spacing tables keep a fire or a release in one piece of equipment from reaching the next, keep sources of ignition away from what can leak, and leave room for people and vehicles. The distance is measured edge to edge on the plan. DWSIM's table holds typical values of public practice, and the company's own table usually replaces it."
+msgstr "Tabel jarak mencegah kebakaran atau pelepasan pada satu peralatan mencapai peralatan berikutnya, menjauhkan sumber penyalaan dari yang dapat bocor, dan menyisakan ruang bagi orang dan kendaraan. Jarak diukur dari tepi ke tepi pada denah. Tabel DWSIM berisi nilai tipikal praktik publik, dan tabel perusahaan biasanya menggantikannya."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Move one of the two in the 3D window, or change the distance of the pair in the spacing table when the company's standard allows less."
+msgstr "Pindahkan salah satunya di jendela 3D, atau ubah jarak pasangan itu di tabel jarak bila standar perusahaan mengizinkan lebih kecil."
+
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "The flowsheet doesn't have any objects."
 msgstr "Diagram alir tidak memiliki objek apa pun."

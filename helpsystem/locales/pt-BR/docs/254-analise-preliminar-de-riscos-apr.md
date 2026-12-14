@@ -160,6 +160,42 @@ A tabela do meio dá a água de incêndio de cada incêndio que tem frequência:
 
 A APR e a rede de água de incêndio da planta, que é uma rede de tubulações do DWSIM, compartilham os seus resultados por meio do fluxograma. **Enviar para a rede de incêndio** (*Send to the fire network*) escreve no fluxograma os incêndios da APR, as saídas que cada incêndio abre com as suas vazões, e as sugestões. Na janela **Proteção Contra Incêndio** (*Fire Protection*) da rede de tubulações, **Plant from the 3D Model** desenha as áreas da planta do modelo 3D na planta da rede, **Add PrHA Suggestions** acrescenta cada saída sugerida com um novo ramal a partir do nó mais próximo, e **Import PrHA Fires** transforma cada incêndio da APR em um cenário da rede, com as saídas desse incêndio abertas nas vazões de que ele precisa. Quando você monta o inventário da APR de novo depois disso, a cobertura conta as saídas da rede e as suas vazões calculadas.
 
+#### Mapeamento de fogo e gás
+
+A aba **Fogo e gás** (*Fire and gas*) mapeia os detectores de gás e de chama da planta em relação às suas liberações, segundo a ISA TR84.00.07 \[35\]. **Iniciar o mapeamento** (*Start the mapping*) dá uma zona graduada a cada área do inventário que contém um fluido inflamável ou tóxico: o contorno em volta dos seus equipamentos, 3 m além dele, na altura das liberações. Uma zona é graduada como A quando um de seus resultados é catastrófico, como B quando um é crítico, e como C nos demais casos, e uma zona de grau A ou B precisa de dois detectores para atuar (2ooN). Você também pode dar a uma zona o grau A\*, nas áreas cujo risco pede mais do que o grau A; nesse caso, o relatório técnico também pede uma análise quantitativa de risco. O confinamento de uma zona (alto, moderado ou baixo) define o tamanho da sua nuvem de gás de projeto, e ele segue o grau, a menos que você o defina: os graus A e A\* são tratados como de confinamento alto, o grau B como de confinamento moderado e o grau C como área aberta. Quando você muda o grau, a votação, a altura, o confinamento ou a nuvem tóxica de uma zona, a zona fica como você a definiu, e **Voltar às zonas do DWSIM** (*Go back to DWSIM’s zones*) propõe as zonas de novo a partir das liberações.
+
+Os detectores são detectores pontuais de gás para um gás inflamável ou tóxico, detectores de gás de caminho aberto e detectores de chama. Um detector pontual tem um alarme baixo e um alto, em % LFL ou em ppm do seu composto; um de caminho aberto os tem em LFL$\cdot$m; e um detector de chama tem sua direção, seu cone de visão e o alcance em que enxerga o incêndio de referência. Você os adiciona um a um, ou **Propor detectores** (*Propose detectors*) dispõe locais candidatos em cada zona (uma grade na altura das liberações e no lado para onde o gás vai, anéis em volta de cada equipamento e detectores de chama nos cantos e lados da zona) e adiciona, um de cada vez, o detector que mais aumenta a cobertura onde a zona fica aquém. A proposta mantém os detectores pontuais de gás a pelo menos 1.5 m dos equipamentos, porque um detector junto a uma fonte de vazamento tende a não perceber a nuvem que se afasta dela. As propostas esperam em violeta na aba **Detectores** (*Detectors*) até que você as aceite ou descarte.
+
+O DWSIM dá duas coberturas para cada zona e perigo, com a votação da zona:
+
+- **Cobertura geográfica:** a fração do plano da zona em que seria vista uma nuvem de gás com o diâmetro de projeto da zona ou um incêndio do tamanho de projeto do grau da zona. A nuvem de gás de projeto tem 5 m de largura para confinamento alto, 7.5 m para moderado e 10 m para baixo. A nuvem tóxica de projeto é tão larga quanto a distância da menor liberação tóxica da zona até o limite tóxico, no caso de tempo mais frequente, a menos que você digite o seu tamanho. Um detector pontual vê uma nuvem quando a esfera dela o alcança. Um de caminho aberto vê uma nuvem quando a corda dela ao longo do feixe atinge o seu alarme em LFL$\cdot$m com a nuvem no seu LFL, e um detector de chama vê um incêndio dentro do seu cone e do seu alcance quando a linha de visada está livre dos equipamentos do modelo 3D da planta. Os incêndios de projeto são potências radiantes: 50 kW para os graus A\* e A, 100 kW para o B e 250 kW para o C. O alcance de um detector de chama é o seu alcance nominal para o incêndio de teste da FM 3260, uma bandeja de n-heptano de 1 ft por 1 ft que irradia cerca de 45 kW, e ele cresce com a raiz quadrada da potência radiante do incêndio. Nos graus A\* e A, um detector também precisa ver um incêndio menor, de 10 kW, que dispara o alarme; a coluna **Incêndio de alarme** (*Fire alarm*) dá essa cobertura.
+
+- **Cobertura de cenários:** a fração da frequência das liberações da zona que os detectores veem. O DWSIM toma cada liberação do inventário com cada caso de tempo e cada direção da rosa dos ventos. Um detector de gás vê a liberação quando a concentração da sua nuvem no detector alcança o alarme baixo, e um de caminho aberto a vê quando a integral ao longo do seu feixe alcança esse alarme. Um detector de chama vê um jato de fogo ou um incêndio em poça quando qualquer ponto ao longo da sua chama está à vista, dentro do alcance para a potência radiante do incêndio.
+
+- **Eficácia do FGS:** a cobertura (a cobertura de cenários quando a zona tem liberações, e a geográfica nos demais casos) multiplicada pela disponibilidade de segurança das funções do FGS da zona e pela eficácia das suas ações, que você define para cada zona (99 % e 90 % por padrão). A coluna também dá a redução de risco que essa eficácia permite, 1 / (1 $-$ eficácia). Quando a cobertura fica abaixo de 90 %, a redução de risco fica abaixo de 10, qualquer que seja a disponibilidade, e o resumo nomeia essas zonas.
+
+
+
+<a id="fig:pha_firegas"></a>
+![A aba Fogo e gás do exemplo depois de aceitas as propostas: a cobertura geográfica e a de cenários de cada zona.](images/screens_pha/pha_firegas_tab.png)
+
+*Figura 7: A aba Fogo e gás do exemplo depois de aceitas as propostas: a cobertura geográfica e a de cenários de cada zona.*
+
+
+
+A aba **Liberações não vistas** lista as liberações mais frequentes que os detectores não veem, com a condição meteorológica e o vento. **Mostrar em 3D** desenha as zonas, um mapa do plano segundo o número de detectores que veem ali uma nuvem de gás, e cada detector com o que ele vê: a esfera da nuvem de referência, o feixe de um detector de caminho aberto ou o cone de um detector de chama. No modo de edição (F3), você arrasta um detector na janela 3D, e a APR o move e calcula a cobertura de novo. A legenda do mapeamento também tem um botão para cada tipo de detector: clique num deles e depois clique no solo onde o detector fica. As metas, os incêndios de projeto, as nuvens de projeto e os ajustes do mapeamento ficam na aba **Metas e ajustes**. Os valores padrão vêm dos exemplos da ISA TR84.00.07: as metas do Anexo A.8, os incêndios de projeto da Tabela 5 e as nuvens de gás da Tabela 6. O relatório técnico deixa os valores finais para o proprietário da planta, por isso defina os da sua empresa. A janela Relatório tem uma seção **Mapeamento de fogo e gás**.
+
+
+
+<a id="fig:pha_3d_firegas"></a>
+![O mapeamento de fogo e gás na janela 3D: as zonas coloridas pela cobertura de gás, os detectores de gás com suas esferas e os detectores de chama com seus cones.](images/screens_pha/pha_3d_firegas.jpg)
+
+*Figura 8: O mapeamento de fogo e gás na janela 3D: as zonas coloridas pela cobertura de gás, os detectores de gás com suas esferas e os detectores de chama com seus cones.*
+
+
+
+Quando a pluma de um vazamento pequeno é estreita, poucos detectores podem cumprir a meta geográfica e ainda assim ver uma fração pequena desses vazamentos, porque a nuvem gaussiana tem menos de 1 m de largura a poucos metros da liberação. A proposta para quando mais um detector acrescenta menos de 2 % à cobertura da zona, e a mensagem lista as zonas que ficam abaixo de suas metas.
+
 #### Rotas de fuga
 
 A aba **Rotas de fuga** (*Escape routes*) leva as pessoas a pé de cada edificação ocupada e de cada área de processo até os pontos de encontro do site 3D. A rota contorna os equipamentos, as edificações e a cerca, e sai do site pelos portões. O DWSIM calcula a rota sem nenhum perigo e depois em cada zona de perigo que toca o posto ou a sua rota: o calor de um incêndio acima de 4.73 kW/m$^{2}$ (o limite da API Standard 521 \[11\] para uma pessoa que foge), uma bola de fogo, ou uma nuvem inflamável ou tóxica desenhada com o vento soprando em direção ao posto. As pessoas caminham a 1.2 m/s após 60 s para reagir. Cada rota termina com uma situação (tabela [3](#tab:pha_escape)).
@@ -183,14 +219,14 @@ Tabela 3: A situação de uma rota de fuga.
 
 
 
-**Mostrar as rotas em 3D** (*Show the routes in 3D*) desenha as rotas sobre o site: verde para as rotas sem perigo, laranja para os desvios e vermelho para as rotas que atravessam uma zona ou saem tarde demais. O botão **Rotas de fuga** (*Escape routes*) da planta de locação desenha as mesmas rotas vistas de cima (figura [7](#fig:pha_escape)).
+**Mostrar as rotas em 3D** (*Show the routes in 3D*) desenha as rotas sobre o site: verde para as rotas sem perigo, laranja para os desvios e vermelho para as rotas que atravessam uma zona ou saem tarde demais. O botão **Rotas de fuga** (*Escape routes*) da planta de locação desenha as mesmas rotas vistas de cima (figura [9](#fig:pha_escape)).
 
 
 
 <a id="fig:pha_escape"></a>
 ![As rotas de fuga do exemplo na planta de locação.](images/screens_pha/pha_06_plot_escape.png)
 
-*Figura 7: As rotas de fuga do exemplo na planta de locação.*
+*Figura 9: As rotas de fuga do exemplo na planta de locação.*
 
 
 
@@ -223,7 +259,7 @@ Tabela 4: As colunas da planilha da APR.
 <a id="fig:pha_worksheet"></a>
 ![A planilha da APR do exemplo.](images/screens_pha/pha_11_worksheet.png)
 
-*Figura 8: A planilha da APR do exemplo.*
+*Figura 10: A planilha da APR do exemplo.*
 
 
 
@@ -262,20 +298,47 @@ A tabela à esquerda da aba dá o risco na cerca e em cada edificação: o risco
 <a id="fig:pha_risk"></a>
 ![A aba Contornos de risco (<em>Risk contours</em>) do exemplo: o risco na cerca e nas edificações, as pessoas em volta da planta e a curva F-N.](images/screens_pha/pha_15_risk.png)
 
-*Figura 9: A aba Contornos de risco (<em>Risk contours</em>) do exemplo: o risco na cerca e nas edificações, as pessoas em volta da planta e a curva F-N.*
+*Figura 11: A aba Contornos de risco (<em>Risk contours</em>) do exemplo: o risco na cerca e nas edificações, as pessoas em volta da planta e a curva F-N.*
 
 
 
-**Mostrar na planta de locação** (*Show on the plot plan*) desenha as faixas de cada década com as linhas de contorno, a cerca e os locais, e **Mostrar os contornos em 3D** (*Show the contours in 3D*) desenha as mesmas faixas no solo da janela 3D (figura [10](#fig:pha_3d_risk)). As configurações do risco são a rosa dos ventos (a fração do tempo em que o vento sopra de cada uma de 8 direções), o norte do terreno 3D, a célula da malha, o risco individual ao público ($10^{-5}$ não tolerável e $10^{-6}$ desprezível por ano, por padrão) e as linhas F-N ($F = 10^{-3}/N^{2}$ e $F = 10^{-5}/N^{2}$, por padrão). Os valores padrão dos critérios são os da CETESB P4.261 \[12\], como as fontes secundárias os citam, por isso confira-os com a edição que se aplica à planta.
+**Mostrar na planta de locação** (*Show on the plot plan*) desenha as faixas de cada década com as linhas de contorno, a cerca e os locais, e **Mostrar os contornos em 3D** (*Show the contours in 3D*) desenha as mesmas faixas no solo da janela 3D (figura [12](#fig:pha_3d_risk)). As configurações do risco são a rosa dos ventos (a fração do tempo em que o vento sopra de cada uma de 8 direções), o norte do terreno 3D, a célula da malha, o risco individual ao público ($10^{-5}$ não tolerável e $10^{-6}$ desprezível por ano, por padrão) e as linhas F-N ($F = 10^{-3}/N^{2}$ e $F = 10^{-5}/N^{2}$, por padrão). Os valores padrão dos critérios são os da CETESB P4.261 \[12\], como as fontes secundárias os citam, por isso confira-os com a edição que se aplica à planta.
 
 
 
 <a id="fig:pha_3d_risk"></a>
 ![Os contornos de risco individual do exemplo na janela 3D.](images/screens_pha/pha_3d_risk.jpg)
 
-*Figura 10: Os contornos de risco individual do exemplo na janela 3D.*
+*Figura 12: Os contornos de risco individual do exemplo na janela 3D.*
 
 
+
+#### Integridade e inspeção {#sec:pha_integrity}
+
+A aba **Integridade** é uma inspeção baseada em risco da planta no estilo da API RP 580 e da API RP 581. Ela agrupa as linhas e os equipamentos em circuitos de corrosão, coloca pontos de medição de espessura neles e calcula, a partir das leituras, a taxa de corrosão, a vida remanescente, o risco numa matriz 5x5 e a data da próxima inspeção de cada ponto. **Iniciar o estudo** propõe os circuitos e um ponto de medição de espessura em cada linha do modelo 3D da planta e em cada casco de um vaso, tanque, coluna ou trocador.
+
+- **Circuitos de corrosão:** o DWSIM verifica em cada corrente se há água livre, CO2, H2S, oxigênio e cloretos, e qual é a sua faixa de temperatura (abaixo de 60 °C, de 60 a 260 °C, acima de 260 °C). Uma operação unitária assume o ambiente da sua primeira entrada, e dois vizinhos compartilham um circuito quando os seus ambientes são iguais. Um circuito recebe aço carbono (aço carbono para baixa temperatura abaixo de -29 °C, ou 304L abaixo de -46 °C) e uma sobre-espessura de corrosão de 3 mm, ou de 1.5 mm quando ele é seco, e a equipe pode mudar as duas coisas. **Propor os circuitos de novo** propõe os circuitos a partir das correntes como elas estão agora, para que você os aceite ou descarte.
+
+- **Mecanismos de dano:** corrosão por CO2, H2S e oxigênio em meio úmido e trincamento sob tensão por sulfeto (NACE MR0175 / ISO 15156) para aços carbono e de baixa liga, corrosão sob tensão por cloretos de aços inoxidáveis austeníticos acima de 60 °C, sulfetação em alta temperatura acima de 260 °C com H2S, fratura frágil abaixo do limite do material, uma tensão admissível reduzida acima do seu limite de temperatura, e erosão acima da velocidade erosional da API RP 14E. A taxa prevista do aço carbono e do aço de baixa liga vem dos modelos de CO2, H2S e oxigênio da extensão Corrosion and Scaling, na pior corrente do circuito, e a equipe pode digitar a sua própria taxa para o circuito.
+
+- **Pontos de medição de espessura:** a espessura nominal de uma linha é a parede dela no modelo 3D, e a de um casco é a chapa acima da espessura requerida mais a sobre-espessura de corrosão. A espessura requerida segue o projeto à pressão da ASME B31.3 para tubulação e da ASME VIII UG-27 para cascos, a 1.1 vez a pressão de operação, com um mínimo estrutural de 1.8 mm para tubulação e de 2.5 mm para cascos. As leituras levam a sua data, quem as fez e o método, e **Importar leituras...** as lê de um arquivo de texto com uma leitura por linha (ponto; data; espessura em mm; feita por; método).
+
+- **Taxas e vida remanescente:** a taxa de longo prazo vai da primeira leitura (ou da espessura nominal e da data de entrada em serviço) até a última, e a taxa de curto prazo vai da penúltima leitura até a última (API 570). Um ponto usa a maior entre essas taxas e a taxa do seu circuito. A sua espessura na data do estudo é a última leitura menos a taxa multiplicada pelos anos desde então, e a sua vida remanescente é a espessura acima da requerida dividida pela taxa.
+
+- **Risco:** a categoria de probabilidade vem da vida remanescente (categoria 1 a partir de 20 anos, 2 a partir de 10, 3 a partir de 5, 4 a partir de 2, e 5 abaixo disso). Ela sobe uma categoria quando não há leituras ou quando a última leitura é mais antiga que o maior intervalo, e é pelo menos 3 quando há um mecanismo de trincamento. A categoria de consequência vem da área em que os vazamentos do item na APR atingem 1 % de letalidade ao ar livre, ponderada pelas suas frequências, de A (até 100 ft$^2$, 9.3 m$^2$) a E (acima de 10000 ft$^2$, 929 m$^2$). A soma das duas categorias dá o nível de risco: até 4 é baixo, 5 e 6 é médio, 7 e 8 é médio-alto, e 9 e 10 é alto.
+
+- **Plano de inspeção:** a próxima inspeção é a última leitura mais o menor entre o maior intervalo do nível de risco (10, 5, 3 e 1 anos) e a metade da vida remanescente (API 510, API 570). Um ponto sem leituras pede uma leitura de referência, e um ponto que está na espessura requerida ou abaixo dela pede uma avaliação de adequação ao uso (API 579-1) ou um reparo. A coluna **Método** propõe medição de espessura por ultrassom para perda de espessura generalizada, varredura ultrassônica ou radiografia de perfil para perda de espessura localizada, e as verificações das soldas para trincamento.
+
+
+
+<a id="fig:pha_integrity"></a>
+![Os pontos de medição de espessura do exemplo com as suas taxas, vidas remanescentes, risco e próximas inspeções, e as leituras do casco de V-100.](images/screens_pha/integrity_points.png)
+
+*Figura 13: Os pontos de medição de espessura do exemplo com as suas taxas, vidas remanescentes, risco e próximas inspeções, e as leituras do casco de V-100.*
+
+
+
+**Mostrar em 3D** desenha cada circuito na cor do risco do seu pior ponto e cada ponto de medição de espessura como um marcador que o usuário pode arrastar até o seu lugar no tubo. A janela Relatório tem a seção **Integridade e inspeção**, o assistente de IA lê e altera o estudo com as suas ferramentas de integridade, e o tutorial *Integridade e inspeção da planta* percorre o exemplo. Os limites das categorias, as áreas e os intervalos são os valores padrão do DWSIM, tirados de resumos públicos da API 580/581, da API 510 e da API 570, e a aba **Configurações** do estudo permite que a equipe defina os seus; a probabilidade é uma escala semiquantitativa a partir da vida remanescente e não substitui os fatores de dano da API 581.
 
 #### Saúde ocupacional {#sec:pha_health}
 
@@ -316,7 +379,7 @@ A aba **Ruído** (*Noise*) calcula a potência sonora das válvulas de controle 
 <a id="fig:pha_noise"></a>
 ![A aba Ruído (<em>Noise</em>) do exemplo: as fontes, a dose diária dos grupos e o nível nos pontos de trabalho.](images/screens_pha/pha_17_noise.png)
 
-*Figura 11: A aba Ruído (<em>Noise</em>) do exemplo: as fontes, a dose diária dos grupos e o nível nos pontos de trabalho.*
+*Figura 14: A aba Ruído (<em>Noise</em>) do exemplo: as fontes, a dose diária dos grupos e o nível nos pontos de trabalho.*
 
 
 
@@ -333,7 +396,7 @@ A aba **Calor** (*Heat*) encontra as superfícies quentes do modelo 3D da planta
 <a id="fig:pha_heat"></a>
 ![A aba Calor (<em>Heat</em>) do exemplo: a superfície quente, a hora mais quente de cada grupo e o ambiente térmico nos pontos de trabalho.](images/screens_pha/pha_19_heat.png)
 
-*Figura 12: A aba Calor (<em>Heat</em>) do exemplo: a superfície quente, a hora mais quente de cada grupo e o ambiente térmico nos pontos de trabalho.*
+*Figura 15: A aba Calor (<em>Heat</em>) do exemplo: a superfície quente, a hora mais quente de cada grupo e o ambiente térmico nos pontos de trabalho.*
 
 
 
@@ -360,7 +423,7 @@ A aba **Inventário de riscos** (**Inventário do PGR** no referencial do Brasil
 <a id="fig:pha_pgr"></a>
 ![O inventário de riscos do exemplo, com a sua matriz de probabilidade e severidade.](images/screens_pha/pha_21_pgr.png)
 
-*Figura 13: O inventário de riscos do exemplo, com a sua matriz de probabilidade e severidade.*
+*Figura 16: O inventário de riscos do exemplo, com a sua matriz de probabilidade e severidade.*
 
 
 
@@ -373,18 +436,18 @@ Um mapa de riscos é um desenho da planta com um círculo em cada local onde as 
 <a id="fig:pha_riskmap"></a>
 ![A aba Mapa de riscos (<em>Risk map</em>) do exemplo: os 10 riscos que o DWSIM propõe em 6 locais.](images/screens_pha/pha_22_risk_map.png)
 
-*Figura 14: A aba Mapa de riscos (<em>Risk map</em>) do exemplo: os 10 riscos que o DWSIM propõe em 6 locais.*
+*Figura 17: A aba Mapa de riscos (<em>Risk map</em>) do exemplo: os 10 riscos que o DWSIM propõe em 6 locais.*
 
 
 
-**Mostrar na planta de locação** (*Show on the plot plan*) desenha os círculos embaixo de cada local, e **Mostrar em 3D** (*Show in 3D*) desenha um anel no solo para cada risco, na cor do seu grupo (figura [15](#fig:pha_3d_riskmap)). **Salvar o cartaz...** (*Save the poster...*) grava o mapa em páginas A3 em paisagem, como PDF ou PNG, com a planta e a tabela dos riscos (figura [16](#fig:pha_poster)). **Formulário do documento...** (*Document form...*), ao lado de **Exportar para o Excel...**, escolhe o formulário da pasta de trabalho e do cartaz, Petrobras N-381 ou ISO 7200, e preenche os seus campos (seção [Formulários dos documentos](247-desenhos-com-o-cadcraft.md#sec:document_forms)).
+**Mostrar na planta de locação** (*Show on the plot plan*) desenha os círculos embaixo de cada local, e **Mostrar em 3D** (*Show in 3D*) desenha um anel no solo para cada risco, na cor do seu grupo (figura [18](#fig:pha_3d_riskmap)). **Salvar o cartaz...** (*Save the poster...*) grava o mapa em páginas A3 em paisagem, como PDF ou PNG, com a planta e a tabela dos riscos (figura [19](#fig:pha_poster)). **Formulário do documento...** (*Document form...*), ao lado de **Exportar para o Excel...**, escolhe o formulário da pasta de trabalho e do cartaz, Petrobras N-381 ou ISO 7200, e preenche os seus campos (seção [Formulários dos documentos](247-desenhos-com-o-cadcraft.md#sec:document_forms)).
 
 
 
 <a id="fig:pha_3d_riskmap"></a>
 ![O mapa de riscos do exemplo na janela 3D.](images/screens_pha/pha_3d_risk_map.jpg)
 
-*Figura 15: O mapa de riscos do exemplo na janela 3D.*
+*Figura 18: O mapa de riscos do exemplo na janela 3D.*
 
 
 
@@ -393,7 +456,7 @@ Um mapa de riscos é um desenho da planta com um círculo em cada local onde as 
 <a id="fig:pha_poster"></a>
 ![O cartaz do mapa de riscos do exemplo, em uma página A3.](images/screens_pha/pha_22b_poster.png)
 
-*Figura 16: O cartaz do mapa de riscos do exemplo, em uma página A3.*
+*Figura 19: O cartaz do mapa de riscos do exemplo, em uma página A3.*
 
 
 
@@ -418,7 +481,7 @@ Os botões abaixo do painel enviam ao assistente de IA do DWSIM uma solicitaçã
 <a id="fig:pha_hints"></a>
 ![A dica da hipótese 3 do exemplo: uma linha de gravidade IV sem uma recomendação que isole o inventário.](images/screens_pha/pha_14_hints.png)
 
-*Figura 17: A dica da hipótese 3 do exemplo: uma linha de gravidade IV sem uma recomendação que isole o inventário.*
+*Figura 20: A dica da hipótese 3 do exemplo: uma linha de gravidade IV sem uma recomendação que isole o inventário.*
 
 
 
@@ -450,31 +513,33 @@ A classificação de áreas encontra 35 fontes de liberação: 22 delas formam u
 
 Os dois hidrantes alcançam o V-100 e o V-200, mas o incêndio em poça do V-100 impõe 139.1 kW/m$^{2}$ sobre o V-100 e o jato de fogo do V-200 impõe 149.5 kW/m$^{2}$ sobre o V-200, então os dois vasos precisam de resfriamento fixo, e o DWSIM sugere um sistema de aspersão em cada um. O incêndio de projeto é a bola de fogo da ruptura do espaço de gás do V-100, que exige 223 L/min de resfriamento e 1900 L/min de jatos de mangueira, ou 255 m$^{3}$ de água para os 120 minutos do incêndio (figura [6](#fig:pha_coverage)). As rotas de fuga têm 5 postos, 1 ponto de encontro e 24 zonas de perigo. O incêndio em nuvem de uma ruptura da linha 8 cobre o único ponto de encontro na condição meteorológica F, então a recomendação é um segundo ponto de encontro do outro lado da planta.
 
-A planilha tem 28 hipóteses acidentais (figura [8](#fig:pha_worksheet)): 7 são toleráveis e 21 são moderadas, e a matriz não tem nenhum risco não tolerável. Para a ruptura do espaço de gás do V-100, de frequência A e gravidade IV, o DWSIM recomenda detectores de gás inflamável com alarme, uma válvula de bloqueio operada remotamente para isolar o inventário do V-100, proteção passiva contra fogo e o resfriamento dos equipamentos próximos, uma revisão da localização da sala de controle e uma análise quantitativa do risco para o público além do limite do terreno. As verificações do painel de dicas mostram que o escritório da planta precisa ser mudado de lugar, que o incêndio em nuvem da linha 8 cobre o único ponto de encontro e que quatro linhas de gravidade IV não têm uma válvula de bloqueio operada remotamente entre as suas recomendações.
+A planilha tem 28 hipóteses acidentais (figura [10](#fig:pha_worksheet)): 7 são toleráveis e 21 são moderadas, e a matriz não tem nenhum risco não tolerável. Para a ruptura do espaço de gás do V-100, de frequência A e gravidade IV, o DWSIM recomenda detectores de gás inflamável com alarme, uma válvula de bloqueio operada remotamente para isolar o inventário do V-100, proteção passiva contra fogo e o resfriamento dos equipamentos próximos, uma revisão da localização da sala de controle e uma análise quantitativa do risco para o público além do limite do terreno. As verificações do painel de dicas mostram que o escritório da planta precisa ser mudado de lugar, que o incêndio em nuvem da linha 8 cobre o único ponto de encontro e que quatro linhas de gravidade IV não têm uma válvula de bloqueio operada remotamente entre as suas recomendações.
 
-Os contornos de risco contam 172 cenários com frequência (figura [9](#fig:pha_risk)). O maior risco individual é $1.7\times10^{-4}$ por ano, nos itens, e a cerca chega a $6.9\times10^{-6}$ por ano, o que fica na faixa ALARP do critério do público. A sala de controle tem um risco do local de $2.2\times10^{-5}$ e um risco da pessoa de $5.1\times10^{-6}$ por ano. A curva F-N vai até 6 mortes, que vêm das explosões das rupturas das linhas na condição meteorológica F, e fica na faixa ALARP, e a perda potencial de vidas é $1.9\times10^{-4}$ por ano.
+Os contornos de risco contam 172 cenários com frequência (figura [11](#fig:pha_risk)). O maior risco individual é $1.7\times10^{-4}$ por ano, nos itens, e a cerca chega a $6.9\times10^{-6}$ por ano, o que fica na faixa ALARP do critério do público. A sala de controle tem um risco do local de $2.2\times10^{-5}$ e um risco da pessoa de $5.1\times10^{-6}$ por ano. A curva F-N vai até 6 mortes, que vêm das explosões das rupturas das linhas na condição meteorológica F, e fica na faixa ALARP, e a perda potencial de vidas é $1.9\times10^{-4}$ por ano.
 
-Quando o DWSIM propõe os pontos de trabalho e os grupos, ele adiciona 5 pontos e os dois grupos. As cinco válvulas de controle são as únicas fontes de ruído: a PV-200 é a mais ruidosa, com 89.7 dB(A) de potência sonora, e o maior nível do mapa é 80.1 dB(A), ao lado dela (figura [11](#fig:pha_noise)). Os 17 pontos de emissão vazam 0.632 kg/h no total, e os grupos respiram 0.076 e 0.078 ppm de n-hexano diante do NIOSH REL de 50 ppm. O V-100 é a única superfície quente, a 31.5 °C, e a hora mais quente dos dois grupos tem um WBGT de 22.5 °C diante de limites de 30.8 e 30.0 °C (figura [12](#fig:pha_heat)). A única válvula manual, FV-100, tem o seu volante 2020 mm acima do solo, o que fica fora de alcance, por isso ela precisa de uma plataforma, de um volante de corrente ou de uma extensão de haste. O inventário de riscos tem 17 riscos, e todos são baixos, exceto as válvulas manuais dos operadores de campo, que são altas (figura [13](#fig:pha_pgr)). O mapa de riscos tem 10 riscos em 6 locais: 2 grandes, 5 médios e 3 pequenos (figura [14](#fig:pha_riskmap)).
+Quando o DWSIM propõe os pontos de trabalho e os grupos, ele adiciona 5 pontos e os dois grupos. As cinco válvulas de controle são as únicas fontes de ruído: a PV-200 é a mais ruidosa, com 89.7 dB(A) de potência sonora, e o maior nível do mapa é 80.1 dB(A), ao lado dela (figura [14](#fig:pha_noise)). Os 17 pontos de emissão vazam 0.632 kg/h no total, e os grupos respiram 0.076 e 0.078 ppm de n-hexano diante do NIOSH REL de 50 ppm. O V-100 é a única superfície quente, a 31.5 °C, e a hora mais quente dos dois grupos tem um WBGT de 22.5 °C diante de limites de 30.8 e 30.0 °C (figura [15](#fig:pha_heat)). A única válvula manual, FV-100, tem o seu volante 2020 mm acima do solo, o que fica fora de alcance, por isso ela precisa de uma plataforma, de um volante de corrente ou de uma extensão de haste. O inventário de riscos tem 17 riscos, e todos são baixos, exceto as válvulas manuais dos operadores de campo, que são altas (figura [16](#fig:pha_pgr)). O mapa de riscos tem 10 riscos em 6 locais: 2 grandes, 5 médios e 3 pequenos (figura [17](#fig:pha_riskmap)).
 
 #### Limitações
 
-- As frequências são as genéricas do Purple Book. Os furos médio e grande de um vaso não têm frequência nele, por isso eles não se tornam linhas da planilha.
+- As frequências são as genéricas do Purple Book. Os furos médios e grandes de um vaso não têm frequência lá, por isso não viram linhas da planilha.
 
-- Os modelos de efeito são modelos de triagem sobre terreno plano. As nuvens seguem uma pluma gaussiana, e as explosões seguem o método multi-energia da TNO com uma única força de explosão para a planta inteira.
+- Os modelos de efeito são modelos de triagem sobre terreno plano. As nuvens seguem uma pluma gaussiana, e as explosões seguem o método multienergia do TNO com uma força de explosão para a planta toda.
 
-- As posições vêm do modelo 3D da planta e do terreno da janela 3D. Um volume ou um comprimento que o DWSIM estima a partir do arranjo leva um asterisco.
+- As posições vêm do modelo 3D da planta e do local da janela 3D. Um volume ou um comprimento que o DWSIM estima a partir do arranjo leva um asterisco.
 
-- A classificação de áreas é uma primeira proposta, e a equipe a confere com a norma antes que ela vá para os desenhos.
+- A classificação de áreas classificadas é uma primeira proposta, e a equipe a confere com a norma antes de ela ir para os desenhos.
 
-- O DWSIM não sabe o quanto uma recomendação reduz a frequência ou a severidade, por isso a equipe define as categorias depois das recomendações.
+- O DWSIM não sabe quanto uma recomendação reduz a frequência ou a severidade, por isso a equipe define as categorias depois das recomendações.
 
-- A planilha da APR é exportada para uma planilha Excel. A janela de relatórios tem seções para o risco quantitativo, o estudo de saúde ocupacional e o mapa de riscos, e ela não tem uma seção para a planilha da APR.
+- A planilha do PrHA é exportada para uma pasta de trabalho do Excel. A janela Relatório tem seções para o risco quantitativo, o estudo de saúde ocupacional e o mapa de risco, e não tem uma para a planilha.
 
-- O risco individual é calculado para uma pessoa ao ar livre que não foge, a partir dos modelos de triagem sobre terreno plano, por isso os contornos são uma primeira estimativa para a localização e para o planejamento do uso do solo.
+- O risco individual é calculado para uma pessoa ao ar livre que não escapa, a partir dos modelos de triagem sobre terreno plano, por isso os contornos são uma primeira estimativa para a localização e o planejamento do uso do solo.
 
-- As exposições ocupacionais são estimativas de modelos para uma planta em operação normal. Os fatores de emissão descrevem uma planta que não tem um programa de detecção e reparo de vazamentos, a aba de calor considera um único conjunto de condições meteorológicas, e o torque de uma válvula é uma estimativa de triagem. A equipe confere os riscos altos e críticos com medições antes de agir sobre eles.
+- As exposições ocupacionais são estimativas de modelos para uma planta em operação normal. Os fatores de emissão descrevem uma planta sem programa de detecção e reparo de vazamentos, a aba de calor toma um único conjunto de condições meteorológicas, e o torque de uma válvula é uma estimativa de triagem. A equipe confere os riscos altos e críticos com medições antes de agir sobre eles.
 
-- O inventário de riscos e o mapa de riscos cobrem os agentes que o DWSIM consegue encontrar no estudo, no modelo 3D da planta e no terreno. Vibração, radiação, espaços confinados, contato com a pele e os riscos das tarefas não estão neles, por isso a equipe os adiciona.
+- O inventário de riscos e o mapa de risco cobrem os agentes que o DWSIM consegue encontrar no estudo, no modelo 3D da planta e no local. Vibração, radiação, espaços confinados, contato com a pele e os riscos das tarefas não estão neles, por isso a equipe os adiciona.
+
+- O mapeamento de fogo e gás toma as nuvens dos modelos de triagem na altura de liberação dos ajustes, sem obstáculos nem confinamento, e o alcance de um detector de chama a partir da raiz quadrada da liberação de calor. Suas metas e fogos de projeto são valores padrão que a equipe define.
 
 #### Referências
 
@@ -545,4 +610,6 @@ ISO 13732-1:2006, Ergonomics of the thermal environment, Methods for the assessm
 ISO 13732-3:2005, Ergonomics of the thermal environment, Methods for the assessment of human responses to contact with surfaces, Part 3: Cold surfaces, International Organization for Standardization, Geneva, 2005.
 
 ASME B31.3-2022, Process Piping, The American Society of Mechanical Engineers, New York, 2022.
+
+ISA-TR84.00.07-2026, Guidance on the Evaluation of Fire, Combustible Gas, and Toxic Gas System Effectiveness, International Society of Automation, Research Triangle Park, 2026.
 

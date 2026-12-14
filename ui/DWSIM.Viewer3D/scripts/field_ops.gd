@@ -513,6 +513,8 @@ func _opening_of(t: Dictionary) -> float:
 
 func _turn(delta: float) -> void:
 	var dir := (1.0 if fm._down([KEY_W, KEY_UP, KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if fm._down([KEY_S, KEY_DOWN, KEY_A, KEY_LEFT]) else 0.0)
+	if absf(fm.vr_axis) > 0.2:
+		dir = signf(fm.vr_axis)
 	var moving := dir != 0.0
 	if moving:
 		opening = clampf(opening + dir * 100.0 / float(turning["stroke"]) * delta, 0.0, 100.0)
@@ -600,12 +602,19 @@ func _show_prompt() -> void:
 	if _prompt == null:
 		return
 	var text := ""
+	var vr: bool = fm.vr_on()
 	if not turning.is_empty():
-		text = tr("%s: %d %%   W / S turn it open or shut, E or Esc lets go") % [turning["tag"], roundi(opening)]
+		if vr:
+			text = tr("%s: %d %%   the right stick turns it open or shut, A or B lets go") % [turning["tag"], roundi(opening)]
+		else:
+			text = tr("%s: %d %%   W / S turn it open or shut, E or Esc lets go") % [turning["tag"], roundi(opening)]
 	elif not reading.is_empty():
 		text = ""
 	elif not near.is_empty():
-		text = tr("E: read %s") % near["tag"] if str(near["kind"]) == "gauge" else tr("E: turn %s") % near["tag"]
+		if vr:
+			text = tr("A: read %s") % near["tag"] if str(near["kind"]) == "gauge" else tr("A: turn %s") % near["tag"]
+		else:
+			text = tr("E: read %s") % near["tag"] if str(near["kind"]) == "gauge" else tr("E: turn %s") % near["tag"]
 	_prompt.text = text
 	_prompt.visible = text != ""
 	var size: Vector2 = get_viewport().get_visible_rect().size

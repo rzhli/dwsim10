@@ -75,6 +75,11 @@ const SHORTCUTS := [
 		["L", "All labels (else the selected ones)"],
 		["V", "Values on the plant"],
 		["Shift+V", "Colour the plant by a process variable"],
+		["X", "Spacing check between the equipment"],
+		["Shift+X", "Maintenance envelopes and crane pads"],
+		["Shift+M", "Measure between two points of the plant"],
+		["Shift+S", "Section box"],
+		["Shift+C", "Construction sequence (4D)"],
 		["H", "Live gauges, twin labels and trends"],
 		["I", "Insulation"],
 		["R", "Pipe rack"],
@@ -102,6 +107,20 @@ var access_tools: AccessTools
 var relief_tools: ReliefTools
 ## The colour mode: the lines and the equipment in the colour of a process variable (Shift+V).
 var colour_mode: ColourMode
+## The spacing check: the pairs closer than the spacing table allows, live while dragging (X).
+var spacing: SpacingView
+## The maintenance: the envelopes, the laydown areas and the crane pads, asked from DWSIM while shown (Shift+X).
+var envelopes: MaintenanceEnvelopes
+## Measuring between two points of the plant (Shift+M) and the section box that cuts it (Shift+S).
+var measure: PlantMeasure
+var section: PlantSection
+## The construction sequence (4D): the plant on a date of its construction (Shift+C).
+var construction: PlantConstruction
+## Virtual reality: the field operator in a headset ("--vr", with Godot's --xr-mode on).
+var vr: PlantVR
+var _vr_wanted := false
+## The plant out of the window: GLB, IFC 4 and a web page.
+var exporter: PlantExport
 var drainage_tools: DrainageTools
 ## The look and sound of building and demolishing (effects.gd).
 var effects: SiteEffects
@@ -397,6 +416,21 @@ func _ready() -> void:
 	add_child(relief_tools)
 	colour_mode = ColourMode.new(self)
 	add_child(colour_mode)
+	spacing = SpacingView.new(self)
+	add_child(spacing)
+	envelopes = MaintenanceEnvelopes.new(self)
+	add_child(envelopes)
+	measure = PlantMeasure.new(self)
+	add_child(measure)
+	section = PlantSection.new(self)
+	add_child(section)
+	construction = PlantConstruction.new(self)
+	add_child(construction)
+	vr = PlantVR.new(self)
+	add_child(vr)
+	_vr_wanted = "--vr" in OS.get_cmdline_user_args()
+	exporter = PlantExport.new(self)
+	add_child(exporter)
 	drainage_tools = DrainageTools.new(self)
 	add_child(drainage_tools)
 	effects = SiteEffects.new(self)
@@ -812,6 +846,12 @@ func _on_message(m: Dictionary) -> void:
 		"colour.info":
 			if colour_mode != null:
 				colour_mode.on_info(m)
+		"maintenance.info":
+			if envelopes != null:
+				envelopes.on_info(m)
+		"construction.info":
+			if construction != null:
+				construction.on_info(m)
 		"drainage.info":
 			if drainage_tools != null:
 				drainage_tools.on_info(m)
@@ -860,6 +900,10 @@ func _on_message(m: Dictionary) -> void:
 			if about == "file.info" or about == "file.get":
 				files.on_error(m)
 				return
+			if about.begins_with("maintenance.") and envelopes != null:
+				envelopes.on_error()
+			if about.begins_with("construction.") and construction != null:
+				construction.on_error()
 			if about == "hello" and field_connect != null:
 				field_connect.fail(str(m.get("message", "")))
 				return
@@ -1233,6 +1277,12 @@ func _load_scene(scene: Dictionary) -> void:
 		crew.set_crew(scene.get("crew"))
 	field_mode.access.set_access(scene.get("access"))
 	access_draw.set_access(scene.get("access"))
+	if spacing != null:
+		spacing.set_info(scene.get("spacing"))
+	if envelopes != null:
+		envelopes.ask()
+	if construction != null:
+		construction.ask()
 	if access_tools != null:
 		access_tools.refresh()
 	if relief_tools != null:
@@ -1252,10 +1302,16 @@ func _load_scene(scene: Dictionary) -> void:
 
 
 func _apply_delta(m: Dictionary) -> void:
+	if envelopes != null:
+		envelopes.ask()
+	if construction != null:
+		construction.ask()
 	if m.has("room"):
 		room.set_layout(m["room"])
 	if m.has("crew") and crew != null:
 		crew.set_crew(m["crew"])
+	if m.has("spacing") and spacing != null:
+		spacing.set_info(m["spacing"])
 	if m.has("access"):
 		field_mode.access.set_access(m["access"])
 		access_draw.set_access(m["access"])
@@ -1391,6 +1447,16 @@ func set_equipment_visible(on: bool) -> void:
 
 func _after_change() -> void:
 	apply_model_replacement()
+	# the new parts of the plant take the cut of the section box
+	if section != null:
+		section.reapply()
+	# the new parts of the plant take the day of the construction sequence
+	if construction != null:
+		construction.reapply()
+	# the window was opened for the headset: the person goes in once the plant is there
+	if _vr_wanted and vr != null and not vr.on and not entries.is_empty():
+		_vr_wanted = false
+		vr.call_deferred("start")
 	CompanyLogo.refresh_tanks(self)
 	# the items were built again: the hover marks a node that may be gone
 	_hover_id = ""
@@ -1591,6 +1657,10 @@ func _set_selection(ids: Array, tell_dwsim: bool) -> void:
 	_show_info()
 	refresh_labels()
 	_update_ask_button()
+	if spacing != null:
+		spacing.on_selection()
+	if envelopes != null:
+		envelopes.on_selection()
 	if tell_dwsim:
 		var real := selected.filter(func(id): return not str(id).begins_with("line#"))
 		link.send({"type": "select", "ids": real})
@@ -1830,8 +1900,11 @@ func _notification(what: int) -> void:
 
 func _pick(screen: Vector2) -> String:
 	var cam := rig.camera
-	var from := cam.project_ray_origin(screen)
-	var dirv := cam.project_ray_normal(screen)
+	return pick_ray(cam.project_ray_origin(screen), cam.project_ray_normal(screen))
+
+
+## The item a ray meets first (the boxes of its parts), or "": the mouse, and the pointer of a hand in virtual reality.
+func pick_ray(from: Vector3, dirv: Vector3) -> String:
 	var best := INF
 	var best_id := ""
 	for id in entries.keys():
@@ -1889,6 +1962,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_mouse = (event as InputEventMouseMotion).position
 		_mouse_dirty = true
+	if measure != null and measure.handle(event):
+		return
 	if cloud_tools != null and cloud_tools.handle(event):
 		return
 	if model_review != null and model_review.handle(event):
@@ -1901,6 +1976,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		# a flare stack of the hazard message the user drags to a new place (before the layout editor,
 		# which would take the equipment behind the stack)
 		if hazard != null and hazard.handle(event):
+			return
+		# a crane pad or a laydown area of the maintenance layer
+		if envelopes != null and envelopes.handle(event):
 			return
 		if editor != null and editor.handle(event):
 			return
@@ -1972,6 +2050,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			rig.zoom_at(1.0 / mg.factor, mg.position, _viewport_size())
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
+		if (event as InputEventKey).shift_pressed and k == KEY_M and measure != null:
+			measure.toggle()
+			return
+		if (event as InputEventKey).shift_pressed and k == KEY_S and section != null:
+			section.toggle()
+			return
+		if (event as InputEventKey).shift_pressed and k == KEY_C and construction != null:
+			construction.toggle()
+			return
 		if surroundings != null and surroundings.handle_key(k):
 			return
 		if KEY_VIEWS.has(k):
@@ -2013,6 +2100,12 @@ func _unhandled_input(event: InputEvent) -> void:
 					surroundings.save_settings()
 				KEY_I: insulation_root.visible = not insulation_root.visible
 				KEY_R: rack_root.visible = not rack_root.visible
+				KEY_X:
+					if (event as InputEventKey).shift_pressed:
+						if envelopes != null:
+							envelopes.toggle()
+					elif spacing != null:
+						spacing.toggle()
 				KEY_G: grid.visible = not grid.visible
 				KEY_F3: set_edit_mode(not edit_mode)
 				KEY_F2:
@@ -2302,6 +2395,11 @@ func dock_regions() -> Dictionary:
 			live.trend_panel if live != null else null],
 		"left": [tw.maint_panel if tw != null else null],
 		"left_bottom": [colour_mode.panel if colour_mode != null else null,
+			spacing.panel if spacing != null else null,
+			envelopes.panel if envelopes != null else null,
+			measure.panel if measure != null else null,
+			section.panel if section != null else null,
+			construction.panel if construction != null else null,
 			hazard.legend_panel if hazard != null else null,
 			hud.get_node_or_null("environment_panel")],
 	}
@@ -2644,7 +2742,8 @@ func _locked_key(event: InputEvent) -> bool:
 	if k.ctrl_pressed or k.meta_pressed:
 		locked = k.keycode == KEY_Z or k.keycode == KEY_Y
 	else:
-		locked = k.keycode in [KEY_U, KEY_C, KEY_P, KEY_T, KEY_DELETE, KEY_PAGEUP, KEY_PAGEDOWN]
+		# Shift+C is the construction sequence, which doesn't change the layout
+		locked = k.keycode in [KEY_U, KEY_C, KEY_P, KEY_T, KEY_DELETE, KEY_PAGEUP, KEY_PAGEDOWN] and not (k.keycode == KEY_C and k.shift_pressed)
 	if locked:
 		_show_toast("Simulation mode: the layout is locked. Press F3 to edit it.")
 	return locked
@@ -2856,6 +2955,22 @@ func _show_info() -> void:
 	info_panel.visible = true
 
 
+## The card of an item as plain text (the tag, the kind and the values), for a label in the 3D scene.
+func card_plain(id: String) -> String:
+	if not entries.has(id):
+		return ""
+	var d: Dictionary = entries[id]["data"]
+	var t := shown_tag(d)
+	var desc := tr(str(d.get("desc", "")))
+	if desc != "":
+		t += "\n" + desc
+	var props = d.get("props", {})
+	if props is Dictionary:
+		for k in props.keys():
+			t += "\n%s: %s" % [prop_label(str(k)), prop_value(str(props[k]))]
+	return t
+
+
 static func _esc(s: String) -> String:
 	return s.replace("[", "[lb]")
 
@@ -2884,6 +2999,33 @@ func prop_value(value: String) -> String:
 	if value.ends_with(" (estimated)"):
 		return tr("%s (estimated)") % value.trim_suffix(" (estimated)")
 	return tr(value)
+
+
+## Asks where to save the plant in a format ("glb", "ifc" or "html"), next to the simulation by default, and writes it.
+func ask_export(format: String) -> void:
+	var dlg := FileDialog.new()
+	dlg.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	dlg.access = FileDialog.ACCESS_FILESYSTEM
+	dlg.use_native_dialog = true
+	var filters := {"glb": tr("3D model (glTF, .glb)"), "ifc": tr("IFC 4 model (.ifc)"), "html": tr("Web page for any browser (.html)")}
+	dlg.filters = PackedStringArray(["*.%s ; %s" % [format, filters.get(format, format)]])
+	var base := scene_name if scene_name != "" else "plant"
+	if scene_file != "":
+		dlg.current_dir = scene_file.get_base_dir()
+		base = scene_file.get_file().get_basename()
+	dlg.current_file = base + "." + format
+	var surroundings_option := tr("Include the trees, vehicles and people around the plant")
+	if format != "ifc":
+		dlg.add_option(surroundings_option, PackedStringArray(), 0)
+	dlg.file_selected.connect(func(path: String):
+		var file := path if path.get_extension().to_lower() == format else path + "." + format
+		exporter.with_surroundings = format != "ifc" and bool(dlg.get_selected_options().get(surroundings_option, 0))
+		var wrong := exporter.export_to(file)
+		_show_toast(wrong if wrong != "" else tr("The plant was saved to %s.") % file)
+		dlg.queue_free())
+	dlg.canceled.connect(func(): dlg.queue_free())
+	add_child(dlg)
+	dlg.popup_centered()
 
 
 func _show_toast(text: String) -> void:
@@ -3146,6 +3288,10 @@ func _run_offline() -> void:
 	var effect = scene.get("hazard")
 	if effect is Dictionary:
 		hazard.show_effect(effect)
+	# the maintenance of the plant, saved with the scene for the pictures and the self-test
+	var upkeep = scene.get("maintenance")
+	if upkeep is Dictionary and envelopes != null:
+		envelopes.on_info(upkeep)
 	if plant_model.loading:
 		await plant_model.loaded
 	for arg in OS.get_cmdline_user_args():
@@ -3176,6 +3322,20 @@ func _run_offline() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--rounds":
 			crew.panel.visible = true
+	# "--export=<file>": writes the plant as GLB, IFC or a web page (by the extension) and quits; exit code 3 on failure;
+	# "--export-surroundings" keeps the trees, vehicles and people in the GLB and the web page
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--export-surroundings":
+			exporter.with_surroundings = true
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--export="):
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var wrong := exporter.export_to(arg.substr(9))
+			if wrong != "":
+				printerr(wrong)
+			get_tree().quit(3 if wrong != "" else 0)
+			return
 	# "--measure=<s>": draws without vsync for that long, prints the frame rate, the draw calls,
 	# the triangles and the video memory, and quits (a check of how heavy a scene is); with a
 	# point cloud it also prints the points drawn

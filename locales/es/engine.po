@@ -17686,6 +17686,22 @@ msgstr "La entalpía se mide desde un estado de referencia, y cada paquete tiene
 msgid "Pick one property package for each fluid, for example one for the process gas and one for a cooling water loop, and assign it to every stream of that fluid and to the units it passes through. Then solve the flowsheet again."
 msgstr "Elija un paquete de propiedades para cada fluido, por ejemplo uno para el gas de proceso y otro para un circuito de agua de enfriamiento, y asígnelo a todas las corrientes de ese fluido y a las unidades por las que pasa. Luego resuelva de nuevo el diagrama de flujo."
 
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Equipment too close"
+msgstr "Equipos demasiado cerca"
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Two pieces of equipment of the 3D plant, or a piece and a building, road or fence of the site, stand closer than the spacing table allows."
+msgstr "Dos equipos de la planta 3D, o un equipo y un edificio, vía o cerca del sitio, están más cerca de lo que permite la tabla de distancias."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Spacing tables keep a fire or a release in one piece of equipment from reaching the next, keep sources of ignition away from what can leak, and leave room for people and vehicles. The distance is measured edge to edge on the plan. DWSIM's table holds typical values of public practice, and the company's own table usually replaces it."
+msgstr "Las tablas de distancias evitan que un incendio o una fuga en un equipo alcance al siguiente, mantienen las fuentes de ignición lejos de lo que puede fugar y dejan espacio para personas y vehículos. La distancia se mide de borde a borde en planta. La tabla de DWSIM contiene valores típicos de la práctica pública, y la tabla de la propia empresa suele reemplazarla."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Move one of the two in the 3D window, or change the distance of the pair in the spacing table when the company's standard allows less."
+msgstr "Mueva uno de los dos en la ventana 3D, o cambie la distancia del par en la tabla de distancias cuando la norma de la empresa permita menos."
+
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "The flowsheet doesn't have any objects."
 msgstr "El diagrama de flujo no tiene ningún objeto."

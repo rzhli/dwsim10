@@ -41,6 +41,7 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
 
         // Thermodynamic consistency
         public const string PropertyPackagesMixed = "PROPERTY_PACKAGES_MIXED";
+        public const string SpacingTooClose = "SPACING_TOO_CLOSE";
 
         // After solving
         public const string SolverException = "SOLVER_EXCEPTION";
@@ -102,7 +103,8 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             { MixerPressureMismatch, "The inlets of a mixer arrive at different pressures." },
             { PumpVaporInlet, "The stream feeding a pump carries vapour." },
             { PropertyPackageChanged, "The results of an object were computed with a property package it doesn't use anymore." },
-            { PropertyPackagesMixed, "The streams of one fluid around a unit use different property packages." }
+            { PropertyPackagesMixed, "The streams of one fluid around a unit use different property packages." },
+            { SpacingTooClose, "Two pieces of equipment of the 3D plant, or a piece and a building, road or fence of the site, stand closer than the spacing table allows." }
         };
     }
 }

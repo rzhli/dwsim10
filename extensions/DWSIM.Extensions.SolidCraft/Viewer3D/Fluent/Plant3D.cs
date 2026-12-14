@@ -83,6 +83,9 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
             Drainage = new Plant3DDrainage(this);
             Crew = new Plant3DCrew(this);
             Colour = new Plant3DColour(this);
+            Spacing = new Plant3DSpacing(this);
+            Maintenance = new Plant3DMaintenance(this);
+            Construction = new Plant3DConstruction(this);
         }
 
         public IFlowsheet Flowsheet => fs;
@@ -113,6 +116,15 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
 
         /// <summary>The colour mode of the window: the lines and the equipment in the colour of a process variable.</summary>
         public Plant3DColour Colour { get; }
+
+        /// <summary>The spacing check: the minimum distances between the equipment and the site, and the pairs too close.</summary>
+        public Plant3DSpacing Spacing { get; }
+
+        /// <summary>The maintenance envelopes: bundles, rotors, drop zones, valves, and what blocks them.</summary>
+        public Plant3DMaintenance Maintenance { get; }
+
+        /// <summary>The construction sequence (4D): the stages, the days of each item and the cost by date.</summary>
+        public Plant3DConstruction Construction { get; }
 
         /// <summary>
         /// The link of the open 3D window, or a link of this object's own when no window is open. The
@@ -525,6 +537,49 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D.Fluent
         public Plant3DRender Render()
         {
             return new Plant3DRender(this);
+        }
+
+        /// <summary>
+        /// Writes the plant to a file, in the format of its extension: .glb (glTF 2.0, each item and line a node named by
+        /// its tag with its kind and the values of its card as "extras"), .ifc (IFC 4, each item and line an element of
+        /// its kind with its triangles and a property set "DWSIM") or .html (a web page with the plant inside and a viewer
+        /// of its own, for any browser). The DWSIM 3D window does it on its own, without a window on the screen. Returns
+        /// the full path of the file. The trees, vehicles and people round the plant stay out of the GLB and the web
+        /// page unless <paramref name="includeSurroundings"/> is true, because they make the files several times larger.
+        /// </summary>
+        public string Export(string path, int timeoutSeconds = 300, bool includeSurroundings = false)
+        {
+            var ext = (Path.GetExtension(path) ?? "").ToLowerInvariant();
+            if (ext != ".glb" && ext != ".ifc" && ext != ".html" && ext != ".htm") throw new Plant3DException("the plant exports to .glb, .ifc or .html files");
+            var full = Path.GetFullPath(path);
+            var folder = Path.GetDirectoryName(full);
+            if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+            var work = Path.Combine(Path.GetTempPath(), "dwsim3d-export-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(work);
+            try
+            {
+                var scene = Path.Combine(work, "scene.json");
+                SaveScene(scene);
+                string exe, prefix;
+                if (!ViewerLauncher.Resolve(out exe, out prefix)) throw new Plant3DException("the DWSIM 3D window was not found next to DWSIM (folder " + ViewerLauncher.FolderName + ")");
+                if (File.Exists(full)) File.Delete(full);
+                var args = "--headless " + prefix + "--audio-driver Dummy -- --mute \"--dwsim-scene=" + scene + "\" \"--export=" + full + "\""
+                    + (includeSurroundings ? " --export-surroundings" : "");
+                using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true }))
+                {
+                    if (!p.WaitForExit(timeoutSeconds * 1000))
+                    {
+                        try { p.Kill(); } catch (Exception) { }
+                        throw new Plant3DException("the DWSIM 3D window did not finish the export within " + timeoutSeconds + " s");
+                    }
+                }
+                if (!File.Exists(full)) throw new Plant3DException("the DWSIM 3D window did not write " + full);
+                return full;
+            }
+            finally
+            {
+                try { Directory.Delete(work, true); } catch (Exception) { }
+            }
         }
     }
 

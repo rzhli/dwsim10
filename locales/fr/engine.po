@@ -17686,6 +17686,22 @@ msgstr "L'enthalpie est mesurée à partir d'un état de référence, et chaque 
 msgid "Pick one property package for each fluid, for example one for the process gas and one for a cooling water loop, and assign it to every stream of that fluid and to the units it passes through. Then solve the flowsheet again."
 msgstr "Choisissez un paquet de propriétés pour chaque fluide, par exemple un pour le gaz de procédé et un pour une boucle d'eau de refroidissement, et attribuez-le à chaque courant de ce fluide et aux opérations qu'il traverse. Résolvez ensuite de nouveau le schéma de procédé."
 
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Equipment too close"
+msgstr "Équipements trop proches"
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Two pieces of equipment of the 3D plant, or a piece and a building, road or fence of the site, stand closer than the spacing table allows."
+msgstr "Deux équipements de l'installation 3D, ou un équipement et un bâtiment, une route ou une clôture du site, sont plus proches que la table des distances ne le permet."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Spacing tables keep a fire or a release in one piece of equipment from reaching the next, keep sources of ignition away from what can leak, and leave room for people and vehicles. The distance is measured edge to edge on the plan. DWSIM's table holds typical values of public practice, and the company's own table usually replaces it."
+msgstr "Les tables de distances empêchent un incendie ou un rejet sur un équipement d'atteindre le suivant, éloignent les sources d'inflammation de ce qui peut fuir et laissent de la place aux personnes et aux véhicules. La distance se mesure de bord à bord en plan. La table de DWSIM contient des valeurs typiques de la pratique publique, et la table de l'entreprise la remplace en général."
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Move one of the two in the 3D window, or change the distance of the pair in the spacing table when the company's standard allows less."
+msgstr "Déplacez l'un des deux dans la fenêtre 3D, ou changez la distance de la paire dans la table des distances lorsque la norme de l'entreprise permet moins."
+
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "The flowsheet doesn't have any objects."
 msgstr "Le schéma de procédé ne contient aucun objet."

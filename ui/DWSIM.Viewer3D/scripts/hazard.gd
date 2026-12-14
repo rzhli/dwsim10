@@ -55,6 +55,12 @@ void fragment() {
 
 ## The legend of the colours, which the window places at its left side (main._process).
 var legend_panel: Control
+## The kind of item the user is placing with a click on the ground ("" when not placing), the hint the legend shows
+## meanwhile, and the last "hazard.add" the window sent (for the self-test).
+var adding := ""
+var add_hint := ""
+var last_add := {}
+var _add_status: Label
 
 
 func clear() -> void:
@@ -70,6 +76,8 @@ func clear() -> void:
 	_dragging = false
 	_detectors.clear()
 	_drag_id = ""
+	adding = ""
+	_add_status = null
 	position = Vector3.ZERO
 
 
@@ -922,9 +930,107 @@ func _legend(lg: Dictionary) -> void:
 		l.add_theme_font_size_override("font_size", 13)
 		row.add_child(l)
 		box.add_child(row)
+	# the kinds the user can add with a click on the ground (the detectors of a fire and gas study): the texts come from DWSIM
+	var add = lg.get("add", {})
+	if add is Dictionary and add.get("kinds", []) is Array and not (add.get("kinds", []) as Array).is_empty():
+		var sep := HSeparator.new()
+		box.add_child(sep)
+		var at := Label.new()
+		at.text = str(add.get("title", ""))
+		at.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		at.add_theme_color_override("font_color", Color(0.1, 0.1, 0.12))
+		at.add_theme_font_size_override("font_size", 13)
+		box.add_child(at)
+		var row := HFlowContainer.new()
+		row.name = "hazard_add"
+		row.add_theme_constant_override("h_separation", 4)
+		row.add_theme_constant_override("v_separation", 4)
+		box.add_child(row)
+		add_hint = str(add.get("hint", ""))
+		for k in add["kinds"]:
+			if not (k is Dictionary):
+				continue
+			var b := Button.new()
+			b.text = str(k.get("text", k.get("key", "")))
+			b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			b.focus_mode = Control.FOCUS_NONE
+			b.toggle_mode = true
+			# small chips: grey, and violet (the colour of the proposals) while the kind is being placed
+			b.add_theme_font_size_override("font_size", 12)
+			for st in [["normal", Color(0.91, 0.92, 0.94)], ["hover", Color(0.85, 0.87, 0.9)], ["pressed", Color(0.44, 0.28, 0.91)], ["hover_pressed", Color(0.4, 0.25, 0.85)]]:
+				var sb := StyleBoxFlat.new()
+				sb.bg_color = st[1]
+				sb.set_corner_radius_all(4)
+				sb.content_margin_left = 8
+				sb.content_margin_right = 8
+				sb.content_margin_top = 3
+				sb.content_margin_bottom = 3
+				b.add_theme_stylebox_override(st[0], sb)
+			for fc in ["font_color", "font_hover_color"]:
+				b.add_theme_color_override(fc, Color(0.12, 0.12, 0.14))
+			for fc in ["font_pressed_color", "font_hover_pressed_color"]:
+				b.add_theme_color_override(fc, Color.WHITE)
+			var key := str(k.get("key", ""))
+			b.toggled.connect(func(on):
+				adding = key if on else ""
+				for o in row.get_children():
+					if o != b and o is Button:
+						(o as Button).set_pressed_no_signal(false)
+				if on and main != null and main.has_method("set_edit_mode") and not main.edit_mode:
+					main.set_edit_mode(true)
+				_add_status.visible = on)
+			row.add_child(b)
+		_add_status = Label.new()
+		_add_status.text = add_hint
+		_add_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_add_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_add_status.custom_minimum_size = Vector2(220, 0)
+		_add_status.add_theme_color_override("font_color", Color(0.35, 0.2, 0.6))
+		_add_status.add_theme_font_size_override("font_size", 12)
+		_add_status.visible = false
+		box.add_child(_add_status)
 	panel.name = "hazard_legend"
 	layer.add_child(panel)
 	legend_panel = panel
+
+
+## Stops placing: the add buttons of the legend come up again.
+func stop_adding() -> void:
+	adding = ""
+	if legend_panel != null and is_instance_valid(legend_panel):
+		var row = legend_panel.find_child("hazard_add", true, false)
+		if row != null:
+			for o in row.get_children():
+				if o is Button:
+					(o as Button).set_pressed_no_signal(false)
+	if _add_status != null and is_instance_valid(_add_status):
+		_add_status.visible = false
+
+
+## A click on the ground while placing sends DWSIM "hazard.add" with the kind and the place, mm in the plant's frame;
+## Esc or a right click stops placing. True when the event was the placing's.
+func _handle_add(event: InputEvent) -> bool:
+	if adding == "":
+		return false
+	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+		stop_adding()
+		return true
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			stop_adding()
+			return true
+		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.double_click:
+			var g = _ground(mb.position)
+			if g == null:
+				return true
+			var b: Vector3 = g
+			last_add = {"type": "hazard.add", "kind": adding, "at": [snappedf(b.x * 1000.0, 1.0), snappedf(-b.z * 1000.0, 1.0), 0.0]}
+			if main.link != null:
+				main.link.send(last_add)
+			stop_adding()
+			return true
+	return false
 
 
 # --- the flame of a flare -----------------------------------------------------------------------
@@ -1116,6 +1222,8 @@ func _flare_flame(it: Dictionary) -> void:
 func handle(event: InputEvent) -> bool:
 	if main == null:
 		return false
+	if _handle_add(event):
+		return true
 	if _handle_detector(event):
 		return true
 	if _movable_id == "":
@@ -1242,7 +1350,8 @@ var _drag_id := ""
 ## A fixed detector of a fire and gas study ("detector", type "gas", "toxic", "path" or "flame"): a point detector
 ## on its post with the sphere of the reference cloud it sees ("r", mm), an open path as its two heads and the beam to
 ## "end", a flame detector as its head with the cone it sees ("az" and "el" in degrees in DWSIM's frame, "cone" the
-## full angle, "range" in m, drawn up to 12 m). With "movable" and an "id", the user drags it along the ground and the
+## full angle, "range" in m, drawn up to 12 m). Type "point" is a marker of its own without a post (a thickness point
+## of an integrity study, on its line or shell). With "movable" and an "id", the user drags it along the ground and the
 ## window sends "hazard.move" with the id and the new foot.
 func _detector(it: Dictionary) -> void:
 	var first := get_child_count()
@@ -1251,8 +1360,12 @@ func _detector(it: Dictionary) -> void:
 	var c := _color(it, "#1971c2")
 	var body := _steel(c, 0.2)
 	var post := _steel(Color(0.45, 0.47, 0.5), 0.6)
-	_cylinder(foot, at, 0.035, post, 8)
-	match str(it.get("type", "gas")):
+	var type := str(it.get("type", "gas"))
+	if type != "point":
+		_cylinder(foot, at, 0.035, post, 8)
+	match type:
+		"point":
+			_part_sphere(at, 0.14, body)
 		"path":
 			var end := SceneBuilder.vec(it.get("end", it.get("at", [0, 0, 0])))
 			_cylinder(Vector3(end.x, 0.0, end.z), end, 0.035, post, 8)

@@ -201,6 +201,155 @@ Shift+V, atau Warnai pabrik menurut variabel proses (Colour the plant by a proce
 
 
 
+#### Jarak antarperalatan
+
+Tombol X, atau Pemeriksaan jarak antarperalatan di menu Lapisan, memeriksa jarak minimum antarperalatan dan antara peralatan dengan tapak. DWSIM memberi setiap item sebuah kelas berdasarkan operasi unit dan ukurannya (pemanas berapi, kompresor, pompa, reaktor, kolom, bejana, penukar panas, pendingin udara, tangki, penyimpanan bertekanan, flare, menara pendingin, dan pipe rack), dan setiap objek tapak juga mendapat kelas (bangunan berpenghuni, bangunan lain, jalan, dan pagar). Sebuah tabel jarak tipikal antarkelas, yang diambil dari praktik publik, menentukan seberapa jauh keduanya harus berjarak, diukur dari tepi ke tepi pada denah. Jika dua di antaranya lebih dekat dari jarak itu, sebuah garis merah menghubungkan titik-titik terdekatnya, dengan jarak yang ada dan jarak yang diminta tabel.
+
+
+
+
+![Pemeriksaan jarak saat sebuah pompa diseret: garis berwarna amber menunjukkan pasangan yang akan terlalu dekat, dan panel mencantumkan pasangan tersebut serta menyunting tabelnya.](images/screens_3d/spacing.jpg)
+
+*Pemeriksaan jarak saat sebuah pompa diseret: garis berwarna amber menunjukkan pasangan yang akan terlalu dekat, dan panel mencantumkan pasangan tersebut serta menyunting tabelnya.*
+
+
+
+- **Saat Anda menyeret:** dalam mode edit, jendela mengukur jarak item yang Anda seret terhadap item di sekitarnya pada setiap frame dan menggambar pasangan yang akan terlalu dekat dengan warna amber. Saat Anda melepaskannya, DWSIM memeriksa pabrik sekali lagi, dan hasil pemeriksaan itulah yang berlaku.
+
+- **Tabel:** panel di kiri bawah mencantumkan pasangan (klik pada pasangan akan membingkainya), mengatur jarak untuk sepasang kelas atau mengembalikannya ke nilai bawaan, dan mengubah kelas item yang dipilih atau mengecualikannya dari pemeriksaan. Jarak tipikal tersebut hanyalah titik awal, jadi gantilah dengan jarak dari perusahaan Anda atau dari standar proyek. Dalam skrip, Plant3D.Of(fs).Spacing mengatur jarak dan kelas, memeriksa pabrik, serta mengekspor dan mengimpor tabel sebagai CSV.
+
+- **Pemeriksaan Diagram Alir:** setelah pabrik ditata di jendela 3D, Pemeriksaan Diagram Alir juga mencantumkan pasangan yang terlalu dekat.
+
+#### Amplop pemeliharaan, area penumpukan, dan landasan crane
+
+Tombol Shift+X, atau Amplop pemeliharaan dan landasan crane di menu Lapisan, menampilkan ruang yang dibutuhkan untuk pemeliharaan pabrik. DWSIM menyediakan sebuah amplop untuk setiap pekerjaan berdasarkan templat dan ukuran item: bundel tabung penukar panas shell and tube dikeluarkan di sisi channel, tabung pendingin udara dikeluarkan sepanjang panjangnya, rotor dan motor pompa atau kompresor dikeluarkan di sisi penggerak, sedangkan internal kolom dan katalis reaktor diturunkan ke zona penurunan di permukaan tanah. Filter mendapat ruang untuk menarik keluar elemennya, dan katup pada jalur berukuran 8 in ke atas mendapat ruang untuk mengangkatnya keluar. Sebuah amplop berwarna hijau jika bebas dan merah jika ada item, jalur, atau bangunan tapak di dalamnya, dan labelnya menyebutkan apa yang menghalangi. Jalur milik item itu sendiri tidak dihitung, karena jalur tersebut terhubung ke nozelnya.
+
+
+
+
+![Lapisan pemeliharaan: amplop pompa dan penukar panas, area penumpukan berwarna amber, dan landasan crane untuk bundel tabung dengan lintasan kait dari landasan ke titik angkat.](images/screens_3d/maintenance.jpg)
+
+*Lapisan pemeliharaan: amplop pompa dan penukar panas, area penumpukan berwarna amber, dan landasan crane untuk bundel tabung dengan lintasan kait dari landasan ke titik angkat.*
+
+
+
+- **Area penumpukan:** DWSIM mengusulkan sebuah area penumpukan di samping setiap kelompok peralatan, yang cukup panjang agar bagian terbesar dari kelompok itu dapat dikeluarkan, pada sisi pertama yang bebas. Dalam mode edit, Anda dapat menyeret area penumpukan ke tempat lain, dan DWSIM akan mempertahankannya di sana.
+
+- **Akses:** kendaraan selebar 3 m harus dapat mencapai setiap zona penurunan, bundel, dan area penumpukan dari jalan di tapak, tanpa melewati item, bangunan, pagar, atau dinding. Jika sebuah jalan memotong pagar, titik potong itu menjadi gerbangnya. Jika tapak tidak memiliki jalan, kendaraan datang dari tepi pabrik. Tempat yang tidak dapat dicapai kendaraan berubah menjadi merah.
+
+- **Landasan crane:** setiap pengangkatan berat (bundel tabung, rotor kompresor, internal kolom, atau katalis reaktor) mendapat landasan crane berukuran 8 kali 8 m di lahan bebas yang berada dalam radius kerja crane, 20 m secara bawaan, dan dapat dicapai dari jalan. Garis biru menunjukkan lintasan kait: naik dari landasan, melintas pada ketinggian benda tertinggi di antara landasan dan titik angkat ditambah ruang bebas 3 m, lalu turun ke titik angkat. Sebuah pengangkatan berubah menjadi merah jika ada sesuatu di atasnya, jika ayunan itu lebih tinggi daripada kait tertinggi crane (40 m secara bawaan), atau jika landasan berada di luar radius kerja. Anda dapat menyeret landasan ke tempat lain dalam mode edit. DWSIM tidak memeriksa kapasitas crane, karena DWSIM tidak mengetahui berat peralatan.
+
+- **Panel:** panel di kiri bawah mencantumkan lebih dahulu tempat-tempat yang membutuhkan ruang atau akses. Jika Anda memilih sebuah amplop, Sisi lain memutarnya ke sisi lain itemnya, dan Kecualikan mengeluarkannya dari pabrik jika tim mengerjakan pekerjaan itu dengan cara lain. Daftar di sebelahnya mengembalikan amplop yang telah Anda kecualikan, dan radius kerja crane serta kait tertingginya diatur di bawahnya.
+
+- **Skrip dan asisten:** Plant3D.Of(fs).Maintenance mencantumkan amplop, area penumpukan, akses, dan landasan crane, serta memutar, mengecualikan, dan menempatkannya. Asisten AI membaca dan mengubah hal yang sama melalui alat spacing, maintenance, dan maintenance_edit miliknya.
+
+- **Lokasi milik jendela:** selama jendela menggambar lokasi miliknya sendiri (pagar, jalan, ruang kontrol, dan kendaraan) karena Anda belum mengadopsi lokasi, DWSIM memperhitungkan lokasi itu untuk area penumpukan, akses, dan landasan crane, sama seperti lokasi yang Anda adopsi.
+
+#### Mengukur dan kotak potong
+
+Tombol Shift+M, atau Ukur antara dua titik pabrik di menu Lapisan, melakukan pengukuran pada pabrik. Klik tempat pengukuran dimulai dan tempat pengukuran berakhir: setiap klik menempatkan sebuah titik pada permukaan di bawah penunjuk (sebuah item, jalur, struktur, atau bangunan tapak, atau tanah jika tidak ada benda lain di sana). Jendela menggambar jarak beserta kaki horizontal dan vertikalnya, dan panel di kiri bawah memberikan kedua titik dalam sistem koordinat pabrik, jaraknya, bagian horizontalnya beserta komponen timur dan utaranya, serta selisih ketinggiannya. Klik ketiga memulai pengukuran baru, dan Esc atau klik kanan mengakhiri pengukuran.
+
+
+
+
+![Pengukuran antara platform katup dan pengendali level: jarak, kaki horizontal dan vertikalnya, serta kedua titik di panel.](images/screens_3d/measure.jpg)
+
+*Pengukuran antara platform katup dan pengendali level: jarak, kaki horizontal dan vertikalnya, serta kedua titik di panel.*
+
+
+
+Tombol Shift+S, atau Kotak potong di menu Lapisan, memotong pabrik dengan sebuah kotak, sehingga Anda dapat melihat bagian dalam sebuah unit, satu tingkat struktur, atau pipa di balik bejana. Kotak itu mula-mula mengelilingi seluruh pabrik, dan panel menggeser masing-masing dari keenam sisinya. Sesuaikan dengan pilihan menempatkan kotak di sekeliling peralatan yang dipilih, 2 m di luarnya, dan Seluruh pabrik mengembalikannya ke sekeliling pabrik. Jendela memotong bagian-bagian itu di kartu grafis dan mewarnai bagian dalamnya dengan oranye, sehingga bejana atau pipa yang terpotong tampak pejal. Label dan bagian yang memiliki material sendiri, seperti kaca dan orang, hanya tampil selama berada di dalam kotak, dan awan titik dipotong dengan kotak yang sama. Selama kotak aktif, pengukuran hanya mengenai apa yang ditampilkan kotak, dan kotak mengikuti perubahan pabrik sampai Anda menonaktifkannya.
+
+
+
+
+![Pabrik yang dipotong pada 2.5 m oleh kotak potong: bejana dan pipa menampilkan bagian dalamnya dengan warna oranye.](images/screens_3d/section.jpg)
+
+*Pabrik yang dipotong pada 2.5 m oleh kotak potong: bejana dan pipa menampilkan bagian dalamnya dengan warna oranye.*
+
+
+
+#### Mengekspor pabrik
+
+Ekspor pabrik di bilah bawah menulis pabrik ke sebuah file untuk program lain, atau untuk orang yang tidak memiliki DWSIM. Secara bawaan, file disimpan di samping simulasi, dan Anda memilih salah satu dari tiga format:
+
+- **Model 3D (glTF, .glb):** pabrik sebagaimana digambar, dengan peralatan, jalur, pipe rack, insulasi, model pabrik, struktur, dan tapaknya. Setiap item dan jalur menjadi sebuah node yang dinamai menurut tag-nya, dan node itu membawa jenisnya serta nilai-nilai kartunya sebagai extras glTF. Blender, penampil web, mesin game, dan PowerPoint dapat membacanya.
+
+- **Model IFC 4 (.ifc):** setiap item dan jalur menjadi elemen IFC sesuai jenisnya (pompa, kompresor, penukar panas, tangki, katup, atau segmen pipa, dan jika bukan salah satunya, sebuah proxy), dengan segitiganya dalam meter pada sistem koordinat pabrik, warnanya, dan sebuah property set bernama DWSIM yang berisi tag, jenis, dan nilai-nilai kartunya. Pipe rack, struktur, dan bangunan tapak masuk sebagai proxy. Navisworks, Revit, BIMcollab, dan penampil IFC lainnya dapat membukanya.
+
+- **Halaman web untuk peramban apa pun (.html):** satu file yang berisi pabrik dan penampil kecilnya sendiri, yang terbuka di peramban apa pun tanpa DWSIM dan tanpa jaringan. Seret untuk memutar pabrik, seret dengan tombol kanan untuk menggesernya, dan gunakan roda tetikus untuk memperbesar atau memperkecil. Jika Anda mengklik sebuah item, halaman menampilkan kartunya.
+
+
+
+
+![Halaman web hasil ekspor di peramban: klik pada V-200 menampilkan kartunya.](images/screens_3d/web_page.jpg)
+
+*Halaman web hasil ekspor di peramban: klik pada V-200 menampilkan kartunya.*
+
+
+
+Dalam skrip, Plant3D.Of(fs).Export(path) menulis file yang sama tanpa membuka jendela, menurut ekstensi path, dan asisten AI melakukannya dengan alat dwsim_3d_export miliknya.
+
+Pohon, kendaraan, dan orang di sekitar pabrik tidak dimasukkan ke dalam GLB dan halaman web, karena membuat berkas beberapa kali lebih besar. Jika Anda menginginkannya, centang **Sertakan pohon, kendaraan, dan orang di sekitar pabrik** di dialog simpan. Menu CAD pada flowsheet memiliki ekspor yang sama sebagai **Ekspor Pabrik 3D (GLB, IFC, Halaman Web)**, dan dialog simpannya menawarkan setiap format dengan atau tanpa lingkungan sekitar. DWSIM menulis berkas di latar belakang dan memberi tahu di log saat berkas siap.
+
+#### Urutan konstruksi (4D)
+
+Tombol Shift+C, atau **Urutan konstruksi (4D)** di menu Lapisan, menampilkan pabrik pada suatu tanggal selama konstruksinya. DWSIM mengusulkan urutan dalam enam tahap selama periode konstruksi: periode dari analisis tekno-ekonomi (TEA) jika flowsheet memilikinya, atau 24 bulan jika tidak.
+
+- **Persiapan lahan dan fondasi:** dari awal sampai 20 % periode: lokasi, bangunannya, dan properti pelengkapnya.
+
+- **Struktur baja dan rak pipa:** dari 12 % sampai 40 %: rak pipa dan struktur akses.
+
+- **Pemasangan peralatan:** dari 30 % sampai 62 %: peralatan satu per satu, dimulai dari yang terbesar.
+
+- **Perpipaan dan instrumen:** dari 45 % sampai 82 %: jalur setelah peralatan yang dihubungkannya, lalu katup kendali dan instrumen.
+
+- **Insulasi dan pengecatan:** dari 72 % sampai 92 %: insulasi.
+
+- **Komisioning:** dari 90 % sampai akhir.
+
+Slider pada panel memilih hari, dan **Putar** menjalankannya maju dengan kecepatan satu minggu, satu bulan, atau tiga bulan per detik. Item yang sudah selesai tampil seperti biasa, peralatan yang sedang dibangun dikelilingi kotak oranye yang tembus pandang, jalur yang sedang dibangun berwarna oranye, dan item yang belum dimulai disembunyikan. Panel menampilkan tanggal, tahap, porsi peralatan dan jalur yang sudah selesai, dan jika flowsheet memiliki analisis TEA, panel juga menampilkan biaya sampai tanggal itu. Perhitungan biaya menyebarkan harga beli setiap peralatan ke hari-hari pembangunannya, dan sisa modal ke tahap-tahap lain menurut panjangnya. Tabel pada panel mengubah tahap, awal, dan durasi sebuah item, sedangkan **Kembali ke tanggal DWSIM** dan **Atur ulang urutan** mengembalikan sebuah item atau seluruh urutan ke nilai DWSIM; setiap perubahan menjadi satu langkah undo. Awal dan durasi konstruksi berada di bagian atas panel.
+
+
+
+
+![Pabrik pemisahan dua tahap pada hari pertama tahun kedua konstruksinya: V-200 sedang dipasang dan tiga jalur sedang dipasangi pipa.](images/screens_3d/construction.jpg)
+
+*Pabrik pemisahan dua tahap pada hari pertama tahun kedua konstruksinya: V-200 sedang dipasang dan tiga jalur sedang dipasangi pipa.*
+
+
+
+Dalam skrip, Plant3D.Of(fs).Construction memberikan rencana beserta tanggal dan biayanya, serta mengubah awal, durasi, sebuah tahap, atau sebuah item; asisten AI melakukan hal yang sama dengan alat konstruksinya.
+
+#### Realitas virtual
+
+Anda dapat menjelajahi pabrik sebagai operator lapangan dengan headset VR untuk PC, seperti Meta Quest dengan Link atau Air Link, Valve Index, HTC Vive, atau headset Windows Mixed Reality. Jalankan terlebih dahulu runtime OpenXR headset tersebut (SteamVR atau aplikasi Meta Quest Link) dan atur runtime itu sebagai runtime aktif. Lalu pilih **CAD \> Jelajahi Pabrik dalam VR (DWSIM 3D)** di DWSIM. Jika jendela 3D sudah terbuka untuk flowsheet tersebut, DWSIM menutupnya dan membukanya kembali dalam VR, karena headset dimulai bersama jendela. Anda mulai di pintu ruang kendali, seperti operator lapangan di layar, dan kit alat pelindung diri terbuka di tablet. Kontroler menggantikan tombol keyboard:
+
+- **Stik kiri:** berjalan ke arah pandangan Anda, dan berlari jika Anda menekannya.
+
+- **Stik kanan:** memutar Anda 30 derajat ke kiri atau ke kanan. Jika Anda mendorongnya ke depan, stik ini membidikkan busur teleportasi, dan Anda melompat ke ujung busur saat Anda melepaskannya.
+
+- **Pelatuk kanan:** menunjuk sebuah item dan menampilkan kartunya di atas pergelangan tangan kiri Anda.
+
+- **A:** menggunakan apa yang ada di dekat Anda: memegang katup, membaca penunjuk, dan menaiki atau meninggalkan tangga vertikal.
+
+- **B:** melepaskan katup atau menutup panel yang sedang terbuka.
+
+- **X:** membuka radio.
+
+- **Y atau tombol menu:** menampilkan atau menyembunyikan tablet di tangan kiri Anda.
+
+Selama Anda memegang katup, stik kanan membuka dan menutupnya. Saat Anda membaca penunjuk, papan angka muncul di tablet, dan Anda mengetikkan hasil bacaan dengan penunjuk kanan dan pelatuk. Tablet memuat panel-panel jendela, sehingga radio, kit, dan menu bekerja dalam VR dengan cara yang sama seperti di layar. Dalam VR, jendela memakai kualitas paling tinggi sedang, sehingga headset dapat mempertahankan laju bingkainya. Jika headset tidak mau mulai, jendela menjelaskan alasannya dan tetap tampil di layar.
+
+
+
+
+![Operator lapangan dalam VR di samping V-200, dengan kartu bejana di atas pergelangan tangan kiri.](images/screens_3d/vr.jpg)
+
+*Operator lapangan dalam VR di samping V-200, dengan kartu bejana di atas pergelangan tangan kiri.*
+
+
+
 #### Ruang kendali, putaran, dan pemeliharaan
 
 Anda dapat membangun ruang kendali dari kategori Bangunan (*Buildings*) pada menu Lokasi (lihat Membangun lokasi, di bawah). Dari waktu ke waktu seorang operator atau insinyur keluar dari ruang itu, mengunjungi dua sampai empat unit (yang beralarm lebih dahulu), berhenti di setiap unit untuk menulis catatan tentang alarm, kesalahan, atau nilai utamanya, lalu berjalan kembali. Kru pemeliharaan juga keluar, memasang kerucut dan pita di sekitar sebuah unit, dan mengelas, menggerinda, memalu, atau mengencangkan baut di sana untuk beberapa waktu, dengan percikan api dan suara, sementara orang kedua berjaga api selama tukang las bekerja. K, atau baris terakhir menu Lokasi, menampilkan panel berisi catatan dan pekerjaan terbaru.

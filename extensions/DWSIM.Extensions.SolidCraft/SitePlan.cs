@@ -94,11 +94,13 @@ namespace DWSIM.Extensions.SolidCraft
         };
 
         /// <summary>The objects of the site that belong on a layout, in mm; an empty list when the flowsheet has none.</summary>
-        public static List<SiteObject> Load(IFlowsheet fs)
+        public static List<SiteObject> Load(IFlowsheet fs) => fs == null ? new List<SiteObject>() : From(SiteLayout.Load(fs));
+
+        /// <summary>The site objects of a list of buildings of the site (also the site that the 3D window draws until the user adopts it).</summary>
+        public static List<SiteObject> From(IEnumerable<SiteLayout.Building> buildings)
         {
             var list = new List<SiteObject>();
-            if (fs == null) return list;
-            foreach (var b in SiteLayout.Load(fs))
+            foreach (var b in buildings)
             {
                 if (b?.Id == null || b.Kind == null || Loose.Contains(b.Kind)) continue;
                 var e = SiteCatalog.Find(b.Kind);

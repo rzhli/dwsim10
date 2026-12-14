@@ -45,6 +45,13 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
         /// Findings ordered blockers first. An empty list means nothing known to be wrong; it is
         /// not a promise that the solve will converge.
         /// </returns>
+        /// <summary>
+        /// Checks that extensions add to <see cref="Check"/> (the spacing of the 3D plant, for one). Each takes the flowsheet
+        /// and gives its findings as text, so that an extension doesn't need this assembly: {code, severity (Info, Warning or
+        /// Blocker), object tag, message, fix}. A check that fails is left out.
+        /// </summary>
+        public static readonly List<Func<IFlowsheet, IEnumerable<string[]>>> ExtraChecks = new List<Func<IFlowsheet, IEnumerable<string[]>>>();
+
         public static IReadOnlyList<Finding> Check(IFlowsheet flowsheet)
         {
             if (flowsheet == null) throw new ArgumentNullException(nameof(flowsheet));
@@ -60,6 +67,28 @@ namespace DWSIM.Automation.FluentAPI.Diagnostics
             CheckLogicalObjects(flowsheet, findings);
             CheckStaleResults(flowsheet, findings);
             CheckPropertyPackageConsistency(flowsheet, findings);
+
+            Func<IFlowsheet, IEnumerable<string[]>>[] extra;
+            lock (ExtraChecks) extra = ExtraChecks.ToArray();
+            foreach (var check in extra)
+            {
+                try
+                {
+                    var more = check(flowsheet);
+                    if (more == null) continue;
+                    foreach (var f in more)
+                    {
+                        if (f == null || f.Length < 4) continue;
+                        DiagnosticSeverity severity;
+                        if (!Enum.TryParse(f[1], out severity)) severity = DiagnosticSeverity.Warning;
+                        findings.Add(new Finding(f[0], severity, f[2], f[3], f.Length > 4 ? f[4] : ""));
+                    }
+                }
+                catch (Exception)
+                {
+                    // an extension's check must never break the Flowsheet Check
+                }
+            }
 
             return Order(findings);
         }

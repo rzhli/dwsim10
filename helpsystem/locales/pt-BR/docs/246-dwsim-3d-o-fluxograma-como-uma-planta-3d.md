@@ -201,6 +201,155 @@ Shift+V, ou Colorir a planta por uma variável de processo (Colour the plant by 
 
 
 
+#### Espaçamento entre os equipamentos
+
+X, ou Verificação de espaçamento entre os equipamentos (Spacing check between the equipment) no menu Camadas (Layers), verifica as distâncias mínimas entre os equipamentos e entre os equipamentos e a área da planta. O DWSIM atribui a cada item uma classe a partir da sua operação unitária e do seu tamanho (forno, compressor, bomba, reator, coluna, vaso, trocador de calor, resfriador a ar, tanque, armazenamento pressurizado, tocha, torre de resfriamento e pipe rack), e atribui também uma classe a cada objeto da área da planta (edificação ocupada, outra edificação, via e cerca). Uma tabela de distâncias típicas entre as classes, extraída de práticas públicas, diz a que distância eles precisam ficar uns dos outros, medida de borda a borda em planta. Quando dois deles estão mais próximos do que isso, uma linha vermelha liga os seus pontos mais próximos e mostra a distância que existe e a que a tabela exige.
+
+
+
+
+![A verificação de espaçamento enquanto uma bomba é arrastada: as linhas âmbar mostram os pares que ficariam próximos demais, e o painel lista os pares e edita a tabela.](images/screens_3d/spacing.jpg)
+
+*A verificação de espaçamento enquanto uma bomba é arrastada: as linhas âmbar mostram os pares que ficariam próximos demais, e o painel lista os pares e edita a tabela.*
+
+
+
+- **Enquanto você arrasta:** no modo de edição, a janela mede a cada quadro a distância entre os itens que você arrasta e os seus vizinhos, e desenha em âmbar os pares que ficariam próximos demais. Quando você os solta, o DWSIM verifica a planta de novo, e o resultado dessa verificação é o que vale.
+
+- **A tabela:** o painel no canto inferior esquerdo lista os pares (um clique os enquadra na vista), define a distância de um par de classes ou a devolve ao valor padrão, e muda a classe do item selecionado ou o deixa de fora da verificação. As distâncias típicas são um ponto de partida, por isso substitua-as pelas distâncias da sua empresa ou da norma do projeto. Num script, Plant3D.Of(fs).Spacing define as distâncias e as classes, verifica a planta, e exporta e importa a tabela como CSV.
+
+- **Verificação do Fluxograma:** depois que a planta é arranjada na janela 3D, a Verificação do Fluxograma (Flowsheet Check) também lista os pares que estão próximos demais.
+
+#### Envelopes de manutenção, áreas de apoio e bases de guindaste
+
+Shift+X, ou Envelopes de manutenção e bases de guindaste (Maintenance envelopes and crane pads) no menu Camadas (Layers), mostra o espaço de que a manutenção da planta precisa. O DWSIM reserva um envelope para cada serviço a partir do gabarito e do tamanho do item: o feixe tubular de um trocador casco e tubo sai pelo lado do carretel, os tubos de um resfriador a ar saem ao longo do seu comprimento, o rotor e o motor de uma bomba ou de um compressor saem pelo lado do acionador, e os internos de uma coluna e o catalisador de um reator descem até uma área de descida no nível do solo. Os filtros recebem o espaço para a retirada dos seus elementos, e as válvulas em linhas a partir de 8 in recebem o espaço para serem içadas. Um envelope fica verde quando está livre e vermelho quando um item, uma linha ou uma edificação da área da planta está dentro dele, e o seu rótulo diz o que está atrapalhando. As linhas do próprio item não contam, porque elas se conectam aos bocais dele.
+
+
+
+
+![A camada de manutenção: os envelopes da bomba e do trocador, as áreas de apoio em âmbar, e a base de guindaste do feixe tubular, com o caminho do gancho desde a base até o içamento.](images/screens_3d/maintenance.jpg)
+
+*A camada de manutenção: os envelopes da bomba e do trocador, as áreas de apoio em âmbar, e a base de guindaste do feixe tubular, com o caminho do gancho desde a base até o içamento.*
+
+
+
+- **Áreas de apoio:** o DWSIM propõe uma área de apoio ao lado de cada grupo de equipamentos, no primeiro lado que estiver livre, com comprimento suficiente para que a maior peça do grupo possa sair. No modo de edição, você pode arrastar uma área de apoio para outro lugar, e o DWSIM a mantém lá.
+
+- **Acesso:** um veículo de 3 m de largura precisa chegar a cada área de descida, feixe e área de apoio a partir de uma via da área da planta, sem passar por itens, edificações, cercas ou muros. Uma via que cruza uma cerca é o portão dessa cerca. Quando a área da planta não tem vias, o veículo vem da borda da planta. Os lugares que um veículo não alcança ficam vermelhos.
+
+- **Bases de guindaste:** cada içamento pesado (um feixe tubular, um rotor de compressor, os internos de uma coluna ou o catalisador de um reator) recebe uma base de guindaste de 8 por 8 m em terreno livre, dentro do raio de trabalho do guindaste, que é de 20 m por padrão, e com acesso a partir de uma via. A linha azul mostra o caminho do gancho: ele sobe a partir da base, passa por cima na altura da coisa mais alta entre a base e o içamento mais 3 m de folga, e desce até o içamento. Um içamento fica vermelho quando alguma coisa está acima dele, quando esse giro passa do gancho mais alto do guindaste (40 m por padrão) ou quando a base está além do raio de trabalho. No modo de edição, você pode arrastar uma base para outro lugar. O DWSIM não verifica a capacidade do guindaste, porque não conhece os pesos dos equipamentos.
+
+- **O painel:** o painel no canto inferior esquerdo lista primeiro os lugares que precisam de espaço ou de acesso. Quando você escolhe um envelope, Outro lado (Other side) o vira para o outro lado do seu item, e Deixar de fora (Leave out) o retira da planta quando a equipe faz esse serviço de outra maneira. A lista ao lado desses botões traz de volta um envelope que você deixou de fora, e o raio de trabalho e o gancho mais alto do guindaste são definidos logo abaixo.
+
+- **Scripts e o assistente:** Plant3D.Of(fs).Maintenance lista os envelopes, as áreas de apoio, o acesso e as bases de guindaste, e também os vira, os deixa de fora e os posiciona. O assistente de IA lê e altera as mesmas coisas com as suas ferramentas spacing, maintenance e maintenance_edit.
+
+- **A área da planta própria da janela:** enquanto a janela desenha uma área da planta própria (a cerca, a via, a sala de controle e os veículos) porque você não adotou uma, o DWSIM considera essa área nas áreas de apoio, no acesso e nas bases de guindaste, como considera uma área da planta que você adotou.
+
+#### Medição e caixa de corte
+
+Shift+M, ou Medir entre dois pontos da planta (Measure between two points of the plant) no menu Camadas (Layers), faz medições na planta. Clique onde a medida começa e onde ela termina: cada clique põe um ponto na superfície sob o ponteiro (um item, uma linha, uma estrutura ou uma edificação da área da planta, ou o solo onde não há mais nada). A janela desenha a distância com os seus catetos horizontal e vertical, e o painel no canto inferior esquerdo mostra os dois pontos no sistema de coordenadas da planta, a distância, a sua parte horizontal com as suas componentes leste e norte, e a diferença de altura. Um terceiro clique começa uma nova medida, e Esc ou um clique direito encerra a medição.
+
+
+
+
+![Uma medida entre uma plataforma de válvula e um controlador de nível: a distância, os seus catetos horizontal e vertical, e os dois pontos no painel.](images/screens_3d/measure.jpg)
+
+*Uma medida entre uma plataforma de válvula e um controlador de nível: a distância, os seus catetos horizontal e vertical, e os dois pontos no painel.*
+
+
+
+Shift+S, ou Caixa de corte (Section box) no menu Camadas (Layers), corta a planta com uma caixa, para que você possa ver o interior de uma unidade, um nível de uma estrutura ou as tubulações atrás de um vaso. A caixa começa em volta da planta inteira, e o painel move cada uma das suas seis faces. Ajustar à seleção (Fit to the selection) a coloca em volta dos equipamentos selecionados, 2 m além deles, e Planta inteira (Whole plant) a coloca de volta em volta da planta. A janela corta as peças na placa de vídeo e pinta o interior delas de laranja, para que um vaso ou um tubo cortado pareça sólido. Os rótulos e as peças com materiais próprios, como vidro e pessoas, só aparecem enquanto estão dentro da caixa, e as nuvens de pontos usam a mesma caixa como corte. Enquanto a caixa está ligada, uma medida só cai sobre o que a caixa mostra, e a caixa acompanha as mudanças da planta até você desligá-la.
+
+
+
+
+![A planta cortada a 2.5 m pela caixa de corte: os vasos e os tubos mostram o seu interior em laranja.](images/screens_3d/section.jpg)
+
+*A planta cortada a 2.5 m pela caixa de corte: os vasos e os tubos mostram o seu interior em laranja.*
+
+
+
+#### Exportando a planta
+
+Exportar a planta (Export the plant), na barra inferior, grava a planta num arquivo para outros programas, ou para pessoas que não têm o DWSIM. Por padrão, o arquivo vai para a pasta da simulação, e você escolhe um de três formatos:
+
+- **Modelo 3D (glTF, .glb):** a planta como ela é desenhada, com os seus equipamentos, linhas, pipe rack, isolamento, modelo da planta, estruturas e área da planta. Cada item e cada linha é um nó com o nome da sua tag, e ele leva o seu tipo e os valores do seu cartão como extras do glTF. O Blender, os visualizadores web, os motores de jogos e o PowerPoint leem esse formato.
+
+- **Modelo IFC 4 (.ifc):** cada item e cada linha se torna um elemento IFC do seu tipo (uma bomba, um compressor, um trocador de calor, um tanque, uma válvula ou um segmento de tubo, ou então um proxy), com os seus triângulos em metros no sistema de coordenadas da planta, as suas cores e um conjunto de propriedades chamado DWSIM com a sua tag, o seu tipo e os valores do seu cartão. O pipe rack, as estruturas e as edificações da área da planta entram como proxies. O Navisworks, o Revit, o BIMcollab e outros visualizadores de IFC abrem esse arquivo.
+
+- **Página web para qualquer navegador (.html):** um único arquivo com a planta dentro e um pequeno visualizador próprio, que abre em qualquer navegador sem o DWSIM e sem a rede. Arraste para girar a planta, arraste com o botão direito para movê-la e use a roda para dar zoom. Quando você clica num item, a página mostra o cartão dele.
+
+
+
+
+![A página web exportada num navegador: um clique em V-200 mostra o cartão dele.](images/screens_3d/web_page.jpg)
+
+*A página web exportada num navegador: um clique em V-200 mostra o cartão dele.*
+
+
+
+Num script, Plant3D.Of(fs).Export(path) grava os mesmos arquivos sem abrir a janela, no formato que a extensão do caminho indica, e o assistente de IA faz o mesmo com a sua ferramenta dwsim_3d_export.
+
+As árvores, os veículos e as pessoas em volta da planta ficam fora do GLB e da página web, porque deixam os arquivos várias vezes maiores. Se você os quiser, marque **Incluir as árvores, os veículos e as pessoas em volta da planta** na caixa de diálogo de salvar. O menu CAD do fluxograma tem a mesma exportação em **Exportar Planta 3D (GLB, IFC, Página Web)**, e a sua caixa de diálogo de salvar oferece cada formato com ou sem os arredores. O DWSIM grava o arquivo em segundo plano e avisa no registro quando ele está pronto.
+
+#### Sequência de construção (4D)
+
+Shift+C, ou **Sequência de construção (4D)** no menu Camadas (Layers), mostra a planta numa data da sua construção. O DWSIM propõe a sequência em seis etapas ao longo do período de construção, que é o período da análise técnico-econômica (TEA) quando o fluxograma tem uma, ou 24 meses quando ele não tem.
+
+- **Preparação do terreno e fundações:** do início até 20 % do período, com a área da planta, as suas edificações e os seus objetos.
+
+- **Estruturas metálicas e racks de tubulação:** de 12 % a 40 %, com os pipe racks e as estruturas de acesso.
+
+- **Montagem dos equipamentos:** de 30 % a 62 %, com os equipamentos um após o outro, começando pelos maiores.
+
+- **Tubulação e instrumentos:** de 45 % a 82 %, com as linhas depois dos equipamentos que elas ligam e, em seguida, as válvulas de controle e os instrumentos.
+
+- **Isolamento e pintura:** de 72 % a 92 %, com o isolamento.
+
+- **Comissionamento:** de 90 % até o fim.
+
+O controle deslizante do painel escolhe o dia, e **Reproduzir** avança no tempo a uma semana, um mês ou três meses por segundo. Um item concluído aparece normalmente, um equipamento em construção tem uma caixa laranja translúcida em volta dele, uma linha em construção fica laranja, e um item que ainda não começou fica oculto. O painel mostra a data, a etapa, a fração dos equipamentos e das linhas concluídos e, quando o fluxograma tem uma análise TEA, o custo até a data. O custo distribui o preço de compra de cada equipamento pelos seus dias e o restante do capital pelas outras etapas, na proporção da duração delas. A tabela do painel muda a etapa, o início e a duração de um item, e **Voltar às datas do DWSIM** e **Reiniciar a sequência** devolvem ao DWSIM um item ou a sequência inteira; cada mudança é um passo do desfazer. O início e a duração da construção ficam no alto do painel.
+
+
+
+
+![A planta de separação em dois estágios no primeiro dia do segundo ano da sua construção: V-200 está sendo montado e três linhas estão sendo tubuladas.](images/screens_3d/construction.jpg)
+
+*A planta de separação em dois estágios no primeiro dia do segundo ano da sua construção: V-200 está sendo montado e três linhas estão sendo tubuladas.*
+
+
+
+Num script, Plant3D.Of(fs).Construction dá o plano com as suas datas e o seu custo, e muda o início, a duração, uma etapa ou um item; o assistente de IA faz o mesmo com as suas ferramentas de construção.
+
+#### Realidade virtual
+
+Você pode percorrer a planta como o operador de campo num headset de RV para PC, como um Meta Quest com Link ou Air Link, um Valve Index, um HTC Vive ou um headset Windows Mixed Reality. Primeiro, inicie o runtime OpenXR do headset (o SteamVR ou o aplicativo Meta Quest Link) e defina-o como o runtime ativo. Depois escolha **CAD \> Andar pela Planta em RV (DWSIM 3D)** no DWSIM. Se a janela 3D já estiver aberta para o fluxograma, o DWSIM a fecha e a abre de novo em RV, porque o headset inicia junto com a janela. Você começa na porta da sala de controle, como o operador de campo faz na tela, e o kit de equipamento de proteção se abre no tablet. Os controles tomam o lugar das teclas:
+
+- **Analógico esquerdo:** anda na direção para onde você olha, e corre quando você o pressiona.
+
+- **Analógico direito:** gira você 30 graus para a esquerda ou para a direita. Quando você o empurra para a frente, ele mira um arco de teletransporte, e você salta para o fim do arco quando o solta.
+
+- **Gatilho direito:** aponta para um item e mostra o cartão dele sobre o seu pulso esquerdo.
+
+- **A:** usa o que está perto: segura uma válvula, lê um mostrador, e segura ou solta uma escada.
+
+- **B:** solta uma válvula ou fecha o painel que está aberto.
+
+- **X:** abre o rádio.
+
+- **Y ou o botão de menu:** mostra ou oculta o tablet na sua mão esquerda.
+
+Enquanto você segura uma válvula, o analógico direito a abre e a fecha. Quando você lê um mostrador, um teclado numérico aparece no tablet, e você digita a leitura com o ponteiro direito e o gatilho. O tablet leva os painéis da janela, por isso o rádio, o kit e os menus funcionam em RV do mesmo jeito que na tela. Em RV, a janela usa no máximo a qualidade média, para que o headset mantenha a sua taxa de quadros. Se o headset não iniciar, a janela diz o motivo e continua na tela.
+
+
+
+
+![O operador de campo em RV ao lado de V-200, com o cartão do vaso sobre o pulso esquerdo.](images/screens_3d/vr.jpg)
+
+*O operador de campo em RV ao lado de V-200, com o cartão do vaso sobre o pulso esquerdo.*
+
+
+
 #### Sala de controle, rondas e manutenção
 
 Você pode construir uma sala de controle a partir da categoria Edificações (*Buildings*) do menu Área da planta (*Site*) (veja Construção da área da planta, mais adiante). De tempos em tempos, um operador ou um engenheiro sai dela, visita de duas a quatro unidades (primeiro as que estão em alarme), para em cada uma para escrever uma nota sobre o alarme, o erro ou os principais valores dela, e volta. Equipes de manutenção também saem, colocam cones e fitas em volta de uma unidade e soldam, esmerilham, martelam ou apertam parafusos lá por um tempo, com faíscas e sons, e uma segunda pessoa faz a vigia de incêndio enquanto o soldador trabalha. K, ou a última linha do menu Área da planta, mostra o painel com as últimas notas e os últimos serviços.

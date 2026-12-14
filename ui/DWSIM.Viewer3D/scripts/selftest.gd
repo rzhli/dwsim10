@@ -55,6 +55,16 @@ func _ready() -> void:
 		_run_colourby()
 	elif item_id == "firegas":
 		_run_firegas()
+	elif item_id == "spacing":
+		_run_spacing()
+	elif item_id == "maintenance":
+		_run_maintenance()
+	elif item_id == "measure":
+		_run_measure_section()
+	elif item_id == "construction":
+		_run_construction()
+	elif item_id == "vr":
+		_run_vr()
 	elif item_id == "reliefpanel":
 		_run_reliefpanel()
 	elif item_id == "drainage":
@@ -4968,6 +4978,285 @@ func _run_relief() -> void:
 	get_tree().quit()
 
 
+## The spacing self-test ("--selftest-item=spacing", with the scene SpacingCheckTests writes to SPACING_SCENE_OUT: a
+## pump 22 m from a fired heater and a fence 6 m from the pump): X shows the pair of the fence in red with the panel;
+## a drag of the pump 10 m towards the heater shows the live pair in amber while the mouse moves, and the panel rows
+## keep their centres at 100 % and 200 %.
+func _run_spacing() -> void:
+	main.set_edit_mode(true)
+	OS.low_processor_usage_mode = false
+	var sp: SpacingView = main.spacing
+	for i in 300:
+		if not sp.info.is_empty() and not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	var res := {}
+	var pump := ""
+	var heater := ""
+	for id in sp.classes().keys():
+		if sp.classes()[id] == "pump":
+			pump = str(id)
+		if sp.classes()[id] == "heater":
+			heater = str(id)
+	res["pump"] = pump
+	res["heater"] = heater
+	res["violations"] = sp.info.get("violations", []).size()
+	main.rig.fit_points(main._corners(), main._aspect())
+	await _wait(1.0)
+	_key(KEY_X)
+	await _wait(0.8)
+	res["shown"] = sp.shown
+	res["panel"] = sp.panel.visible
+	res["lines"] = sp._lines.get_child_count()
+	res["title"] = sp._title.text
+	await _grab("spacing_1_fence")
+	if pump != "" and heater != "" and main.entries.has(pump):
+		var node: Node3D = main.entries[pump]["node"]
+		var hnode: Node3D = main.entries[heater]["node"]
+		var cam: Camera3D = main.rig.camera
+		var dir := (hnode.global_position - node.global_position)
+		dir.y = 0
+		dir = dir.normalized()
+		var from := cam.unproject_position(node.global_position + Vector3(0, 0.5, 0))
+		var to := cam.unproject_position(node.global_position + dir * 10.0 + Vector3(0, 0.5, 0))
+		_mouse_move(from, 0)
+		_mouse_button(from, true)
+		for k in range(1, 9):
+			_mouse_move(from.lerp(to, k / 8.0))
+			await get_tree().process_frame
+			await get_tree().process_frame
+		res["live"] = sp.live.map(func(v): return [str(v["a"]) == pump or str(v["b"]) == pump, snappedf(float(v["act"]), 0.1), float(v["req"])])
+		await _grab("spacing_2_dragging")
+		_mouse_button(to, false)
+		await _wait(1.0)
+		res["live_after"] = sp.live.size()
+	var win := get_window()
+	for scale in [1.0, 2.0]:
+		win.content_scale_factor = scale
+		await _wait(0.6)
+		var spread := 0.0
+		for row_name in ["spacing_head", "spacing_pair", "spacing_dist", "spacing_item"]:
+			var row := sp.panel.find_child(row_name, true, false) as HBoxContainer
+			if row == null or not row.is_visible_in_tree():
+				continue
+			var centres := []
+			for c in row.get_children():
+				if c is Control and (c as Control).visible:
+					var r := (c as Control).get_global_rect()
+					centres.append(r.position.y + r.size.y / 2.0)
+			if centres.size() > 1:
+				spread = maxf(spread, float(centres.max()) - float(centres.min()))
+		res["centre_spread_%d" % int(scale * 100)] = snappedf(spread, 0.01)
+	win.content_scale_factor = 1.0
+	_save_json("selftest_spacing.json", res)
+	get_tree().quit()
+
+
+## The maintenance self-test ("--selftest-item=maintenance", with the scene MaintenanceLayoutTests writes to
+## MAINTENANCE_SCENE_OUT, which carries the maintenance of the plant): Shift+X draws the envelopes, the laydown areas
+## and the crane pads with the panel; in edit mode a drag of a crane pad sends "maintenance.edit" with its new centre,
+## and the panel rows keep their centres at 100 % and 200 %.
+func _run_maintenance() -> void:
+	main.set_edit_mode(true)
+	OS.low_processor_usage_mode = false
+	var mv: MaintenanceEnvelopes = main.envelopes
+	for i in 300:
+		if not mv.info.is_empty() and not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	var res := {}
+	res["envelopes"] = mv.info.get("envelopes", []).size()
+	res["laydowns"] = mv.info.get("laydowns", []).size()
+	res["pads"] = mv.info.get("pads", []).size()
+	main.rig.fit_points(main._corners(), main._aspect())
+	await _wait(1.0)
+	var e := InputEventKey.new()
+	e.keycode = KEY_X
+	e.physical_keycode = KEY_X
+	e.shift_pressed = true
+	e.pressed = true
+	Input.parse_input_event(e)
+	var up := e.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _wait(0.8)
+	res["shown"] = mv.shown
+	res["panel"] = mv.panel.visible
+	res["nodes"] = mv._root.get_child_count()
+	res["movable"] = mv._movable.size()
+	res["title"] = mv._title.text
+	res["rows"] = mv._list.get_child_count()
+	await _grab("maintenance_1_plant")
+	var pad := ""
+	for id in mv._movable.keys():
+		if mv._movable[id]["kind"] == "pad":
+			pad = str(id)
+			break
+	res["pad"] = pad
+	if pad != "":
+		var r: AABB = mv._movable[pad]["rect"]
+		var c := r.get_center()
+		main.rig.glide_to(c, 40.0, 0.3)
+		await _wait(1.5)
+		await _grab("maintenance_2_pad")
+		var cam: Camera3D = main.rig.camera
+		var from := cam.unproject_position(Vector3(c.x, 0.0, c.z))
+		var to := cam.unproject_position(Vector3(c.x + 4.0, 0.0, c.z))
+		_mouse_move(from, 0)
+		_mouse_button(from, true)
+		for k in range(1, 9):
+			_mouse_move(from.lerp(to, k / 8.0))
+			await get_tree().process_frame
+			await get_tree().process_frame
+		_mouse_button(to, false)
+		await _wait(0.5)
+		res["edit"] = mv.last_edit
+	var win := get_window()
+	for scale in [1.0, 2.0]:
+		win.content_scale_factor = scale
+		await _wait(0.6)
+		var spread := 0.0
+		for row_name in ["maintenance_head", "maintenance_envelope", "maintenance_crane"]:
+			var row := mv.panel.find_child(row_name, true, false) as HBoxContainer
+			if row == null or not row.is_visible_in_tree():
+				continue
+			var centres := []
+			for ch in row.get_children():
+				if ch is Control and (ch as Control).visible:
+					var rr := (ch as Control).get_global_rect()
+					centres.append(rr.position.y + rr.size.y / 2.0)
+			if centres.size() > 1:
+				spread = maxf(spread, float(centres.max()) - float(centres.min()))
+		res["centre_spread_%d" % int(scale * 100)] = snappedf(spread, 0.01)
+		if scale == 2.0:
+			await _grab("maintenance_3_panel_200")
+	win.content_scale_factor = 1.0
+	_save_json("selftest_maintenance.json", res)
+	get_tree().quit()
+
+
+## The measuring and section box self-test ("--selftest-item=measure", with any scene of a plant): Shift+M and two
+## clicks on two items give a distance between points on their surfaces; Shift+S cuts the plant with a box round it,
+## swaps the plain materials for the cut ones, and a box round one item hides the rest; a click outside the box lands on
+## the ground; turning the box off gives the materials back; the panel rows keep their centres at 100 % and 200 %.
+func _run_measure_section() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 300:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	main.rig.fit_points(main._corners(), main._aspect())
+	await _wait(1.0)
+	var res := {}
+	var ids := []
+	for id in main.entries.keys():
+		var d: Dictionary = main.entries[id].get("data", {})
+		if not d.has("site") and not str(id).begins_with("line#") and main.entries[id].get("node") != null:
+			ids.append(id)
+	res["items"] = ids.size()
+	var mv: PlantMeasure = main.measure
+	var shift_key := func(code: Key):
+		for pressed in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = code
+			e.physical_keycode = code
+			e.shift_pressed = true
+			e.pressed = pressed
+			Input.parse_input_event(e)
+	shift_key.call(KEY_M)
+	await _wait(0.5)
+	res["measure_active"] = mv.active
+	var cam: Camera3D = main.rig.camera
+	var centre := func(id) -> Vector3:
+		var node: Node3D = main.entries[id]["node"]
+		var box := AABB()
+		var first := true
+		for mi in node.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		return box.get_center()
+	if ids.size() >= 2:
+		var c0: Vector3 = centre.call(ids[0])
+		var c1: Vector3 = centre.call(ids[1])
+		for c in [c0, c1]:
+			var at := cam.unproject_position(c)
+			_mouse_move(at, 0)
+			_mouse_button(at, true)
+			await get_tree().process_frame
+			_mouse_button(at, false)
+			await get_tree().process_frame
+		var r := mv.result()
+		res["points"] = mv.points.size()
+		res["distance"] = snappedf(float(r.get("distance", 0.0)), 0.01)
+		res["centres_apart"] = snappedf(c0.distance_to(c1), 0.01)
+		res["above_ground"] = mv.points.size() == 2 and (mv.points[0] as Vector3).y > 0.05 and (mv.points[1] as Vector3).y > 0.05
+		await _wait(0.5)
+		await _grab("measure_1_distance")
+	var sc: PlantSection = main.section
+	shift_key.call(KEY_S)
+	await _wait(0.8)
+	res["section_on"] = sc.on
+	res["swapped"] = sc._swapped.size()
+	res["copies"] = sc._copies.size()
+	await _grab("measure_2_section_whole")
+	# the box cut at 2.5 m: the vessels and the pipes show their inside in the flat colour
+	var cut := AABB(sc.box.position, Vector3(sc.box.size.x, 2.5 - sc.box.position.y, sc.box.size.z))
+	sc.set_box(cut)
+	var kept := mv.points.duplicate()
+	mv.set_active(false)
+	await _wait(0.8)
+	await _grab("measure_2b_section_cut")
+	sc.set_box(sc.bounds)
+	mv.set_active(true)
+	mv.points = kept
+	mv._redraw()
+	mv._fill()
+	if ids.size() >= 2:
+		main._set_selection([ids[0]], false)
+		sc.fit_selection()
+		await _wait(0.8)
+		res["fit_box"] = [snappedf(sc.box.size.x, 0.1), snappedf(sc.box.size.y, 0.1), snappedf(sc.box.size.z, 0.1)]
+		await _grab("measure_3_section_one")
+		# a click on the second item, outside the box, lands on the ground or on what the box shows
+		var c1b: Vector3 = centre.call(ids[1])
+		var p = mv.surface_point(cam.unproject_position(c1b))
+		res["outside_hit_in_box"] = p == null or sc.box.grow(0.02).has_point(p) or absf((p as Vector3).y) < 0.01
+	var win := get_window()
+	for scale in [1.0, 2.0]:
+		win.content_scale_factor = scale
+		await _wait(0.6)
+		var spread := 0.0
+		for row_name in ["measure_head", "section_head", "section_buttons"]:
+			var row := main.hud.find_child(row_name, true, false) as HBoxContainer
+			if row == null or not row.is_visible_in_tree():
+				continue
+			var centres := []
+			for ch in row.get_children():
+				if ch is Control and (ch as Control).visible:
+					var rr := (ch as Control).get_global_rect()
+					centres.append(rr.position.y + rr.size.y / 2.0)
+			if centres.size() > 1:
+				spread = maxf(spread, float(centres.max()) - float(centres.min()))
+		res["centre_spread_%d" % int(scale * 100)] = snappedf(spread, 0.01)
+		if scale == 2.0:
+			await _grab("measure_4_panels_200")
+	win.content_scale_factor = 1.0
+	shift_key.call(KEY_S)
+	await _wait(0.5)
+	res["section_off"] = not sc.on
+	res["restored"] = sc._swapped.is_empty()
+	var e := InputEventKey.new()
+	e.keycode = KEY_ESCAPE
+	e.pressed = true
+	Input.parse_input_event(e)
+	await _wait(0.3)
+	res["measure_ended"] = not mv.active
+	_save_json("selftest_measure.json", res)
+	get_tree().quit()
+
+
 ## The fire and gas self-test ("--selftest-item=firegas", with the scene and the hazard message FireGasTests writes to
 ## FIREGAS_3D_OUT): the detectors drawn as point detectors with their spheres, open paths with their beams and flame
 ## detectors with their cones; in edit mode a press on a detector drags it on a 0.5 m grid, and the release sends
@@ -5020,6 +5309,23 @@ func _run_firegas() -> void:
 		await get_tree().process_frame
 		res["sent"] = hz.last_move
 		res["drag_ended"] = hz._drag_id == ""
+	# a detector placed with a click: the first add button of the legend, then a click on the ground
+	if hz.legend_panel != null:
+		var row = hz.legend_panel.find_child("hazard_add", true, false)
+		res["add_kinds"] = row.get_child_count() if row != null else 0
+		if row != null and row.get_child_count() > 0:
+			(row.get_child(0) as Button).button_pressed = true
+			await get_tree().process_frame
+			res["adding"] = hz.adding
+			await _grab("firegas_4_adding")
+			var spot: Vector2 = get_viewport().get_visible_rect().size / 2.0
+			_mouse_move(spot, 0)
+			_mouse_button(spot, true)
+			await get_tree().process_frame
+			_mouse_button(spot, false)
+			await get_tree().process_frame
+			res["added"] = hz.last_add
+			res["adding_after"] = hz.adding
 	_save_json("selftest_firegas.json", res)
 	get_tree().quit()
 
@@ -6049,4 +6355,246 @@ func _cloud_bridge_end(checks: Dictionary, notes: Dictionary, rows: Array) -> vo
 	f.store_string(JSON.stringify({"ok": all_ok, "driver": RenderingServer.get_current_rendering_driver_name(), "checks": checks, "notes": notes, "rows": rows}, " "))
 	f.close()
 	print("selftest cloudbridge: ", "passed" if all_ok else "FAILED")
+	get_tree().quit()
+
+
+## The construction sequence self-test ("--selftest-item=construction"): Shift+C opens the panel, a sequence made from
+## the items of the scene (offline, without DWSIM) shows the plant on three days, and the rows of the panel are checked
+## at 100 % and 200 %.
+func _run_construction() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 300:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	main.rig.fit_points(main._corners(), main._aspect())
+	await _wait(0.5)
+	var res := {}
+	var eq := []
+	var lines := []
+	for id in main.entries.keys():
+		var d: Dictionary = main.entries[id].get("data", {})
+		if d.has("site") or main.entries[id].get("node") == null:
+			continue
+		if str(main.entries[id].get("kind", "")) == "line":
+			lines.append(id)
+		else:
+			eq.append(id)
+	var tasks := [{"id": "group:site", "tag": "Site", "kind": "group", "stage": "site", "start": 0.0, "end": 100.0},
+		{"id": "group:structures", "tag": "Racks", "kind": "group", "stage": "structures", "start": 80.0, "end": 250.0},
+		{"id": "group:insulation", "tag": "Insulation", "kind": "group", "stage": "insulation", "start": 500.0, "end": 650.0}]
+	for i in eq.size():
+		tasks.append({"id": eq[i], "tag": str(eq[i]), "kind": "equipment", "stage": "equipment", "start": 200.0 + 20.0 * i, "end": 300.0 + 20.0 * i})
+	for i in lines.size():
+		tasks.append({"id": lines[i], "tag": str(lines[i]), "kind": "line", "stage": "piping", "start": 350.0 + 10.0 * i, "end": 400.0 + 10.0 * i})
+	var info := {"start": "2027-01-01", "days": 730.0, "months": 24.0, "monthsBasis": "default",
+		"stages": [{"key": "site", "name": "Site", "start": 0.0, "end": 146.0}, {"key": "equipment", "name": "Equipment", "start": 219.0, "end": 453.0}],
+		"tasks": tasks, "cost": {"has": true, "total": 2.0e6, "currency": "USD", "curve": [[0.0, 0.0], [730.0, 2.0e6]]}}
+	# a sequence that DWSIM wrote for the scene ("--construction-info=file", for the pictures of the docs) takes the place
+	# of the one made here
+	var days_to_show := [100.0, 250.0, 730.0]
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--construction-info="):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(arg.substr(20)))
+			if parsed is Dictionary:
+				info = parsed
+				var total := float(info.get("days", 730.0))
+				days_to_show = [roundf(total * 0.15), roundf(total * 0.5), roundf(total * 0.62), total]
+	res["equipment"] = eq.size()
+	res["lines"] = lines.size()
+	var c: PlantConstruction = main.construction
+	var e := InputEventKey.new()
+	e.keycode = KEY_C
+	e.physical_keycode = KEY_C
+	e.shift_pressed = true
+	e.pressed = true
+	Input.parse_input_event(e)
+	await _wait(0.4)
+	res["on"] = c.on
+	c.on_info(info)
+	var shown := func(id) -> bool:
+		var n: Node3D = main.entries[id]["node"]
+		return n.visible
+	for d in days_to_show:
+		c.set_day(d)
+		await _wait(0.3)
+		var vis_eq := 0
+		for id in eq:
+			if shown.call(id):
+				vis_eq += 1
+		var vis_lines := 0
+		for id in lines:
+			if shown.call(id):
+				vis_lines += 1
+		res["day_%d" % int(d)] = {"equipment_shown": vis_eq, "lines_shown": vis_lines, "boxes": c._boxes.size(),
+			"rack_shown": main.rack_root == null or main.rack_root.visible, "built": snappedf(c.built_at(d), 0.01),
+			"cost": roundi(c.cost_at(d)), "stage": c.stage_at(d), "date": c._date_text(d)}
+		await _grab("construction_day_%d" % int(d))
+	var win := get_window()
+	for scale in [1.0, 2.0]:
+		win.content_scale_factor = scale
+		await _wait(0.6)
+		var spread := 0.0
+		for row_name in ["construction_head", "construction_dates", "construction_play", "construction_buttons"]:
+			var row := main.hud.find_child(row_name, true, false) as HBoxContainer
+			if row == null or not row.is_visible_in_tree():
+				continue
+			var centres := []
+			for ch in row.get_children():
+				if ch is Control and (ch as Control).visible:
+					var rr := (ch as Control).get_global_rect()
+					centres.append(rr.position.y + rr.size.y / 2.0)
+			if centres.size() > 1:
+				spread = maxf(spread, float(centres.max()) - float(centres.min()))
+		res["centre_spread_%d" % int(scale * 100)] = snappedf(spread, 0.01)
+	win.content_scale_factor = 1.0
+	c.set_on(false)
+	await _wait(0.3)
+	var all_back := true
+	for id in eq + lines:
+		if not shown.call(id):
+			all_back = false
+	res["restored"] = all_back and c._boxes.is_empty()
+	_save_json("selftest_construction.json", res)
+	get_tree().quit()
+
+
+## The virtual reality self-test ("--selftest-item=vr"): without a headset, the window drives the head and the hands of
+## PlantVR itself and checks the walk with the left stick, the snap turn, the teleport arc, the pointer and the card of an
+## item, the tablet with the window's panels and the number pad.
+func _run_vr() -> void:
+	OS.low_processor_usage_mode = false
+	for i in 300:
+		if not main.entries.is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	var res := {}
+	var vr: PlantVR = main.vr
+	res["started"] = vr.start(true)
+	await _wait(0.5)
+	var fm = main.field_mode
+	res["field_mode"] = fm.active
+	res["head_current"] = vr.head.current
+	var b0: Vector3 = fm.body.global_position
+	var h0: Vector3 = vr.head_position()
+	res["head_over_body"] = snappedf(Vector2(h0.x - b0.x, h0.z - b0.z).length(), 0.01)
+	res["kit_on_tablet"] = not fm.ppe.is_open() or vr.tablet_open
+	await _grab("vr_0_start")
+	# the operator takes the kit (B) and puts the tablet away (menu)
+	vr.sim["R:by_button"] = true
+	await _wait(0.1)
+	vr.sim["R:by_button"] = false
+	if vr.tablet_open:
+		vr.sim["L:menu_button"] = true
+		await _wait(0.1)
+		vr.sim["L:menu_button"] = false
+	await _wait(0.2)
+	res["kit_closed"] = not fm.ppe.is_open() and not vr.tablet_open
+	# walk with the left stick for a second
+	vr.sim["L:primary"] = Vector2(0, 1)
+	await _wait(1.0)
+	vr.sim["L:primary"] = Vector2.ZERO
+	await _wait(0.2)
+	var b1: Vector3 = fm.body.global_position
+	var h1: Vector3 = vr.head_position()
+	res["walked_m"] = snappedf(Vector2(b1.x - b0.x, b1.z - b0.z).length(), 0.01)
+	res["head_followed_m"] = snappedf(Vector2(h1.x - h0.x, h1.z - h0.z).length(), 0.01)
+	# a snap turn to the right
+	var yaw0 := vr.head.global_rotation.y
+	vr.sim["R:primary"] = Vector2(1, 0)
+	await _wait(0.1)
+	vr.sim["R:primary"] = Vector2.ZERO
+	await _wait(0.1)
+	res["turned_deg"] = snappedf(rad_to_deg(wrapf(vr.head.global_rotation.y - yaw0, -PI, PI)), 0.1)
+	# the teleport arc, with the right hand pointing ahead and a little down
+	vr.right.rotation_degrees = Vector3(-15, 0, 0)
+	vr.sim["R:primary"] = Vector2(0, 1)
+	await _wait(0.3)
+	res["teleport_target"] = vr.teleport_target != Vector3.INF
+	var target := vr.teleport_target
+	vr.sim["R:primary"] = Vector2.ZERO
+	await _wait(0.2)
+	var b2: Vector3 = fm.body.global_position
+	res["teleported_to_target"] = target != Vector3.INF and Vector2(b2.x - target.x, b2.z - target.z).length() < 0.6
+	res["teleport_m"] = snappedf(Vector2(b2.x - b1.x, b2.z - b1.z).length(), 0.01)
+	# the pointer at the nearest equipment, with the trigger held
+	var best := ""
+	var best_d := INF
+	var centre := Vector3.ZERO
+	for id in main.entries.keys():
+		if str(main.entries[id].get("kind", "")) != "item" or main.entries[id].get("node") == null:
+			continue
+		var node: Node3D = main.entries[id]["node"]
+		var box := AABB()
+		var first := true
+		for mi in node.find_children("*", "MeshInstance3D", true, false):
+			var g: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			box = g if first else box.merge(g)
+			first = false
+		if first:
+			continue
+		var d := box.get_center().distance_to(vr.right.global_position)
+		if d < best_d:
+			best_d = d
+			best = id
+			centre = box.get_center()
+	if best != "":
+		vr.right.look_at(centre, Vector3.UP)
+		vr.head.look_at(centre, Vector3.UP)
+		vr.sim["R:trigger_click"] = true
+		await _wait(0.2)
+		res["pointed_is_nearest"] = vr.pointed == best
+		res["card_first_line"] = vr.card.text.get_slice("\n", 0)
+		res["card_shown"] = vr.card.visible
+		await _grab("vr_1_card")
+		vr.sim["R:trigger_click"] = false
+		await _wait(0.1)
+		res["card_hidden_after"] = not vr.card.visible
+	# the tablet with the window's panels
+	vr.sim["L:menu_button"] = true
+	await _wait(0.1)
+	vr.sim["L:menu_button"] = false
+	await _wait(0.3)
+	res["tablet_open"] = vr.tablet_open and vr.tablet.visible
+	res["hud_on_tablet"] = main.hud.get_parent() == vr._tablet_vp
+	vr.head.look_at(vr.tablet.global_position, Vector3.UP)
+	await _wait(0.3)
+	# a dial being read shows the number pad on the tablet
+	fm.ops.reading = {"id": "x", "tag": "PI-100", "units": "bar"}
+	fm.ops._panel.visible = true
+	await _wait(0.3)
+	res["keypad_shown"] = vr._keypad.visible
+	await _grab("vr_2_tablet")
+	# the number pad writes into the reading of a dial
+	fm.ops._edit.text = ""
+	for k in ["1", "2", ".", "5", "9", "⌫"]:
+		vr.keypad(k)
+	res["keypad_text"] = fm.ops._edit.text
+	fm.ops.reading = {}
+	fm.ops._panel.visible = false
+	# a picture for the documents: outside, beside V-200, the card of the vessel on the wrist and the arc ahead
+	if vr.tablet_open:
+		vr.set_tablet(false)
+	var sep := ""
+	for id in main.entries.keys():
+		if str(id).begins_with("SEP-9fd86f33"):
+			sep = id
+	if sep != "":
+		var node: Node3D = main.entries[sep]["node"]
+		var c := node.global_position
+		fm.body.global_position = Vector3(c.x + 4.5, fm.body.global_position.y, c.z + 3.0)
+		await _wait(0.3)
+		# the person faces the vessel, looks a little down at the hands, and points at the vessel
+		var o: Vector3 = vr.origin.global_position
+		vr.origin.look_at(Vector3(c.x, o.y, c.z), Vector3.UP)
+		vr.head.rotation_degrees = Vector3(-14, 4, 0)
+		vr.right.look_at(Vector3(c.x, c.y + 1.0, c.z), Vector3.UP)
+		vr.sim["R:trigger_click"] = true
+		await _wait(0.3)
+		res["doc_card"] = vr.card.text.get_slice("\n", 0)
+		await _grab("vr_3_docs")
+		vr.sim["R:trigger_click"] = false
+	_save_json("selftest_vr.json", res)
 	get_tree().quit()

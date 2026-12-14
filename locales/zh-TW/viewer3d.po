@@ -660,7 +660,7 @@ msgstr "比較"
 msgid "DWSIM measures the distance of every point of the cloud to the reference and keeps it beside the cache of the cloud; the cloud is then coloured by it (Cloud colour, Deviation). The simulation is not changed."
 msgstr "DWSIM 測量點雲中每個點到參考的距離，並將其儲存在點雲快取旁；之後點雲按該距離著色（點雲顏色，偏差）。模擬不會改變。"
 
-#: scripts/cloud_check.gd scripts/model_review.gd
+#: scripts/cloud_check.gd scripts/measure_tool.gd scripts/model_review.gd
 msgid "Clear"
 msgstr "清除"
 
@@ -1212,6 +1212,98 @@ msgstr "搜尋命令、設備和位號"
 msgid "The 3D window could not read that picture."
 msgstr "3D 視窗無法讀取該圖片。"
 
+#: scripts/construction.gd
+msgid "Pause"
+msgstr "暫停"
+
+#: scripts/construction.gd
+msgid "Play"
+msgstr "播放"
+
+#: scripts/construction.gd
+msgid "Item"
+msgstr "項目"
+
+#: scripts/construction.gd
+msgid "Stage"
+msgstr "階段"
+
+#: scripts/construction.gd scripts/field_station.gd
+msgid "Start"
+msgstr "啟動"
+
+#: scripts/construction.gd
+msgid "Days"
+msgstr "天數"
+
+#: scripts/construction.gd
+msgid "Type the date as year-month-day, such as 2026-12-31."
+msgstr "請按 年-月-日 輸入日期，例如 2026-12-31。"
+
+#: scripts/construction.gd
+msgid "The length needs a number of days of 0 or more."
+msgstr "工期需要為 0 或以上的天數。"
+
+#: scripts/construction.gd
+msgid "Waiting for the sequence from DWSIM..."
+msgstr "正在等待 DWSIM 的施工順序..."
+
+#: scripts/construction.gd
+msgid "Day %d of %d, %s"
+msgstr "第 %d 天，共 %d 天，%s"
+
+#: scripts/construction.gd
+msgid "Stage: %s"
+msgstr "階段：%s"
+
+#: scripts/construction.gd
+msgid "Equipment and lines finished: %d %%"
+msgstr "已完成的設備和管線：%d %%"
+
+#: scripts/construction.gd
+msgid "Cost to date: %s of %s"
+msgstr "截至當日的費用：%s，共 %s"
+
+#: scripts/construction.gd
+msgid "Run the techno-economic analysis to see the cost by date."
+msgstr "執行技術經濟分析以檢視按日期的費用。"
+
+#: scripts/construction.gd
+msgid "Construction sequence"
+msgstr "施工順序"
+
+#: scripts/construction.gd
+msgid "Months"
+msgstr "月數"
+
+#: scripts/construction.gd scripts/section_box.gd
+msgid "Turn off"
+msgstr "關閉"
+
+#: scripts/construction.gd
+msgid "yyyy-mm-dd"
+msgstr "yyyy-mm-dd"
+
+#: scripts/construction.gd
+msgid "A week a second"
+msgstr "每秒一週"
+
+#: scripts/construction.gd
+msgid "A month a second"
+msgstr "每秒一個月"
+
+#: scripts/construction.gd
+msgid "Three months a second"
+msgstr "每秒三個月"
+
+#: scripts/construction.gd
+msgid "Back to DWSIM's dates"
+msgstr "恢復 DWSIM 的日期"
+
+#: scripts/construction.gd
+msgid "Reset the sequence"
+msgstr "重置施工順序"
+
 #: scripts/control_room.gd scripts/room.gd
 msgid "Console %d"
 msgstr "控制台 %d"
@@ -1380,7 +1472,7 @@ msgstr "卡其色"
 msgid "Equipment"
 msgstr "設備"
 
-#: scripts/dock.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
+#: scripts/dock.gd scripts/plant_export.gd extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Site"
 msgstr "場地"
 
@@ -1399,6 +1491,26 @@ msgstr "工廠中的數值"
 #: scripts/dock.gd scripts/main.gd
 msgid "Colour the plant by a process variable"
 msgstr "按工藝變數為裝置著色"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Spacing check between the equipment"
+msgstr "設備間距檢查"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Maintenance envelopes and crane pads"
+msgstr "檢修空間和吊車站位"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Measure between two points of the plant"
+msgstr "測量裝置上兩點之間的距離"
+
+#: scripts/dock.gd scripts/main.gd scripts/section_box.gd
+msgid "Section box"
+msgstr "剖切框"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Construction sequence (4D)"
+msgstr "施工順序 (4D)"
 
 #: scripts/dock.gd
 msgid "Live gauges and twin labels"
@@ -1551,6 +1663,22 @@ msgstr "控制室配置"
 #: scripts/dock.gd
 msgid "Flyby of the plant"
 msgstr "工廠飛越"
+
+#: scripts/dock.gd
+msgid "Export the plant"
+msgstr "匯出裝置"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "3D model (glTF, .glb)"
+msgstr "3D 模型（glTF，.glb）"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "IFC 4 model (.ifc)"
+msgstr "IFC 4 模型（.ifc）"
+
+#: scripts/dock.gd scripts/main.gd
+msgid "Web page for any browser (.html)"
+msgstr "適用於任何瀏覽器的網頁（.html）"
 
 #: scripts/dock.gd
 msgid "Follow a person"
@@ -1783,6 +1911,90 @@ msgstr "把油水分離器放到您在地面上點擊的位置"
 #: scripts/drainage_tools.gd
 msgid "Puts the slop tank where you click on the ground"
 msgstr "把污油槽放到您在地面上點擊的位置"
+
+#: scripts/envelopes.gd
+msgid "%s: %s, blocked by %s"
+msgstr "%s：%s，被 %s 阻擋"
+
+#: scripts/envelopes.gd
+msgid "%s: %s, out of a vehicle's reach"
+msgstr "%s：%s，車輛無法到達"
+
+#: scripts/envelopes.gd
+msgid "Laydown area for %s"
+msgstr "%s 的堆放區"
+
+#: scripts/envelopes.gd
+msgid "Laydown area for %s, out of a vehicle's reach"
+msgstr "%s 的堆放區，車輛無法到達"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s: %s m away, hook at %s m"
+msgstr "%s 的吊車站位：距離 %s m，吊鉤高度 %s m"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s: %s"
+msgstr "%s 的吊車站位：%s"
+
+#: scripts/envelopes.gd
+msgid "Crane pad for %s, out of a vehicle's reach"
+msgstr "%s 的吊車站位，車輛無法到達"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: asking DWSIM"
+msgstr "檢修：正在詢問 DWSIM"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: %d places need room or access"
+msgstr "檢修：%d 處需要空間或通道"
+
+#: scripts/envelopes.gd
+msgid "Maintenance: %d envelopes clear"
+msgstr "檢修：%d 個檢修空間暢通"
+
+#: scripts/envelopes.gd
+msgid "%s: a crane doesn't find a place within reach"
+msgstr "%s：吊車在作業範圍內找不到位置"
+
+#: scripts/envelopes.gd
+msgid "Bring back a left-out envelope"
+msgstr "恢復一個已排除的檢修空間"
+
+#: scripts/envelopes.gd
+msgid "The maintenance changes in DWSIM's own 3D window."
+msgstr "檢修在 DWSIM 自己的 3D 視窗中更改。"
+
+#: scripts/envelopes.gd
+msgid "Other side"
+msgstr "另一側"
+
+#: scripts/envelopes.gd
+msgid "Turns the picked envelope to the other side of its item."
+msgstr "將所選檢修空間轉到其設備的另一側。"
+
+#: scripts/envelopes.gd
+msgid "Leave out"
+msgstr "排除"
+
+#: scripts/envelopes.gd
+msgid "Leaves the picked envelope out of the plant, when the team does that job another way."
+msgstr "當團隊以其他方式完成該作業時，將所選檢修空間排除在裝置之外。"
+
+#: scripts/envelopes.gd scripts/room_screens.gd scripts/spacing.gd
+msgid "Set"
+msgstr "設定"
+
+#: scripts/envelopes.gd
+msgid "Keeps the crane's working radius and highest hook with the plant."
+msgstr "將吊車的工作半徑和最高吊鉤高度與裝置一起儲存。"
+
+#: scripts/envelopes.gd scripts/spacing.gd extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
+msgid "Check"
+msgstr "檢查"
+
+#: scripts/envelopes.gd
+msgid "Turns the maintenance check of the plant on or off."
+msgstr "開啟或關閉裝置的檢修檢查。"
 
 #: scripts/environment.gd
 msgid "s per unit"
@@ -2055,8 +2267,16 @@ msgid "Connecting..."
 msgstr "正在連接..."
 
 #: scripts/field_mode.gd
+msgid "Left stick forward: climb up, back: climb down; A: step off at a platform or at the foot of the ladder"
+msgstr "左搖桿向前：向上爬，向後：向下爬；A：在平臺或梯子底部離開梯子"
+
+#: scripts/field_mode.gd
 msgid "W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder"
 msgstr "W：向上爬，S：向下爬；E：在平台或梯子底部離開梯子"
+
+#: scripts/field_mode.gd
+msgid "A: take the ladder"
+msgstr "A：上梯子"
 
 #: scripts/field_mode.gd
 msgid "E: take the ladder"
@@ -2075,8 +2295,20 @@ msgid "%s bypass"
 msgstr "%s 旁通"
 
 #: scripts/field_ops.gd
+msgid "%s: %d %%   the right stick turns it open or shut, A or B lets go"
+msgstr "%s：%d %%   右搖桿開大或關小，A 或 B 鬆手"
+
+#: scripts/field_ops.gd
 msgid "%s: %d %%   W / S turn it open or shut, E or Esc lets go"
 msgstr "%s：%d %%   W / S 開啟或關閉，E 或 Esc 鬆開"
+
+#: scripts/field_ops.gd
+msgid "A: read %s"
+msgstr "A：讀取 %s"
+
+#: scripts/field_ops.gd
+msgid "A: turn %s"
+msgstr "A：轉動 %s"
 
 #: scripts/field_ops.gd
 msgid "E: read %s"
@@ -2281,10 +2513,6 @@ msgstr "密碼"
 #: scripts/field_station.gd
 msgid "The password the field operator types (4 characters or more)."
 msgstr "現場操作員輸入的密碼（4 個字元或更多）。"
-
-#: scripts/field_station.gd
-msgid "Start"
-msgstr "啟動"
 
 #: scripts/field_station.gd
 msgid "Lets the 3D window of a field operator on another computer connect to this simulation over the network."
@@ -2587,6 +2815,14 @@ msgid "%s (estimated)"
 msgstr "%s（估計值）"
 
 #: scripts/main.gd
+msgid "Include the trees, vehicles and people around the plant"
+msgstr "包括裝置周圍的樹木、車輛和人員"
+
+#: scripts/main.gd
+msgid "The plant was saved to %s."
+msgstr "裝置已儲存到 %s。"
+
+#: scripts/main.gd
 msgid "The DWSIM Assistant opened in the DWSIM window with your question."
 msgstr "DWSIM 助手已在 DWSIM 視窗中開啟，並帶有您的問題。"
 
@@ -2822,6 +3058,42 @@ msgstr "柴犬"
 msgid "Cat (calico)"
 msgstr "貓（三花貓）"
 
+#: scripts/measure_tool.gd
+msgid "Click on the plant where the measure starts."
+msgstr "在裝置上單擊測量的起點。"
+
+#: scripts/measure_tool.gd
+msgid "A: x %s, y %s, elevation %s m"
+msgstr "A：x %s，y %s，標高 %s m"
+
+#: scripts/measure_tool.gd
+msgid "Click where the measure ends."
+msgstr "單擊測量的終點。"
+
+#: scripts/measure_tool.gd
+msgid "B: x %s, y %s, elevation %s m"
+msgstr "B：x %s，y %s，標高 %s m"
+
+#: scripts/measure_tool.gd
+msgid "Distance: %s m"
+msgstr "距離：%s m"
+
+#: scripts/measure_tool.gd
+msgid "Horizontal: %s m (x %s, y %s)"
+msgstr "水平：%s m（x %s，y %s）"
+
+#: scripts/measure_tool.gd
+msgid "Vertical: %s m"
+msgstr "垂直：%s m"
+
+#: scripts/measure_tool.gd scripts/point_cloud.gd
+msgid "Measure"
+msgstr "測量"
+
+#: scripts/measure_tool.gd
+msgid "Done"
+msgstr "完成"
+
 #: scripts/model_review.gd
 msgid "%d equipment groups: %d chosen, %d proposed."
 msgstr "%d 個設備組：已選 %d 個，建議 %d 個。"
@@ -3054,6 +3326,34 @@ msgstr "反應器"
 msgid "other equipment"
 msgstr "其他設備"
 
+#: scripts/plant_export.gd
+msgid "The plant exports to .glb, .ifc or .html files."
+msgstr "裝置可匯出為 .glb、.ifc 或 .html 檔案。"
+
+#: scripts/plant_export.gd
+msgid "The plant couldn't be written as glTF."
+msgstr "無法將裝置寫為 glTF。"
+
+#: scripts/plant_export.gd
+msgid "The file %s can't be written."
+msgstr "無法寫入檔案 %s。"
+
+#: scripts/plant_export.gd
+msgid "The viewer of the web page is missing from the window."
+msgstr "視窗中缺少網頁檢視器。"
+
+#: scripts/plant_export.gd
+msgid "Drag to turn, right-drag to move, wheel to zoom. Click an item for its values."
+msgstr "拖動以旋轉，右鍵拖動以平移，滾輪縮放。單擊項目檢視其數值。"
+
+#: scripts/plant_export.gd
+msgid "Made with DWSIM"
+msgstr "使用 DWSIM 製作"
+
+#: scripts/plant_export.gd
+msgid "The plant doesn't have anything drawn to export."
+msgstr "裝置沒有可匯出的已繪製內容。"
+
 #: scripts/plant_model.gd
 msgid "The 3D window could not read the plant model's view file."
 msgstr "3D 視窗無法讀取裝置模型的檢視檔案。"
@@ -3209,10 +3509,6 @@ msgstr "新增裝置的點雲（E57、LAS、PTS、PTX、XYZ 或 PLY 格式的雷
 #: scripts/point_cloud.gd
 msgid "The flowsheet stops using the point cloud picked below (Ctrl+Z brings it back). Its file stays where it is."
 msgstr "流程圖不再使用下方所選的點雲（Ctrl+Z 可恢復）。其檔案保留在原處。"
-
-#: scripts/point_cloud.gd
-msgid "Measure"
-msgstr "測量"
 
 #: scripts/point_cloud.gd
 msgid "Opens the measuring on the cloud: points, distances and angles, the diameter of a pipe or of a shell from a click, a line followed through its bends, and a unit operation made from what was measured."
@@ -3534,9 +3830,25 @@ msgstr "現場還沒有呼叫。"
 msgid "Message to the field"
 msgstr "發給現場的訊息"
 
-#: scripts/room_screens.gd
-msgid "Set"
-msgstr "設定"
+#: scripts/section_box.gd
+msgid "Select the equipment to fit the box round."
+msgstr "請選擇要用剖切框框住的設備。"
+
+#: scripts/section_box.gd
+msgid "Fit to the selection"
+msgstr "適應所選物件"
+
+#: scripts/section_box.gd
+msgid "Puts the box round the selected equipment, 2 m beyond it."
+msgstr "將剖切框放在所選設備周圍，向外留出 2 m。"
+
+#: scripts/section_box.gd
+msgid "Whole plant"
+msgstr "整個裝置"
+
+#: scripts/section_box.gd
+msgid "Puts the box round the whole plant again."
+msgstr "將剖切框重新放在整個裝置周圍。"
 
 #: scripts/site_builder.gd
 msgid "Site: %s"
@@ -3828,6 +4140,54 @@ msgstr "食堂"
 #: scripts/site_objects.gd
 msgid "GATE"
 msgstr "門衛室"
+
+#: scripts/spacing.gd
+msgid "%s m of %s m"
+msgstr "%s m / %s m"
+
+#: scripts/spacing.gd
+msgid "Spacing: %d pairs too close"
+msgstr "間距：%d 對過近"
+
+#: scripts/spacing.gd
+msgid "Spacing: every pair keeps its distance"
+msgstr "間距：所有組合均保持距離"
+
+#: scripts/spacing.gd
+msgid "%s and %s: %s m of %s m"
+msgstr "%s 與 %s：%s m / %s m"
+
+#: scripts/spacing.gd
+msgid "DWSIM's class"
+msgstr "DWSIM 的類別"
+
+#: scripts/spacing.gd
+msgid "Left out of the check"
+msgstr "不參與檢查"
+
+#: scripts/spacing.gd
+msgid "The spacing table changes in DWSIM's own 3D window."
+msgstr "間距表在 DWSIM 自身的 3D 視窗中修改。"
+
+#: scripts/spacing.gd
+msgid "Turns the spacing check of the plant on or off."
+msgstr "開啟或關閉裝置的間距檢查。"
+
+#: scripts/spacing.gd
+msgid "Minimum distance, m"
+msgstr "最小距離，m"
+
+#: scripts/spacing.gd
+msgid "Default"
+msgstr "預設"
+
+#: scripts/spacing.gd
+msgid "Gives the pair back DWSIM's typical distance."
+msgstr "將該組合恢復為 DWSIM 的典型距離。"
+
+#: scripts/spacing.gd
+msgid "Class of the selection"
+msgstr "所選項目的類別"
 
 #: scripts/twin3d.gd
 msgid "Digital twin following %s"
@@ -4160,6 +4520,14 @@ msgstr "右"
 #: scripts/view_cube.gd
 msgid "LEFT"
 msgstr "左"
+
+#: scripts/vr.gd
+msgid "The headset didn't start. Check that it is connected and that its OpenXR runtime (SteamVR or the Meta Quest Link app) is running and set as the active one, then open the window in VR again."
+msgstr "頭顯未能啟動。請檢查頭顯已連接，並且其 OpenXR 執行時（SteamVR 或 Meta Quest Link 應用）正在執行並設為當前執行時，然後再次以 VR 開啟視窗。"
+
+#: scripts/vr.gd
+msgid "OK"
+msgstr "確定"
 
 #: extensions/DWSIM.Extensions.SolidCraft/Viewer3D/Palette.cs
 msgid "Pressure changers"
@@ -4776,10 +5144,6 @@ msgstr "彎頭"
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Pressure drop (bar)"
 msgstr "壓降（bar）"
-
-#: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
-msgid "Check"
-msgstr "檢查"
 
 #: extensions/DWSIM.Extensions.SolidCraft/PlantModelBuilder.cs
 msgid "Service"

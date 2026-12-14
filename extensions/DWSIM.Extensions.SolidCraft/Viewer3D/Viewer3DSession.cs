@@ -55,6 +55,23 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
 
         /// <summary>Opens the 3D window with options of its own (after "--", such as "--mute" or "--time=20").</summary>
         public static Viewer3DSession Open(IFlowsheet fs, object flowsheetGui, bool compatibilityRenderer, string windowOptions)
+            => Open(fs, flowsheetGui, compatibilityRenderer, windowOptions, "");
+
+        /// <summary>
+        /// Opens the 3D window in virtual reality: the field operator in an OpenXR headset (SteamVR, the Meta Quest Link app
+        /// or Windows Mixed Reality as the runtime). OpenXR starts with the window, so a window that is already open for the
+        /// flowsheet closes first.
+        /// </summary>
+        public static Viewer3DSession OpenVR(IFlowsheet fs, object flowsheetGui = null)
+        {
+            if (fs == null) return null;
+            Viewer3DSession open;
+            lock (sessionsLock) open = sessions.Find(s => s.fs == fs);
+            open?.Close();
+            return Open(fs, flowsheetGui, false, "--vr", "--xr-mode on");
+        }
+
+        static Viewer3DSession Open(IFlowsheet fs, object flowsheetGui, bool compatibilityRenderer, string windowOptions, string godotOptions)
         {
             if (fs == null) return null;
             compatibilityRenderer |= DWSIM.GlobalSettings.Settings.Viewer3DCompatibilityRenderer;
@@ -93,7 +110,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
                         return new Newtonsoft.Json.Linq.JObject { ["url"] = url, ["language"] = culture.Length >= 2 ? culture.Substring(0, 2).ToLowerInvariant() : "en" };
                     };
                 session.Link.Start();
-                session.Window = ViewerLauncher.Start(session.Link, compatibilityRenderer, null, "", windowOptions ?? "");
+                session.Window = ViewerLauncher.Start(session.Link, compatibilityRenderer, null, godotOptions ?? "", windowOptions ?? "");
                 session.started = DateTime.UtcNow;
                 session.Window.EnableRaisingEvents = true;
                 session.Window.Exited += (s, e) =>

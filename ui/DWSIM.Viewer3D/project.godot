@@ -44,7 +44,25 @@ company_logo_aspect={
 "type": "float",
 "value": 1.0
 }
+section_on={
+"type": "bool",
+"value": false
+}
+section_min={
+"type": "vec3",
+"value": Vector3(-1e+06, -1e+06, -1e+06)
+}
+section_max={
+"type": "vec3",
+"value": Vector3(1e+06, 1e+06, 1e+06)
+}
 
 [editor]
 
 movie_writer/mjpeg_quality=0.92
+
+[xr]
+
+openxr/default_action_map="res://openxr_action_map.tres"
+openxr/startup_alert=false
+shaders/enabled=true

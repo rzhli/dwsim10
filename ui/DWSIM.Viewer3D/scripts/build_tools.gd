@@ -348,6 +348,9 @@ func handle(event: InputEvent) -> bool:
 					set_tool(Tool.SELECT)
 					return true
 			KEY_C:
+				# Shift+C is the construction sequence
+				if (event as InputEventKey).shift_pressed:
+					return false
 				set_tool(Tool.SELECT if tool == Tool.CONNECT else Tool.CONNECT)
 				return true
 			KEY_P:

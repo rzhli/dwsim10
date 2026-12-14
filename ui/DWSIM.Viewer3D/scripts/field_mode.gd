@@ -26,6 +26,11 @@ const MOVE_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_
 const WALL_LAYER := 2
 
 var main: Node
+## The headset (vr.gd) when the person walks in virtual reality: it moves the body, the head is the camera, and the
+## buttons of the controllers stand for the keys.
+var vr = null
+## The axis of the right stick while a valve is being turned in virtual reality (-1 shut to 1 open).
+var vr_axis := 0.0
 ## The valves and dials the operator turns and reads (field_ops.gd).
 var ops: Node3D
 ## The radio to the board (field_radio.gd).
@@ -149,10 +154,15 @@ func enter(kit := true) -> void:
 		# the first time out: the protective equipment at the door
 		if kit:
 			ppe.open_kit()
-	cam.make_current()
+	if vr_on():
+		# the headset is the camera, and the person sees through the operator's eyes
+		if person != null:
+			person.visible = false
+	else:
+		cam.make_current()
 	_follow()
 	if _hint != null:
-		_hint.visible = true
+		_hint.visible = not vr_on()
 
 
 func leave() -> void:
@@ -488,23 +498,15 @@ func handle(event: InputEvent) -> bool:
 			return true
 		if k.keycode == KEY_E:
 			if k.pressed and not k.echo:
-				# a ladder being climbed first, then a desk of the control room, a valve or a dial, a ladder
-				if not climbing.is_empty():
-					_step_off()
-				elif main.room != null and not ops.busy() and main.room.use():
-					pass
-				elif not ops.busy() and ops.near.is_empty() and not access.ladder_near(position_now(), feet_y).is_empty():
-					_start_climb(access.ladder_near(position_now(), feet_y))
-				else:
-					ops.use()
+				use_pressed()
 			return true
 		if k.keycode == KEY_P:
-			if k.pressed and not k.echo and not ops.busy() and not radio.is_open() and not ppe.is_open():
-				ppe.change_at_door(position_now(), _door)
+			if k.pressed and not k.echo:
+				kit_pressed()
 			return true
 		if k.keycode == KEY_T:
-			if k.pressed and not k.echo and not ops.busy() and not radio.is_open():
-				radio.open()
+			if k.pressed and not k.echo:
+				radio_pressed()
 			return true
 		if k.keycode in MOVE_KEYS:
 			_held[k.keycode] = k.pressed
@@ -529,6 +531,48 @@ func handle(event: InputEvent) -> bool:
 	return false
 
 
+## E, or A on the right controller: a ladder being climbed first, then a desk of the control room, a valve or a dial,
+## a ladder.
+func use_pressed() -> void:
+	if not climbing.is_empty():
+		_step_off()
+	elif main.room != null and not ops.busy() and main.room.use():
+		pass
+	elif not ops.busy() and ops.near.is_empty() and not access.ladder_near(position_now(), feet_y).is_empty():
+		_start_climb(access.ladder_near(position_now(), feet_y))
+	else:
+		ops.use()
+
+
+## P, or Y on the left controller: the protective equipment at the door.
+func kit_pressed() -> void:
+	if not ops.busy() and not radio.is_open() and not ppe.is_open():
+		ppe.change_at_door(position_now(), _door)
+
+
+## T, or X on the left controller: the radio to the board.
+func radio_pressed() -> void:
+	if not ops.busy() and not radio.is_open():
+		radio.open()
+
+
+## B on the right controller: lets go of the valve, closes the dial, the radio or the protective equipment, or stands
+## up from a desk; unlike Esc it never leaves the mode, because the headset has nowhere else to go.
+func back_pressed() -> void:
+	if main.room != null and main.room.seated():
+		main.room.stand_up()
+	elif ppe.is_open():
+		ppe.go()
+	elif ops.busy():
+		ops.cancel()
+	elif radio.is_open():
+		radio.close()
+
+
+func vr_on() -> bool:
+	return vr != null and vr.on
+
+
 func _down(keys: Array) -> bool:
 	for k in keys:
 		if bool(_held.get(k, false)):
@@ -549,6 +593,11 @@ func _physics_process(delta: float) -> void:
 	var f := (1.0 if _down([KEY_W, KEY_UP]) else 0.0) - (1.0 if _down([KEY_S, KEY_DOWN]) else 0.0)
 	var s := (1.0 if _down([KEY_D, KEY_RIGHT]) else 0.0) - (1.0 if _down([KEY_A, KEY_LEFT]) else 0.0)
 	var move := forward * f + right * s
+	if vr_on():
+		# the left stick, along the way the head looks
+		move = vr.move_vector()
+		# on a ladder, the stick forward climbs up and back climbs down
+		f = vr.stick_forward()
 	if main.room != null and main.room.seated():
 		# sitting at a desk: the feet stay under it, the eyes on the monitors
 		body.velocity = Vector3.ZERO
@@ -563,7 +612,7 @@ func _physics_process(delta: float) -> void:
 	if ops.busy() or radio.is_open() or ppe.is_open() or main.assistant_chat != null and main.assistant_chat.typing():
 		# the hands are on a valve, the eyes on a dial, the radio or the chat: the feet stay
 		move = Vector3.ZERO
-	var running := _down([KEY_SHIFT])
+	var running: bool = _down([KEY_SHIFT]) or (vr_on() and vr.running())
 	if move.length() > 0.01:
 		move = move.normalized() * (RUN if running else WALK)
 		if person != null:
@@ -673,7 +722,7 @@ func _process(_delta: float) -> void:
 
 ## The camera behind the operator's head, turned and tilted, at its distance.
 func _follow() -> void:
-	if body == null:
+	if body == null or vr_on():
 		return
 	if main.room != null and main.room.seated():
 		main.room.place_camera(cam)
@@ -771,9 +820,12 @@ func _climb_prompt(p: Vector3) -> void:
 		return
 	var text := ""
 	if not climbing.is_empty():
-		text = TranslationServer.translate("W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder")
+		if vr_on():
+			text = TranslationServer.translate("Left stick forward: climb up, back: climb down; A: step off at a platform or at the foot of the ladder")
+		else:
+			text = TranslationServer.translate("W: climb up, S: climb down; E: step off at a platform or at the foot of the ladder")
 	elif ops.near.is_empty() and not access.ladder_near(p, feet_y).is_empty():
-		text = TranslationServer.translate("E: take the ladder")
+		text = TranslationServer.translate("A: take the ladder") if vr_on() else TranslationServer.translate("E: take the ladder")
 	_climb_hint.visible = text != ""
 	if text != "":
 		_climb_hint.text = text
@@ -784,4 +836,10 @@ func _climb_prompt(p: Vector3) -> void:
 
 ## Where the operator stands (world).
 func position_now() -> Vector3:
-	return body.global_position if body != null else Vector3.ZERO
+	if body == null:
+		return Vector3.ZERO
+	if vr_on():
+		# in a headset the person may step or lean away from the body: what is in reach is near the head
+		var h: Vector3 = vr.head_position()
+		return Vector3(h.x, body.global_position.y, h.z)
+	return body.global_position

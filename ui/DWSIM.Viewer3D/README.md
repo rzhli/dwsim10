@@ -572,6 +572,110 @@ each line (Values); the window reports the variable in "ui.state" ("colour"), wh
 the scale, the typed range, the logarithmic scale, the fraction of a compound, the mode turned off and the
 centres of each row of the panel at 100 % and 200 %.
 
+## Spacing check
+
+X (or "Spacing check between the equipment" in the Layers menu) shows the pairs closer than the spacing table allows
+(spacing.gd): a red line on the ground between the closest points of the two outlines, with the distance there is and
+the one the table asks for, and a panel at the bottom left with a row for each pair (a click frames it), the distance
+of a pair of classes and the class of the selected item. The table is SpacingTable in SolidCraft (key
+Plant3DSpacing): 16 classes of equipment and of the site, typical minimum distances of public practice as defaults,
+the user's distances and classes, CSV import and export. The scene carries "spacing" (the classes, the distances of
+the classes there are, the violations); while the user drags equipment in edit mode, the window measures the dragged
+items against their neighbours on each frame and draws those pairs in amber, and DWSIM's check is the reference once
+they land. The panel's edits go as "spacing.edit" and are a step of the undo. The check also joins the Flowsheet
+Check (code SPACING_TOO_CLOSE) when the plant was arranged in the 3D window. `--selftest-item=spacing`, with the scene
+SpacingCheckTests writes to SPACING_SCENE_OUT, checks the pairs, a drag and the centres of the panel rows.
+
+## Maintenance envelopes and crane pads
+
+Shift+X (or "Maintenance envelopes and crane pads" in the Layers menu) shows the maintenance of the plant
+(envelopes.gd): the spaces kept free to pull out tube bundles, take out pump and compressor rotors, lower column
+internals and reactor catalyst, withdraw filter elements and lift valves from 8 in, as boxes that are green when they
+are clear and red when something stands in them; the laydown area DWSIM proposes beside each group of equipment, in
+amber; and a crane pad for each heavy lift, in blue, with the hook's way up from the pad, over at the swing height and
+down to the lift. DWSIM works these out in MaintenanceLayout, MaintenanceAccess and CraneLift (SolidCraft, key
+Plant3DMaintenance), and a vehicle 3 m wide has to reach each drop zone, bundle, laydown area and pad from a road of
+the site (or from the edge of the plant when the site doesn't have roads). The data isn't in the scene: while the layer
+is shown, the window asks for it ("maintenance.basis") after each change of the plant, and the answer is
+"maintenance.info". In edit mode the user drags a crane pad or a laydown area to a new place; the panel at the bottom
+left lists the places that need room or access first, turns the picked envelope to the other side, leaves it out or
+brings it back, and sets the crane's working radius and highest hook. The edits go as "maintenance.edit" and are a step
+of the undo. While the user hasn't adopted a site, the question carries the site the window draws on its own (fence,
+road, control room, vehicles, as site.adopt would send it), and DWSIM counts it like the flowsheet's site. `--selftest-item=maintenance`, with the scene MaintenanceLayoutTests writes to MAINTENANCE_SCENE_OUT, checks
+the layer, a drag of a pad and the centres of the panel rows.
+
+
+## Measuring and the section box
+
+Shift+M (or "Measure between two points of the plant" in the Layers menu) measures on the plant (measure_tool.gd): a
+click puts a point on the surface under the pointer and a second click the other end, and the window draws the distance
+with its horizontal and vertical legs and lists both points in the plant's frame. The point is found by casting the ray
+against the triangles of the visible, opaque meshes (Mesh.generate_triangle_mesh and TriangleMesh.intersect_ray, after a
+test against their boxes), and it falls on the ground where nothing else is. Esc or a right click ends the measuring.
+
+Shift+S (or "Section box" in the Layers menu) cuts the plant with a box (section_box.gd). The box starts round the whole
+plant; the panel moves its six faces and fits it round the selection. While it is on, the plain materials of the plant
+(StandardMaterial3D, opaque) are swapped for copies with shaders/section.gdshader, which discards the fragments outside
+the box (the global shader parameters section_on, section_min and section_max) and paints the back faces that the cut
+shows in a flat colour; the parts with materials of their own and the labels show only while they stand inside the box,
+and the point clouds take the box as their cut. The parts that come with a new scene or a delta take the cut too, and
+turning the box off gives the materials back. A point of the measure lands only on what the box shows.
+`--selftest-item=measure`, with any scene, measures between two items, cuts the plant round one of them and checks the
+centres of the panel rows.
+
+
+## Export
+
+"Export the plant" in the bottom bar writes the plant to a file (plant_export.gd), and `--export=<file>` does the same
+for a saved scene and quits (exit code 3 when it fails); the FluentAPI's Plant3D.Export and the assistant's route
+`plant3d/export` run the window that way with `--headless`. The extension picks the format:
+- **.glb:** glTF 2.0 from GLTFDocument, of a copy of the drawn plant without labels, lights, particles, sounds and
+  transparent overlays; each item and line is a node named by its tag, with {tag, kind, values} as glTF extras (a
+  GLTFDocumentExtension writes them from the node's "dwsim" meta).
+- **.ifc:** IFC 4 (ReferenceView) STEP text written by the window: each item and line an element of its kind (IfcPump,
+  IfcCompressor, IfcHeatExchanger, IfcTank, IfcValve, IfcPipeSegment, else IfcBuildingElementProxy) placed on the site,
+  its triangles as IfcTriangulatedFaceSet in metres in the plant's frame, one face set per colour with its surface style,
+  and a property set "DWSIM" with the tag, the kind and the values of the card; the rack, the insulation, the plant
+  model, the access structures and the site come as proxies.
+- **.html:** web/viewer.html with the GLB inside as base 64: a WebGL viewer of its own (no libraries) that turns, pans
+  and zooms the plant, frames the items and lines, and shows the card of the clicked object from its extras. The web
+  folder is in the include filter of the export presets.
+
+The props (trees, vehicles, people) stay out of the GLB and the web page unless PlantExport.with_surroundings is
+on: the save dialog has a checkbox for it, `--export-surroundings` turns it on for `--export`, and Plant3D.Export
+takes includeSurroundings. The CAD Tools menu runs the same export from DWSIM (Plant3DExportExtender), with the
+format and the surroundings chosen in its save dialog.
+
+## Construction sequence (4D)
+
+Shift+C, or "Construction sequence (4D)" in the Layers menu, opens the panel of construction.gd. The window asks DWSIM for
+the sequence ("construction.basis"; the answer is "construction.info": the start date, the days, the six stages and the
+days of each item, and the cost curve when the flowsheet has a TEA analysis) and shows the plant on the day of the
+slider. An item finished is drawn as usual, an item under construction has a translucent orange box round it, and an
+item that hasn't started is hidden; the site (with the window's own props), the racks and access structures, and the
+insulation follow their stage as groups. Play runs the day at a week, a month or three months a second. The table of
+the panel changes the stage, the start (a date) and the length of an item, and the buttons give an item or the whole
+sequence back to DWSIM ("construction.edit", a step of the undo). ConstructionSchedule (SolidCraft) proposes the
+sequence: the equipment largest first over the equipment stage, the lines after the equipment they join over the
+piping stage, over the TEA's construction period (the summary "TEAConstructionSummary" the TEA writes at each
+analysis) or 24 months. Turning the panel off shows every item again.
+
+## Virtual reality
+
+"Walk the Plant in VR (DWSIM 3D)" in DWSIM (Viewer3DSession.OpenVR) starts the window with Godot's `--xr-mode on` and
+the window's `--vr`; a window already open for the flowsheet closes first, because OpenXR starts with the window. The
+project keeps OpenXR off otherwise, so the window on a screen never starts a VR runtime. vr.gd (PlantVR) puts the person
+in the headset as the field operator once the plant is there: an XROrigin3D follows the body of field_mode.gd, the
+XRCamera3D is the eyes, and the controllers stand for the keys (the left stick walks along the way the head looks and,
+pressed, runs; the right stick turns in 30 degree steps or, pushed forward, aims a teleport arc; A is E, B lets go or
+closes, X is the radio, Y or the menu button the tablet; the right trigger points at an item and its card shows over the
+left wrist; while a valve is turned the right stick opens and shuts it). The window's HUD goes to a SubViewport shown on a
+tablet in the left hand, where the right pointer moves and clicks (push_input), with a number pad for the reading of a
+dial. The headset takes the medium quality at most. openxr_action_map.tres is Godot's default action map with the Valve
+Index, HTC Vive, Windows Mixed Reality and KHR simple controllers added. Without an OpenXR runtime the window says why and
+stays on the screen. The self-test "vr" drives the head and the hands itself (PlantVR.sim) to check the walk, the turn, the
+teleport, the pointer, the tablet and the number pad without a headset.
+
 ## Flyby videos
 
 B plays a flyby in the window (B or Esc stops it): a perspective camera opens on the whole plant,

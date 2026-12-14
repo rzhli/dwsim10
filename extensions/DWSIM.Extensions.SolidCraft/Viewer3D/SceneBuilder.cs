@@ -156,6 +156,7 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
             }
             if (fs != null)
             {
+                try { scene["spacing"] = SpacingJson(model, fs); } catch (Exception) { }
                 // the file of the simulation, for the title of the window
                 var file = fs.FlowsheetOptions?.FilePath;
                 if (!string.IsNullOrWhiteSpace(file)) scene["file"] = file;
@@ -866,6 +867,37 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         }
 
         static string NameOf(IFlowsheet fs) => PlantModelExtender.ModelName(fs);
+
+        /// <summary>
+        /// The spacing check for the window: whether it runs, the class of each item and site object, the distances of the
+        /// pairs of the classes there are, m, and the violations with their closest points, mm. The window measures an item
+        /// being dragged with these and shows the violations; DWSIM's check is the reference once it lands.
+        /// </summary>
+        static JObject SpacingJson(PlantModel model, IFlowsheet fs)
+        {
+            var table = SpacingTable.Load(fs);
+            var things = SpacingCheck.Things(model, fs, table);
+            var classes = new JObject();
+            foreach (var t in things) if (t.Id != null) classes[t.Id] = t.Class;
+            var used = things.Select(t => t.Class).Distinct().ToList();
+            var dist = new JObject();
+            foreach (var a in used)
+                foreach (var b in used)
+                {
+                    var m = table.Required(a, b);
+                    if (m > 0) dist[a + "|" + b] = m;
+                }
+            var violations = new JArray(SpacingCheck.Find(model, fs, table).Select(v => new JObject
+            {
+                ["a"] = v.A, ["b"] = v.B, ["ta"] = v.TagA, ["tb"] = v.TagB, ["ca"] = v.ClassA, ["cb"] = v.ClassB,
+                ["req"] = v.Required, ["act"] = v.Actual,
+                ["from"] = new JArray(Math.Round(v.From[0]), Math.Round(v.From[1])), ["to"] = new JArray(Math.Round(v.To[0]), Math.Round(v.To[1]))
+            }));
+            var names = new JObject();
+            foreach (var c in SpacingTable.Classes) names[c] = SpacingTable.ClassName(c);
+            var left = new JArray(table.ItemClasses.Where(kv => kv.Value == "").Select(kv => kv.Key));
+            return new JObject { ["on"] = table.On, ["classes"] = classes, ["dist"] = dist, ["names"] = names, ["violations"] = violations, ["out"] = left };
+        }
 
         static string TypeOf(IFlowsheet fs, string name)
         {

@@ -201,6 +201,155 @@ Shift+V oder „Die Anlage nach einer Prozessgröße einfärben“ (Colour the p
 
 
 
+#### Abstände zwischen den Apparaten
+
+X oder „Abstandsprüfung zwischen den Apparaten“ (Spacing check between the equipment) im Menü Ebenen (Layers) prüft die Mindestabstände zwischen den Apparaten sowie zwischen den Apparaten und dem Gelände. DWSIM ordnet jedem Gerät anhand seiner Grundoperation und seiner Größe eine Klasse zu (befeuerter Erhitzer, Verdichter, Pumpe, Reaktor, Kolonne, Behälter, Wärmeübertrager, Luftkühler, Tank, Drucklagerung, Fackel, Kühlturm und Rohrbrücke), und auch jedes Objekt des Geländes erhält eine Klasse (besetztes Gebäude, unbesetztes Gebäude, Straße und Zaun). Eine Tabelle typischer Abstände zwischen den Klassen, die aus der öffentlich zugänglichen Praxis stammt, gibt an, wie weit sie voneinander entfernt stehen müssen, gemessen von Kante zu Kante im Grundriss. Wenn zwei von ihnen näher beieinander stehen, verbindet eine rote Linie ihre nächstgelegenen Punkte und zeigt den vorhandenen Abstand und den Abstand, den die Tabelle verlangt.
+
+
+
+
+![Die Abstandsprüfung, während eine Pumpe gezogen wird: Die bernsteinfarbenen Linien zeigen die Paare, die zu dicht beieinander stünden, und das Feld listet die Paare auf und bearbeitet die Tabelle.](images/screens_3d/spacing.jpg)
+
+*Die Abstandsprüfung, während eine Pumpe gezogen wird: Die bernsteinfarbenen Linien zeigen die Paare, die zu dicht beieinander stünden, und das Feld listet die Paare auf und bearbeitet die Tabelle.*
+
+
+
+- **Während des Ziehens:** Im Bearbeitungsmodus misst das Fenster in jedem Bild die Geräte, die Sie ziehen, gegen ihre Nachbarn und zeichnet die Paare, die zu dicht beieinander stünden, in Bernstein. Wenn Sie sie ablegen, prüft DWSIM die Anlage erneut, und dieses Ergebnis ist maßgeblich.
+
+- **Die Tabelle:** Das Feld unten links listet die Paare auf (ein Klick rückt sie ins Bild), legt den Abstand eines Klassenpaars fest oder setzt ihn auf den Standardwert zurück und ändert die Klasse des ausgewählten Geräts oder nimmt es von der Prüfung aus. Die typischen Abstände sind ein Ausgangspunkt: Ersetzen Sie sie durch die Abstände Ihres Unternehmens oder der Norm des Projekts. In einem Skript legt Plant3D.Of(fs).Spacing die Abstände und die Klassen fest, prüft die Anlage und exportiert und importiert die Tabelle als CSV.
+
+- **Fließbildprüfung:** Sobald die Anlage im 3D-Fenster angeordnet wurde, listet auch die Fließbildprüfung (Flowsheet Check) die Paare auf, die zu dicht beieinander stehen.
+
+#### Wartungsräume, Ablageflächen und Kranstellplätze
+
+Shift+X oder „Wartungsräume und Kranstellplätze“ (Maintenance envelopes and crane pads) im Menü Ebenen (Layers) zeigt den Platz, den die Instandhaltung der Anlage braucht. DWSIM reserviert für jede Arbeit einen Wartungsraum anhand der Vorlage und der Größe des Geräts: Das Rohrbündel eines Rohrbündelwärmeübertragers wird auf der Seite der Vorkammer herausgezogen, die Rohre eines Luftkühlers entlang seiner Länge, Läufer und Motor einer Pumpe oder eines Verdichters auf der Antriebsseite, und die Einbauten einer Kolonne und der Katalysator eines Reaktors gehen hinunter zu einer Absetzfläche auf Bodenhöhe. Filter erhalten den Platz, um ihre Elemente herauszuziehen, und Armaturen in Leitungen ab 8 Zoll erhalten den Platz, um sie herauszuheben. Ein Wartungsraum ist grün, wenn er frei ist, und rot, wenn ein Gerät, eine Leitung oder ein Gebäude des Geländes darin steht, und seine Beschriftung gibt an, was im Weg ist. Die Leitungen des Geräts selbst zählen nicht, weil sie an seine Stutzen angeschlossen sind.
+
+
+
+
+![Die Wartungsebene: die Wartungsräume der Pumpe und des Wärmeübertragers, die Ablageflächen in Bernstein und der Kranstellplatz für das Rohrbündel mit dem Weg des Hakens vom Stellplatz zum Hub.](images/screens_3d/maintenance.jpg)
+
+*Die Wartungsebene: die Wartungsräume der Pumpe und des Wärmeübertragers, die Ablageflächen in Bernstein und der Kranstellplatz für das Rohrbündel mit dem Weg des Hakens vom Stellplatz zum Hub.*
+
+
+
+- **Ablageflächen:** DWSIM schlägt neben jeder Gruppe von Apparaten eine Ablagefläche vor, die lang genug ist, damit das größte Teil der Gruppe herausgenommen werden kann, und zwar auf der ersten Seite, die frei ist. Im Bearbeitungsmodus können Sie eine Ablagefläche an einen anderen Ort ziehen, und DWSIM behält sie dort.
+
+- **Zugang:** Ein 3 m breites Fahrzeug muss jede Absetzfläche, jedes Rohrbündel und jede Ablagefläche von einer Straße des Geländes aus erreichen, ohne durch Geräte, Gebäude, Zäune oder Mauern zu fahren. Eine Straße, die einen Zaun kreuzt, ist dessen Tor. Wenn das Gelände keine Straßen hat, kommt das Fahrzeug vom Rand der Anlage. Die Stellen, die ein Fahrzeug nicht erreicht, werden rot.
+
+- **Kranstellplätze:** Jeder schwere Hub (ein Rohrbündel, ein Verdichterläufer, die Einbauten einer Kolonne oder der Katalysator eines Reaktors) erhält einen Kranstellplatz von 8 mal 8 m auf freiem Boden, der innerhalb des Arbeitsradius des Krans liegt (standardmäßig 20 m) und von einer Straße aus erreichbar ist. Die blaue Linie zeigt den Weg des Hakens: vom Stellplatz nach oben, dann in der Höhe des höchsten Objekts zwischen Stellplatz und Hub zuzüglich 3 m Abstand hinüber und schließlich hinunter zum Hub. Ein Hub wird rot, wenn etwas über ihm steht, wenn dieser Schwenk höher liegt als die höchste Hakenhöhe des Krans (standardmäßig 40 m) oder wenn der Stellplatz außerhalb des Arbeitsradius liegt. Im Bearbeitungsmodus können Sie einen Stellplatz an einen anderen Ort ziehen. DWSIM prüft die Tragfähigkeit des Krans nicht, weil es die Gewichte der Apparate nicht kennt.
+
+- **Das Feld:** Das Feld unten links listet zuerst die Stellen auf, die Platz oder Zugang brauchen. Wenn Sie einen Wartungsraum auswählen, dreht „Andere Seite“ (Other side) ihn auf die andere Seite seines Geräts, und „Auslassen“ (Leave out) nimmt ihn aus der Anlage, wenn das Team diese Arbeit anders erledigt. Die Liste daneben holt einen ausgelassenen Wartungsraum zurück, und darunter werden der Arbeitsradius und die höchste Hakenhöhe des Krans eingestellt.
+
+- **Skripte und der Assistent:** Plant3D.Of(fs).Maintenance listet die Wartungsräume, die Ablageflächen, den Zugang und die Kranstellplätze auf, und es dreht, lässt aus und platziert sie. Der KI-Assistent liest und ändert dieselben Angaben über seine Werkzeuge spacing, maintenance und maintenance_edit.
+
+- **Das eigene Gelände des Fensters:** Solange das Fenster ein eigenes Gelände zeichnet (den Zaun, die Straße, die Leitwarte und die Fahrzeuge), weil Sie keines übernommen haben, berücksichtigt DWSIM dieses Gelände bei den Ablageflächen, der Zufahrt und den Kranstellplätzen, so wie ein übernommenes Gelände.
+
+#### Messen und die Schnittbox
+
+Shift+M oder „Zwischen zwei Punkten der Anlage messen“ (Measure between two points of the plant) im Menü Ebenen (Layers) misst an der Anlage. Klicken Sie dort, wo die Messung beginnt, und dort, wo sie endet: Jeder Klick setzt einen Punkt auf die Oberfläche unter dem Zeiger (ein Gerät, eine Leitung, ein Tragwerk oder ein Gebäude des Geländes, oder den Boden, wenn dort sonst nichts ist). Das Fenster zeichnet den Abstand mit seinem horizontalen und seinem vertikalen Schenkel, und das Feld unten links gibt beide Punkte im Koordinatensystem der Anlage an, dazu den Abstand, seinen horizontalen Anteil mit dem Ost- und dem Nordanteil und den Höhenunterschied. Ein dritter Klick beginnt eine neue Messung, und Esc oder ein Rechtsklick beendet das Messen.
+
+
+
+
+![Eine Messung zwischen einer Ventilbühne und einem Füllstandsregler: der Abstand, sein horizontaler und sein vertikaler Schenkel und beide Punkte im Feld.](images/screens_3d/measure.jpg)
+
+*Eine Messung zwischen einer Ventilbühne und einem Füllstandsregler: der Abstand, sein horizontaler und sein vertikaler Schenkel und beide Punkte im Feld.*
+
+
+
+Shift+S oder „Schnittbox“ (Section box) im Menü Ebenen (Layers) schneidet die Anlage mit einer Box, sodass Sie das Innere eines Apparats, ein Geschoss eines Tragwerks oder die Rohre hinter einem Behälter sehen können. Zu Beginn liegt die Box um die ganze Anlage, und das Feld verschiebt jede ihrer sechs Seiten. „An die Auswahl anpassen“ (Fit to the selection) legt sie um die ausgewählten Apparate, 2 m darüber hinaus, und „Ganze Anlage“ (Whole plant) legt sie wieder um die Anlage. Das Fenster schneidet die Teile auf der Grafikkarte und färbt ihr Inneres orange, sodass ein geschnittener Behälter oder ein geschnittenes Rohr massiv wirkt. Die Beschriftungen und die Teile mit eigenen Materialien, etwa Glas und Personen, werden nur angezeigt, solange sie innerhalb der Box stehen, und die Punktwolken verwenden dieselbe Box als Schnitt. Solange die Box eingeschaltet ist, landet eine Messung nur auf dem, was die Box zeigt, und die Box folgt den Änderungen der Anlage, bis Sie sie ausschalten.
+
+
+
+
+![Die Anlage, von der Schnittbox in 2,5 m Höhe geschnitten: Die Behälter und die Rohre zeigen ihr Inneres in Orange.](images/screens_3d/section.jpg)
+
+*Die Anlage, von der Schnittbox in 2,5 m Höhe geschnitten: Die Behälter und die Rohre zeigen ihr Inneres in Orange.*
+
+
+
+#### Die Anlage exportieren
+
+„Anlage exportieren“ (Export the plant) in der unteren Leiste schreibt die Anlage in eine Datei für andere Programme oder für Personen, die DWSIM nicht haben. Die Datei wird standardmäßig neben der Simulation gespeichert, und Sie wählen eines von drei Formaten:
+
+- **3D-Modell (glTF, .glb):** Die Anlage, wie sie gezeichnet ist, mit ihren Apparaten, Leitungen, der Rohrbrücke, der Isolierung, dem Anlagenmodell, den Tragwerken und dem Gelände. Jedes Gerät und jede Leitung ist ein Knoten, der nach dem Tag benannt ist und die Art und die Werte der Karte als glTF-Extras trägt. Blender, Web-Viewer, Game-Engines und PowerPoint können die Datei lesen.
+
+- **IFC-4-Modell (.ifc):** Jedes Gerät und jede Leitung wird zu einem IFC-Element der passenden Art (eine Pumpe, ein Verdichter, ein Wärmeübertrager, ein Tank, ein Ventil oder ein Rohrsegment, sonst ein Proxy), mit den Dreiecken in Metern im Koordinatensystem der Anlage, den Farben und einem Eigenschaftssatz namens DWSIM mit dem Tag, der Art und den Werten der Karte. Die Rohrbrücke, die Tragwerke und die Gebäude des Geländes werden als Proxys exportiert. Navisworks, Revit, BIMcollab und andere IFC-Viewer können die Datei öffnen.
+
+- **Webseite für jeden Browser (.html):** Eine einzige Datei enthält die Anlage und einen kleinen eigenen Viewer und öffnet sich in jedem Browser, ohne DWSIM und ohne Netzwerk. Ziehen Sie, um die Anlage zu drehen, ziehen Sie mit der rechten Maustaste, um sie zu verschieben, und zoomen Sie mit dem Mausrad. Ein Klick auf ein Gerät zeigt seine Karte.
+
+
+
+
+![Die exportierte Webseite in einem Browser: Ein Klick auf V-200 zeigt seine Karte.](images/screens_3d/web_page.jpg)
+
+*Die exportierte Webseite in einem Browser: Ein Klick auf V-200 zeigt seine Karte.*
+
+
+
+In einem Skript schreibt Plant3D.Of(fs).Export(path) dieselben Dateien, ohne das Fenster zu öffnen, wobei die Endung des Pfads das Format bestimmt, und der KI-Assistent erledigt das mit seinem Werkzeug dwsim_3d_export.
+
+Die Bäume, Fahrzeuge und Personen rund um die Anlage bleiben aus dem GLB und der Webseite heraus, weil sie die Dateien um ein Vielfaches größer machen. Wenn Sie sie haben möchten, aktivieren Sie im Speicherdialog **Bäume, Fahrzeuge und Personen rund um die Anlage einschließen**. Das Menü CAD des Fließbilds hat denselben Export unter **3D-Anlage exportieren (GLB, IFC, Webseite)**, und sein Speicherdialog bietet jedes Format mit oder ohne die Umgebung an. DWSIM schreibt die Datei im Hintergrund und meldet im Protokoll, wenn sie fertig ist.
+
+#### Bauablauf (4D)
+
+Shift+C oder **Bauablauf (4D)** im Menü Ebenen (Layers) zeigt die Anlage an einem Datum ihres Baus. DWSIM schlägt den Ablauf in sechs Phasen über den Bauzeitraum vor. Der Bauzeitraum ist der Zeitraum der Techno-ökonomischen Analyse (TEA), wenn das Fließbild eine hat, und sonst 24 Monate.
+
+- **Baustellenvorbereitung und Fundamente:** Vom Beginn bis 20 % des Zeitraums entstehen das Gelände, seine Gebäude und seine Ausstattungsobjekte.
+
+- **Stahlbau und Rohrbrücken:** Von 12 % bis 40 % entstehen die Rohrbrücken und die Zugangskonstruktionen.
+
+- **Aufstellung der Apparate:** Von 30 % bis 62 % werden die Apparate nacheinander aufgestellt, die größten zuerst.
+
+- **Rohrleitungen und Instrumente:** Von 45 % bis 82 % entstehen die Leitungen, jeweils nach den Apparaten, die sie verbinden, und danach die Regelventile und die Instrumente.
+
+- **Isolierung und Anstrich:** Von 72 % bis 92 % wird die Isolierung angebracht.
+
+- **Inbetriebnahme:** Diese Phase reicht von 90 % bis zum Ende.
+
+Der Schieberegler des Felds wählt den Tag, und **Abspielen** lässt ihn mit einer Woche, einem Monat oder drei Monaten pro Sekunde vorwärtslaufen. Ein fertiges Element wird wie gewohnt angezeigt, ein Apparat im Bau hat eine durchscheinende orange Box um sich, eine Leitung im Bau ist orange, und ein Element, dessen Bau noch nicht begonnen hat, ist ausgeblendet. Das Feld zeigt das Datum, die Phase, den Anteil der fertigen Apparate und Leitungen und, wenn das Fließbild eine TEA hat, die bis zu diesem Datum angefallenen Kosten. Dabei verteilt DWSIM den Kaufpreis jedes Apparats auf seine Tage und das übrige Kapital nach ihrer Dauer auf die anderen Phasen. Die Tabelle des Felds ändert die Phase, den Beginn und die Dauer eines Elements, und **Zurück zu den Daten von DWSIM** und **Bauablauf zurücksetzen** geben ein Element oder den ganzen Ablauf an DWSIM zurück; jede Änderung ist ein Schritt, den Sie rückgängig machen können. Der Beginn und die Dauer des Baus stehen oben im Feld.
+
+
+
+
+![Die zweistufige Trennanlage am ersten Tag ihres zweiten Baujahrs: V-200 wird gerade aufgestellt, und drei Leitungen werden gerade verlegt.](images/screens_3d/construction.jpg)
+
+*Die zweistufige Trennanlage am ersten Tag ihres zweiten Baujahrs: V-200 wird gerade aufgestellt, und drei Leitungen werden gerade verlegt.*
+
+
+
+In einem Skript liefert Plant3D.Of(fs).Construction den Plan mit seinen Daten und Kosten und ändert den Beginn, die Dauer, eine Phase oder ein Element; der KI-Assistent erledigt dasselbe mit seinen Werkzeugen für den Bauablauf.
+
+#### Virtuelle Realität
+
+Sie können die Anlage als Feldbediener mit einem PC-VR-Headset begehen, etwa mit einer Meta Quest mit Link oder Air Link, einem Valve Index, einem HTC Vive oder einem Windows-Mixed-Reality-Headset. Starten Sie zuerst die OpenXR-Laufzeit des Headsets (SteamVR oder die App Meta Quest Link) und legen Sie sie als aktive Laufzeit fest. Wählen Sie dann in DWSIM **CAD \> Anlage in VR begehen (DWSIM 3D)**. Wenn das 3D-Fenster für das Fließbild bereits geöffnet ist, schließt DWSIM es und öffnet es in VR erneut, weil das Headset zusammen mit dem Fenster startet. Sie beginnen an der Tür der Leitwarte, wie der Feldbediener auf dem Bildschirm, und das Set der Schutzausrüstung öffnet sich auf dem Tablet. Die Controller ersetzen die Tasten:
+
+- **Linker Stick:** Sie gehen in Blickrichtung, und wenn Sie den Stick drücken, laufen Sie.
+
+- **Rechter Stick:** Er dreht Sie um 30 Grad nach links oder rechts. Wenn Sie ihn nach vorne drücken, zielt er mit einem Teleportbogen, und wenn Sie ihn loslassen, springen Sie an dessen Ende.
+
+- **Rechter Trigger:** Er zeigt auf ein Element und blendet dessen Karte über Ihrem linken Handgelenk ein.
+
+- **A:** Die Taste benutzt, was in der Nähe ist: Sie greift ein Ventil, liest eine Anzeige ab und nimmt eine Leiter oder verlässt sie.
+
+- **B:** Die Taste lässt ein Ventil los oder schließt das geöffnete Panel.
+
+- **X:** Die Taste öffnet den Funk.
+
+- **Y oder die Menütaste:** Sie blendet das Tablet in Ihrer linken Hand ein oder aus.
+
+Während Sie ein Ventil halten, öffnen und schließen Sie es mit dem rechten Stick. Wenn Sie eine Anzeige ablesen, erscheint auf dem Tablet ein Ziffernblock, und Sie geben den Messwert mit dem rechten Zeiger und dem Trigger ein. Das Tablet trägt die Panels des Fensters, sodass der Funk, das Set und die Menüs in VR genauso funktionieren wie auf dem Bildschirm. In VR verwendet das Fenster höchstens die mittlere Qualität, damit das Headset seine Bildrate hält. Wenn das Headset nicht startet, meldet das Fenster den Grund und bleibt auf dem Bildschirm.
+
+
+
+
+![Der Feldbediener in VR neben V-200, mit der Karte des Behälters über dem linken Handgelenk.](images/screens_3d/vr.jpg)
+
+*Der Feldbediener in VR neben V-200, mit der Karte des Behälters über dem linken Handgelenk.*
+
+
+
 #### Leitstand, Rundgänge und Instandhaltung
 
 Sie können einen Leitstand aus der Kategorie Gebäude (*Buildings*) des Menüs Gelände (*Site*) bauen (siehe Aufbau des Geländes, weiter unten). Von Zeit zu Zeit geht ein Bediener oder ein Ingenieur hinaus, besucht zwei bis vier Einheiten (zuerst die, die im Alarm sind), bleibt bei jeder stehen, um eine Notiz über ihren Alarm, ihren Fehler oder ihre wichtigsten Werte zu schreiben, und geht zurück. Auch Instandhaltungsmannschaften kommen heraus, stellen Leitkegel auf und spannen Absperrband um eine Einheit und schweißen, schleifen, hämmern oder ziehen dort eine Weile Schrauben an, mit Funken und Geräuschen, und eine zweite Person hält Brandwache, während der Schweißer arbeitet. K oder die letzte Zeile des Menüs Gelände zeigt das Feld mit den letzten Notizen und Aufträgen.

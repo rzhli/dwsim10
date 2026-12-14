@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%%</title>
+<!-- A plant exported from DWSIM 3D: the GLB below, drawn by a small WebGL viewer of its own (no libraries, no network).
+     Drag to turn, right-drag or Shift+drag to move, wheel to zoom, click an item for its card, F to fit. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe4ea; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #title { position: absolute; left: 12px; top: 10px; padding: 6px 10px; border-radius: 6px; background: rgba(255,255,255,0.9); color: #1c2733; font-size: 15px; font-weight: 600; }
+  #hint { position: absolute; left: 12px; bottom: 10px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.85); color: #5d6b7a; font-size: 12px; }
+  #made { position: absolute; right: 12px; bottom: 10px; color: #5d6b7a; font-size: 11px; }
+  #card { position: absolute; right: 12px; top: 10px; min-width: 220px; max-width: 360px; padding: 10px 12px; border-radius: 6px; background: rgba(255,255,255,0.94); color: #1c2733; font-size: 13px; display: none; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  #card b { font-size: 15px; }
+  #card .kind { color: #5d6b7a; margin-bottom: 6px; }
+  #card table { border-collapse: collapse; }
+  #card td { padding: 1px 8px 1px 0; vertical-align: top; }
+  #card td:first-child { color: #5d6b7a; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="title">%%TITLE%%</div>
+<div id="card"></div>
+<div id="hint">%%HINT%%</div>
+<div id="made">%%MADE%%</div>
+<script id="glb" type="application/octet-stream">%%GLB%%</script>
+<script>
+"use strict";
+(function () {
+  const canvas = document.getElementById("view");
+  const gl = canvas.getContext("webgl", { antialias: true }) || canvas.getContext("experimental-webgl");
+  if (!gl) { document.getElementById("hint").textContent = "This browser doesn't draw WebGL."; return; }
+  const uintIndex = gl.getExtension("OES_element_index_uint");
+
+  // --- the GLB --------------------------------------------------------------------------------------------
+  const b64 = document.getElementById("glb").textContent.trim();
+  const raw = atob(b64);
+  const data = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) data[i] = raw.charCodeAt(i);
+  const view = new DataView(data.buffer);
+  let off = 12, json = null, bin = null;
+  while (off < data.length) {
+    const len = view.getUint32(off, true), type = view.getUint32(off + 4, true);
+    const chunk = data.subarray(off + 8, off + 8 + len);
+    if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(chunk));
+    else if (type === 0x004E4942) bin = chunk;
+    off += 8 + len;
+  }
+  const accessorCache = {};
+  function accessor(i) {
+    if (accessorCache[i]) return accessorCache[i];
+    const a = json.accessors[i], bv = json.bufferViews[a.bufferView];
+    const comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type];
+    const kinds = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+    const K = kinds[a.componentType];
+    const start = bin.byteOffset + (bv.byteOffset || 0) + (a.byteOffset || 0);
+    const stride = bv.byteStride || 0, size = K.BYTES_PER_ELEMENT * comps;
+    let out;
+    if (!stride || stride === size) out = new K(bin.buffer.slice(start, start + a.count * size));
+    else {
+      out = new K(a.count * comps);
+      const src = new DataView(bin.buffer);
+      for (let n = 0; n < a.count; n++) for (let c = 0; c < comps; c++) {
+        const p = start + n * stride + c * K.BYTES_PER_ELEMENT;
+        out[n * comps + c] = K === Float32Array ? src.getFloat32(p, true) : K === Uint32Array ? src.getUint32(p, true) : K === Uint16Array ? src.getUint16(p, true) : src.getUint8(p);
+      }
+    }
+    return (accessorCache[i] = out);
+  }
+
+  // --- matrices -----------------------------------------------------------------------------------------
+  function mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s;
+    }
+    return o;
+  }
+  function trs(n) {
+    if (n.matrix) return new Float32Array(n.matrix);
+    const t = n.translation || [0, 0, 0], q = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1];
+    const [x, y, z, w] = q;
+    return new Float32Array([
+      (1 - 2 * (y * y + z * z)) * s[0], (2 * (x * y + z * w)) * s[0], (2 * (x * z - y * w)) * s[0], 0,
+      (2 * (x * y - z * w)) * s[1], (1 - 2 * (x * x + z * z)) * s[1], (2 * (y * z + x * w)) * s[1], 0,
+      (2 * (x * z + y * w)) * s[2], (2 * (y * z - x * w)) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0,
+      t[0], t[1], t[2], 1]);
+  }
+  function apply(m, x, y, z) { return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; }
+  function applyDir(m, x, y, z) { return [m[0] * x + m[4] * y + m[8] * z, m[1] * x + m[5] * y + m[9] * z, m[2] * x + m[6] * y + m[10] * z]; }
+
+  // --- the drawing list: each primitive in world space, with its colour and the object it belongs to ------
+  const objects = [];   // {extras, name}
+  const draws = [];     // {pos, nrm, idx, count, idxType, color, obj}
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  // the box of the plant's own objects (the items and lines), which the first view frames
+  const plo = [Infinity, Infinity, Infinity], phi = [-Infinity, -Infinity, -Infinity];
+  function addMesh(meshIndex, m, obj) {
+    for (const p of json.meshes[meshIndex].primitives) {
+      if (p.mode !== undefined && p.mode !== 4) continue;
+      const pos = accessor(p.attributes.POSITION);
+      const nrmSrc = p.attributes.NORMAL !== undefined ? accessor(p.attributes.NORMAL) : null;
+      const n = pos.length / 3;
+      const wp = new Float32Array(n * 3), wn = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const v = apply(m, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+        wp.set(v, i * 3);
+        for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v[k]); hi[k] = Math.max(hi[k], v[k]); }
+        if (obj) for (let k = 0; k < 3; k++) { plo[k] = Math.min(plo[k], v[k]); phi[k] = Math.max(phi[k], v[k]); }
+        if (nrmSrc) {
+          const d = applyDir(m, nrmSrc[i * 3], nrmSrc[i * 3 + 1], nrmSrc[i * 3 + 2]);
+          const l = Math.hypot(d[0], d[1], d[2]) || 1; wn.set([d[0] / l, d[1] / l, d[2] / l], i * 3);
+        } else wn.set([0, 1, 0], i * 3);
+      }
+      let idx = p.indices !== undefined ? accessor(p.indices) : null;
+      if (!idx) { idx = new Uint32Array(n); for (let i = 0; i < n; i++) idx[i] = i; }
+      if (idx instanceof Uint32Array && !uintIndex) {
+        if (n > 65535) continue;
+        idx = new Uint16Array(idx);
+      }
+      let color = [0.72, 0.74, 0.77, 1];
+      if (p.material !== undefined) {
+        const mat = json.materials[p.material];
+        if (mat && mat.pbrMetallicRoughness && mat.pbrMetallicRoughness.baseColorFactor) color = mat.pbrMetallicRoughness.baseColorFactor;
+      }
+      if (color[3] < 0.5) continue;
+      const buf = (target, arr) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, arr, gl.STATIC_DRAW); return b; };
+      draws.push({
+        pos: buf(gl.ARRAY_BUFFER, wp), nrm: buf(gl.ARRAY_BUFFER, wn), idx: buf(gl.ELEMENT_ARRAY_BUFFER, idx),
+        count: idx.length, idxType: idx instanceof Uint32Array ? gl.UNSIGNED_INT : idx instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_BYTE,
+        color: color, obj: obj
+      });
+    }
+  }
+  function walk(i, parent, obj) {
+    const node = json.nodes[i];
+    const m = mul(parent, trs(node));
+    let o = obj;
+    if (node.extras && node.extras.tag !== undefined) { objects.push({ extras: node.extras, name: node.name }); o = objects.length; }
+    if (node.mesh !== undefined) addMesh(node.mesh, m, o);
+    for (const c of node.children || []) walk(c, m, o);
+  }
+  const ident = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  for (const r of json.scenes[json.scene || 0].nodes) walk(r, ident, 0);
+
+  // --- shaders ------------------------------------------------------------------------------------------
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    return p;
+  }
+  const VS = "attribute vec3 p; attribute vec3 n; uniform mat4 mvp; varying vec3 vn; void main(){ vn=n; gl_Position=mvp*vec4(p,1.0); }";
+  const FS = "precision mediump float; varying vec3 vn; uniform vec4 c; uniform float sel;" +
+    "void main(){ vec3 l=normalize(vec3(0.4,0.85,0.35)); float d=max(dot(normalize(vn),l),0.0); float h=0.5+0.5*normalize(vn).y;" +
+    " vec3 col=c.rgb*(0.38+0.22*h+0.55*d); col=mix(col,vec3(0.98,0.62,0.12),sel*0.55); gl_FragColor=vec4(col,1.0); }";
+  const PICK = "precision mediump float; uniform vec4 c; void main(){ gl_FragColor=c; }";
+  const shade = program(VS, FS), pick = program(VS, PICK);
+
+  // --- the camera: it turns round a target ---------------------------------------------------------------
+  const blo = isFinite(plo[0]) ? plo : lo, bhi = isFinite(plo[0]) ? phi : hi;
+  const centre = [(blo[0] + bhi[0]) / 2, (blo[1] + bhi[1]) / 2, (blo[2] + bhi[2]) / 2];
+  const radius = Math.max(1, Math.hypot(bhi[0] - blo[0], bhi[1] - blo[1], bhi[2] - blo[2]) / 2);
+  const world = Math.max(radius, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2);
+  const cam = { target: centre.slice(), yaw: -0.785, pitch: 0.6, dist: radius * 2.4 };
+  function fit() { cam.target = centre.slice(); cam.dist = radius * 2.4; cam.yaw = -0.785; cam.pitch = 0.6; draw(); }
+  function matrix() {
+    const aspect = canvas.width / Math.max(1, canvas.height), f = 1 / Math.tan(0.45);
+    const near = cam.dist / 200, far = cam.dist + world * 3;
+    const P = new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+    const cp = Math.cos(cam.pitch), eye = [cam.target[0] + cam.dist * cp * Math.sin(cam.yaw), cam.target[1] + cam.dist * Math.sin(cam.pitch), cam.target[2] + cam.dist * cp * Math.cos(cam.yaw)];
+    const z = norm(sub(eye, cam.target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+    const V = new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]);
+    return { mvp: mul(P, V), x: x, y: y };
+  }
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+  let selected = 0;
+  function render(prog, picking) {
+    const M = matrix();
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog, "mvp"), false, M.mvp);
+    const lp = gl.getAttribLocation(prog, "p"), ln = gl.getAttribLocation(prog, "n");
+    const uc = gl.getUniformLocation(prog, "c"), us = gl.getUniformLocation(prog, "sel");
+    for (const d of draws) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, d.pos); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+      if (ln >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, d.nrm); gl.enableVertexAttribArray(ln); gl.vertexAttribPointer(ln, 3, gl.FLOAT, false, 0, 0); }
+      if (picking) gl.uniform4f(uc, (d.obj & 255) / 255, ((d.obj >> 8) & 255) / 255, ((d.obj >> 16) & 255) / 255, 1);
+      else { gl.uniform4f(uc, d.color[0], d.color[1], d.color[2], 1); gl.uniform1f(us, d.obj !== 0 && d.obj === selected ? 1 : 0); }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.idx);
+      gl.drawElements(gl.TRIANGLES, d.count, d.idxType, 0);
+    }
+  }
+  function draw() {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.875, 0.894, 0.918, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+    render(shade, false);
+  }
+  function resize() {
+    const r = window.devicePixelRatio || 1;
+    canvas.width = Math.round(canvas.clientWidth * r); canvas.height = Math.round(canvas.clientHeight * r);
+    draw();
+  }
+  window.addEventListener("resize", resize);
+
+  // --- the card of the clicked item ----------------------------------------------------------------------
+  const card = document.getElementById("card");
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function show(o) {
+    selected = o;
+    if (!o) { card.style.display = "none"; draw(); return; }
+    const e = objects[o - 1].extras;
+    let h = "<b>" + esc(e.tag) + "</b><div class='kind'>" + esc(e.kind || "") + "</div><table>";
+    for (const k in (e.values || {})) h += "<tr><td>" + esc(k) + "</td><td>" + esc(e.values[k]) + "</td></tr>";
+    card.innerHTML = h + "</table>";
+    card.style.display = "block";
+    draw();
+  }
+  function pickAt(px, py) {
+    const fb = gl.createFramebuffer(), tex = gl.createTexture(), depth = gl.createRenderbuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, canvas.width, canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, canvas.width, canvas.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    render(pick, true);
+    const px4 = new Uint8Array(4);
+    gl.readPixels(px, canvas.height - py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb); gl.deleteTexture(tex); gl.deleteRenderbuffer(depth);
+    return px4[0] + (px4[1] << 8) + (px4[2] << 16);
+  }
+
+  // --- the mouse and the keys ----------------------------------------------------------------------------
+  let drag = null;
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: e.button === 2 || e.shiftKey }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.pan) {
+      const M = matrix(), s = cam.dist * 0.0016;
+      for (let k = 0; k < 3; k++) cam.target[k] += (-dx * M.x[k] + dy * M.y[k]) * s;
+    } else { cam.yaw -= dx * 0.008; cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + dy * 0.008)); }
+    draw();
+  });
+  canvas.addEventListener("pointerup", e => {
+    if (drag && Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 4 && e.button === 0) {
+      const r = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
+      const o = pickAt(Math.round((e.clientX - rect.left) * r), Math.round((e.clientY - rect.top) * r));
+      show(o > 0 && o <= objects.length ? o : 0);
+    }
+    drag = null;
+  });
+  canvas.addEventListener("wheel", e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.0012); cam.dist = Math.max(radius * 0.05, Math.min(world * 6, cam.dist)); draw(); }, { passive: false });
+  window.addEventListener("keydown", e => { if (e.key === "f" || e.key === "F") fit(); if (e.key === "Escape") show(0); });
+  // for a check of the page: the number of objects and of drawn primitives
+  window.dwsimPlant = { objects: objects.length, draws: draws.length, show: show };
+  resize();
+})();
+</script>
+</body>
+</html>

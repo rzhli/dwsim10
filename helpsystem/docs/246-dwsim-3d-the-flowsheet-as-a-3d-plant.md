@@ -201,6 +201,155 @@ Shift+V, or Colour the plant by a process variable in the Layers menu, colours e
 
 
 
+#### Spacing between the equipment
+
+X, or Spacing check between the equipment in the Layers menu, checks the minimum distances between the equipment and between the equipment and the site. DWSIM gives each item a class from its unit operation and its size (fired heater, compressor, pump, reactor, column, vessel, heat exchanger, air cooler, tank, pressure storage, flare, cooling tower and pipe rack) and each site object a class too (occupied building, other building, road and fence). A table of typical distances between the classes, taken from public practice, says how far apart they have to stand, measured edge to edge on the plan. When two of them are closer than that, a red line joins their closest points, with the distance there is and the one the table asks for.
+
+
+
+
+![The spacing check while a pump is dragged: the amber lines show the pairs that would be too close, and the panel lists the pairs and edits the table.](images/screens_3d/spacing.jpg)
+
+*The spacing check while a pump is dragged: the amber lines show the pairs that would be too close, and the panel lists the pairs and edits the table.*
+
+
+
+- **While you drag:** in edit mode, the window measures the items you drag against their neighbours on each frame and draws the pairs that would be too close in amber. When you drop them, DWSIM checks the plant again, and its result is the one that counts.
+
+- **The table:** the panel at the bottom left lists the pairs (a click frames them), sets the distance of a pair of classes or gives it back the default, and changes the class of the selected item or leaves it out of the check. The typical distances are a starting point: replace them with the distances of your company or of the standard of the project. In a script, Plant3D.Of(fs).Spacing sets the distances and the classes, checks the plant, and exports and imports the table as CSV.
+
+- **Flowsheet Check:** once the plant was arranged in the 3D window, the Flowsheet Check lists the pairs that are too close as well.
+
+#### Maintenance envelopes, laydown areas and crane pads
+
+Shift+X, or Maintenance envelopes and crane pads in the Layers menu, shows the room that the maintenance of the plant needs. DWSIM reserves an envelope for each job from the template and the size of the item: the tube bundle of a shell and tube exchanger comes out on the channel side, the tubes of an air cooler along its length, the rotor and the motor of a pump or a compressor on the driver side, and the internals of a column and the catalyst of a reactor go down to a drop zone at grade. Filters get the room to withdraw their elements, and valves on lines from 8 in get the room to lift them out. An envelope is green when it is clear and red when an item, a line or a building of the site stands in it, and its label says what is in the way. The lines of the item itself don’t count, because they connect to its nozzles.
+
+
+
+
+![The maintenance layer: the envelopes of the pump and the exchanger, the laydown areas in amber, and the crane pad for the tube bundle with the hook’s way from the pad to the lift.](images/screens_3d/maintenance.jpg)
+
+*The maintenance layer: the envelopes of the pump and the exchanger, the laydown areas in amber, and the crane pad for the tube bundle with the hook’s way from the pad to the lift.*
+
+
+
+- **Laydown areas:** DWSIM proposes a laydown area beside each group of equipment, long enough for the largest piece of the group to come out, on the first side that is clear. In edit mode you can drag a laydown area to another place, and DWSIM keeps it there.
+
+- **Access:** a vehicle 3 m wide has to reach each drop zone, bundle and laydown area from a road of the site, without going through items, buildings, fences or walls. A road that crosses a fence is its gate. When the site doesn’t have roads, the vehicle comes from the edge of the plant. The places that a vehicle doesn’t reach turn red.
+
+- **Crane pads:** each heavy lift (a tube bundle, a compressor rotor, the internals of a column or the catalyst of a reactor) gets a crane pad of 8 by 8 m on free ground within the working radius of the crane, 20 m by default, and reachable from a road. The blue line shows the hook’s way: up from the pad, over at the height of the tallest thing between the pad and the lift plus 3 m of room, and down to the lift. A lift turns red when something stands over it, when that swing is higher than the crane’s highest hook (40 m by default), or when the pad is beyond the working radius. You can drag a pad to another place in edit mode. DWSIM doesn’t check the crane’s capacity, because it doesn’t know the weights of the equipment.
+
+- **The panel:** the panel at the bottom left lists the places that need room or access first. When you pick an envelope, Other side turns it to the other side of its item, and Leave out takes it out of the plant when the team does that job another way. The list next to them brings back an envelope that you left out, and the crane’s working radius and highest hook are set below.
+
+- **Scripts and the assistant:** Plant3D.Of(fs).Maintenance lists the envelopes, the laydown areas, the access and the crane pads, and turns, leaves out and places them. The AI assistant reads and changes the same through its spacing, maintenance and maintenance_edit tools.
+
+- **The window’s own site:** while the window draws a site of its own (the fence, the road, the control room and the vehicles) because you haven’t adopted one, DWSIM counts that site for the laydown areas, the access and the crane pads, as it counts a site that you adopted.
+
+#### Measuring and the section box
+
+Shift+M, or Measure between two points of the plant in the Layers menu, measures on the plant. Click where the measure starts and where it ends: each click puts a point on the surface under the pointer (an item, a line, a structure or a building of the site, or the ground where nothing else is). The window draws the distance with its horizontal and vertical legs, and the panel at the bottom left gives both points in the plant’s frame, the distance, its horizontal part with its east and north parts, and the difference in height. A third click starts a new measure, and Esc or a right click ends the measuring.
+
+
+
+
+![A measure between a valve platform and a level controller: the distance, its horizontal and vertical legs, and both points in the panel.](images/screens_3d/measure.jpg)
+
+*A measure between a valve platform and a level controller: the distance, its horizontal and vertical legs, and both points in the panel.*
+
+
+
+Shift+S, or Section box in the Layers menu, cuts the plant with a box, so that you can see the inside of a unit, one level of a structure or the pipes behind a vessel. The box starts round the whole plant, and the panel moves each of its six faces. Fit to the selection puts it round the selected equipment, 2 m beyond it, and Whole plant puts it back round the plant. The window cuts the parts on the video card and paints their inside in orange, so that a cut vessel or pipe reads as solid. The labels and the parts with materials of their own, such as glass and people, show only while they stand inside the box, and the point clouds take the same box as their cut. While the box is on, a measure lands only on what the box shows, and the box follows the changes of the plant until you turn it off.
+
+
+
+
+![The plant cut at 2.5 m by the section box: the vessels and the pipes show their inside in orange.](images/screens_3d/section.jpg)
+
+*The plant cut at 2.5 m by the section box: the vessels and the pipes show their inside in orange.*
+
+
+
+#### Exporting the plant
+
+Export the plant in the bottom bar writes the plant to a file for other programs, or for people who don’t have DWSIM. The file goes next to the simulation by default, and you choose one of three formats:
+
+- **3D model (glTF, .glb):** the plant as it is drawn, with its equipment, lines, pipe rack, insulation, plant model, structures and site. Each item and line is a node named by its tag, and it carries its kind and the values of its card as glTF extras. Blender, web viewers, game engines and PowerPoint read it.
+
+- **IFC 4 model (.ifc):** each item and line becomes an IFC element of its kind (a pump, a compressor, a heat exchanger, a tank, a valve or a pipe segment, else a proxy), with its triangles in metres in the plant’s frame, its colours, and a property set named DWSIM with its tag, its kind and the values of its card. The pipe rack, the structures and the buildings of the site come as proxies. Navisworks, Revit, BIMcollab and other IFC viewers open it.
+
+- **Web page for any browser (.html):** one file with the plant inside and a small viewer of its own, which opens in any browser without DWSIM and without the network. Drag to turn the plant, right-drag to move it and use the wheel to zoom. A click on an item shows its card.
+
+
+
+
+![The exported web page in a browser: a click on V-200 shows its card.](images/screens_3d/web_page.jpg)
+
+*The exported web page in a browser: a click on V-200 shows its card.*
+
+
+
+In a script, Plant3D.Of(fs).Export(path) writes the same files without opening the window, by the extension of the path, and the AI assistant does it with its dwsim_3d_export tool.
+
+The trees, vehicles and people around the plant stay out of the GLB and the web page, because they make the files several times larger. If you want them, tick **Include the trees, vehicles and people around the plant** in the save dialog. The CAD Tools menu of the flowsheet has the same export as **Export 3D Plant (GLB, IFC, Web Page)**, and its save dialog offers each format with or without the surroundings. DWSIM writes the file in the background and tells you in the log when it is ready.
+
+#### Construction sequence (4D)
+
+Shift+C, or **Construction sequence (4D)** in the Layers menu, shows the plant on a date of its construction. DWSIM proposes the sequence in six stages over the construction period: the period of the techno-economic analysis (TEA) when the flowsheet has one, else 24 months.
+
+- **Site preparation and foundations:** from the start to 20 % of the period: the site, its buildings and its props.
+
+- **Steel structures and pipe racks:** from 12 % to 40 %: the pipe racks and the access structures.
+
+- **Equipment setting:** from 30 % to 62 %: the equipment one after another, largest first.
+
+- **Piping and instruments:** from 45 % to 82 %: the lines after the equipment they join, then the control valves and the instruments.
+
+- **Insulation and painting:** from 72 % to 92 %: the insulation.
+
+- **Commissioning:** from 90 % to the end.
+
+The slider of the panel picks the day, and **Play** runs it forward at a week, a month or three months a second. An item that is finished shows as usual, an equipment under construction has a translucent orange box round it, a line under construction is orange, and an item that hasn’t started is hidden. The panel shows the date, the stage, the share of the equipment and lines finished and, when the flowsheet has a TEA analysis, the cost to date. The cost spreads the purchased price of each equipment over its days and the rest of the capital over the other stages by their length. The table of the panel changes the stage, the start and the length of an item, and **Back to DWSIM’s dates** and **Reset the sequence** give an item or the whole sequence back to DWSIM; each change is a step of the undo. The start and the length of the construction are at the top of the panel.
+
+
+
+
+![The two-stage separation plant on the first day of its second year of construction: V-200 is being set and three lines are being piped.](images/screens_3d/construction.jpg)
+
+*The two-stage separation plant on the first day of its second year of construction: V-200 is being set and three lines are being piped.*
+
+
+
+In a script, Plant3D.Of(fs).Construction gives the plan with its dates and cost, and changes the start, the length, a stage or an item; the AI assistant does the same with its construction tools.
+
+#### Virtual reality
+
+You can walk the plant as the field operator in a PC VR headset, such as a Meta Quest with Link or Air Link, a Valve Index, an HTC Vive or a Windows Mixed Reality headset. Start the headset’s OpenXR runtime first (SteamVR or the Meta Quest Link app) and set it as the active one. Then pick **CAD Tools \> Walk the Plant in VR (DWSIM 3D)** in DWSIM. If the 3D window is already open for the flowsheet, DWSIM closes it and opens it again in VR, because the headset starts together with the window. You start at the control room door, as the field operator does on the screen, and the protective equipment kit opens on the tablet. The controllers take the place of the keys:
+
+- **Left stick:** walks the way you look, and runs when you press it.
+
+- **Right stick:** turns you 30 degrees to the left or the right. When you push it forward, it aims a teleport arc, and you jump to its end when you release it.
+
+- **Right trigger:** points at an item and shows its card over your left wrist.
+
+- **A:** uses what is near: it takes a valve, reads a dial, and takes or leaves a ladder.
+
+- **B:** lets a valve go or closes the panel that is open.
+
+- **X:** opens the radio.
+
+- **Y or the menu button:** shows or hides the tablet in your left hand.
+
+While you hold a valve, the right stick opens and shuts it. When you read a dial, a number pad shows on the tablet, and you type the reading with the right pointer and the trigger. The tablet carries the panels of the window, so the radio, the kit and the menus work in VR the same way as on the screen. In VR the window uses the medium quality at most, so that the headset keeps its frame rate. If the headset doesn’t start, the window says why and stays on the screen.
+
+
+
+
+![The field operator in VR beside V-200, with the card of the vessel over the left wrist.](images/screens_3d/vr.jpg)
+
+*The field operator in VR beside V-200, with the card of the vessel over the left wrist.*
+
+
+
 #### Control room, rounds and maintenance
 
 You can build a control room from the Buildings category of the Site menu (see Building the site, below). From time to time an operator or an engineer walks out of it, visits two to four units (the ones in alarm first), stops by each one to write a note about its alarm, its error or its main values, and walks back. Maintenance crews also come out, set cones and tape around a unit, and weld, grind, hammer or tighten bolts there for a while, with sparks and sounds, and a second person keeps fire watch while the welder works. K, or the last row of the Site menu, shows the panel with the latest notes and jobs.

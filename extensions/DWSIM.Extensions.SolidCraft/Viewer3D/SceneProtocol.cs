@@ -230,7 +230,8 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// color, size}; detector {id, type: "gas" | "toxic" | "path" | "flame", at, r (the sphere of the cloud it
         /// sees), end (an open path), az, el, cone (degrees), range (m), color, text, movable} (a fixed detector of a
         /// fire and gas study; when movable, the user drags it in edit mode and the window sends "hazard.move"). A
-        /// "legend" {title, items: [{color, text}]} draws the colours in a corner.
+        /// "legend" {title, items: [{color, text}], add: {title, hint, kinds: [{key, text}]}} draws the colours in a
+        /// corner and, with "add", a button for each kind the user can place with a click on the ground ("hazard.add").
         /// </summary>
         public const string Hazard = "hazard";
 
@@ -240,6 +241,13 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// (<see cref="FlowsheetLink.HazardMoved"/>), which keeps the new place and sends the effect again.
         /// </summary>
         public const string HazardMove = "hazard.move";
+
+        /// <summary>
+        /// {kind, at: [x, y, z]} (window to DWSIM): the user placed a new item of a kind that the legend of the hazard
+        /// message offers (a detector of a fire and gas study), mm in the plant's frame. DWSIM hands it to whoever drew
+        /// the message (<see cref="FlowsheetLink.HazardAdded"/>), which adds the item and sends the message again.
+        /// </summary>
+        public const string HazardAdd = "hazard.add";
 
         /// <summary>{text, level}: a safety warning for the field operator (DWSIM to the window).</summary>
         public const string FieldSafety = "field.safety";
@@ -403,6 +411,37 @@ namespace DWSIM.Extensions.SolidCraft.Viewer3D
         /// </summary>
         public const string ColourBasis = "colour.basis";
         public const string ColourInfo = "colour.info";
+
+        /// <summary>
+        /// {op: "distance" (a, b, m) | "class" (id, value) | "on" (value) | "csv" (text)}: the user changed the spacing check
+        /// in the window (see <see cref="SpacingTable"/>). The scene carries "spacing" {on, classes: {id: class}, dist:
+        /// {"a|b": m}, names: {class: name}, violations: [{a, b, ta, tb, ca, cb, req, act (m), from, to (mm)}]}.
+        /// </summary>
+        public const string SpacingEdit = "spacing.edit";
+
+        /// <summary>
+        /// (site?): the window asks for the maintenance of the plant while its layer is shown, with the site it draws
+        /// until the user adopts it (as site.adopt sends it), which DWSIM counts like the flowsheet's site; the answer is "maintenance.info"
+        /// {envelopes: [{id, item, tag, kind, name, box (mm, x0 y0 z0 x1 y1 z1), blockers, flip, heavy, road (the access is
+        /// checked), reach (m from the road, null when a vehicle doesn't get there)}], laydowns: [{id, box (mm, x0 y0 x1 y1),
+        /// items, user, reach}], pads: [{id, lift, tag, kind, name, found, user, reach, radius, hook (m), blockers, centre,
+        /// box (mm)}], off: [ids], settings, roads} (see <see cref="MaintenanceScene"/>).
+        /// </summary>
+        public const string MaintenanceBasis = "maintenance.basis";
+        public const string MaintenanceInfo = "maintenance.info";
+        /// <summary>{op: "off" | "flip" (id, value) | "pad" (id, x, y m) | "laydown" (id, box m) | "set" (name, value) | "on" (value)}: the user changed the maintenance in the window; the answer is "maintenance.info".</summary>
+        public const string MaintenanceEdit = "maintenance.edit";
+
+        /// <summary>
+        /// The window asks for the construction sequence (4D) of the plant while its panel is open; the answer is
+        /// "construction.info" {start (yyyy-mm-dd), days, months, monthsBasis, stages: [{key, name, start, end (days)}],
+        /// tasks: [{id, tag, kind (equipment, line, group), stage, start, end (days), cost (USD), user}], cost: {has, total,
+        /// currency, curve: [[day, cost to date]]}} (see <see cref="ConstructionSchedule"/>).
+        /// </summary>
+        public const string ConstructionBasis = "construction.basis";
+        public const string ConstructionInfo = "construction.info";
+        /// <summary>{op: "start" | "months" | "item" | "stage" | "reset", ...} (see <see cref="ConstructionSchedule.Apply"/>): the user changed the sequence; the answer is "construction.info".</summary>
+        public const string ConstructionEdit = "construction.edit";
 
         /// <summary>{op, ...}: the user changed the colour mode in the window (see <see cref="ColourSettings.Apply"/>); the answer is "colour.info".</summary>
         public const string ColourEdit = "colour.edit";

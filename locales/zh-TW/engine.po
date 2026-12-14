@@ -17665,6 +17665,22 @@ msgstr "焓是相對於某個參考態計算的，而每個物性包都有自己
 msgid "Pick one property package for each fluid, for example one for the process gas and one for a cooling water loop, and assign it to every stream of that fluid and to the units it passes through. Then solve the flowsheet again."
 msgstr "請為每種流體選擇一個物性包，例如工藝氣體用一個，冷卻水迴路用另一個，並將其分配給該流體的所有物流以及該流體流經的所有單元。然後重新求解流程圖。"
 
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Equipment too close"
+msgstr "設備間距過近"
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Two pieces of equipment of the 3D plant, or a piece and a building, road or fence of the site, stand closer than the spacing table allows."
+msgstr "3D 裝置中的兩臺設備，或一臺設備與場地的建築、道路或圍欄，間距小於間距表的允許值。"
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Spacing tables keep a fire or a release in one piece of equipment from reaching the next, keep sources of ignition away from what can leak, and leave room for people and vehicles. The distance is measured edge to edge on the plan. DWSIM's table holds typical values of public practice, and the company's own table usually replaces it."
+msgstr "間距表防止一臺設備的火災或洩漏波及相鄰設備，使點火源遠離可能洩漏之處，併為人員和車輛留出空間。距離在平面圖上按邊緣到邊緣測量。DWSIM 的表格採用公開實踐中的典型值，通常由公司自己的表格替代。"
+
+#: engine/DWSIM.SharedClassesCSharp/Diagnostics/FindingExplanations.cs
+msgid "Move one of the two in the 3D window, or change the distance of the pair in the spacing table when the company's standard allows less."
+msgstr "在 3D 視窗中移動其中一臺，或在公司標準允許更小間距時修改間距表中該組合的距離。"
+
 #: engine/DWSIM.SharedClassesCSharp/Diagnostics/FlowsheetDiagnostics.cs
 msgid "The flowsheet doesn't have any objects."
 msgstr "流程圖中沒有任何物件。"

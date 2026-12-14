@@ -263,7 +263,7 @@ namespace DWSIM.Extensions.SolidCraft
             }
         }
 
-        internal static Tuple<Vec3, Vec3> Bounds(List<Primitive> parts)
+        public static Tuple<Vec3, Vec3> Bounds(List<Primitive> parts)
         {
             double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
             foreach (var s in parts)
